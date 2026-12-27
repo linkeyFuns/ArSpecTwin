@@ -1151,3 +1151,9 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 最终文档/验证/交付：README 收敛为唯一当前科研使用说明 + 数据缺口表（历史入口标明审计证据）；ARCHITECTURE/项目状态/CHANGELOG/任务索引/报告更新；ruff 全通过、mypy 535 文件 0 问题、textbook PASSED；架构 19/19 PASS；前端 lint/build/unit 23 passed + e2e 10 passed (1.1m)；本地 Python 3.13 CI 等价全套 4021 passed, 38 skipped, 427 deselected, 6 warnings in 1619.11s (EXIT=0)；真实资产专项与集成脚本 PASS；本机无 Python 3.12，CI 3.12/3.13 matrix 由推送后远端记录。
 - [ ] 未闭合：205 新态跨价态连接（电离/TBR/RR/DR）；45 态剩余 9 态专门 FAC 电离/TBR 与 14 条缺失分支；7 对等能碰撞的核心 schema 正能隙扩展审批；离网格插值详细平衡与 log-T 插值敏感性；NIST/McElroy A 差异；默认生产准入与实验 E4–E6。
 - [x] 收尾：独立只读复审 APPROVE（固定提交 de25976；全新只读会话；Critical 0/Required 0/Suggestion 6；已修复任务记录重复段、更新项目状态日期并刷新架构合规报告；其余建议记录于 PR）；保持默认 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不自动合并。
+
+
+## R2 最终交付与架构冻结
+
+- 执行中：McElroy 两套模型表节点限制、可信 bundle 恢复、独立三端验证和科学展示。
+- 待验证：12 工况复算、历史模型回归、完整 CI 和最终提交独立审查。

@@ -13,6 +13,17 @@ import pytest
 from fastapi.testclient import TestClient
 from test_r1_architecture import _synthetic_dataset
 
+from arspectwin.atomic.mcelroy_product import (
+    default_raw_path,
+    load_parsed_source,
+    mapping_rows_from_audit,
+)
+from arspectwin.kinetics.detailed_balance_evaluation import find_detailed_balance_pairs
+from arspectwin.kinetics.rate_evaluation import (
+    MCELROY_SOURCE_ID,
+    MCELROY_TEMPERATURE_POLICY,
+    evaluate_kinetic_process,
+)
 from arspectwin.simulate import cr_research
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
@@ -141,6 +152,18 @@ def test_mcelroy45_acceptance_evidence_bound_to_current_registry_hash() -> None:
         entry, mode=row["mode"], te_eV=row["te_eV"], ne_m3=row["ne_m3"], total_ar_m3=row["total_ar_m3"],
     )
     assert matched["condition_match"] == "MATCHED_STRUCTURED_CONDITION"
+    flux = _load(entry["net_flux_evidence_summary"])
+    assert flux["model_identity"] == summary["model_identity"]
+    assert flux["rate_evaluation_policy"] == MCELROY_TEMPERATURE_POLICY
+    for evidence, point in zip(summary["domain_rows"], flux["domain_rows"], strict=True):
+        assert evidence["condition"] == point["condition"]
+        applicability = match_condition(
+            entry, mode=evidence["mode"], te_eV=evidence["te_eV"], ne_m3=evidence["ne_m3"],
+            total_ar_m3=evidence["total_ar_m3"],
+        )
+        assert applicability["in_primary_applicability_domain"] is evidence["converged"]
+        assert applicability["observed_net_flux_abs_differences_m3_s"] == point["net_flux_abs_differences_m3_s"]
+        assert sorted(point["net_flux_abs_differences_m3_s"]) == ["A", "B"]
     assert matched["truncation_passed"] is bool(row["same_source_A"]["all_criteria_met"] and row["same_source_B"]["all_criteria_met"])
     assert matched["in_primary_applicability_domain"] is bool(row["converged"])
     assert matched["applicability_basis"] == "same_source_cutoff_and_solver"
@@ -152,6 +175,8 @@ def test_bundle_package_and_restore_roundtrip_portable(tmp_path: Path) -> None:
     dataset_bytes = b'{"schema_version":"atomic-kinetics/1","synthetic":true}\n'
     dataset_path = root / "source/dataset.json"
     dataset_path.write_bytes(dataset_bytes)
+    provenance_bytes = b"state,source\nexample,fixture\n"
+    (root / "source/provenance.csv").write_bytes(provenance_bytes)
     digest = hashlib.sha256(dataset_bytes).hexdigest()
     registry = {"schema_version": "cr-model-registry/1", "models": [{
         "model_id": "synthetic_bundle_model", "version_label": "synthetic", "role": "explicit_research_candidate",
@@ -163,8 +188,12 @@ def test_bundle_package_and_restore_roundtrip_portable(tmp_path: Path) -> None:
         "asset_id": "synthetic_bundle_model", "model_id": "synthetic_bundle_model",
         "canonical_relpath": "synthetic_bundle_model/dataset.json",
         "dataset": {"local_source_path": "source/dataset.json", "sha256": digest, "bytes": len(dataset_bytes)},
+        "provenance": {"local_source_path": "source/provenance.csv", "sha256": hashlib.sha256(provenance_bytes).hexdigest(), "bytes": len(provenance_bytes)},
         "license_access": "synthetic local-only fixture",
     }]}
+    manifest_path = root / "configs/models/cr_data_manifest_v1.0.0.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     bundle_parent = tmp_path / "bundles"
     packaged = package_model_bundle("synthetic_bundle_model", bundle_parent, root=root, registry=registry, manifest=manifest)
     assert packaged["dataset_sha256"] == digest
@@ -176,9 +205,37 @@ def test_bundle_package_and_restore_roundtrip_portable(tmp_path: Path) -> None:
     assert restored["restore_mode"] == "explicit_bundle_copy"
     assert restored["dataset_sha256"] == digest
     assert (restore_root / "synthetic_bundle_model/dataset.json").read_bytes() == dataset_bytes
-    (bundle_parent / "synthetic_bundle_model/dataset.json").write_bytes(b"tampered")
-    with pytest.raises(ValueError, match="hash"):
-        restore_model_bundle(bundle_parent, tmp_path / "restored_bad", model_id="synthetic_bundle_model", root=root, registry=registry)
+    assert (restore_root / "synthetic_bundle_model/provenance.csv").read_bytes() == provenance_bytes
+    assert restore_model_bundle(bundle_parent, restore_root, model_id="synthetic_bundle_model", root=root, registry=registry) == restored
+    bundle = bundle_parent / "synthetic_bundle_model"
+    manifest_file = bundle / "BUNDLE_MANIFEST.json"
+    for defect in ("missing", "missing_descriptor", "digest", "canonical_path", "member_path", "duplicate", "dataset"):
+        payload = json.loads(json.dumps(bundle_manifest))
+        provenance = bundle / "provenance.csv"
+        provenance.write_bytes(provenance_bytes)
+        (bundle / "dataset.json").write_bytes(dataset_bytes)
+        if defect == "missing":
+            provenance.unlink()
+        elif defect == "missing_descriptor":
+            payload["files"].pop()
+        elif defect == "digest":
+            provenance.write_bytes(b"self-consistent forged provenance")
+            payload["files"][1].update(sha256=hashlib.sha256(provenance.read_bytes()).hexdigest(), bytes=provenance.stat().st_size)
+        elif defect == "canonical_path":
+            payload["files"][1]["canonical_relpath"] = "another/provenance.csv"
+        elif defect == "member_path":
+            payload["files"][1]["name"] = "../provenance.csv"
+        elif defect == "duplicate":
+            payload["files"][1] = payload["files"][0]
+        elif defect == "dataset":
+            (bundle / "dataset.json").write_bytes(b"tampered")
+        manifest_file.write_text(json.dumps(payload), encoding="utf-8")
+        for destination in (restore_root, tmp_path / "restored_bad"):
+            with pytest.raises(ValueError):
+                restore_model_bundle(bundle_parent, destination, model_id="synthetic_bundle_model", root=root, registry=registry)
+        assert (restore_root / "synthetic_bundle_model/dataset.json").read_bytes() == dataset_bytes
+        assert (restore_root / "synthetic_bundle_model/provenance.csv").read_bytes() == provenance_bytes
+        assert not (tmp_path / "restored_bad").exists()
 
 
 def test_r2_data_product_summary_and_registry_consistency() -> None:
@@ -279,7 +336,7 @@ def test_r2_250_internal_audit_summary_invariants() -> None:
     assert len(summary["tiny_a_audit"]) >= 3
 
 
-def test_r2_integration_summary_clean_env_and_browser() -> None:
+def test_r2_historical_integration_summary_is_preserved() -> None:
     summary = _load("docs/R2_INTEGRATION_SUMMARY.json")
     assert summary["status"] == "PASS_RESEARCH_CANDIDATE" and all(summary["checks"].values())
     same = summary["same_condition"]
@@ -318,6 +375,55 @@ def test_r2_local_bundles_verify() -> None:
         assert dataset_file["sha256"] == entry["dataset_sha256"]
     assert (ROOT / summary["bundles"][MC45]["bundle_dir"] / "RESTORE.md").is_file()
     assert "10.1016/j.jqsrt.2024.109080" in (ROOT / summary["bundles"][MC45]["bundle_dir"] / "RESTORE.md").read_text(encoding="utf-8")
+
+
+def test_mcelroy_guard_is_source_specific_in_the_shared_evaluator() -> None:
+    dataset = _synthetic_dataset(("ArI:T07", "ArI:T15", "ArI:synthetic"))
+    legacy = dataset.processes[0].model_copy(update={"grid_eV": (1.0, 1.5, 1.75), "values": (1.0, 2.0, 3.0)})
+    mcelroy = legacy.model_copy(update={"source_id": MCELROY_SOURCE_ID})
+    assert evaluate_kinetic_process(legacy, 1.3).interpolation == "linear"
+    assert evaluate_kinetic_process(mcelroy, 1.75).coefficient_si == mcelroy.values_si()[-1]
+    with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
+        evaluate_kinetic_process(mcelroy, 1.3, allow_extrapolation=True)
+
+
+@pytest.mark.local_processed_data
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize(("model_id", "expected_pairs"), [(MC45, 990), (MC250, 31118)])
+def test_r2_real_mcelroy_pairs_and_node_policy(model_id: str, expected_pairs: int) -> None:
+    dataset = cr_research.load_cr_research_model(model_id).dataset
+    processes = tuple(p for p in dataset.processes if p.source_id == MCELROY_SOURCE_ID)
+    assert len(processes) == 2 * expected_pairs
+    nodes = tuple(1 + index * 0.25 for index in range(15))
+    assert all(tuple(process.grid_eV) == nodes for process in processes)
+    parsed, _ = load_parsed_source(default_raw_path())
+    levels = {item.index: item for item in parsed.levels}
+    if model_id == MC45:
+        source_by_id = {row["state_id"]: levels[row["mcelroy_index"]] for row in mapping_rows_from_audit(dataset, parsed)}
+    else:
+        source_by_id = {f"ArII:MC2024:L{index:03d}": level for index, level in levels.items()}
+    # Use the source energies used for the rate tabulation. The mapped 560-state
+    # snapshot keeps the reference spectroscopic energies for emission.
+    source_levels = tuple(
+        level.model_copy(update={"energy_eV": source_by_id[level.level_id].excitation_energy_eV,
+                                 "degeneracy": source_by_id[level.level_id].degeneracy})
+        for level in dataset.snapshot.levels if level.level_id in source_by_id
+    )
+    snapshot = dataset.snapshot.model_copy(update={"levels": source_levels})
+    pairs, diagnostics = find_detailed_balance_pairs(dataset.model_copy(update={"processes": processes, "snapshot": snapshot}), rel_tol=1e-12)
+    assert len(pairs) == expected_pairs
+    assert diagnostics["excluded_pair_count"] == 0
+    assert diagnostics["max_grid_relative_error_of_consistent_pairs"] < 1e-12
+    process = processes[0]
+    for te, coefficient in zip(nodes, process.values_si(), strict=True):
+        evaluation = evaluate_kinetic_process(process, te)
+        assert evaluation.interpolation == MCELROY_TEMPERATURE_POLICY
+        assert evaluation.coefficient_si == coefficient
+    for te in (0.99, 1.3, 1.7, 4.51):
+        with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
+            evaluate_kinetic_process(process, te, allow_extrapolation=True)
+    legacy = process.model_copy(update={"source_id": "legacy-fixture"})
+    assert evaluate_kinetic_process(legacy, 1.3).interpolation == "linear"
 
 
 def test_r2_report_and_readme_present_single_current_entry() -> None:

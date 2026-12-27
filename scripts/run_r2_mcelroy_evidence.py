@@ -256,8 +256,14 @@ def run_study() -> dict[str, Any]:
             continue
         g_lo, g_up = int(mc_lo.degeneracy), int(mc_up.degeneracy)
         for te in on_grid_temperatures + off_grid_temperatures:
-            k_exc = float(evaluate_kinetic_process(exc_proc, te).coefficient_si)
-            k_deexc = float(evaluate_kinetic_process(deexc_proc, te).coefficient_si)
+            if te in on_grid_temperatures:
+                k_exc = evaluate_kinetic_process(exc_proc, te).coefficient_si
+                k_deexc = evaluate_kinetic_process(deexc_proc, te).coefficient_si
+            else:
+                # Reproduce the frozen interpolation audit without using this
+                # historical method to evaluate the current solver.
+                k_exc = float(np.interp(te, exc_proc.grid_eV, exc_proc.values_si()))
+                k_deexc = float(np.interp(te, deexc_proc.grid_eV, deexc_proc.values_si()))
             expected = (g_lo / g_up) * np.exp(gap / te) * k_exc
             db_err = abs(k_deexc - expected) / max(abs(expected), 1e-300)
             ups_model = float(np.interp(te, native_te, np.asarray(source_tr.effective_collision_strengths, dtype=np.float64)))

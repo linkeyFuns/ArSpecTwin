@@ -19,6 +19,7 @@ from arspectwin.instrument.general import (
     build_generic_silicon_oes_model,
     simulate_general_spectrometer,
 )
+from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
@@ -40,6 +41,11 @@ DEFAULT_CR_MODEL_ID = "crv12_306state"
 M10_MODEL_ID = "crv13_m10_explicit_560"
 MCELROY45_MODEL_ID = "crv13_mcelroy45_explicit_560"
 MCELROY250_INTERNAL_MODEL_ID = "crv13_mcelroy250_internal_ar2"
+MCELROY_MODEL_IDS = (MCELROY45_MODEL_ID, MCELROY250_INTERNAL_MODEL_ID)
+MCELROY_NODES_WARNING = (
+    "McElroy 碰撞速率仅接受 1–4.5 eV、间隔 0.25 eV 的表节点。"
+    "其余过程沿用各自的速率表求值规则。"
+)
 Positive = Annotated[float, Field(gt=0, allow_inf_nan=False, strict=True)]
 DEFAULT_SUPPORTED_MODES = ["fixed_ne", "quasineutral"]
 
@@ -277,7 +283,8 @@ def list_cr_research_models(
             temperature_domain_eV=_evidence_temperature_domain(entry),
             temperature_bounds_eV=[float(bounds[0]), float(bounds[1])] if isinstance(bounds, (list, tuple)) and len(bounds) == 2 else None,
             supported_modes=supported_modes,
-            scientific_warnings=[str(item) for item in entry.get("scientific_warnings", [])],
+            scientific_warnings=[str(item) for item in entry.get("scientific_warnings", [])]
+            + ([MCELROY_NODES_WARNING] if model_id in MCELROY_MODEL_IDS else []),
             applicability_basis=entry.get("applicability_basis"),
             model_scope=str(entry.get("model_scope", "full_coupled_cr")),
             derived_from_model_id=entry.get("derived_from_model_id"),
@@ -297,6 +304,7 @@ class CRResearchResult(StrictModel):
     input: CRResearchRequest
     applicability_status: str
     applicability_basis: str
+    temperature_evaluation: str = "legacy_rate_tables"
     truncation_passed: bool | None
     adjacent_update_passed: bool | None
     observed_truncation_differences: dict[str, float] | None
@@ -449,6 +457,8 @@ def run_cr_research_spectrum(
         "Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.",
     ]
     warnings.extend(str(item) for item in entry.get("scientific_warnings", []))
+    if request.model_id in MCELROY_MODEL_IDS:
+        warnings.append(MCELROY_NODES_WARNING)
     if not match["in_primary_applicability_domain"]:
         warnings.append(
             "Restricted, exploratory, or unverified condition; no high-confidence diagnosis.",
@@ -457,6 +467,8 @@ def run_cr_research_spectrum(
         warnings.append(
             "Truncation differences are empirical comparisons, not mathematical error bounds.",
         )
+    elif not match["scanned_condition"]:
+        warnings.append("No model-bound truncation comparison at this condition.")
     model_scope = str(entry.get("model_scope", "full_coupled_cr"))
     if model_scope == "internal_ar2_fixed_density_comparison":
         warnings.append(
@@ -504,6 +516,9 @@ def run_cr_research_spectrum(
         ).hexdigest(),
         input=request, applicability_status=match["applicability_status"],
         applicability_basis=match["applicability_basis"],
+        temperature_evaluation=(
+            MCELROY_TEMPERATURE_POLICY if request.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+        ),
         truncation_passed=match["truncation_passed"],
         adjacent_update_passed=match["adjacent_update_passed"],
         observed_truncation_differences=match["observed_truncation_differences"],

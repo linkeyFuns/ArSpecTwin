@@ -8,11 +8,13 @@ import json
 import os
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.atomic.state_roles import StateRole, role_map_from_manifest
+from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY_PATH = ROOT / "configs/models/cr_model_registry_v1.0.0.json"
@@ -343,12 +345,24 @@ def match_condition(
             "full_matrix_residual_ok", "nonnegative_ok", "particle_number_conservation_ok",
         )) and (mode != "quasineutral" or solver.get("charge_neutrality_ok") is True)
         adjacent = matched.get("physics_update_vs_M9", {}).get("all_criteria_met")
-        net_flux_differences = {}
-        for label, key in (("A", "M10_fair_A_C10_to_E15"), ("B", "M10_fair_B_E15_to_E20")):
-            comparisons = evidence.get("comparisons", {}).get(key, [])
-            point = next((item for item in comparisons if item["condition"] == matched["condition"]), None)
-            if point is not None and point.get("net_high_flux_abs_delta_m-3_s-1") is not None:
-                net_flux_differences[label] = float(point["net_high_flux_abs_delta_m-3_s-1"])
+        if net_flux_rel := entry.get("net_flux_evidence_summary"):
+            flux = json.loads((base / str(net_flux_rel)).read_text(encoding="utf-8"))
+            if (
+                flux["model_identity"] != ownership or flux["baseline"] != evidence_rel
+                or flux["rate_evaluation_policy"] != MCELROY_TEMPERATURE_POLICY
+            ):
+                raise ValueError("net flux evidence does not match the model, baseline and temperature policy")
+            point = next((item for item in flux["domain_rows"] if item["condition"] == matched["condition"]), None)
+            if point is None:
+                raise ValueError("net flux evidence is missing the matched condition")
+            net_flux_differences = point["net_flux_abs_differences_m3_s"]
+        else:
+            net_flux_differences = {}
+            for label, key in (("A", "M10_fair_A_C10_to_E15"), ("B", "M10_fair_B_E15_to_E20")):
+                comparisons = evidence.get("comparisons", {}).get(key, [])
+                point = next((item for item in comparisons if item["condition"] == matched["condition"]), None)
+                if point is not None and point.get("net_high_flux_abs_delta_m-3_s-1") is not None:
+                    net_flux_differences[label] = float(point["net_high_flux_abs_delta_m-3_s-1"])
         status = "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED" if converged else "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS"
     else:
         status = "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED" if converged else "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS"
@@ -400,6 +414,13 @@ def package_model_bundle(
         raise CRDatasetDigestError(f"local source dataset hash mismatch for {model_id}")
     if str(entry.get("dataset_sha256")) != expected_sha:
         raise ValueError(f"registry and manifest dataset hashes differ for {model_id}")
+    provenance_meta = asset.get("provenance")
+    if provenance_meta is not None:
+        prov_source = base / str(provenance_meta["local_source_path"])
+        if not prov_source.is_file():
+            raise CRDatasetMissingError(f"local provenance missing for {model_id}: {prov_source}")
+        if sha256_file(prov_source) != provenance_meta["sha256"]:
+            raise CRDatasetDigestError(f"local provenance hash mismatch for {model_id}")
     bundle_dir = Path(destination) / model_id
     bundle_dir.mkdir(parents=True, exist_ok=False)
     dataset_target = bundle_dir / "dataset.json"
@@ -411,19 +432,16 @@ def package_model_bundle(
         "bytes": dataset_target.stat().st_size,
         "canonical_relpath": str(asset.get("canonical_relpath", f"{model_id}/dataset.json")),
     }]
-    provenance_meta = asset.get("provenance")
-    if isinstance(provenance_meta, dict):
-        prov_source = base / str(provenance_meta.get("local_source_path", ""))
-        if prov_source.is_file():
-            if sha256_file(prov_source) != str(provenance_meta.get("sha256", "")):
-                raise CRDatasetDigestError(f"local provenance hash mismatch for {model_id}")
-            prov_target = bundle_dir / "provenance.csv"
-            shutil.copy2(prov_source, prov_target)
-            files.append({
-                "role": "provenance", "name": "provenance.csv",
-                "sha256": sha256_file(prov_target), "bytes": prov_target.stat().st_size,
-                "canonical_relpath": str(Path(str(asset.get("canonical_relpath", f"{model_id}/dataset.json"))).with_name("provenance.csv").as_posix()),
-            })
+    if provenance_meta is not None:
+        prov_target = bundle_dir / "provenance.csv"
+        shutil.copy2(prov_source, prov_target)
+        if sha256_file(prov_target) != provenance_meta["sha256"]:
+            raise CRDatasetDigestError(f"bundle provenance copy hash mismatch for {model_id}")
+        files.append({
+            "role": "provenance", "name": "provenance.csv",
+            "sha256": provenance_meta["sha256"], "bytes": prov_target.stat().st_size,
+            "canonical_relpath": str(Path(str(asset.get("canonical_relpath", f"{model_id}/dataset.json"))).with_name("provenance.csv").as_posix()),
+        })
     license_metadata = {
         "license_access": asset.get("license_access"),
         "source_summary": entry.get("source_summary"),
@@ -491,51 +509,66 @@ def restore_model_bundle(
     if not candidate.is_file():
         raise ValueError(f"bundle manifest missing for {model_id}: {bundle_root}")
     payload = json.loads(candidate.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != "cr-model-bundle/1" or payload.get("model_id") != model_id:
+    if not isinstance(payload, dict) or payload.get("schema_version") != "cr-model-bundle/1" or payload.get("model_id") != model_id:
         raise ValueError(f"invalid bundle manifest for {model_id}")
     reg = registry or load_registry(base / "configs/models/cr_model_registry_v1.0.0.json")
     entry = get_model_entry(reg, model_id)
-    expected_sha = str(entry.get("dataset_sha256"))
-    if str(payload.get("dataset_sha256")) != expected_sha:
-        raise ValueError(f"bundle dataset hash does not match registered model {model_id}")
-    files = payload.get("files", [])
-    dataset_file = next((item for item in files if item.get("role") == "dataset"), None)
-    if not isinstance(dataset_file, dict):
-        raise ValueError(f"bundle dataset descriptor missing for {model_id}")
-    bundle_model_dir = candidate.parent
-    source_dataset = bundle_model_dir / str(dataset_file.get("name"))
-    if not source_dataset.is_file():
-        raise CRDatasetMissingError(f"bundle dataset missing for {model_id}: {source_dataset.name}")
-    actual = sha256_file(source_dataset)
-    if actual != expected_sha or actual != str(dataset_file.get("sha256")) or source_dataset.stat().st_size != int(dataset_file.get("bytes", -1)):
-        raise CRDatasetDigestError(f"bundle dataset hash/size mismatch for {model_id}")
-    canonical_rel = Path(str(dataset_file.get("canonical_relpath", f"{model_id}/dataset.json")))
-    if canonical_rel.is_absolute() or ".." in canonical_rel.parts:
-        raise ValueError(f"unsafe canonical relpath in bundle for {model_id}")
-    dest_root = Path(destination)
-    dest_dataset = dest_root / canonical_rel
-    dest_dataset.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source_dataset, dest_dataset)
-    if sha256_file(dest_dataset) != expected_sha:
-        raise CRDatasetDigestError(f"restored bundle dataset hash mismatch for {model_id}")
-    provenance: dict[str, Any] | None = None
-    prov_file = next((item for item in files if item.get("role") == "provenance"), None)
-    if isinstance(prov_file, dict):
-        source_prov = bundle_model_dir / str(prov_file.get("name"))
-        if source_prov.is_file():
-            if sha256_file(source_prov) != str(prov_file.get("sha256")):
-                raise CRDatasetDigestError(f"bundle provenance hash mismatch for {model_id}")
-            prov_rel = Path(str(prov_file.get("canonical_relpath", canonical_rel.with_name("provenance.csv").as_posix())))
-            if prov_rel.is_absolute() or ".." in prov_rel.parts:
-                raise ValueError(f"unsafe provenance relpath in bundle for {model_id}")
-            dest_prov = dest_root / prov_rel
-            dest_prov.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source_prov, dest_prov)
-            if sha256_file(dest_prov) != str(prov_file.get("sha256")):
-                raise CRDatasetDigestError(f"restored bundle provenance hash mismatch for {model_id}")
-            provenance = {"relpath": prov_rel.as_posix(), "sha256": str(prov_file.get("sha256"))}
+    asset = _asset_for_entry(entry, root=base)
+    if asset is None or payload.get("asset_id") != asset["asset_id"]:
+        raise ValueError(f"bundle asset identity does not match registered model {model_id}")
+    expected_sha = str(asset["dataset"]["sha256"])
+    if payload.get("dataset_sha256") != expected_sha:
+        raise CRDatasetDigestError(f"bundle dataset hash does not match registered model {model_id}")
+    canonical_rel = Path(asset["canonical_relpath"])
+    provenance_rel = canonical_rel.with_name("provenance.csv")
+    expected = {"dataset": ("dataset.json", canonical_rel, asset["dataset"])}
+    if asset.get("provenance") is not None:
+        expected["provenance"] = ("provenance.csv", provenance_rel, asset["provenance"])
+    files = payload.get("files")
+    if not isinstance(files, list) or len(files) != len(expected):
+        raise ValueError(f"unexpected bundle members for {model_id}")
+    sources: dict[Path, Path] = {}
+    for item in files:
+        if not isinstance(item, dict) or not isinstance(item.get("role"), str) or item["role"] not in expected:
+            raise ValueError(f"unexpected bundle member descriptor for {model_id}")
+        name, rel, meta = expected[item["role"]]
+        if rel in sources or item.get("name") != name or item.get("canonical_relpath") != rel.as_posix():
+            raise ValueError(f"bundle member path mismatch for {model_id}: {name}")
+        if item.get("sha256") != meta["sha256"] or item.get("bytes") != meta["bytes"]:
+            raise CRDatasetDigestError(f"bundle member hash/size does not match trusted manifest: {name}")
+        source = candidate.parent / name
+        if source.is_symlink() or not source.is_file():
+            raise CRDatasetMissingError(f"bundle member missing or not a regular file: {name}")
+        if source.stat().st_size != meta["bytes"] or sha256_file(source) != meta["sha256"]:
+            raise CRDatasetDigestError(f"bundle member hash/size mismatch: {name}")
+        sources[rel] = source
+
+    dest_root = Path(destination).resolve()
+    target = dest_root / canonical_rel.parent
+    if target == dest_root or not target.resolve().is_relative_to(dest_root) or target.is_symlink():
+        raise ValueError(f"unsafe destination for model {model_id}")
+    if target.exists():
+        for _, rel, meta in expected.values():
+            installed = dest_root / rel
+            if installed.is_symlink() or not installed.is_file() or sha256_file(installed) != meta["sha256"]:
+                raise CRDatasetDigestError(f"existing asset differs from trusted bundle; use an empty asset root: {rel}")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".cr-restore-", dir=target.parent) as temporary:
+            staged = Path(temporary) / "model"
+            staged.mkdir()
+            for _, rel, meta in expected.values():
+                copied = staged / rel.name
+                shutil.copyfile(sources[rel], copied)
+                if sha256_file(copied) != meta["sha256"]:
+                    raise CRDatasetDigestError(f"staged bundle member hash mismatch: {rel}")
+            staged.rename(target)
+    provenance = (
+        {"relpath": provenance_rel.as_posix(), "sha256": asset["provenance"]["sha256"]}
+        if "provenance" in expected else None
+    )
     return {
-        "model_id": model_id, "asset_id": str(payload.get("asset_id", model_id)),
+        "model_id": model_id, "asset_id": str(asset["asset_id"]),
         "destination_root": str(dest_root), "dataset_relpath": canonical_rel.as_posix(),
         "dataset_sha256": expected_sha, "provenance": provenance,
         "restore_mode": "explicit_bundle_copy",

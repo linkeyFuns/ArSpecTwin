@@ -10,7 +10,7 @@ type ModelInfo = ModelCatalog['models'][number]
 
 const statusLabels: Record<string, string> = {
   PRIMARY_APPLICABILITY_DOMAIN_CONVERGED: '有限适用域内',
-  SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限计算（带显式误差界）',
+  SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限计算（附工况对照差异）',
   OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED: '域外探索',
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '尚无模型专属适用域证据',
 }
@@ -43,6 +43,7 @@ function ModelDetails({ model }: { model: ModelInfo }) {
         {model.temperature_domain_eV ? ` · 已扫描证据域：${model.temperature_domain_eV[0]}–${model.temperature_domain_eV[1]} eV` : ''}
       </p>
       <p>证据状态：{model.evidence_status} · 许可/访问：{model.license_access}</p>
+      {model.scientific_warnings.map((warning) => <p key={warning}>{warning}</p>)}
     </div>
   )
 }
@@ -168,6 +169,10 @@ export function CRResearchPanel() {
         <p>{result.model_version} · {statusLabels[result.applicability_status] ?? result.applicability_status} · {result.line_count} 条谱线</p>
         <p className="break-all">数据 SHA-256 {result.dataset_sha256} · 条件身份 {result.condition_identity.slice(0, 16)}…</p>
         <p>{result.model_scope} · ne={result.ne_m3.toExponential(3)} m⁻³ · 求解验收：{Object.entries(result.solver_acceptance).map(([key, value]) => `${key}=${String(value)}`).join(' ')}</p>
+        <p>温度求值：{result.temperature_evaluation === 'mcelroy-tabulated-nodes/1' ? 'McElroy 表节点（无离网格插值）' : '按现有速率表规则求值'}</p>
+        {result.failed_criteria.length > 0 && <p>未通过判据：{result.failed_criteria.join('、')}</p>}
+        {result.observed_truncation_differences && <p>模型计算的截断差异：{Object.entries(result.observed_truncation_differences).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}</p>}
+        {result.observed_net_flux_abs_differences_m3_s && <p>净通量绝对差（m⁻³ s⁻¹）：{Object.entries(result.observed_net_flux_abs_differences_m3_s).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}</p>}
         <div className="grid gap-2 sm:grid-cols-3">
           {(['ArI', 'ArII', 'ArIII'] as const).map((species) => (
             <div key={species} className="rounded border border-slate-200 p-2">

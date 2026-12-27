@@ -1,16 +1,26 @@
 import { readFile } from 'node:fs/promises'
+import { isDeepStrictEqual } from 'node:util'
 import { expect, test } from '@playwright/test'
 
 const virtual = '/api/scene-lab/virtual'
 const MODEL_ID = 'crv13_mcelroy45_explicit_560'
 const EXPECTED_SHA = '19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477'
+const cliResultPath = process.env.ARSPECTWIN_R2_CLI_RESULT
+
+function mismatchedScientificFields(left: Record<string, unknown>, right: Record<string, unknown>) {
+  return [...new Set([...Object.keys(left), ...Object.keys(right)])].filter(
+    (key) => key !== 'timings_s' && !isDeepStrictEqual(left[key], right[key]),
+  )
+}
 
 test('real McElroy45 catalog selection, workbench spectrum and API consistency', async ({ page, request }) => {
   const catalogResponse = await request.get(`${virtual}/coupled-cr/models`)
   expect(catalogResponse.ok()).toBe(true)
   const catalog = await catalogResponse.json()
   const model = catalog.models.find((item: { model_id: string }) => item.model_id === MODEL_ID)
-  test.skip(!model || model.availability !== 'available', 'local McElroy45 asset is not available on this host')
+  test.skip(!cliResultPath && (!model || model.availability !== 'available'), 'local McElroy45 asset is not available on this host')
+  expect(model?.availability).toBe('available')
+  if (cliResultPath) expect(model.resolution_mode).toBe('explicit_asset_root')
   expect(model.role).toBe('explicit_research_candidate')
   expect(model.dataset_sha256).toBe(EXPECTED_SHA)
   expect(model.supported_modes).toContain('fixed_ne')
@@ -60,16 +70,18 @@ test('real McElroy45 catalog selection, workbench spectrum and API consistency',
   expect(downloadPath).toBeTruthy()
   const browserResult = JSON.parse(await readFile(downloadPath!, 'utf-8'))
   expect(browserResult.dataset_sha256).toBe(EXPECTED_SHA)
-  expect(['local_manifest_source', 'explicit_asset_root']).toContain(browserResult.asset_resolution_mode)
-  expect(apiResult.dataset_sha256).toBe(browserResult.dataset_sha256)
-  expect(apiResult.condition_identity).toBe(browserResult.condition_identity)
-  expect(apiResult.observation_identity).toBe(browserResult.observation_identity)
-  expect(apiResult.fractions).toEqual(browserResult.fractions)
-  expect(apiResult.populations_m3).toEqual(browserResult.populations_m3)
-  expect(apiResult.line_count).toBe(browserResult.line_count)
-  expect(apiResult.key_lines).toEqual(browserResult.key_lines)
-  expect(apiResult.instrument_expected_counts).toEqual(browserResult.instrument_expected_counts)
-  expect(apiResult.theory_radiance_W_m2_sr_nm).toEqual(browserResult.theory_radiance_W_m2_sr_nm)
+  expect(browserResult.lines).toHaveLength(86260)
+  expect(mismatchedScientificFields(browserResult, apiResult)).toEqual([])
+  if (cliResultPath) {
+    expect(browserResult.asset_resolution_mode).toBe('explicit_asset_root')
+    const cliResult = JSON.parse(await readFile(cliResultPath, 'utf-8'))
+    expect(mismatchedScientificFields(browserResult, cliResult)).toEqual([])
+  }
   expect(browserResult.key_lines.length).toBe(4)
   expect(browserResult.warnings.some((item: string) => /Restricted, exploratory|适用域|truncation/i.test(item))).toBe(true)
+
+  await page.locator('input[name="te"]').fill('1.3')
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  await expect(page.getByText(/not a verified McElroy temperature node/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '下载结果 JSON' })).toHaveCount(0)
 })
