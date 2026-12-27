@@ -11,3 +11,17 @@ datasets:
     selection_status: M2a_single_source_baseline_downloaded_mapping_pending_human_review
     raw_sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
     policy_url: https://us.lxcat.net/instructions/how_reference.php
+  - source: McElroy 2024 Ar II ADF04 ITYP=3
+    status: local_raw_authorized_not_bundled
+    redistribution_allowed: authorized_commercial_and_noncommercial_with_citation
+    commercial_use_allowed: true
+    citation_required: true
+    citation: "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080"
+    doi: 10.1016/j.jqsrt.2024.109080
+    authorization_scope: "Author permits commercial and non-commercial use with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080."
+    authorization_date: 2026-12-27
+    authorization_date_basis: "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; original correspondence date was not separately supplied."
+    raw_sha256: 2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100
+    raw_path_local_only: data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat
+    source_record: docs/MCELROY_2024_AR2_SOURCE_RECORD.json
+    manifest: data/manifests/mcelroy_ar2_2024.yaml

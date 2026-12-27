@@ -1540,3 +1540,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - RC-08 以最终 SHA 独立只读复审。主线合并由负责人决定，实验及生产准入独立保留。
 
 接手建议｜收敛候选最终 SHA｜Codex Desktop，推荐 `gpt-6.3-astra` 或接手时可用的同代模型｜`high`、独立只读｜核对真实模型数据身份、科学语义和全量 CI｜固定 SHA、证据目录、失败项和有范围的交付结论。本轮实现为 Codex GPT-6，宿主未提供版本化模型 ID。
+
+## McElroy 2024 Ar II 权威数据接入与受控模型替换登记（2026-12-27）
+
+- 范围：在现有 Atomic Data Hub 新增 `mcelroy_ar2_2024_correct_bp_3` 来源适配与真实 ADF04 ITYP=3 固定列解析（有符号 Born/Bethe 极限、K→eV、cm^-1→eV、g=2J+1、Υ→Maxwellian 速率与严格详细平衡、禁止空白切分与截面误读）；解析验收 250 态/31,125 对/622,500 正 Υ/20 温度、10000 K 2→1 手算和 ColRadPy 交叉验证；对 M10 原 45 个 Ar II 态逐态 LSJ/宇称/母项/NIST 能量身份审计映射；固定 45 态网络单因素替换旧内部激发/退激发并重跑 12 工况/瞬态/关键 ArII 谱线/价态分数；构建独立 250 态内部 CR 对照评估 45→250 截断/级联，未闭合跨价态前不晋升统一候选；核对 M9 旧适用域误标修复；输出统一模型、映射、覆盖/质量与物理差异报告。
+- 验收：`docs/MCELROY_2024_AR2_*_SUMMARY.json`、`docs/MCELROY_2024_AR2_ASSET_MANIFEST.json`、`docs/MCELROY_2024_AR2_REPORT.zh.md`、`tests/test_mcelroy_ar2_ingestion.py`；不改写冻结 CR v1.2/M2–M10 模型/摘要/证据；不扩展 UI/论文/高价态；不伪造数据；不自动合并；原始 DAT 仅本地保持不入库。

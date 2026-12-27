@@ -1,0 +1,2875 @@
+{
+  "milestone": "McElroy 2024 Ar II 45-state one-to-one LSJ/parity/parent/NIST energy audit and NIST-vs-McElroy A source comparison",
+  "date": "2026-12-27",
+  "run_id": "e15ba0dfe1cf",
+  "output_root": "outputs/akd01-akd07/runs/mcelroy_ar2_mapping_audit-e15ba0dfe1cf",
+  "elapsed_s": 7.7604754000003595,
+  "research_only": true,
+  "production_admission": false,
+  "base_model": {
+    "model_id": "crv13_m10_explicit_560",
+    "dataset_sha256": "f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac",
+    "path": "outputs/crv13_m10_release/M10E20_explicit_560_dataset.json"
+  },
+  "source_asset": "mcelroy_ar2_2024_correct_bp_3",
+  "source_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+  "method": {
+    "matching_dimensions": [
+      "normalized electron configuration (parentheses stripped)",
+      "LS term multiplicity+L",
+      "total parity",
+      "2J",
+      "NIST/model energy evidence"
+    ],
+    "sequence_index_matching_used": false,
+    "ambiguity_policy": "same-LSJ/config candidates resolved only by explicit NIST/model energy within 1e-3 eV and at least 1e-3 eV margin; otherwise rejected",
+    "parent_term_policy": "NIST/model parent terms preserved and checked; McElroy configuration parentheses are total LS term and do not encode parent term separately"
+  },
+  "mapping_summary": {
+    "mapped_states": 45,
+    "unique_source_indices": 45,
+    "max_abs_mcelroy_minus_model_eV": 9.600623556593746e-06,
+    "max_abs_nist_minus_model_eV": 0.0,
+    "ambiguity_resolved_count": 6,
+    "single_candidate_count": 39
+  },
+  "mapping_rows": [
+    {
+      "state_id": "ArII:T01",
+      "model_configuration": "3s2.3p5",
+      "model_term": "2P*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 0.0,
+      "mcelroy_index": 1,
+      "mcelroy_configuration": "3s23p5(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 0.0,
+      "mcelroy_energy_eV": 0.0,
+      "mcelroy_minus_model_energy_eV": 0.0,
+      "nist_configuration": "3s2.3p5",
+      "nist_term": "2P*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 0.0,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p5",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [],
+        "nist_parent_terms": [],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        1
+      ],
+      "candidate_energy_offsets_eV": [
+        0.0
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T02",
+      "model_configuration": "3s2.3p5",
+      "model_term": "2P*",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 0.17749368,
+      "mcelroy_index": 2,
+      "mcelroy_configuration": "3s23p5(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 1431.6328,
+      "mcelroy_energy_eV": 0.17749984511114755,
+      "mcelroy_minus_model_energy_eV": 6.165111147565794e-06,
+      "nist_configuration": "3s2.3p5",
+      "nist_term": "2P*",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 0.17749368,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p5",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [],
+        "nist_parent_terms": [],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        2
+      ],
+      "candidate_energy_offsets_eV": [
+        6.165111147565794e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T03",
+      "model_configuration": "3s.3p6",
+      "model_term": "2S",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 13.4797526,
+      "mcelroy_index": 3,
+      "mcelroy_configuration": "3s3p6(2S)",
+      "mcelroy_term": "2S",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 108721.5716,
+      "mcelroy_energy_eV": 13.479756903614206,
+      "mcelroy_minus_model_energy_eV": 4.3036142063357374e-06,
+      "nist_configuration": "3s.3p6",
+      "nist_term": "2S",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 13.4797526,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s3p6",
+        "multiplicity": 2,
+        "orbital_l": "S",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [],
+        "nist_parent_terms": [],
+        "mcelroy_parentheses_text": [
+          "2S"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        3
+      ],
+      "candidate_energy_offsets_eV": [
+        4.3036142063357374e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T04",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4D",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 16.40650186,
+      "mcelroy_index": 4,
+      "mcelroy_configuration": "3s23p43d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 132327.3816,
+      "mcelroy_energy_eV": 16.40650433404691,
+      "mcelroy_minus_model_energy_eV": 2.474046912226413e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4D",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 16.40650186,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        4
+      ],
+      "candidate_energy_offsets_eV": [
+        2.474046912226413e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T05",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4D",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 16.42557623,
+      "mcelroy_index": 5,
+      "mcelroy_configuration": "3s23p43d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 132481.2333,
+      "mcelroy_energy_eV": 16.425579513743887,
+      "mcelroy_minus_model_energy_eV": 3.283743886584034e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4D",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 16.42557623,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        5
+      ],
+      "candidate_energy_offsets_eV": [
+        3.283743886584034e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T06",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4D",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 16.44411446,
+      "mcelroy_index": 6,
+      "mcelroy_configuration": "3s23p43d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 132630.6955,
+      "mcelroy_energy_eV": 16.444110464801987,
+      "mcelroy_minus_model_energy_eV": -3.995198014195012e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4D",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 16.44411446,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        6
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.995198014195012e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T07",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4D",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 16.45737782,
+      "mcelroy_index": 7,
+      "mcelroy_configuration": "3s23p43d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 132737.6894,
+      "mcelroy_energy_eV": 16.457376017727178,
+      "mcelroy_minus_model_energy_eV": -1.8022728234257102e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4D",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 16.45737782,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        7
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.8022728234257102e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T08",
+      "model_configuration": "3s2.3p4.(3P).4s",
+      "model_term": "4P",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 16.64385439,
+      "mcelroy_index": 8,
+      "mcelroy_configuration": "3s23p44s(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 134241.7488,
+      "mcelroy_energy_eV": 16.643855616782165,
+      "mcelroy_minus_model_energy_eV": 1.2267821638545229e-06,
+      "nist_configuration": "3s2.3p4.(3P).4s",
+      "nist_term": "4P",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 16.64385439,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        8
+      ],
+      "candidate_energy_offsets_eV": [
+        1.2267821638545229e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T09",
+      "model_configuration": "3s2.3p4.(3P).4s",
+      "model_term": "4P",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 16.74852891,
+      "mcelroy_index": 9,
+      "mcelroy_configuration": "3s23p44s(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 135085.9579,
+      "mcelroy_energy_eV": 16.74852420532765,
+      "mcelroy_minus_model_energy_eV": -4.7046723494759135e-06,
+      "nist_configuration": "3s2.3p4.(3P).4s",
+      "nist_term": "4P",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 16.74852891,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        9
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.7046723494759135e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T10",
+      "model_configuration": "3s2.3p4.(3P).4s",
+      "model_term": "4P",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 16.81247225,
+      "mcelroy_index": 10,
+      "mcelroy_configuration": "3s23p44s(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 135601.7232,
+      "mcelroy_energy_eV": 16.812470952610685,
+      "mcelroy_minus_model_energy_eV": -1.2973893142032011e-06,
+      "nist_configuration": "3s2.3p4.(3P).4s",
+      "nist_term": "4P",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 16.81247225,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        10
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.2973893142032011e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T11",
+      "model_configuration": "3s2.3p4.(3P).4s",
+      "model_term": "2P",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 17.140027439,
+      "mcelroy_index": 11,
+      "mcelroy_configuration": "3s23p44s(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 138243.6487,
+      "mcelroy_energy_eV": 17.1400279679607,
+      "mcelroy_minus_model_energy_eV": 5.289607010183772e-07,
+      "nist_configuration": "3s2.3p4.(3P).4s",
+      "nist_term": "2P",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 17.140027439,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        11
+      ],
+      "candidate_energy_offsets_eV": [
+        5.289607010183772e-07
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T12",
+      "model_configuration": "3s2.3p4.(3P).4s",
+      "model_term": "2P",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 17.265833524,
+      "mcelroy_index": 12,
+      "mcelroy_configuration": "3s23p44s(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 139258.2798,
+      "mcelroy_energy_eV": 17.265826191565914,
+      "mcelroy_minus_model_energy_eV": -7.332434087459205e-06,
+      "nist_configuration": "3s2.3p4.(3P).4s",
+      "nist_term": "2P",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 17.265833524,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        12
+      ],
+      "candidate_energy_offsets_eV": [
+        -7.332434087459205e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T13",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4F",
+      "model_j_value": "9/2",
+      "model_degeneracy": 10,
+      "model_energy_eV": 17.62885633,
+      "mcelroy_index": 13,
+      "mcelroy_configuration": "3s23p43d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 4.5,
+      "mcelroy_two_j": 9,
+      "mcelroy_degeneracy": 10,
+      "mcelroy_energy_cm1": 142186.2904,
+      "mcelroy_energy_eV": 17.628853238713617,
+      "mcelroy_minus_model_energy_eV": -3.09128638420475e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4F",
+      "nist_j_value": "9/2",
+      "nist_energy_eV": 17.62885633,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 9
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        13
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.09128638420475e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T14",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4F",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 17.69466481,
+      "mcelroy_index": 14,
+      "mcelroy_configuration": "3s23p43d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 142717.0897,
+      "mcelroy_energy_eV": 17.6946639644354,
+      "mcelroy_minus_model_energy_eV": -8.455645996718886e-07,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4F",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 17.69466481,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        14
+      ],
+      "candidate_energy_offsets_eV": [
+        -8.455645996718886e-07
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T15",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4F",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 17.74309101,
+      "mcelroy_index": 15,
+      "mcelroy_configuration": "3s23p43d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 143107.6448,
+      "mcelroy_energy_eV": 17.743086625439933,
+      "mcelroy_minus_model_energy_eV": -4.384560067904886e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4F",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 17.74309101,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        15
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.384560067904886e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T16",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4F",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 17.77579262,
+      "mcelroy_index": 16,
+      "mcelroy_configuration": "3s23p43d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 143371.4532,
+      "mcelroy_energy_eV": 17.775794698445115,
+      "mcelroy_minus_model_energy_eV": 2.078445113795624e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4F",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 17.77579262,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        16
+      ],
+      "candidate_energy_offsets_eV": [
+        2.078445113795624e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T17",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4P",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 18.25395203,
+      "mcelroy_index": 19,
+      "mcelroy_configuration": "3s23p43d(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 147228.0609,
+      "mcelroy_energy_eV": 18.253953112672885,
+      "mcelroy_minus_model_energy_eV": 1.0826728846780043e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4P",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 18.25395203,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        19
+      ],
+      "candidate_energy_offsets_eV": [
+        1.0826728846780043e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T18",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4P",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 18.28805528,
+      "mcelroy_index": 20,
+      "mcelroy_configuration": "3s23p43d(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 147503.0626,
+      "mcelroy_energy_eV": 18.28804897800602,
+      "mcelroy_minus_model_energy_eV": -6.301993977331222e-06,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4P",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 18.28805528,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        20
+      ],
+      "candidate_energy_offsets_eV": [
+        -6.301993977331222e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T19",
+      "model_configuration": "3s2.3p4.(3P).3d",
+      "model_term": "4P",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 18.33428084,
+      "mcelroy_index": 21,
+      "mcelroy_configuration": "3s23p43d(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 147875.9499,
+      "mcelroy_energy_eV": 18.334281110990062,
+      "mcelroy_minus_model_energy_eV": 2.709900606134852e-07,
+      "nist_configuration": "3s2.3p4.(3P).3d",
+      "nist_term": "4P",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 18.33428084,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        21
+      ],
+      "candidate_energy_offsets_eV": [
+        2.709900606134852e-07
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T20",
+      "model_configuration": "3s2.3p4.(1D).4s",
+      "model_term": "2D",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 18.426549103,
+      "mcelroy_index": 22,
+      "mcelroy_configuration": "3s23p44s(2D)",
+      "mcelroy_term": "2D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 148620.0786,
+      "mcelroy_energy_eV": 18.426541311365998,
+      "mcelroy_minus_model_energy_eV": -7.791634001108605e-06,
+      "nist_configuration": "3s2.3p4.(1D).4s",
+      "nist_term": "2D",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 18.426549103,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 2,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "1D"
+        ],
+        "nist_parent_terms": [
+          "1D"
+        ],
+        "mcelroy_parentheses_text": [
+          "2D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        22
+      ],
+      "candidate_energy_offsets_eV": [
+        -7.791634001108605e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T21",
+      "model_configuration": "3s2.3p4.(1D).4s",
+      "model_term": "2D",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 18.454114013,
+      "mcelroy_index": 23,
+      "mcelroy_configuration": "3s23p44s(2D)",
+      "mcelroy_term": "2D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 148842.4063,
+      "mcelroy_energy_eV": 18.454106433032614,
+      "mcelroy_minus_model_energy_eV": -7.579967387982833e-06,
+      "nist_configuration": "3s2.3p4.(1D).4s",
+      "nist_term": "2D",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 18.454114013,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 2,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "1D"
+        ],
+        "nist_parent_terms": [
+          "1D"
+        ],
+        "mcelroy_parentheses_text": [
+          "2D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        23
+      ],
+      "candidate_energy_offsets_eV": [
+        -7.579967387982833e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T22",
+      "model_configuration": "3s2.3p4.(1D).3d",
+      "model_term": "2G",
+      "model_j_value": "9/2",
+      "model_degeneracy": 10,
+      "model_energy_eV": 19.11606897,
+      "mcelroy_index": 28,
+      "mcelroy_configuration": "3s23p43d(2G)",
+      "mcelroy_term": "2G",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 4.5,
+      "mcelroy_two_j": 9,
+      "mcelroy_degeneracy": 10,
+      "mcelroy_energy_cm1": 154181.4552,
+      "mcelroy_energy_eV": 19.116064131117515,
+      "mcelroy_minus_model_energy_eV": -4.838882485813656e-06,
+      "nist_configuration": "3s2.3p4.(1D).3d",
+      "nist_term": "2G",
+      "nist_j_value": "9/2",
+      "nist_energy_eV": 19.11606897,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 2,
+        "orbital_l": "G",
+        "parity": "even",
+        "two_j": 9
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "1D"
+        ],
+        "nist_parent_terms": [
+          "1D"
+        ],
+        "mcelroy_parentheses_text": [
+          "2G"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        28
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.838882485813656e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T23",
+      "model_configuration": "3s2.3p4.(1D).3d",
+      "model_term": "2G",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 19.11886231,
+      "mcelroy_index": 29,
+      "mcelroy_configuration": "3s23p43d(2G)",
+      "mcelroy_term": "2G",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 154203.9513,
+      "mcelroy_energy_eV": 19.118853292043138,
+      "mcelroy_minus_model_energy_eV": -9.017956863033305e-06,
+      "nist_configuration": "3s2.3p4.(1D).3d",
+      "nist_term": "2G",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 19.11886231,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p43d",
+        "multiplicity": 2,
+        "orbital_l": "G",
+        "parity": "even",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "1D"
+        ],
+        "nist_parent_terms": [
+          "1D"
+        ],
+        "mcelroy_parentheses_text": [
+          "2G"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        29
+      ],
+      "candidate_energy_offsets_eV": [
+        -9.017956863033305e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T24",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4P*",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 19.222902151,
+      "mcelroy_index": 30,
+      "mcelroy_configuration": "3s23p44p(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 155043.1125,
+      "mcelroy_energy_eV": 19.22289602075352,
+      "mcelroy_minus_model_energy_eV": -6.130246479330026e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4P*",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 19.222902151,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        30
+      ],
+      "candidate_energy_offsets_eV": [
+        -6.130246479330026e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T25",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4P*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 19.261084163,
+      "mcelroy_index": 31,
+      "mcelroy_configuration": "3s23p44p(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 155351.1451,
+      "mcelroy_energy_eV": 19.26108719574559,
+      "mcelroy_minus_model_energy_eV": 3.032745588882335e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4P*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 19.261084163,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        31
+      ],
+      "candidate_energy_offsets_eV": [
+        3.032745588882335e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T26",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4P*",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 19.3053449,
+      "mcelroy_index": 32,
+      "mcelroy_configuration": "3s23p44p(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 155708.1205,
+      "mcelroy_energy_eV": 19.305346504563108,
+      "mcelroy_minus_model_energy_eV": 1.6045631063832388e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4P*",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 19.3053449,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        32
+      ],
+      "candidate_energy_offsets_eV": [
+        1.6045631063832388e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T27",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4D*",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 19.49453389,
+      "mcelroy_index": 33,
+      "mcelroy_configuration": "3s23p44p(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 157234.0177,
+      "mcelroy_energy_eV": 19.494533645745914,
+      "mcelroy_minus_model_energy_eV": -2.442540854019626e-07,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4D*",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 19.49453389,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        33
+      ],
+      "candidate_energy_offsets_eV": [
+        -2.442540854019626e-07
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T28",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4D*",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 19.549011775,
+      "mcelroy_index": 34,
+      "mcelroy_configuration": "3s23p44p(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 157673.4058,
+      "mcelroy_energy_eV": 19.549010827110912,
+      "mcelroy_minus_model_energy_eV": -9.478890881098323e-07,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4D*",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 19.549011775,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        34
+      ],
+      "candidate_energy_offsets_eV": [
+        -9.478890881098323e-07
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T29",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4D*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 19.61030789,
+      "mcelroy_index": 35,
+      "mcelroy_configuration": "3s23p44p(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 158167.7723,
+      "mcelroy_energy_eV": 19.61030446132923,
+      "mcelroy_minus_model_energy_eV": -3.428670773075737e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4D*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 19.61030789,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        35
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.428670773075737e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T30",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4D*",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 19.64258207,
+      "mcelroy_index": 36,
+      "mcelroy_configuration": "3s23p44p(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 158428.0692,
+      "mcelroy_energy_eV": 19.64257716382173,
+      "mcelroy_minus_model_energy_eV": -4.906178268981876e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4D*",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 19.64258207,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        36
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.906178268981876e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T31",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "4S*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 19.96749907,
+      "mcelroy_index": 41,
+      "mcelroy_configuration": "3s23p44p(4S)",
+      "mcelroy_term": "4S",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 161048.7057,
+      "mcelroy_energy_eV": 19.967494679572013,
+      "mcelroy_minus_model_energy_eV": -4.3904279856121775e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "4S*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 19.96749907,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 4,
+        "orbital_l": "S",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4S"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        41
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.3904279856121775e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T32",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "2S*",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 19.972538226,
+      "mcelroy_index": 42,
+      "mcelroy_configuration": "3s23p44p(2S)",
+      "mcelroy_term": "2S",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 161089.3085,
+      "mcelroy_energy_eV": 19.97252878518281,
+      "mcelroy_minus_model_energy_eV": -9.440817191119777e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "2S*",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 19.972538226,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 2,
+        "orbital_l": "S",
+        "parity": "odd",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2S"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        42
+      ],
+      "candidate_energy_offsets_eV": [
+        -9.440817191119777e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T33",
+      "model_configuration": "3s2.3p4.(1S).4s",
+      "model_term": "2S",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 20.74354606,
+      "mcelroy_index": 45,
+      "mcelroy_configuration": "3s23p44s(2S)",
+      "mcelroy_term": "2S",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 167308.0115,
+      "mcelroy_energy_eV": 20.743549691725484,
+      "mcelroy_minus_model_energy_eV": 3.6317254838991175e-06,
+      "nist_configuration": "3s2.3p4.(1S).4s",
+      "nist_term": "2S",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 20.74354606,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44s",
+        "multiplicity": 2,
+        "orbital_l": "S",
+        "parity": "even",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "1S"
+        ],
+        "nist_parent_terms": [
+          "1S"
+        ],
+        "mcelroy_parentheses_text": [
+          "2S"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        45
+      ],
+      "candidate_energy_offsets_eV": [
+        3.6317254838991175e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:T34",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "2D*",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 19.680048951,
+      "mcelroy_index": 37,
+      "mcelroy_configuration": "3s23p44p(2D)",
+      "mcelroy_term": "2D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 158730.2857,
+      "mcelroy_energy_eV": 19.680047234317485,
+      "mcelroy_minus_model_energy_eV": -1.7166825152514775e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 19.680048951,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 2,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 2,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 2,
+      "candidate_indices": [
+        37,
+        53
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.7166825152514775e-06,
+        1.8180043483731154
+      ],
+      "nearest_second_energy_margin_eV": 1.8180026316906002,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4P2D32",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "2D*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 19.762261075,
+      "mcelroy_index": 38,
+      "mcelroy_configuration": "3s23p44p(2D)",
+      "mcelroy_term": "2D",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 159393.3185,
+      "mcelroy_energy_eV": 19.762252824538393,
+      "mcelroy_minus_model_energy_eV": -8.250461608128035e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 19.762261075,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 2,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 2,
+        "orbital_l": "D",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 2,
+      "candidate_indices": [
+        38,
+        52
+      ],
+      "candidate_energy_offsets_eV": [
+        -8.250461608128035e-06,
+        1.7301322589272132
+      ],
+      "nearest_second_energy_margin_eV": 1.730124008465605,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P12",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "2P*",
+      "model_j_value": "1/2",
+      "model_degeneracy": 2,
+      "model_energy_eV": 19.801086565,
+      "mcelroy_index": 39,
+      "mcelroy_configuration": "3s23p44p(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 0.5,
+      "mcelroy_two_j": 1,
+      "mcelroy_degeneracy": 2,
+      "mcelroy_energy_cm1": 159706.5088,
+      "mcelroy_energy_eV": 19.80108347283055,
+      "mcelroy_minus_model_energy_eV": -3.0921694502694663e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j_value": "1/2",
+      "nist_energy_eV": 19.801086565,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 3,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 1
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 3,
+      "candidate_indices": [
+        39,
+        50,
+        115
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.0921694502694663e-06,
+        1.6254007985442236,
+        4.620435204304414
+      ],
+      "nearest_second_energy_margin_eV": 1.6253977063747733,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P32",
+      "model_configuration": "3s2.3p4.(3P).4p",
+      "model_term": "2P*",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 19.867157038,
+      "mcelroy_index": 40,
+      "mcelroy_configuration": "3s23p44p(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "odd",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 160239.3931,
+      "mcelroy_energy_eV": 19.867152705605992,
+      "mcelroy_minus_model_energy_eV": -4.332394006212326e-06,
+      "nist_configuration": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 19.867157038,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 3,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44p",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "odd",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 3,
+      "candidate_indices": [
+        40,
+        48,
+        114
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.332394006212326e-06,
+        1.4846350781413946,
+        4.5451536724400405
+      ],
+      "nearest_second_energy_margin_eV": 1.4846307457473884,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F72",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "2F",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 23.162238164,
+      "mcelroy_index": 74,
+      "mcelroy_configuration": "3s23p44d(2F)",
+      "mcelroy_term": "2F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 186816.0114,
+      "mcelroy_energy_eV": 23.162233421714262,
+      "mcelroy_minus_model_energy_eV": -4.742285739212093e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 23.162238164,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 2,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 2,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 2,
+      "candidate_indices": [
+        74,
+        140
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.742285739212093e-06,
+        1.7535239479145446
+      ],
+      "nearest_second_energy_margin_eV": 1.7535192056288054,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_5S2P32",
+      "model_configuration": "3s2.3p4.(3P).5s",
+      "model_term": "2P",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 22.700377572,
+      "mcelroy_index": 61,
+      "mcelroy_configuration": "3s23p45s(2P)",
+      "mcelroy_term": "2P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 183090.869,
+      "mcelroy_energy_eV": 22.70037462732441,
+      "mcelroy_minus_model_energy_eV": -2.9446755895889964e-06,
+      "nist_configuration": "3s2.3p4.(3P).5s",
+      "nist_term": "2P",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 22.700377572,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p45s",
+        "multiplicity": 2,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        61
+      ],
+      "candidate_energy_offsets_eV": [
+        -2.9446755895889964e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F52",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "2F",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 23.258113744,
+      "mcelroy_index": 76,
+      "mcelroy_configuration": "3s23p44d(2F)",
+      "mcelroy_term": "2F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 187589.3301,
+      "mcelroy_energy_eV": 23.258112720841492,
+      "mcelroy_minus_model_energy_eV": -1.0231585072517646e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 23.258113744,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 2,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 2,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "2F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 2,
+      "candidate_indices": [
+        76,
+        141
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.0231585072517646e-06,
+        1.6729683762024834
+      ],
+      "nearest_second_energy_margin_eV": 1.6729673530439761,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D4F52",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "4F",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 23.070289982,
+      "mcelroy_index": 70,
+      "mcelroy_configuration": "3s23p44d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 186074.4067,
+      "mcelroy_energy_eV": 23.07028615745509,
+      "mcelroy_minus_model_energy_eV": -3.824544908326288e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 23.070289982,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        70
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.824544908326288e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D4F72",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "4F",
+      "model_j_value": "7/2",
+      "model_degeneracy": 8,
+      "model_energy_eV": 23.01454553,
+      "mcelroy_index": 69,
+      "mcelroy_configuration": "3s23p44d(4F)",
+      "mcelroy_term": "4F",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 3.5,
+      "mcelroy_two_j": 7,
+      "mcelroy_degeneracy": 8,
+      "mcelroy_energy_cm1": 185624.813,
+      "mcelroy_energy_eV": 23.0145436429549,
+      "mcelroy_minus_model_energy_eV": -1.887045097959117e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j_value": "7/2",
+      "nist_energy_eV": 23.01454553,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 4,
+        "orbital_l": "F",
+        "parity": "even",
+        "two_j": 7
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4F"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        69
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.887045097959117e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D4D52",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "4D",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 22.78797918,
+      "mcelroy_index": 63,
+      "mcelroy_configuration": "3s23p44d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 183797.4674,
+      "mcelroy_energy_eV": 22.787981663539135,
+      "mcelroy_minus_model_energy_eV": 2.483539134345847e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 22.78797918,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        63
+      ],
+      "candidate_energy_offsets_eV": [
+        2.483539134345847e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D4D32",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "4D",
+      "model_j_value": "3/2",
+      "model_degeneracy": 4,
+      "model_energy_eV": 22.81135843,
+      "mcelroy_index": 65,
+      "mcelroy_configuration": "3s23p44d(4D)",
+      "mcelroy_term": "4D",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 1.5,
+      "mcelroy_two_j": 3,
+      "mcelroy_degeneracy": 4,
+      "mcelroy_energy_cm1": 183985.9961,
+      "mcelroy_energy_eV": 22.811356243284028,
+      "mcelroy_minus_model_energy_eV": -2.1867159709643147e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j_value": "3/2",
+      "nist_energy_eV": 22.81135843,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 4,
+        "orbital_l": "D",
+        "parity": "even",
+        "two_j": 3
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4D"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        65
+      ],
+      "candidate_energy_offsets_eV": [
+        -2.1867159709643147e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    },
+    {
+      "state_id": "ArII:AKD87_4D4P52",
+      "model_configuration": "3s2.3p4.(3P).4d",
+      "model_term": "4P",
+      "model_j_value": "5/2",
+      "model_degeneracy": 6,
+      "model_energy_eV": 23.1715357,
+      "mcelroy_index": 75,
+      "mcelroy_configuration": "3s23p44d(4P)",
+      "mcelroy_term": "4P",
+      "mcelroy_parity": "even",
+      "mcelroy_j_value": 2.5,
+      "mcelroy_two_j": 5,
+      "mcelroy_degeneracy": 6,
+      "mcelroy_energy_cm1": 186890.9619,
+      "mcelroy_energy_eV": 23.171526099376443,
+      "mcelroy_minus_model_energy_eV": -9.600623556593746e-06,
+      "nist_configuration": "3s2.3p4.(3P).4d",
+      "nist_term": "4P",
+      "nist_j_value": "5/2",
+      "nist_energy_eV": 23.1715357,
+      "nist_minus_model_energy_eV": 0.0,
+      "nist_candidate_count": 1,
+      "lsj_parity_key": {
+        "configuration_key": "3s23p44d",
+        "multiplicity": 4,
+        "orbital_l": "P",
+        "parity": "even",
+        "two_j": 5
+      },
+      "parent_term_evidence": {
+        "model_parent_terms": [
+          "3P"
+        ],
+        "nist_parent_terms": [
+          "3P"
+        ],
+        "mcelroy_parentheses_text": [
+          "4P"
+        ],
+        "mcelroy_encodes_parent_term_separately": false,
+        "parent_term_note": "McElroy configuration parentheses encode the total LS term (e.g. (4D)); parent term evidence comes from NIST/model configuration and is checked for compatibility with normalized electron configuration + LSJ + parity",
+        "nist_parent_term_compatible": true
+      },
+      "candidate_count": 1,
+      "candidate_indices": [
+        75
+      ],
+      "candidate_energy_offsets_eV": [
+        -9.600623556593746e-06
+      ],
+      "nearest_second_energy_margin_eV": null,
+      "decision": "unique_LSJ_parity_configuration_NIST_energy",
+      "sequence_index_matching_used": false
+    }
+  ],
+  "ambiguity_evidence": [
+    {
+      "state_id": "ArII:T34",
+      "candidate_indices": [
+        37,
+        53
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.7166825152514775e-06,
+        1.8180043483731154
+      ],
+      "selected_index": 37,
+      "selected_offset_eV": -1.7166825152514775e-06,
+      "second_offset_abs_eV": 1.8180043483731154,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    },
+    {
+      "state_id": "ArII:AKD87_4P2D32",
+      "candidate_indices": [
+        38,
+        52
+      ],
+      "candidate_energy_offsets_eV": [
+        -8.250461608128035e-06,
+        1.7301322589272132
+      ],
+      "selected_index": 38,
+      "selected_offset_eV": -8.250461608128035e-06,
+      "second_offset_abs_eV": 1.7301322589272132,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P12",
+      "candidate_indices": [
+        39,
+        50,
+        115
+      ],
+      "candidate_energy_offsets_eV": [
+        -3.0921694502694663e-06,
+        1.6254007985442236,
+        4.620435204304414
+      ],
+      "selected_index": 39,
+      "selected_offset_eV": -3.0921694502694663e-06,
+      "second_offset_abs_eV": 1.6254007985442236,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P32",
+      "candidate_indices": [
+        40,
+        48,
+        114
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.332394006212326e-06,
+        1.4846350781413946,
+        4.5451536724400405
+      ],
+      "selected_index": 40,
+      "selected_offset_eV": -4.332394006212326e-06,
+      "second_offset_abs_eV": 1.4846350781413946,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F72",
+      "candidate_indices": [
+        74,
+        140
+      ],
+      "candidate_energy_offsets_eV": [
+        -4.742285739212093e-06,
+        1.7535239479145446
+      ],
+      "selected_index": 74,
+      "selected_offset_eV": -4.742285739212093e-06,
+      "second_offset_abs_eV": 1.7535239479145446,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F52",
+      "candidate_indices": [
+        76,
+        141
+      ],
+      "candidate_energy_offsets_eV": [
+        -1.0231585072517646e-06,
+        1.6729683762024834
+      ],
+      "selected_index": 76,
+      "selected_offset_eV": -1.0231585072517646e-06,
+      "second_offset_abs_eV": 1.6729683762024834,
+      "decision": "resolved_by_explicit_NIST_model_energy_not_sequence"
+    }
+  ],
+  "source_a_comparison": {
+    "nist_transition_count_among_45": 182,
+    "overlap_with_mcelroy_count": 182,
+    "missing_in_mcelroy": [],
+    "mcelroy_total_pairs_among_45": 990,
+    "mcelroy_only_pairs_among_45": 808,
+    "nist_priority_kept_count": 182,
+    "ratio_summary": {
+      "count": 182,
+      "min": 0.00019166666666666667,
+      "median": 1.0273684210526315,
+      "max": 771.6346153846154,
+      "within_factor_1p5": 105,
+      "within_factor_2": 123,
+      "within_factor_10": 164
+    },
+    "tiny_a_total": 6662,
+    "tiny_a_among_mapped45_pairs": 97,
+    "tiny_a_handling": "McElroy A=1e-30 values are retained and counted as tiny/placeholder; NIST experimental A is kept as priority for all 182 overlapping transitions and is not overwritten",
+    "top_divergences": [
+      {
+        "transition_id": "akd88_rad:ArII:T20->ArII:T01",
+        "upper_state_id": "ArII:T20",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 22,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 108000000.0,
+        "mcelroy_a_s-1": 20700.0,
+        "ratio_mcelroy_over_nist": 0.00019166666666666667,
+        "relative_difference": 0.9998083333333333,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T26->ArII:T11",
+        "upper_state_id": "ArII:T26",
+        "lower_state_id": "ArII:T11",
+        "upper_mcelroy_index": 32,
+        "lower_mcelroy_index": 11,
+        "nist_a_s-1": 400000.0,
+        "mcelroy_a_s-1": 268.0,
+        "ratio_mcelroy_over_nist": 0.00067,
+        "relative_difference": 0.99933,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "akd88_rad:ArII:T31->ArII:T07",
+        "upper_state_id": "ArII:T31",
+        "lower_state_id": "ArII:T07",
+        "upper_mcelroy_index": 41,
+        "lower_mcelroy_index": 7,
+        "nist_a_s-1": 41.6,
+        "mcelroy_a_s-1": 32100.0,
+        "ratio_mcelroy_over_nist": 771.6346153846154,
+        "relative_difference": 770.6346153846154,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T32->ArII:T10",
+        "upper_state_id": "ArII:T32",
+        "lower_state_id": "ArII:T10",
+        "upper_mcelroy_index": 42,
+        "lower_mcelroy_index": 10,
+        "nist_a_s-1": 300000.0,
+        "mcelroy_a_s-1": 584.0,
+        "ratio_mcelroy_over_nist": 0.0019466666666666666,
+        "relative_difference": 0.9980533333333333,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T24->ArII:T11",
+        "upper_state_id": "ArII:T24",
+        "lower_state_id": "ArII:T11",
+        "upper_mcelroy_index": 30,
+        "lower_mcelroy_index": 11,
+        "nist_a_s-1": 70000.0,
+        "mcelroy_a_s-1": 177.0,
+        "ratio_mcelroy_over_nist": 0.0025285714285714286,
+        "relative_difference": 0.9974714285714286,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "akd87_rad:ArII:AKD87_4D4F52->ArII:AKD87_4P2D32",
+        "upper_state_id": "ArII:AKD87_4D4F52",
+        "lower_state_id": "ArII:AKD87_4P2D32",
+        "upper_mcelroy_index": 70,
+        "lower_mcelroy_index": 38,
+        "nist_a_s-1": 2100000.0,
+        "mcelroy_a_s-1": 10800.0,
+        "ratio_mcelroy_over_nist": 0.005142857142857143,
+        "relative_difference": 0.9948571428571429,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T10->ArII:T01",
+        "upper_state_id": "ArII:T10",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 10,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 3800000.0,
+        "mcelroy_a_s-1": 22200.0,
+        "ratio_mcelroy_over_nist": 0.005842105263157895,
+        "relative_difference": 0.9941578947368421,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "akd87_rad:ArII:AKD87_4P2P32->ArII:T05",
+        "upper_state_id": "ArII:AKD87_4P2P32",
+        "lower_state_id": "ArII:T05",
+        "upper_mcelroy_index": 40,
+        "lower_mcelroy_index": 5,
+        "nist_a_s-1": 200000.0,
+        "mcelroy_a_s-1": 4900.0,
+        "ratio_mcelroy_over_nist": 0.0245,
+        "relative_difference": 0.9755,
+        "nist_priority": "keep_NIST_experimental_A"
+      }
+    ],
+    "comparison_rows": [
+      {
+        "transition_id": "rad:ArII:T02->ArII:T01",
+        "upper_state_id": "ArII:T02",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 2,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 0.053,
+        "mcelroy_a_s-1": 0.0527,
+        "ratio_mcelroy_over_nist": 0.9943396226415094,
+        "relative_difference": 0.005660377358490598,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T03->ArII:T01",
+        "upper_state_id": "ArII:T03",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 3,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 140000000.0,
+        "mcelroy_a_s-1": 132000000.0,
+        "ratio_mcelroy_over_nist": 0.9428571428571428,
+        "relative_difference": 0.05714285714285714,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T03->ArII:T02",
+        "upper_state_id": "ArII:T03",
+        "lower_state_id": "ArII:T02",
+        "upper_mcelroy_index": 3,
+        "lower_mcelroy_index": 2,
+        "nist_a_s-1": 67000000.0,
+        "mcelroy_a_s-1": 66300000.0,
+        "ratio_mcelroy_over_nist": 0.9895522388059701,
+        "relative_difference": 0.010447761194029851,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T09->ArII:T01",
+        "upper_state_id": "ArII:T09",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 9,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 31000000.0,
+        "mcelroy_a_s-1": 18900000.0,
+        "ratio_mcelroy_over_nist": 0.6096774193548387,
+        "relative_difference": 0.3903225806451613,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T09->ArII:T02",
+        "upper_state_id": "ArII:T09",
+        "lower_state_id": "ArII:T02",
+        "upper_mcelroy_index": 9,
+        "lower_mcelroy_index": 2,
+        "nist_a_s-1": 5900000.0,
+        "mcelroy_a_s-1": 1590000.0,
+        "ratio_mcelroy_over_nist": 0.26949152542372884,
+        "relative_difference": 0.7305084745762712,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T10->ArII:T01",
+        "upper_state_id": "ArII:T10",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 10,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 3800000.0,
+        "mcelroy_a_s-1": 22200.0,
+        "ratio_mcelroy_over_nist": 0.005842105263157895,
+        "relative_difference": 0.9941578947368421,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T10->ArII:T02",
+        "upper_state_id": "ArII:T10",
+        "lower_state_id": "ArII:T02",
+        "upper_mcelroy_index": 10,
+        "lower_mcelroy_index": 2,
+        "nist_a_s-1": 7300000.0,
+        "mcelroy_a_s-1": 6440000.0,
+        "ratio_mcelroy_over_nist": 0.8821917808219178,
+        "relative_difference": 0.1178082191780822,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T11->ArII:T01",
+        "upper_state_id": "ArII:T11",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 11,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 2300000000.0,
+        "mcelroy_a_s-1": 2330000000.0,
+        "ratio_mcelroy_over_nist": 1.0130434782608695,
+        "relative_difference": 0.013043478260869565,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T11->ArII:T02",
+        "upper_state_id": "ArII:T11",
+        "lower_state_id": "ArII:T02",
+        "upper_mcelroy_index": 11,
+        "lower_mcelroy_index": 2,
+        "nist_a_s-1": 450000000.0,
+        "mcelroy_a_s-1": 387000000.0,
+        "ratio_mcelroy_over_nist": 0.86,
+        "relative_difference": 0.14,
+        "nist_priority": "keep_NIST_experimental_A"
+      },
+      {
+        "transition_id": "rad:ArII:T12->ArII:T01",
+        "upper_state_id": "ArII:T12",
+        "lower_state_id": "ArII:T01",
+        "upper_mcelroy_index": 12,
+        "lower_mcelroy_index": 1,
+        "nist_a_s-1": 950000000.0,
+        "mcelroy_a_s-1": 976000000.0,
+        "ratio_mcelroy_over_nist": 1.0273684210526315,
+        "relative_difference": 0.02736842105263158,
+        "nist_priority": "keep_NIST_experimental_A"
+      }
+    ]
+  },
+  "checks": {
+    "all_45_states_mapped_one_to_one": true,
+    "all_mappings_unique_source_index": true,
+    "no_sequence_only_matching": true,
+    "all_nist_level_evidence_present": true,
+    "all_nist_parent_terms_compatible": true,
+    "all_energy_offsets_within_1meV": true,
+    "all_degeneracies_match": true,
+    "ambiguity_candidates_recorded_and_resolved": true,
+    "mcelroy_45_pairs_complete": true,
+    "nist_transitions_all_overlap_mcelroy_a": true,
+    "nist_priority_kept": true,
+    "tiny_a_audited": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "McElroy configuration parentheses carry the total LS term rather than a separate parent term; parent-term evidence is preserved from NIST/model configuration and combined with normalized electron configuration + LSJ + parity + energy.",
+    "Six LSJ/config groups have multiple McElroy candidates (same LS term at different energies); they are explicitly resolved by NIST/model energy with >1.48 eV separation and recorded, not by sequence.",
+    "McElroy A values are compared with NIST; NIST experimental values remain priority in the 45-state model and are not replaced by McElroy theoretical values.",
+    "All data are research-candidate theoretical/evaluated atomic data; production_admission=false and default crv12_306state remains unchanged."
+  ],
+  "tracked_summary_note": "full mapping/comparison rows saved in output_root/summary.json; tracked summary trims A comparison rows"
+}

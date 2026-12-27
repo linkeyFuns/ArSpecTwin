@@ -35,3 +35,8 @@ references:
     url: https://master.lxcat.net/solvers/BOLSIG%2B/index.php
     access_date: 2026-09-11
     used_for: BOLSIG+ version and two-term approximation boundary
+  - reference_id: mcelroy-2024-ar2-adf04
+    kind: author_authorized_theory_dataset
+    url: https://doi.org/10.1016/j.jqsrt.2024.109080
+    access_date: 2026-12-27
+    used_for: Author-authorized Ar II ADF04 ITYP=3 collision-strength dataset (ar_ii_correct_bp_3.dat) for an explicit research candidate; mandatory DOI citation; raw bytes local-only

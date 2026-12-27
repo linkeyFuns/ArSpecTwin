@@ -1,0 +1,29 @@
+{
+  "schema_version": "mcelroy-ar2-authorization/1.0.0",
+  "asset_id": "mcelroy_ar2_2024_correct_bp_3",
+  "source_name": "McElroy 2024 Ar II ADF04 ITYP=3 collision-strength dataset (ar_ii_correct_bp_3.dat)",
+  "source_version": "ar_ii_correct_bp_3.dat",
+  "doi": "10.1016/j.jqsrt.2024.109080",
+  "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required by author authorization)",
+  "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+  "authorization_date": "2026-12-27",
+  "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
+  "authorization_evidence": "User-provided attachment ar_ii_correct_bp_3.zip containing ar_ii_correct_bp_3.dat and task authorization statement; raw file kept local-only by repository policy.",
+  "license_status": "author_authorized_commercial_and_noncommercial_citation_required",
+  "authorization_class": "author_authorized_commercial_and_noncommercial_citation_required",
+  "redistribution_allowed": "authorized_commercial_and_noncommercial_with_citation",
+  "production_admission": false,
+  "raw_file": {
+    "filename": "ar_ii_correct_bp_3.dat",
+    "upstream_zip_filename": "ar_ii_correct_bp_3.zip",
+    "local_source_path": "data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat",
+    "bytes": 5772799,
+    "sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+    "expected_counts": {
+      "levels": 250,
+      "transitions": 31125,
+      "temperatures": 20,
+      "positive_upsilon": 622500
+    }
+  }
+}
