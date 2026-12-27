@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
 
@@ -94,6 +95,7 @@ class CRResearchResult(StrictModel):
     source_versions: dict[str, str]
     asset_resolution_mode: str
     condition_identity: str
+    observation_identity: str
     input: CRResearchRequest
     applicability_status: str
     applicability_basis: str
@@ -253,12 +255,15 @@ def run_cr_research_spectrum(
         condition_identity=condition_identity(
             model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
         ),
+        observation_identity=sha256(
+            f"cr-research/1:{entry['dataset_sha256']}:{request.model_dump_json()}".encode(),
+        ).hexdigest(),
         input=request, applicability_status=match["applicability_status"],
         applicability_basis=match["applicability_basis"],
         truncation_passed=match["truncation_passed"],
         adjacent_update_passed=match["adjacent_update_passed"],
         observed_truncation_differences=match["observed_truncation_differences"],
-        observed_net_flux_abs_differences_m3_s=match.get("observed_net_flux_abs_differences_m3_s"),
+        observed_net_flux_abs_differences_m3_s=match["observed_net_flux_abs_differences_m3_s"],
         failed_criteria=row.get("failed_criteria", []), warnings=warnings,
         ne_m3=metrics["ne_m3"], solver_acceptance=acceptance,
         full_matrix_normalized_residual=metrics["full_matrix_normalized_residual"],

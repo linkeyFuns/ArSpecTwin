@@ -133,6 +133,8 @@ def verify_readiness(output: Path, external: Path) -> dict[str, Any]:
         if name == "resolution" and primary is not None and (
             primary.theory_radiance_W_m2_sr_nm != result.theory_radiance_W_m2_sr_nm
             or primary.instrument_expected_counts == result.instrument_expected_counts
+            or primary.observation_identity == result.observation_identity
+            or primary.condition_identity != result.condition_identity
         ):
             raise ValueError("instrument resolution must change counts and preserve the source")
         filename = f"{name}.json"

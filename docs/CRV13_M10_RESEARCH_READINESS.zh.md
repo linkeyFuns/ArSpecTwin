@@ -71,7 +71,7 @@ arspec cr-research --model-id crv13_m10_explicit_560 --asset-root $assetRoot --t
 arspec cr-research --model-id crv13_m10_explicit_560 --asset-root $assetRoot --mode quasineutral --te 2 --out reports/m10_qn.json
 ```
 
-本机独立资产根实测默认光程 0.05 m、真空 300–900 nm。
+本机独立资产根实测默认光程 0.05 m、真空 300–900 nm。同一等离子体条件的不同仪器设定共享 `condition_identity`，由 `observation_identity` 区分请求和导出文件。
 
 | 输出 | 解读 | 可见积分（W m⁻² sr⁻¹） |
 |---|---|---:|

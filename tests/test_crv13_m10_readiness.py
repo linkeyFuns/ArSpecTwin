@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_r1_architecture import _synthetic_dataset
 
+from arspectwin.simulate import cr_research
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
     get_model_entry,
@@ -47,8 +48,37 @@ def test_m10_does_not_transfer_domain_or_claim_an_offgrid_point() -> None:
     offgrid = match_condition(model, te_eV=1.75, **inputs)
     assert offgrid["condition_match"] == "OUT_OF_SCANNED_DOMAIN"
     assert offgrid["truncation_passed"] is None
+    assert offgrid["observed_truncation_differences"] is None
     with pytest.raises(ValueError, match="model id"):
         match_condition(dict(model, model_id="other"), te_eV=2.0, **inputs)
+
+
+@pytest.mark.parametrize("with_evidence", [True, False])
+def test_research_export_preserves_offgrid_and_unverified_results(
+    monkeypatch: pytest.MonkeyPatch, with_evidence: bool,
+) -> None:
+    data = _synthetic_dataset(("ArI:T07", "ArI:T15", "ArI:synthetic"))
+    entry = get_model_entry(load_registry(), M10_MODEL_ID)
+    if not with_evidence:
+        entry.pop("evidence_summary")
+    monkeypatch.setattr(cr_research, "model_state_roles", lambda *_: {})
+    monkeypatch.setattr(cr_research, "solve_and_measure", lambda *_, **_kw: {
+        "ne_m3": 1e18, "solution_acceptance": {"full_matrix_residual_ok": True},
+        "full_matrix_normalized_residual": 0.0, "total_density_relative_error": 0.0,
+        "fractions": {"ArI": 1.0},
+        "populations_m3": {level.level_id: 1.0 for level in data.snapshot.levels},
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.0, "full_band_line_sum_W_m2_sr": 0.0,
+    })
+    result = cr_research.run_cr_research_spectrum(
+        CRResearchRequest(model_id=M10_MODEL_ID, ne_m3=1e18, te_eV=1.75,
+                          min_nm=475.0, max_nm=486.0, include_lines=False),
+        loaded=cr_research.LoadedCRResearchModel(entry, data, "test", 0.0),
+    )
+    expected = ("OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED" if with_evidence
+                else "VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE")
+    assert result.applicability_status == expected
+    assert result.observed_truncation_differences is None
+    assert result.instrument_expected_counts
 
 
 def test_instrument_resolution_changes_observation_not_theory() -> None:

@@ -296,6 +296,8 @@ def match_condition(
             "applicability_basis": "no_model_specific_evidence",
             "truncation_passed": None,
             "adjacent_update_passed": None,
+            "observed_truncation_differences": None,
+            "observed_net_flux_abs_differences_m3_s": None,
         }
     evidence = json.loads((base / str(evidence_rel)).read_text(encoding="utf-8"))
     ownership = evidence.get("model_identity", {})
@@ -321,6 +323,8 @@ def match_condition(
             "applicability_basis": basis,
             "truncation_passed": None,
             "adjacent_update_passed": None,
+            "observed_truncation_differences": None,
+            "observed_net_flux_abs_differences_m3_s": None,
         }
     converged = bool(matched.get("converged", matched.get("converged_at_this_condition", False)))
     adjacent = None

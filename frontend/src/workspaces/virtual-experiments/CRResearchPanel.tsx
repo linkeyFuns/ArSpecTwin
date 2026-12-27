@@ -49,7 +49,7 @@ export function CRResearchPanel() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = `${data.model_id}-${data.condition_identity.slice(0, 12)}.json`
+    anchor.download = `${data.model_id}-${data.observation_identity.slice(0, 12)}.json`
     anchor.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
