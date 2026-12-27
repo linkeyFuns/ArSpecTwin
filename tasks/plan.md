@@ -1504,3 +1504,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 范围：M6-01 M5E20 缺失对重筛与截断公共数据；M6-02 低态缺失与高 n s/p/d 跨段 FAC；M6-03 HI_FG 跨组态内部与高优先 FG↔s/p/d FAC；M6-04 ArII/ArIII 498 对详细平衡偏离审计/修复；M6-05 统一模型装配、11 模型 12 工况回归与边际影响/净通量相消诊断。
 - 验收：`docs/CRV13_M6_*_SUMMARY.json`、`docs/CRV13_M6_ASSET_MANIFEST.json`、`docs/CRV13_M6_REPORT.zh.md`、`tests/test_crv13_m6_closure.py`；原 2pp/10% 判据不变，不升级默认模型、不宣称 v1.3 收敛。
 - 约束：冻结 M4/M5 模型与摘要不改、不扩展价态（Ar III 仅边界）、不扩展 n>20、不伪造数据/末态分配、不自动合并；FAC 分块可续算结果保留在本地 outputs。
+
+## CR v1.3 M7 碰撞网络最终收口、约化/物理验收与 Ar II 尾部数据准备登记（2026-12-26）
+
+- 范围：M7-01 从 M6E20 直接裁剪 C10/E15 公共数据一致并修复旧 38 对反转速率；M7-02 剩余 FAC 碰撞（FG↔s/p/d 24,960、s/p/d 段内 16,770、FG 同组态 792、低态缺口）；M7-03 阻塞谱线定位与精确线性响应分解；M7-04 精确消元/统计权重约化/丢失交换通量、小样本高精度 FAC 对照、Ar II 激发态电离与 RR/DR 尾部数据准备；M7-05 12 工况回归、边际影响与净通量相消诊断。
+- 验收：`docs/CRV13_M7_*_SUMMARY.json`、`docs/CRV13_M7_EXACT_REDUCTION_SUMMARY.json`、`docs/CRV13_M7_ASSET_MANIFEST.json`、`docs/CRV13_M7_REPORT.zh.md`、`tests/test_crv13_m7_closure.py`；原 2pp/10% 判据不变，不升级默认模型、不宣称 v1.3 收敛。
+- 约束：冻结 CR v1.2 与 M2–M6 模型/摘要不改、不扩展 n>20、不伪造数据/末态分配、不自动合并；FAC 分块可续算结果保留本地 outputs。

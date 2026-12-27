@@ -1,0 +1,2987 @@
+{
+  "milestone": "CR v1.3 M7 unified assembly: remaining FGSPD, SPD internal, low gaps and optional FG same-config FAC channels",
+  "date": "2026-12-26",
+  "run_id": "bc312d01b720",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720",
+  "elapsed_s": 50.665245299984235,
+  "research_only": true,
+  "production_admission": false,
+  "fac_inputs": {
+    "input_files": [
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0.lev",
+        "sha256": "da1daa49327ab2cb7fb16c5129ffa9cbf8d42f1eebd163120fcd4d29966d8f02"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0_ce.cer",
+        "sha256": "3eabe45d758c5f29a87932839da55b8b092e509b6091404f05e65df4443f1fea"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1.lev",
+        "sha256": "037f4413673505e591294f54fbb73a169ffa61955538aa1dbcbd73e03ced1a87"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1_ce.cer",
+        "sha256": "fd4c8f2b29ad8def474fa0e06d04936420c551cfaf0c1875a4de3afe7c1ae93a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0.lev",
+        "sha256": "bf3aed7a23963800b38c7ebc99b4e155db43b4e9a943e5b2586adb6c3ff70a99"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0_ce.cer",
+        "sha256": "21b09a156b359f6436270845527a9251111edf6a331f587197ecd87c0de364a0"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1.lev",
+        "sha256": "38e559007c34c889982f6262cc2cfd9e7776e9732fdb1aec760ef7f394fda87e"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1_ce.cer",
+        "sha256": "1f5d47f8e2199ace505e2b06e56df51cae8ed27c12410a7a39630fef9450b783"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0.lev",
+        "sha256": "ae01096355d590ed9009019eafbfbcaac5d4fbab70c308d9f28726f791e88178"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0_ce.cer",
+        "sha256": "963841e7ff91b2877230d9b57dba01a6d88c19f40770689ac4c204e13b00f054"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1.lev",
+        "sha256": "62366d17193a589946c25738a014202a3f9e57fe9fff3a1a600fa886137797e6"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1_ce.cer",
+        "sha256": "71f428c6c49cb7e4c10febd5aa7de7de5b69519b3be4dff96ea7df0d5b051607"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0.lev",
+        "sha256": "c63f7cd6e118f6cd19a13dc3bd312ec872407813b76cc95a63f891494179b107"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0_ce.cer",
+        "sha256": "c5a9534cae421b3124a82424ecee9407de43753ab56349631031775c87ec7d0a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1.lev",
+        "sha256": "99a636ec4a4499d85b54725e89fee153e1f0a8a9d8ba7481fe832f749e2e112b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1_ce.cer",
+        "sha256": "9ec9401ccb6cb5eca966af3d1ec21f6393e32bb26702021ac4aff8a4ae09f553"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0.lev",
+        "sha256": "9c3e0eb5b9b96d25023e7900b8b5b5103fc9f043c7ffcc643ae8432f0a382daa"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0_ce.cer",
+        "sha256": "d6c8db4fd53c29105f2d6ef00a39c10ba5c636c2255a20dda22c4491d684834e"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1.lev",
+        "sha256": "4b190009c7623b67120f9f487540963e1c5ec9c7f0a1f33a070afaf3ee3e6a10"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1_ce.cer",
+        "sha256": "ee8856ef2205433e15dbf95f642b53490f6b7c2d34fccb23e19397cd9793e769"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0.lev",
+        "sha256": "fc4e5094f313449d23ab10b6c85eb86839dce289f10b9b553a9b17b337d0b410"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0_ce.cer",
+        "sha256": "8aa20f4e6c0908af716e091b4c6afe1002baa58e57d2fd1fa01b33a92505ab73"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1.lev",
+        "sha256": "9d2d4337db859e4d1890c52419165e1e3524213c08833eba41f786d9db23daa3"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1_ce.cer",
+        "sha256": "90ba4c26bf2a57f2f1ebdaf8a9b54b751a49e50f8ad0cf4e05a8f01368dccb0c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0.lev",
+        "sha256": "6dab61e8dad29808b169da2219ae5e71f2c2a400d876855a665cc68c25be6485"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0_ce.cer",
+        "sha256": "c6e3932187a49b3d743d90030d66de11155a5ed3c72fb3d6987fb2319eb52c2c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1.lev",
+        "sha256": "0ee0426ffe7a3a96862abc206864fa444e06f8e2d83f91a60b479676c128caa5"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1_ce.cer",
+        "sha256": "26261a87762636a00988980ea6703201611f78772a7855bb226dd7579cd8f49a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0.lev",
+        "sha256": "458b85589ccee94ad6bbf861c9259e2be88dc89b91a0dad1cc4c293e765eb337"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0_ce.cer",
+        "sha256": "6a8179c08ea37b63020f532634b2f1bc97fb7d152de686348da6dbb438ede81b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1.lev",
+        "sha256": "28ebb2cd251165c315b358bdf85da2128d96e29156ec1e7145f518423b209605"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1_ce.cer",
+        "sha256": "882fca0c61855d0eedda9bd41be448c42db5074a2009b1d11404e475ffc2e329"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12.lev",
+        "sha256": "5d95197e5ddc6de6f899c50aa932b6cbb3ec36d0cdcd20bef0d52b8006e8900f"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12_ce.cer",
+        "sha256": "3aaf909cad9d75ea13fc13858c1d274009294211c30c462b2619a0f83162ae56"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13.lev",
+        "sha256": "e5e8df37e4bd9ae0cd694f3f6f1082518b601077d04bce595429be53a7d9778d"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13_ce.cer",
+        "sha256": "98982c587a0df1c4321e4a59b4e198537c058d8db4aa80a0bb6b5e26c682c556"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14.lev",
+        "sha256": "68aec8e35aa37b3b36bf953556b27dc139b28f8a7856a62bbf7900c248cc762e"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14_ce.cer",
+        "sha256": "a9fb34ed054d24d7d77f6ea0e21c91eb013a6e6d67bb05dc40ff068ad273e345"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15.lev",
+        "sha256": "75ea89e76da466d5fa6e0be6cd8581da0262b07edd4f5f2ce21a3c6cad4b02a0"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15_ce.cer",
+        "sha256": "79f396150f92f09be1b8b7a6b21782fac984f4d828dc59b182645c7a10adf503"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13.lev",
+        "sha256": "3014cbbb3938b72989c3101b594440882b9c268e6273fe288c3241d089d8ab49"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13_ce.cer",
+        "sha256": "8628e2f870f1d580a867fa593fcda7195da48afd5015dc66b07dff0f482f7ef7"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14.lev",
+        "sha256": "a6ed4d5c4f02c4a37d07c4650de85a6467c808cecce5ee39fc69dff84d890b20"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14_ce.cer",
+        "sha256": "97d3906686ff87f3722b92bcc5af2ae7084971d28c8105e14f6c8586fbbcfeb7"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15.lev",
+        "sha256": "826f9d05e2011d7c23612875d4b482fda836ba83b218dfe4c153348c7093b1fc"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15_ce.cer",
+        "sha256": "d6035f14ae46f199d3b18e344da38d1e4613c232b5ee986a6ca8f7b5a4886d50"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14.lev",
+        "sha256": "3314394120ee563874e4ac5b3cf7c4535d5f37172e2d682ecc748d9303604734"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14_ce.cer",
+        "sha256": "1c7cbf7bfeeb76d23bdb27709c73dc3213e0969810cb002a9aa72189f99872d4"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15.lev",
+        "sha256": "5dd8827ca816d6fbdec05e77ee9c9da584203ec114ed7eea36e55fb563f51e19"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15_ce.cer",
+        "sha256": "e03d6e107d6613e6a82ec0e0e94754b1aaeb59ad5e5a910efc79ed1956dae887"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15.lev",
+        "sha256": "0debd5595a0301e5a33f0aa19fac8580dfb9b02955f64ea86c63b404e406d958"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15_ce.cer",
+        "sha256": "31179b61e440ccb39dc17a0489cc5852eec38887ba1a208d2de7c3173d5e824a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17.lev",
+        "sha256": "f44802eb74ef255a164f974bfc4724f4db88f3a29e21b63a62b9025ff2f749eb"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17_ce.cer",
+        "sha256": "bb63d7ab1d69c5eb540f4fab3b52d9c2dfbda91efbec05af701a82a1fca9aafd"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18.lev",
+        "sha256": "350c24e53595d734618df08c71202116bf8100a8c0a1c4d45396a52eb882d2f9"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18_ce.cer",
+        "sha256": "18f53ed59b5e0739d88005ba238a4d7cddf8354464ca79d823d07a2f89f50025"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19.lev",
+        "sha256": "f05fb20c16dc7ab58b0d8617be541d5df6e060372d6361338767075029fda3bd"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19_ce.cer",
+        "sha256": "89285ed1d712ad4a2a9f92e5c615c50a71becf879907ee77a44b4706d51ca634"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20.lev",
+        "sha256": "ec186610f4e1fe4869d66be9665e1b416b23b335f154234d02430c846cd18c97"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20_ce.cer",
+        "sha256": "6a5805432c7b84c59b40f4b815c7f7d1e855b46e4c3be8523c7413b33a693520"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18.lev",
+        "sha256": "3b9701535be82b2320dc25173cb63a73e65a3e6aaec001ab352ebeb99b519585"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18_ce.cer",
+        "sha256": "42555afe3f11f5d30cff2042937f85ae4ae792f85567ae9ec241fa55d341b123"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19.lev",
+        "sha256": "43909eb29ca9e39ea3a714ed1a9d4bda9fdcc0048857e047c12cc5062ca1b7a4"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19_ce.cer",
+        "sha256": "34bfc199d9c55dbb8059ab9fb82269d35c7bf25de2439f83e57962eb612e89a5"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20.lev",
+        "sha256": "cbd02b66c8096b4180b3c614bc902ff35307e31bd2af6a136ad83251d267948b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20_ce.cer",
+        "sha256": "6e1d1ef0b24dbed761d21088a87b49ecfdb041ad85c1ae0f2d10de62d56743bf"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19.lev",
+        "sha256": "3b625afa6cdf4a2068802de8a411e8eb61f59cf3f89b4f21f2d11eb21e3ece29"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19_ce.cer",
+        "sha256": "af612946a4700dc3718bb1a9fdd4a4d99506d96aa6afb8df97c5f1540d4f3c80"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20.lev",
+        "sha256": "9ffa6042158243cc50793df28219df59f14debb640e0bff0b2eae059793d2124"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20_ce.cer",
+        "sha256": "252c65cd61ffaaa3d9388fa12edacb14ffb2f7d42150bf5af4202eb544f95e4b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20.lev",
+        "sha256": "28aef08107c5db85268f3e0fa0c1ba4e903b032a9467705d197e596873a59c68"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20_ce.cer",
+        "sha256": "8a6aece66b556db67f958f14e1b38f3316f1b591c075afc95b5e9403e6613ba3"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11.lev",
+        "sha256": "21f428fcbf5340fc73606799f059bc75005275a1ab4b752014d6e42f70589614"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11_ce.cer",
+        "sha256": "5a8ca3816b8b42a837091fe197d1c74a1653608ba54ed12eb305e7032893b480"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12.lev",
+        "sha256": "b24c773a667a3411ed296f14e03cad1a57fc5167cda05d04216307546cb1cf2a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12_ce.cer",
+        "sha256": "89d237a3474ffea12dbdd8cee70f4ce5d223fb2b3ba98dfb028ec55129f1cda8"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13.lev",
+        "sha256": "a9dff67e875025bd778f1431e0555d40e5ea44b8352ca018636109d7a16fa150"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13_ce.cer",
+        "sha256": "a5fe7ab6c733a85a8f6509c7b731f396a4d32a614796c32ae1c402737289e599"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14.lev",
+        "sha256": "8acfc894ae6db302fd982e6a6698b800af70d849b77581304e6b913b5060b09e"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14_ce.cer",
+        "sha256": "71e7c10de871c0e661a8adb9bed916fa1d310b1287641c1a03a5ac0afdb332b9"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15.lev",
+        "sha256": "d2e71d7278e495a7a60f4975cc7ec61dbd683db817e5700e9bbe41d88d1d8edc"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15_ce.cer",
+        "sha256": "1f116fd5a6c1e4820294af1883354c2bf65efc8b1e4760eca19a47684c5fba74"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16.lev",
+        "sha256": "862e0b277d8bbbf5a13b9b2b1f0ebb86dd35314979b2c3b7eb2f9f0635e87861"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16_ce.cer",
+        "sha256": "50c98664d537959aa65ab052fb5ff2a949e030894cd77235ea63a0ba6f3b7269"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17.lev",
+        "sha256": "ca6c585f30442bcb168e4a71624670d948fb66a1243eebb6ed5af5fecbd48813"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17_ce.cer",
+        "sha256": "9ef06fef50326989b4b8b3878043657584fe62786a52644b887675e6b9e2644c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18.lev",
+        "sha256": "456a92e3f28f1b7da97fcc9ac1b43471ddcbe14d1753a5961167631117c4ad57"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18_ce.cer",
+        "sha256": "5e7556bd430d549759af2e940bab939b3ca25a7ab774db719169be0f28f5a6cd"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19.lev",
+        "sha256": "049c356b7feda77bffee383f6b953dbc544b49f696766674b3227fbe6dac5831"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19_ce.cer",
+        "sha256": "922b045d35e1437f8f65eca72fe910422989fb831c81344c6e217d3660a08dc5"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20.lev",
+        "sha256": "9e97b459e8dd9e07043ebc17fc0ce8c3b953f4a95a51c28d8639cf34c3480a42"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20_ce.cer",
+        "sha256": "f79922b985aaf7f9f0226114e618ade4ecffcad7580f0a0670589321b16b7ada"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp.lev",
+        "sha256": "7e85fc2883b1afee584e6af33c902fbcb3070dd0a2b3456886fac74b85e626f3"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp_ce.cer",
+        "sha256": "c4be0e0f8d23a5eeb0d8c534117d45b5bbac7bad1645665f09279237ea36c9bd"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg.lev",
+        "sha256": "107a5938629978bf9144e75609f0698c9c3903e54e3d6734a2ca0a094da8fbca"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg_ce.cer",
+        "sha256": "390f8da4c3d133034aa185144d927622b3cc237eca264703c745870b58f0561c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0.lev",
+        "sha256": "65f648536bc454aa452fa6de70125d85eae7d510bfc1c1b4c90342726913035e"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0_ce.cer",
+        "sha256": "57b03e4e6cd4a4ba773fa461f9e4cb35c33450926c7c6326fb991a5c398af206"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1.lev",
+        "sha256": "02c8955d5dc372e586022fdf6b7e241bb0e159f055776d9da1586bbb6c50830b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1_ce.cer",
+        "sha256": "32aee99c59d7ecb2ca46113ed6556da24330b07964d4c37009e114f7f6a294c2"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2.lev",
+        "sha256": "4c38d7b45bf40e4a04e3bad3f61bf6ed8f7fa8d3704c733e102eea3af81680eb"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2_ce.cer",
+        "sha256": "51dc5b054d024a79dc90ab6ba56516ca6078371fe992f419e94688fc695bf40a"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3.lev",
+        "sha256": "917523b4320fa1ed4114bd4e39b63ee50a46292645c2e9fde7147ca03563a558"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3_ce.cer",
+        "sha256": "bce796482c5d1d579baf8f78711cb4417daa9f3aee1621800c37a6a614570f09"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4.lev",
+        "sha256": "916f6ec57a241e3b7419229e454c78b85b9e45429e61f49eeff866db17aeb129"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4_ce.cer",
+        "sha256": "efcbc2442f22b361c6c671bf3b9f8c9b7221048c373b7fe7b19fbe56cbdca488"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5.lev",
+        "sha256": "ed3402d29746d4e25e12cd3363c6b438ee79dba71b5189afdc82e817385ed031"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5_ce.cer",
+        "sha256": "41bc922856fdb475f311cd13136f66aec7b6bd503674d42281a12f95be68ca65"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6.lev",
+        "sha256": "e9d43f6ba11ae3a35cd302109f26a9eb861c01cae72433e739201b47479bf038"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6_ce.cer",
+        "sha256": "0f6cc1072896ba2b98942fd92415182192ea18eb745fc4e76f2eff374834ebdc"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7.lev",
+        "sha256": "19354493691aeb0eb9769dd0beaa31e2939d7b97dbdc2e50e5c970dcf36f5c39"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7_ce.cer",
+        "sha256": "3db8468271e616cb239c9bcf64d2daf23ef1305c1f1cd829dcef93a0082e48d5"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8.lev",
+        "sha256": "8781876589e51db664a464171865c6cf92265f12f9fbbc8ba85f43e8e3d26e0d"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8_ce.cer",
+        "sha256": "06086975c87738e7a8f03943a0031c9ec6abb750416b7c0334d15c30b7b3c088"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9.lev",
+        "sha256": "1d507373eb88a2cae968887c40a0cad45d493cea48a0d4f5614acedaf28917f8"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9_ce.cer",
+        "sha256": "10d37aad46329c347bf5c0a1bb63d52fe459df72bbdb8d5df5972da6ead2cbae"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10.lev",
+        "sha256": "17b615eeeeefe64293f361dddc7c3c49fa69e9c3c606c18f0f43ab9b801c4692"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10_ce.cer",
+        "sha256": "4150e60fc9bb48ef5b4d751cebe04fdd76ebcce32fe95f88ada52fb64b6b87b1"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11.lev",
+        "sha256": "e3f5f1ac18bd8a2d4c2ce020b25e729f4bb52afc3516830e4bc418d7b6396dd7"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11_ce.cer",
+        "sha256": "d84170daa17149e085f99b28fe4e9fd7721fdfddcf6f9d393fb11e5cc5040351"
+      }
+    ],
+    "combined_input_sha256": "4aac2f7a877fed9ef50f8a0c25ef0b9c2753ca83b8c1b287403dc82582f8bc09",
+    "temperature_grid_ce_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "fac_version": "1.1.5",
+    "environment": "WSL2 $HOME/akd-fac pfac Python 3.12"
+  },
+  "source_count": 60,
+  "source_stats": [
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_1_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.40856428594944e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5403264235313965e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_1_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.235776025416707e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5174293055798847e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_2_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.88600290901462e-05,
+      "max_relative_model_vs_printed_rate_error": 3.0530360681965404e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_2_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 4,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 4.048267797532993e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.8895235712966295e-05,
+      "max_relative_model_vs_printed_rate_error": 3.337672844458696e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_3_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.063381035443797e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7630415151606108e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_3_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.671907611664307e-05,
+      "max_relative_model_vs_printed_rate_error": 3.566034473476476e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_6_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.512139951023572e-05,
+      "max_relative_model_vs_printed_rate_error": 3.469539067643207e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_6_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.28978947653451e-05,
+      "max_relative_model_vs_printed_rate_error": 3.4775795894896643e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_7_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.9406034448894434e-05,
+      "max_relative_model_vs_printed_rate_error": 3.2993847809266058e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_7_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 4,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.785518674012412e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.811710094932556e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5182752705314865e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_8_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.7287366874443405e-05,
+      "max_relative_model_vs_printed_rate_error": 2.447110117899928e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_8_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.458427321257956e-05,
+      "max_relative_model_vs_printed_rate_error": 3.485395452613922e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_10_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.0673567283391635e-05,
+      "max_relative_model_vs_printed_rate_error": 3.268227147500777e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_10_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.129342199381997e-05,
+      "max_relative_model_vs_printed_rate_error": 3.6112089259492166e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_11_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.290522803397615e-05,
+      "max_relative_model_vs_printed_rate_error": 3.3601569253630167e-15
+    },
+    {
+      "class": "fgspd_remaining",
+      "part": "fgspd_11_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1_ce.cer",
+      "blocks": 1560,
+      "pairs": 1560,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.773387429962474e-05,
+      "max_relative_model_vs_printed_rate_error": 3.270348347877257e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_11_12",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 3,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.846536079978207e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.63903795984986e-05,
+      "max_relative_model_vs_printed_rate_error": 3.4065622698437403e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_11_13",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.7551830760882096e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5216022107464047e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_11_14",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.461705519917609e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5762525120232366e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_11_15",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.477043118399127e-05,
+      "max_relative_model_vs_printed_rate_error": 3.433371132889284e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_12_13",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 3,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.245840272472405e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.2764544475126055e-05,
+      "max_relative_model_vs_printed_rate_error": 3.3851156585151106e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_12_14",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.737112204336726e-05,
+      "max_relative_model_vs_printed_rate_error": 3.401565804421764e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_12_15",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.9270960127117894e-05,
+      "max_relative_model_vs_printed_rate_error": 3.101301783525434e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_13_14",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 3,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.4341819705697275e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.1170175647154224e-05,
+      "max_relative_model_vs_printed_rate_error": 3.295354977947772e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_13_15",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.864110248453497e-05,
+      "max_relative_model_vs_printed_rate_error": 3.0761589671566365e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_14_15",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 3,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 4.784990288397948e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 7.422015511872917e-05,
+      "max_relative_model_vs_printed_rate_error": 3.4818224539463877e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_16_17",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 5,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.237016435047236e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.191702865030069e-05,
+      "max_relative_model_vs_printed_rate_error": 3.073611780831198e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_16_18",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.553986359226349e-05,
+      "max_relative_model_vs_printed_rate_error": 3.1126504414811654e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_16_19",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.00547310339506e-05,
+      "max_relative_model_vs_printed_rate_error": 3.458156837841326e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_16_20",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.03282292440515e-05,
+      "max_relative_model_vs_printed_rate_error": 2.62533581343521e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_17_18",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 5,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.5548992212861834e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.59731444597715e-05,
+      "max_relative_model_vs_printed_rate_error": 3.592262774230473e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_17_19",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.187422435923502e-05,
+      "max_relative_model_vs_printed_rate_error": 3.414735900242458e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_17_20",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.089888146412872e-05,
+      "max_relative_model_vs_printed_rate_error": 3.4448145253720537e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_18_19",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 5,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.8839209014312866e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.563801804949792e-05,
+      "max_relative_model_vs_printed_rate_error": 3.393047421665188e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_18_20",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.395883765258966e-05,
+      "max_relative_model_vs_printed_rate_error": 3.5070226406046645e-15
+    },
+    {
+      "class": "spd_internal_cross",
+      "part": "spd_pair_19_20",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20_ce.cer",
+      "blocks": 676,
+      "pairs": 676,
+      "flipped": 7,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.6677400547452425e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.093474659914104e-05,
+      "max_relative_model_vs_printed_rate_error": 3.216385665064211e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_11",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.861614390590868e-05,
+      "max_relative_model_vs_printed_rate_error": 1.727079725030727e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_12",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.023462400847073e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.2806588635413655e-05,
+      "max_relative_model_vs_printed_rate_error": 1.8239368424319773e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_13",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 1.8499385921705355e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.514925333224149e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7724488578087022e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_14",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.0271269891714266e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.7872592887297645e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7605700799788941e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_15",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.688234837873502e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.696794751040251e-05,
+      "max_relative_model_vs_printed_rate_error": 1.813616542440025e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_16",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.6450683852920775e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 7.074768340513003e-05,
+      "max_relative_model_vs_printed_rate_error": 1.8256027644074765e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_17",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.4006440647056383e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.7763281506534564e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7216860358520127e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_18",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.8362037689848685e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 3.9427377045579505e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7210746688012416e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_19",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.1988022534876156e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.553585412757047e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7228781758505475e-15
+    },
+    {
+      "class": "spd_internal_within",
+      "part": "spd_within_20",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20_ce.cer",
+      "blocks": 325,
+      "pairs": 325,
+      "flipped": 10,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.9482079608823804e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.455933031908835e-05,
+      "max_relative_model_vs_printed_rate_error": 1.79222466053156e-15
+    },
+    {
+      "class": "low_pp",
+      "part": "low_pp",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp_ce.cer",
+      "blocks": 45,
+      "pairs": 45,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 1.982133165447483e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.738201729546449e-05,
+      "max_relative_model_vs_printed_rate_error": 3.176814921263456e-15
+    },
+    {
+      "class": "low_fg",
+      "part": "low_fg",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg_ce.cer",
+      "blocks": 366,
+      "pairs": 366,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.3758760627330695e-05,
+      "max_relative_model_vs_printed_rate_error": 3.518336785117921e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_0",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.302373439132973e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.394563800828407e-05,
+      "max_relative_model_vs_printed_rate_error": 1.8057489100165578e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_1",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 3.13752650215424e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.13769201306579e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7907195011002355e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_2",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.1998735483287497e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.772682825897374e-05,
+      "max_relative_model_vs_printed_rate_error": 1.788160918540102e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_3",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.092797219978152e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.011372540472107e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7493314768007633e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_4",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.52805844286887e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7396256022916686e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_5",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.582193038039224e-05,
+      "max_relative_model_vs_printed_rate_error": 1.730813133571606e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_6",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.71052918339512e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 2.5061103706241246e-05,
+      "max_relative_model_vs_printed_rate_error": 1.759515501952333e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_7",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 2.0621287397028418e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.674591643728612e-05,
+      "max_relative_model_vs_printed_rate_error": 1.766025321679382e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_8",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 1,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 1.7770107944615171e-16,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 6.328534241079217e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7863305635963868e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_9",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.8709002161493976e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7422998502763681e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_10",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 4.436245674034627e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7896879806502924e-15
+    },
+    {
+      "class": "fg_same_config",
+      "part": "fgs_11",
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11.lev",
+      "cer": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11_ce.cer",
+      "blocks": 66,
+      "pairs": 66,
+      "flipped": 0,
+      "duplicates": 0,
+      "flipped_backreconstruction_max_rel_error": 0.0,
+      "skipped": {},
+      "formula_samples": 5,
+      "max_relative_formula_error": 5.534414446654808e-05,
+      "max_relative_model_vs_printed_rate_error": 1.7487737420902238e-15
+    }
+  ],
+  "mapping_stats": {
+    "fgspd_1_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_0/m6fgspd1_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9972030091494917,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_1_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg1_1/m6fgspd1_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        67,
+        83,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "67": "ArI:CRV13_20p_tj0_r0",
+        "83": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.9969030506645854,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_2_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_0/m6fgspd2_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9970947419199075,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_2_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg2_1/m6fgspd2_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        63,
+        79,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "63": "ArI:CRV13_20p_tj0_r0",
+        "79": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.9966715633308489,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_3_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_0/m6fgspd3_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9972030091494917,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_3_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg3_1/m6fgspd3_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        63,
+        79,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "63": "ArI:CRV13_20p_tj0_r0",
+        "79": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.996902998086531,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_6_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_0/m6fgspd6_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9972030090069622,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_6_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg6_1/m6fgspd6_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        67,
+        83,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "67": "ArI:CRV13_20p_tj0_r0",
+        "83": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.996902843854439,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_7_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_0/m6fgspd7_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9971584724092836,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_7_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg7_1/m6fgspd7_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        63,
+        79,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "63": "ArI:CRV13_20p_tj0_r0",
+        "79": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.9968598025111532,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_8_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_0/m6fgspd8_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9971585250858421,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_8_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg8_1/m6fgspd8_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        63,
+        79,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "63": "ArI:CRV13_20p_tj0_r0",
+        "79": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.996859802624124,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_10_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_0/m6fgspd10_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9971583558004893,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_10_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg10_1/m6fgspd10_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        67,
+        83,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "67": "ArI:CRV13_20p_tj0_r0",
+        "83": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.9968597988787674,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_11_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_0/m6fgspd11_0.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8747550602221614,
+      "median_self_overlap": 0.9972030091494917,
+      "best_match_mismatch_count": 0
+    },
+    "fgspd_11_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fgspd/fg11_1/m6fgspd11_1.basis",
+      "level_count": 143,
+      "mapped_level_count": 143,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        67,
+        83,
+        124,
+        134
+      ],
+      "j0_assignment": {
+        "67": "ArI:CRV13_20p_tj0_r0",
+        "83": "ArI:CRV13_20p_tj0_r1",
+        "124": "ArI:CRV13_19p_tj0_r0",
+        "134": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7952080592786697,
+      "median_self_overlap": 0.996902843854439,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_11_12": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_12/m7spdpair11_12.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9259808078862515,
+      "median_self_overlap": 0.9928662374245213,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_11_13": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_13/m7spdpair11_13.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8876763622259792,
+      "median_self_overlap": 0.9880214368499597,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_11_14": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_14/m7spdpair11_14.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8630086727038448,
+      "median_self_overlap": 0.9865625337664139,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_11_15": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair11_15/m7spdpair11_15.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8381207579554976,
+      "median_self_overlap": 0.9868139018984308,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_12_13": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_13/m7spdpair12_13.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9018717566678061,
+      "median_self_overlap": 0.9892835175197793,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_12_14": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_14/m7spdpair12_14.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8660976713923182,
+      "median_self_overlap": 0.9849843967489353,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_12_15": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair12_15/m7spdpair12_15.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8389440085698295,
+      "median_self_overlap": 0.9841706723931977,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_13_14": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_14/m7spdpair13_14.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8810637610342794,
+      "median_self_overlap": 0.9885592900741714,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_13_15": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair13_15/m7spdpair13_15.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.842397197280263,
+      "median_self_overlap": 0.985886935709354,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_14_15": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair14_15/m7spdpair14_15.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.858030066033968,
+      "median_self_overlap": 0.989187918529475,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_16_17": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_17/m7spdpair16_17.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8020725516565058,
+      "median_self_overlap": 0.9903138831404333,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_16_18": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_18/m7spdpair16_18.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.7396158155212795,
+      "median_self_overlap": 0.9886207802419775,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_16_19": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_19/m7spdpair16_19.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        24,
+        37,
+        54,
+        58
+      ],
+      "j0_assignment": {
+        "24": "ArI:CRV13_20p_tj0_r0",
+        "37": "ArI:CRV13_20p_tj0_r1",
+        "54": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7372325140380781,
+      "median_self_overlap": 0.990734278889265,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_16_20": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair16_20/m7spdpair16_20.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        22,
+        30,
+        52,
+        58
+      ],
+      "j0_assignment": {
+        "22": "ArI:CRV13_20p_tj0_r0",
+        "30": "ArI:CRV13_20p_tj0_r1",
+        "52": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7372325149296401,
+      "median_self_overlap": 0.9912424190930779,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_17_18": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_18/m7spdpair17_18.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.7580212741683118,
+      "median_self_overlap": 0.9914920543804207,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_17_19": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_19/m7spdpair17_19.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        24,
+        37,
+        54,
+        58
+      ],
+      "j0_assignment": {
+        "24": "ArI:CRV13_20p_tj0_r0",
+        "37": "ArI:CRV13_20p_tj0_r1",
+        "54": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7434435660199072,
+      "median_self_overlap": 0.9919560305395387,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_17_20": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair17_20/m7spdpair17_20.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        22,
+        30,
+        52,
+        58
+      ],
+      "j0_assignment": {
+        "22": "ArI:CRV13_20p_tj0_r0",
+        "30": "ArI:CRV13_20p_tj0_r1",
+        "52": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7434435662919104,
+      "median_self_overlap": 0.9920122212201319,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_18_19": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_19/m7spdpair18_19.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        23,
+        37,
+        50,
+        58
+      ],
+      "j0_assignment": {
+        "23": "ArI:CRV13_20p_tj0_r0",
+        "37": "ArI:CRV13_20p_tj0_r1",
+        "50": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7573454346808717,
+      "median_self_overlap": 0.9933849794291743,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_18_20": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair18_20/m7spdpair18_20.basis",
+      "level_count": 63,
+      "mapped_level_count": 63,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        21,
+        30,
+        48,
+        58
+      ],
+      "j0_assignment": {
+        "21": "ArI:CRV13_20p_tj0_r0",
+        "30": "ArI:CRV13_20p_tj0_r1",
+        "48": "ArI:CRV13_19p_tj0_r0",
+        "58": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7573454347768958,
+      "median_self_overlap": 0.9940173861742935,
+      "best_match_mismatch_count": 0
+    },
+    "spd_pair_19_20": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/pair19_20/m7spdpair19_20.basis",
+      "level_count": 53,
+      "mapped_level_count": 53,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        8,
+        23,
+        38,
+        44
+      ],
+      "j0_assignment": {
+        "8": "ArI:CRV13_20p_tj0_r0",
+        "23": "ArI:CRV13_20p_tj0_r1",
+        "38": "ArI:CRV13_19p_tj0_r0",
+        "44": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7251430117708537,
+      "median_self_overlap": 0.9947599017530153,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_11": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within11/m7spdw11.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9386278821093308,
+      "median_self_overlap": 0.9869067123808839,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_12": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within12/m7spdw12.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9069828753622208,
+      "median_self_overlap": 0.9827164568737222,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_13": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within13/m7spdw13.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8804688482623684,
+      "median_self_overlap": 0.9838638883020624,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_14": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within14/m7spdw14.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8587523667450198,
+      "median_self_overlap": 0.9845638022994889,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_15": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within15/m7spdw15.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8350456813550836,
+      "median_self_overlap": 0.9862350951746682,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_16": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within16/m7spdw16.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8071452838561444,
+      "median_self_overlap": 0.9873237995686174,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_17": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within17/m7spdw17.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.7761023919101555,
+      "median_self_overlap": 0.9885741232819746,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_18": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within18/m7spdw18.basis",
+      "level_count": 27,
+      "mapped_level_count": 27,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.730880330625494,
+      "median_self_overlap": 0.9898305567243509,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_19": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within19/m7spdw19.basis",
+      "level_count": 37,
+      "mapped_level_count": 37,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        8,
+        21,
+        28,
+        32
+      ],
+      "j0_assignment": {
+        "8": "ArI:CRV13_20p_tj0_r0",
+        "21": "ArI:CRV13_20p_tj0_r1",
+        "28": "ArI:CRV13_19p_tj0_r0",
+        "32": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7251430117708537,
+      "median_self_overlap": 0.9930928761686817,
+      "best_match_mismatch_count": 0
+    },
+    "spd_within_20": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_spd_internal/within20/m7spdw20.basis",
+      "level_count": 37,
+      "mapped_level_count": 37,
+      "count_mismatch_keys": [
+        [
+          "count",
+          [
+            "3p519p1",
+            0
+          ],
+          2,
+          1
+        ],
+        [
+          "count",
+          [
+            "3p520p1",
+            0
+          ],
+          2,
+          3
+        ]
+      ],
+      "j0_ambiguous_indices": [
+        6,
+        14,
+        26,
+        32
+      ],
+      "j0_assignment": {
+        "6": "ArI:CRV13_20p_tj0_r0",
+        "14": "ArI:CRV13_20p_tj0_r1",
+        "26": "ArI:CRV13_19p_tj0_r0",
+        "32": "ArI:CRV13_20p_tj0_r2"
+      },
+      "min_self_overlap": 0.7251430120745126,
+      "median_self_overlap": 0.9946205643201539,
+      "best_match_mismatch_count": 0
+    },
+    "low_pp": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_low/pp/m7lowpp.basis",
+      "level_count": 11,
+      "mapped_level_count": 11,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.8950537182386272,
+      "median_self_overlap": 0.9928578697619866,
+      "best_match_mismatch_count": 0
+    },
+    "low_fg": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_low/fg/m7lowfg.basis",
+      "level_count": 101,
+      "mapped_level_count": 101,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9527585969815439,
+      "median_self_overlap": 0.9999984657008585,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_0": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg0/m7fgs0.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9661945325179597,
+      "median_self_overlap": 0.9927859740686645,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_1": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg1/m7fgs1.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9946106350942177,
+      "median_self_overlap": 0.999708051718116,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_2": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg2/m7fgs2.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9925789660795771,
+      "median_self_overlap": 0.9994863990043793,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_3": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg3/m7fgs3.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9946106350942177,
+      "median_self_overlap": 0.9997485649076575,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_4": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg4/m7fgs4.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9848928654752233,
+      "median_self_overlap": 0.9969986493070152,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_5": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg5/m7fgs5.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9946106350942177,
+      "median_self_overlap": 0.9979640507210513,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_6": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg6/m7fgs6.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9946106350942177,
+      "median_self_overlap": 0.9999374205320837,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_7": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg7/m7fgs7.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9804415780539918,
+      "median_self_overlap": 0.9992923372738655,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_8": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg8/m7fgs8.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9839204923917212,
+      "median_self_overlap": 0.9999454911757646,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_9": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg9/m7fgs9.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9063533607186176,
+      "median_self_overlap": 0.999994678344884,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_10": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg10/m7fgs10.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9508657288901136,
+      "median_self_overlap": 0.9999870549085565,
+      "best_match_mismatch_count": 0
+    },
+    "fgs_11": {
+      "lev": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11.lev",
+      "basis": "outputs/akd01-akd07/runs/crv13_m7_fg_same/fg11/m7fgs11.basis",
+      "level_count": 13,
+      "mapped_level_count": 13,
+      "count_mismatch_keys": [],
+      "j0_ambiguous_indices": [],
+      "j0_assignment": {},
+      "min_self_overlap": 0.9946106350942177,
+      "median_self_overlap": 0.9999990203272792,
+      "best_match_mismatch_count": 0
+    }
+  },
+  "expected_sets": {
+    "fgspd_remaining": {
+      "expected_pairs": 24960,
+      "computed_pairs": 24960,
+      "missing_pairs": 0,
+      "unexpected_pairs": 0
+    },
+    "spd_internal_cross": {
+      "expected_pairs": 13519,
+      "computed_pairs": 13520,
+      "missing_pairs": 25,
+      "unexpected_pairs": 26,
+      "missing_unexpected_all_involve_fast_j0_assigned_states": true,
+      "fast_j0_assigned_model_states": [
+        "ArI:CRV13_19p_tj0_r0",
+        "ArI:CRV13_20p_tj0_r0",
+        "ArI:CRV13_20p_tj0_r1",
+        "ArI:CRV13_20p_tj0_r2"
+      ],
+      "relabel_note": "J=0 basis-mixing states in 19p/20p compact structures are assigned by best shared-basis overlap to the fast reference; pairs involving these four model J=0 states may be relabeled across 19p/20p configs without changing pair count completeness."
+    },
+    "spd_internal_within": {
+      "expected_pairs": 3251,
+      "computed_pairs": 3250,
+      "missing_pairs": 26,
+      "unexpected_pairs": 25,
+      "missing_unexpected_all_involve_fast_j0_assigned_states": true,
+      "fast_j0_assigned_model_states": [
+        "ArI:CRV13_19p_tj0_r0",
+        "ArI:CRV13_20p_tj0_r0",
+        "ArI:CRV13_20p_tj0_r1",
+        "ArI:CRV13_20p_tj0_r2"
+      ]
+    },
+    "low_gap": {
+      "fac_positive_pairs_total": 411,
+      "filtered_existing_baseline_pairs": 366,
+      "added_pairs": 45,
+      "missing_low_total_from_baseline": 60,
+      "remaining_after_m7": 15,
+      "source_pairs": {
+        "low_fg": 366,
+        "low_pp": 45
+      },
+      "source_existing_baseline_pairs": {
+        "low_fg": 366,
+        "low_pp": 0
+      },
+      "source_added_pairs": {
+        "low_fg": 0,
+        "low_pp": 45
+      },
+      "residual_breakdown": {
+        "baseline_missing_low_low_pairs": 46,
+        "baseline_missing_low_fg_pairs": 14,
+        "added_low_low_pairs": 45,
+        "added_low_fg_pairs": 0,
+        "residual_low_low_pairs": 1,
+        "residual_low_fg_pairs": 14,
+        "residual_low_fg_note": "FAC low_fg CETable produced positive blocks only for pairs already present in baseline; the baseline-missing 4s(J=0)->FG pairs have no positive FAC blocks (selection/zero recorded, not fabricated)"
+      }
+    },
+    "fg_same_config": {
+      "expected_pairs": 792,
+      "computed_pairs": 792,
+      "missing_pairs": 0,
+      "unexpected_pairs": 0
+    }
+  },
+  "new_pair_class_counts": {
+    "fgspd_remaining": 24960,
+    "spd_internal_cross": 13520,
+    "spd_internal_within": 3250,
+    "fg_same_config": 792,
+    "low_missing": 45
+  },
+  "flipped_pair_audit": {
+    "total_flipped": 68,
+    "max_backreconstruction_relative_error": 4.784990288397948e-16
+  },
+  "near_degenerate_rate_audit": {
+    "new_excitation_pair_count": 42567,
+    "new_excitation_rate_sum_at_Te1p5_m3_s": 3.3791341647919214e-06,
+    "old_max_excitation_rate_at_Te1p5_m3_s": 1.959500000000002e-08,
+    "new_max_excitation_rate_at_Te1p5_m3_s": 3.2133000000000034e-08,
+    "new_max_to_old_max_ratio": 1.639857106404695,
+    "top_10_rate_share_at_Te1p5": 0.0795360547682041,
+    "top_100_rate_share_at_Te1p5": 0.40930773560721023,
+    "top_15": [
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj2_r3->ArI:CRV13_19d_tj4_r2",
+        "rate_m3_s_at_Te1p5": 3.2133000000000034e-08,
+        "model_gap_eV": 0.0009750000000003922
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20s_tj0_r0->ArI:CRV13_20p_tj2_r3",
+        "rate_m3_s_at_Te1p5": 3.149799999999995e-08,
+        "model_gap_eV": 0.002193399999999457
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj4_r2->ArI:CRV13_19d_tj6_r2",
+        "rate_m3_s_at_Te1p5": 2.989199999999995e-08,
+        "model_gap_eV": 0.0009748999999992236
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj2_r2->ArI:CRV13_19d_tj4_r3",
+        "rate_m3_s_at_Te1p5": 2.7556999999999983e-08,
+        "model_gap_eV": 0.0011536999999997022
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj6_r0->ArI:CRV13_19d_tj8_r0",
+        "rate_m3_s_at_Te1p5": 2.717000000000004e-08,
+        "model_gap_eV": 0.001067499999999555
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20s_tj2_r1->ArI:CRV13_20p_tj4_r2",
+        "rate_m3_s_at_Te1p5": 2.613900000000004e-08,
+        "model_gap_eV": 0.002176399999999745
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj4_r0->ArI:CRV13_19d_tj6_r0",
+        "rate_m3_s_at_Te1p5": 2.589499999999995e-08,
+        "model_gap_eV": 0.0009968000000011301
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_19s_tj0_r0->ArI:CRV13_19p_tj2_r3",
+        "rate_m3_s_at_Te1p5": 2.3006999999999976e-08,
+        "model_gap_eV": 0.0025764999999999816
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj2_r1->ArI:CRV13_19d_tj4_r1",
+        "rate_m3_s_at_Te1p5": 2.2857999999999966e-08,
+        "model_gap_eV": 0.0010473000000015276
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20s_tj4_r0->ArI:CRV13_20p_tj6_r0",
+        "rate_m3_s_at_Te1p5": 2.2614e-08,
+        "model_gap_eV": 0.0021535000000003635
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_20p_tj4_r1->ArI:CRV13_19d_tj6_r1",
+        "rate_m3_s_at_Te1p5": 2.1695000000000003e-08,
+        "model_gap_eV": 0.0010873999999994055
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_19p_tj2_r3->ArI:CRV13_18d_tj4_r2",
+        "rate_m3_s_at_Te1p5": 2.1469e-08,
+        "model_gap_eV": 0.0011691999999996483
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_18p_tj2_r3->ArI:CRV13_17d_tj4_r2",
+        "rate_m3_s_at_Te1p5": 2.1128999999999964e-08,
+        "model_gap_eV": 0.0014572000000008245
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_19p_tj4_r2->ArI:CRV13_18d_tj6_r2",
+        "rate_m3_s_at_Te1p5": 2.0377999999999986e-08,
+        "model_gap_eV": 0.0011682000000003967
+      },
+      {
+        "process_id": "crv13_m7_fac_excitation:ArI:CRV13_18p_tj4_r2->ArI:CRV13_17d_tj6_r2",
+        "rate_m3_s_at_Te1p5": 1.9614000000000016e-08,
+        "model_gap_eV": 0.0014557999999986748
+      }
+    ],
+    "gap_threshold_screening": [
+      {
+        "gap_threshold_eV": 0.001,
+        "pair_count": 893,
+        "rate_sum_share_at_Te1p5": 0.18076876780856097,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      },
+      {
+        "gap_threshold_eV": 0.005,
+        "pair_count": 2628,
+        "rate_sum_share_at_Te1p5": 0.8139928215062954,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      },
+      {
+        "gap_threshold_eV": 0.01,
+        "pair_count": 4292,
+        "rate_sum_share_at_Te1p5": 0.950158032258221,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      },
+      {
+        "gap_threshold_eV": 0.02,
+        "pair_count": 7218,
+        "rate_sum_share_at_Te1p5": 0.9939420261369725,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      },
+      {
+        "gap_threshold_eV": 0.05,
+        "pair_count": 11524,
+        "rate_sum_share_at_Te1p5": 0.9996264808231203,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      },
+      {
+        "gap_threshold_eV": 0.1,
+        "pair_count": 16183,
+        "rate_sum_share_at_Te1p5": 0.9999723800209982,
+        "max_rate_m3_s": 3.2133000000000034e-08
+      }
+    ],
+    "note": "Near-degenerate opposite-parity high-Rydberg transitions can produce very large E1 Maxwell rates; M7-04 high-precision FAC comparison checks selected near-degenerate config pairs on the full n=11-20 s/p/d structure."
+  },
+  "reduced_process_preservation": {
+    "M7R20": {
+      "explicit_unmapped_count": 63667,
+      "preserved_count": 63667,
+      "m4_hh_retained_count": 24768,
+      "m6_retained_count": 19018,
+      "m7_retained_count": 1674,
+      "super_reduced_count": 3006
+    },
+    "M7R15": {
+      "explicit_unmapped_count": 63667,
+      "preserved_count": 63667,
+      "m4_hh_retained_count": 24768,
+      "m6_retained_count": 19018,
+      "m7_retained_count": 1674,
+      "super_reduced_count": 1494
+    }
+  },
+  "new_pairs_total": 42567,
+  "low_filter_stats": {
+    "fac_positive_pairs_total": 411,
+    "filtered_existing_baseline_pairs": 366,
+    "added_pairs": 45
+  },
+  "models": {
+    "M7E15_unified_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720/M7E15_unified_explicit_dataset.json",
+      "dataset_sha256": "ac029c80efb5d3a3551c97c8e57cc8afc416d10a2c1a0c12525e8f771e9f58ff",
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 144917
+    },
+    "M7E20_unified_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720/M7E20_unified_explicit_dataset.json",
+      "dataset_sha256": "66db36df6e88f39f46a187b3ec774dc7eda0ba60d7725e9886506d9b28436d56",
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 259967
+    },
+    "M7R15_unified_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720/M7R15_unified_reduced_dataset.json",
+      "dataset_sha256": "b11cc8f3401694e3ac540306bd51052c1c7234689bc4b74f758551267020a989",
+      "level_count": 303,
+      "transition_count": 21477,
+      "process_count": 65161
+    },
+    "M7R20_unified_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720/M7R20_unified_reduced_dataset.json",
+      "dataset_sha256": "e3ef56dd5b002d5688b391f77270220cd3359effe891a81ac8a597a05ae218ec",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 66673
+    },
+    "M7C10_sliced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m7_unified_assembly-bc312d01b720/M7C10_sliced_dataset.json",
+      "dataset_sha256": "ab9f541e1252c4779d3393cddc12e7f4cb74e9d7494d0d848ed6b42b8736b361",
+      "level_count": 300,
+      "transition_count": 20836,
+      "process_count": 63667
+    }
+  },
+  "assembly_meta": {
+    "M7E20_unified_explicit": {
+      "pairs_added": 42567,
+      "processes_added": 85134,
+      "skipped_missing_state_pairs": 0,
+      "detailed_balance_max_relative_error": 0.0
+    },
+    "M7E15_unified_explicit": {
+      "pairs_added": 21702,
+      "processes_added": 43404,
+      "skipped_missing_state_pairs": 20865,
+      "detailed_balance_max_relative_error": 0.0
+    },
+    "M7R20_reduction": {
+      "internal_transitions_dropped": 5789,
+      "nonpositive_superlevel_gap_transitions_dropped": 28,
+      "internal_processes_dropped": 12740,
+      "group_degeneracy": {
+        "ArI:AKD98_S11_15_s": 60,
+        "ArI:AKD98_S11_15_p": 180,
+        "ArI:AKD98_S11_15_d": 300,
+        "ArI:AKD98_S16_20_s": 60,
+        "ArI:AKD98_S16_20_p": 180,
+        "ArI:AKD98_S16_20_d": 300
+      },
+      "base_vs_explicit_degeneracy_differences": {
+        "ArI:AKD98_S11_15_p": {
+          "base_superlevel_degeneracy": 181,
+          "explicit_group_degeneracy": 180
+        },
+        "ArI:AKD98_S16_20_d": {
+          "base_superlevel_degeneracy": 240,
+          "explicit_group_degeneracy": 300
+        }
+      },
+      "group_state_counts": {
+        "ArI:AKD98_S11_15_s": 20,
+        "ArI:AKD98_S11_15_p": 50,
+        "ArI:AKD98_S11_15_d": 60,
+        "ArI:AKD98_S16_20_s": 20,
+        "ArI:AKD98_S16_20_p": 50,
+        "ArI:AKD98_S16_20_d": 60
+      },
+      "reduced_transition_count": 1278,
+      "reduced_process_count": 3006,
+      "direction_conflict_processes_dropped": 350,
+      "unmapped_explicit_processes_preserved": 63667
+    },
+    "M7R15_reduction": {
+      "internal_transitions_dropped": 2895,
+      "nonpositive_superlevel_gap_transitions_dropped": 16,
+      "internal_processes_dropped": 6370,
+      "group_degeneracy": {
+        "ArI:AKD98_S11_15_s": 60,
+        "ArI:AKD98_S11_15_p": 180,
+        "ArI:AKD98_S11_15_d": 300
+      },
+      "base_vs_explicit_degeneracy_differences": {
+        "ArI:AKD98_S11_15_p": {
+          "base_superlevel_degeneracy": 181,
+          "explicit_group_degeneracy": 180
+        }
+      },
+      "group_state_counts": {
+        "ArI:AKD98_S11_15_s": 20,
+        "ArI:AKD98_S11_15_p": 50,
+        "ArI:AKD98_S11_15_d": 60
+      },
+      "reduced_transition_count": 641,
+      "reduced_process_count": 1494,
+      "direction_conflict_processes_dropped": 230,
+      "unmapped_explicit_processes_preserved": 63667
+    }
+  },
+  "checks": {
+    "all_sources_present": true,
+    "flipped_pairs_detailed_balance_consistent": true,
+    "reduced_models_preserve_unmapped_processes": true,
+    "near_degenerate_rate_audit_recorded": true,
+    "fgspd_remaining_complete_24960": true,
+    "spd_internal_cross_complete_13520": true,
+    "spd_internal_within_complete_3250": true,
+    "low_gap_handled": true,
+    "no_overlap_with_baseline_new_channels": true,
+    "mapping_verified_for_all_structures": true,
+    "formula_checks_verified": true,
+    "detailed_balance_recomputed": true,
+    "model_levels_expected": true,
+    "fg_same_config_complete_792": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "M7 adds remaining HI_FG configs to all s/p/d, s/p/d intra-band cross-n and within-n pairs (as produced by FAC CETable), low-state gap pairs (filtered against baseline), and FG same-config pairs only if the FAC same-config runs produced finite blocks.",
+    "Same-parity/within-config and low-state pairs are computed/attempted from FAC rather than assumed E1-forbidden; zero or missing blocks are recorded in expected_sets/source_stats.",
+    "M7 base models include the M7-01 repair of the 38 inherited reversed pairs; frozen M4/M5 evidence remains unchanged.",
+    "All values are theoretical research candidates; no experimental validation."
+  ]
+}
