@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
@@ -53,6 +53,7 @@ class Pairs:
     gap: np.ndarray
     g_low: np.ndarray
     g_high: np.ndarray
+    source_sha256: str = ""
 
 
 def interpolate(x: np.ndarray, y: np.ndarray, points: np.ndarray, method: str) -> np.ndarray:
@@ -149,6 +150,31 @@ def write_json(path: Path, data: object) -> None:
         output.write("\n")
 
 
+def prototype_identities(spectrum: dict, method: str, pairs: Pairs) -> tuple[str, str, str]:
+    """Bind a research evaluation to the model, all rates and observation settings."""
+    digest = sha256()
+    digest.update(pairs.source_sha256.encode("ascii"))
+    for array in (pairs.upsilon, pairs.gap, pairs.g_low, pairs.g_high):
+        normalized = np.asarray(array, dtype="<f8", order="C")
+        digest.update(str(normalized.shape).encode("ascii"))
+        digest.update(normalized.tobytes())
+    for process in pairs.excitation:
+        digest.update(process.process_id.encode("utf-8") + b"\0")
+    source_identity = digest.hexdigest()
+
+    def identity(value: object) -> str:
+        return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+    request = spectrum["input"]
+    condition = identity({
+        "schema": "r2.2-prototype-condition/1", "policy": VERSION, "method": method,
+        "dataset_sha256": spectrum["dataset_sha256"], "source_identity": source_identity,
+        **{key: request[key] for key in ("mode", "te_eV", "ne_m3", "total_ar_m3")},
+    })
+    observation = identity({"schema": "r2.2-prototype-observation/1", "condition": condition, "request": request})
+    return condition, observation, source_identity
+
+
 def variant_spectrum(
     loaded: LoadedCRResearchModel, pairs: Pairs, coefficients: tuple[np.ndarray, np.ndarray],
     method: str, te: float, column: int,
@@ -182,18 +208,33 @@ def variant_spectrum(
         patch("arspectwin.simulate.cr_metrics.evaluate_kinetic_process", research_rate),
     ):
         spectrum = run_cr_research_spectrum(request, loaded=loaded).model_dump(mode="json")
+    if te in NODES:
+        # The historical node replay must remain byte-identical to production.
+        return {"prototype_identity": spectrum["observation_identity"], "method": method, "result": spectrum}
+    condition, observation, source_identity = prototype_identities(spectrum, method, pairs)
+    spectrum["condition_identity"] = condition
+    spectrum["observation_identity"] = observation
     spectrum["temperature_evaluation"] = f"{VERSION}:{method}"
-    identity = sha256(f"{VERSION}:{method}:{spectrum['observation_identity']}".encode()).hexdigest()
+    spectrum["warnings"] = [
+        warning for warning in spectrum["warnings"]
+        if not warning.startswith("McElroy 碰撞速率仅接受")
+    ]
+    spectrum["warnings"].append(
+        "Offline prototype uses a research-only continuous-temperature evaluator; "
+        "production McElroy models accept tabulated nodes only."
+    )
     return {
-        "prototype_identity": identity,
+        "prototype_identity": observation,
+        "source_data_identity": source_identity,
+        "raw_source_sha256": pairs.source_sha256,
         "scientific_status": "UNVALIDATED_OFFGRID_RESEARCH_ONLY",
         "method": method,
         "result": spectrum,
     }
 
 
-def audit_model(loaded: LoadedCRResearchModel, parsed, output: Path) -> dict:
-    pairs = mapped_pairs(loaded, parsed)
+def audit_model(loaded: LoadedCRResearchModel, parsed, output: Path, source_sha256: str) -> dict:
+    pairs = replace(mapped_pairs(loaded, parsed), source_sha256=source_sha256)
     native = np.asarray(parsed.temperatures_K) * KELVIN_TO_EV
     frozen_up = np.asarray([p.values_si() for p in pairs.excitation])
     frozen_down = np.asarray([p.values_si() for p in pairs.deexcitation])
@@ -285,7 +326,7 @@ def main() -> None:
     summary = {}
     for model in (MODEL45, MODEL250):
         loaded = load_cr_research_model(model, asset_root=args.asset_root)
-        summary[model] = audit_model(loaded, parsed, args.output)
+        summary[model] = audit_model(loaded, parsed, args.output, source_sha)
         del loaded
     write_json(args.output / "temperature-audit.json", {
         "status": "OFFLINE_RESEARCH_PROTOTYPE", "evaluation_version": VERSION, "source_sha256": source_sha,

@@ -15,7 +15,7 @@ from arspectwin.atomic.mcelroy_product import default_raw_path, load_parsed_sour
 from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.cr_metrics import compare_cr_metrics, solve_and_measure
-from arspectwin.simulate.cr_model_registry import model_state_roles
+from arspectwin.simulate.cr_model_registry import condition_identity, model_state_roles
 from arspectwin.simulate.cr_research import load_cr_research_model
 from arspectwin.spectra.cr_observables import thin_line_radiances
 from arspectwin.spectra.lines import line_centers_for_medium
@@ -146,6 +146,35 @@ def internal_inventory(loaded, result: dict, old: dict, raw_adf04: Path) -> dict
     }
 
 
+def verify_evidence(loaded, result: dict, expected: dict) -> None:
+    """Recompute the declared condition before ranking missing atomic processes."""
+    request = result["input"]
+    for key, value in expected.items():
+        if request.get(key) != value:
+            raise ValueError(f"evidence condition mismatch for {key}")
+    if result["model_id"] != loaded.entry["model_id"] or result["dataset_sha256"] != loaded.entry["dataset_sha256"]:
+        raise ValueError("evidence model identity mismatch")
+    identity = condition_identity(
+        model_id=request["model_id"], dataset_sha256=loaded.entry["dataset_sha256"],
+        mode=request["mode"], te_eV=request["te_eV"], ne_m3=request["ne_m3"], total_ar_m3=request["total_ar_m3"],
+    )
+    if result["condition_identity"] != identity:
+        raise ValueError("evidence condition identity mismatch")
+    recomputed = solve_and_measure(
+        loaded.dataset, roles=model_state_roles(loaded.entry, loaded.dataset),
+        **{key: request[key] for key in ("mode", "te_eV", "ne_m3", "total_ar_m3", "los_m")},
+    )
+    if set(result["populations_m3"]) != set(recomputed["populations_m3"]):
+        raise ValueError("evidence population states differ from recomputation")
+    for key in result["populations_m3"]:
+        if not np.isclose(result["populations_m3"][key], recomputed["populations_m3"][key], rtol=1e-10, atol=0):
+            raise ValueError(f"evidence population differs from recomputation: {key}")
+    if not np.isclose(result["ne_m3"], recomputed["ne_m3"], rtol=1e-10, atol=0):
+        raise ValueError("evidence electron density differs from recomputation")
+    if any(value is False for value in recomputed["solution_acceptance"].values()):
+        raise ValueError("recomputed evidence failed numerical acceptance")
+
+
 def sensitivity(loaded, spectra: dict[str, dict], targets: set[str]) -> dict:
     dataset = loaded.dataset
     directions = {(p.from_level_id, p.to_level_id) for p in dataset.processes
@@ -201,8 +230,13 @@ def main() -> None:
     names = ("strict-fixed", "strict-quasineutral", "restricted-fixed")
     spectra = {name: read(args.release_evidence / f"{name}.cli.json") for name in names}
     main_model = load_cr_research_model(MAIN, asset_root=args.asset_root)
-    if any(item["dataset_sha256"] != main_model.entry["dataset_sha256"] for item in spectra.values()):
-        raise ValueError("release evidence identity mismatch")
+    conditions = {
+        "strict-fixed": {"mode": "fixed_ne", "te_eV": 1.0, "ne_m3": 1e18, "total_ar_m3": 1e18},
+        "strict-quasineutral": {"mode": "quasineutral", "te_eV": 1.0, "ne_m3": None, "total_ar_m3": 1e18},
+        "restricted-fixed": {"mode": "fixed_ne", "te_eV": 1.5, "ne_m3": 1e17, "total_ar_m3": 1e18},
+    }
+    for name, result in spectra.items():
+        verify_evidence(main_model, result, conditions[name])
     old = previous["existing_45_state_gap_diagnostics"]
     output = {
         "shared_scope": {key: scope(result) for key, result in spectra.items()},
@@ -213,8 +247,9 @@ def main() -> None:
     del main_model
     internal = load_cr_research_model(INTERNAL, asset_root=args.asset_root)
     internal_result = read(args.release_evidence / "smoke-mcelroy250.cli.json")
-    if internal_result["dataset_sha256"] != internal.entry["dataset_sha256"]:
-        raise ValueError("internal comparison release evidence identity mismatch")
+    verify_evidence(internal, internal_result, {
+        "mode": "fixed_ne", "te_eV": 1.5, "ne_m3": 1e17, "total_ar_m3": 3e17,
+    })
     output["internal"] = internal_inventory(internal, internal_result, previous, args.raw_adf04)
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(output, stream, indent=2, ensure_ascii=False, allow_nan=False)
