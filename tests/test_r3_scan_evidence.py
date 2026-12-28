@@ -72,3 +72,14 @@ def test_scan_path_escape_rejected(scan: tuple[Path, dict, dict]) -> None:
     row["file"] = "../outside.json"
     with pytest.raises(ValueError, match="filename"):
         verified_scan_row(index, row, assets)
+
+
+def test_conflicting_result_model_rejected(scan: tuple[Path, dict, dict]) -> None:
+    index, row, assets = scan
+    path = index.parent / row["file"]
+    result = json.loads(path.read_bytes())
+    result["model_id"] = "other-model"
+    path.write_text(json.dumps(result), encoding="utf-8")
+    row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="model mismatch"):
+        verified_scan_row(index, row, assets)

@@ -136,7 +136,7 @@ def verified_scan_row(
     result = json.loads(path.read_bytes())
     request = CRResearchRequest.model_validate(result["input"])
     model_id = request.model_id
-    if model_id not in assets or row["model_id"] != model_id:
+    if model_id not in assets or row["model_id"] != model_id or result["model_id"] != model_id:
         raise ValueError(f"scan model mismatch: {filename}")
     expected = CRResearchRequest(
         model_id=model_id, mode="fixed_ne", te_eV=request.te_eV, ne_m3=request.ne_m3,
