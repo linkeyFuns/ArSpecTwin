@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { ApiResponse } from '../../api/generated/api.generated.ts'
 import { coupledCrApi } from '../../api/services/coupledCr.ts'
 import { Field } from '../../components/forms/Field.tsx'
@@ -15,16 +15,37 @@ const statusLabels: Record<string, string> = {
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '尚无模型专属适用域证据',
 }
 
+const roleLabels: Record<string, string> = {
+  current_research_candidate: '当前研究候选',
+  explicit_research_candidate: '显式研究候选',
+  internal_comparison_only: '内部对照',
+  historical_reference: '历史参考',
+}
+const modeLabels = { fixed_ne: '固定电子密度', quasineutral: '准中性' }
+const checkLabels: Record<string, string> = {
+  full_matrix_residual_ok: '稳态矩阵残差',
+  nonnegative_ok: '有限且非负布居',
+  particle_number_conservation_ok: '粒子数守恒',
+  charge_neutrality_ok: '电荷中性',
+}
+
 function sparklinePoints(values: number[], width = 420, height = 72) {
   if (values.length < 2) return ''
-  const finite = values.filter((value) => Number.isFinite(value))
-  if (finite.length < 2) return ''
-  const low = Math.min(...finite)
-  const high = Math.max(...finite)
+  let low = Infinity
+  let high = -Infinity
+  for (const value of values) {
+    if (!Number.isFinite(value)) return ''
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
   const span = high - low || 1
   const stride = Math.max(1, Math.ceil(values.length / 600))
   const points: string[] = []
-  for (let index = 0; index < values.length; index += stride) {
+  for (let start = 0; start < values.length; start += stride) {
+    let index = start
+    for (let candidate = start + 1; candidate < Math.min(start + stride, values.length); candidate++) {
+      if (values[candidate] > values[index]) index = candidate
+    }
     const x = (index / (values.length - 1)) * width
     const y = height - ((values[index] - low) / span) * height
     points.push(`${x.toFixed(2)},${y.toFixed(2)}`)
@@ -32,13 +53,62 @@ function sparklinePoints(values: number[], width = 420, height = 72) {
   return points.join(' ')
 }
 
+function saveFile(name: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = name
+  anchor.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function saveCsv(result: ResearchResult, table: string, columns: string[], rows: (string | number)[][]) {
+  const csv = [columns, ...rows].map((row) => row.map((value) => {
+    if (typeof value === 'number') return String(value)
+    const text = /^[=+\-@\t\r\n]/.test(value) ? "'" + value : value
+    return '"' + text.replaceAll('"', '""') + '"'
+  }).join(',')).join('\r\n')
+  saveFile(`${result.model_id}-${result.observation_identity.slice(0, 12)}-${table}.csv`, csv, 'text/csv;charset=utf-8')
+}
+
+function PopulationTable({ entries }: { entries: [string, number][] }) {
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(0)
+  const filtered = entries.filter(([id]) => id.toLowerCase().includes(query.trim().toLowerCase()))
+  const pageSize = 20
+  return (
+    <details>
+      <summary className="cursor-pointer font-medium">能级布居（{entries.length} 态）</summary>
+      <Field label="按能级 ID 筛选">
+        <input className="workbench-input" value={query} onChange={(event) => { setQuery(event.target.value); setPage(0) }} />
+      </Field>
+      <table className="w-full text-left">
+        <thead><tr><th>能级 ID</th><th>数密度（m⁻³）</th></tr></thead>
+        <tbody>{filtered.slice(page * pageSize, (page + 1) * pageSize).map(([id, density]) => (
+          <tr key={id}><td>{id}</td><td className="font-mono">{density.toExponential(6)}</td></tr>
+        ))}</tbody>
+      </table>
+      {filtered.length === 0 ? <p>没有匹配的能级。</p> : (
+        <div className="flex items-center gap-2">
+          <button type="button" className="workbench-button" disabled={page === 0} onClick={() => setPage(page - 1)}>上一页</button>
+          <span>第 {page + 1} / {Math.ceil(filtered.length / pageSize)} 页</span>
+          <button type="button" className="workbench-button" disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage(page + 1)}>下一页</button>
+        </div>
+      )}
+    </details>
+  )
+}
+
 function ModelDetails({ model }: { model: ModelInfo }) {
   return (
     <div className="rounded border border-slate-200 bg-slate-50 p-2 text-[11px] leading-5 text-slate-700">
-      <p><strong>{model.version_label}</strong> · role={model.role} · scope={model.model_scope}</p>
+      <p><strong>{model.version_label}</strong> · {roleLabels[model.role] ?? model.role}</p>
+      <p>{model.level_count ?? '—'} 态 · {model.process_count ?? '—'} 个动力学过程</p>
+      <p>{model.scientific_meaning}</p>
+      {model.source_summary && <p>数据来源记录 {model.source_summary}</p>}
       <p className="break-all">SHA-256 {model.dataset_sha256}</p>
       <p>
-        数据可用性：{model.availability}（{model.availability_detail}）· 允许模式：{model.supported_modes.join(', ')}
+        数据可用性：{model.availability === 'available' ? '可用' : '资产不可用'}（{model.availability_detail}）
         {model.temperature_bounds_eV ? ` · 硬温度界：${model.temperature_bounds_eV[0]}–${model.temperature_bounds_eV[1]} eV` : ''}
         {model.temperature_domain_eV ? ` · 已扫描证据域：${model.temperature_domain_eV[0]}–${model.temperature_domain_eV[1]} eV` : ''}
       </p>
@@ -56,6 +126,7 @@ export function CRResearchPanel() {
   const [result, setResult] = useState<ResearchResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const activeRequest = useRef<AbortController | null>(null)
 
   useEffect(() => {
     let active = true
@@ -66,7 +137,7 @@ export function CRResearchPanel() {
     }).catch((cause) => {
       if (active) setCatalogError(cause instanceof Error ? cause.message : '模型注册表读取失败')
     })
-    return () => { active = false }
+    return () => { active = false; activeRequest.current?.abort() }
   }, [])
 
   const selectedModel = useMemo(
@@ -84,8 +155,11 @@ export function CRResearchPanel() {
 
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (activeRequest.current || selectedModel?.availability !== 'available') return
     const fields = new FormData(event.currentTarget)
     const number = (name: string) => Number(fields.get(name))
+    const controller = new AbortController()
+    activeRequest.current = controller
     setPending(true)
     setError(null)
     setResult(null)
@@ -98,23 +172,21 @@ export function CRResearchPanel() {
         total_ar_m3: number('total'),
         min_nm: number('min'),
         max_nm: number('max'),
+        los_m: number('los'),
+        pixel_count: number('pixels'),
         instrument_fwhm_nm: number('fwhm'),
         include_lines: true,
-      }))
+      }, { signal: controller.signal }))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '理论光谱计算失败')
+      setError(controller.signal.aborted ? '已停止等待本次结果。' : cause instanceof Error ? cause.message : '理论光谱计算失败')
     } finally {
+      activeRequest.current = null
       setPending(false)
     }
   }
 
   function download(data: ResearchResult) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `${data.model_id}-${data.observation_identity.slice(0, 12)}.json`
-    anchor.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    saveFile(`${data.model_id}-${data.observation_identity.slice(0, 12)}.json`, JSON.stringify(data), 'application/json')
   }
 
   return (
@@ -125,10 +197,15 @@ export function CRResearchPanel() {
       <form onSubmit={run} onChange={() => setResult(null)} className="space-y-3">
         <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="科研模型">
-            <select name="model" value={modelId} onChange={(event) => setModelId(event.target.value)} className="workbench-input">
+            <select name="model" value={modelId} onChange={(event) => {
+              const id = event.target.value
+              setModelId(id)
+              const modes = catalog?.models.find((item) => item.model_id === id)?.supported_modes
+              if (modes && !modes.includes(mode)) setMode(modes.includes('fixed_ne') ? 'fixed_ne' : 'quasineutral')
+            }} className="workbench-input">
               {(catalog?.models ?? []).map((item) => (
                 <option key={item.model_id} value={item.model_id}>
-                  {item.version_label} [{item.role}; {item.availability}]
+                  {item.version_label}{item.availability === 'available' ? '' : '（资产不可用）'}
                 </option>
               ))}
             </select>
@@ -136,12 +213,13 @@ export function CRResearchPanel() {
           <Field label="电子密度模式">
             <select name="mode" className="workbench-input" value={mode}
               onChange={(e) => setMode(e.target.value as typeof mode)}>
-              <option value="fixed_ne">固定电子密度</option>
-              <option value="quasineutral">准中性</option>
+              {Object.entries(modeLabels).map(([value, label]) => <option key={value} value={value}
+                disabled={selectedModel !== null && !selectedModel.supported_modes.includes(value)}>{label}</option>)}
             </select>
           </Field>
           <Field label="电子温度（eV）">
-            <input name="te" required type="number" min="0.01" step="any" defaultValue="2" className="workbench-input" />
+            <input name="te" required type="number" min={selectedModel?.temperature_bounds_eV?.[0] ?? 0.01}
+              max={selectedModel?.temperature_bounds_eV?.[1]} step="any" defaultValue="2" className="workbench-input" />
           </Field>
           {mode === 'fixed_ne' && <Field label="电子密度（m⁻³）">
             <input name="ne" required type="number" min="1" step="any" defaultValue="1e18" className="workbench-input" />
@@ -158,17 +236,27 @@ export function CRResearchPanel() {
           <Field label="仪器线宽 FWHM（nm）">
             <input name="fwhm" required type="number" min="0.01" max="10" step="any" defaultValue="0.2" className="workbench-input" />
           </Field>
+          <Field label="光程（m）">
+            <input name="los" required type="number" min="0" step="any" defaultValue="0.05" className="workbench-input" />
+          </Field>
+          <Field label="仪器像素数">
+            <input name="pixels" required type="number" min="2" max="4096" step="1" defaultValue="2048" className="workbench-input" />
+          </Field>
         </fieldset>
         {selectedModel && <ModelDetails model={selectedModel} />}
-        <button type="submit" disabled={pending || !modelId} className="workbench-button">
+        <button type="submit" disabled={pending || selectedModel?.availability !== 'available'} className="workbench-button">
           {pending ? '计算中…' : '计算理论光谱'}
         </button>
+        {pending && <button type="button" className="workbench-button" onClick={() => activeRequest.current?.abort()}>停止等待</button>}
       </form>
       <ErrorAlert message={error} />
       {result && <div className="space-y-3 text-xs" aria-live="polite">
         <p>{result.model_version} · {statusLabels[result.applicability_status] ?? result.applicability_status} · {result.line_count} 条谱线</p>
         <p className="break-all">数据 SHA-256 {result.dataset_sha256} · 条件身份 {result.condition_identity.slice(0, 16)}…</p>
-        <p>{result.model_scope} · ne={result.ne_m3.toExponential(3)} m⁻³ · 求解验收：{Object.entries(result.solver_acceptance).map(([key, value]) => `${key}=${String(value)}`).join(' ')}</p>
+        <p>求解模式 {modeLabels[result.input.mode ?? 'fixed_ne']} · 电子密度 {result.ne_m3.toExponential(3)} m⁻³</p>
+        <ul aria-label="数值验收" className="flex flex-wrap gap-x-3">
+          {Object.entries(result.solver_acceptance).map(([key, value]) => <li key={key}>{checkLabels[key] ?? key} {value === null ? '不适用' : value ? '通过' : '失败'}</li>)}
+        </ul>
         <p>温度求值：{result.temperature_evaluation === 'mcelroy-tabulated-nodes/1' ? 'McElroy 表节点（无离网格插值）' : '按现有速率表规则求值'}</p>
         {result.failed_criteria.length > 0 && <p>未通过判据：{result.failed_criteria.join('、')}</p>}
         {result.observed_truncation_differences && <p>模型计算的截断差异：{Object.entries(result.observed_truncation_differences).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}</p>}
@@ -177,10 +265,11 @@ export function CRResearchPanel() {
           {(result.model_scope === 'internal_ar2_fixed_density_comparison' ? ['ArII'] : ['ArI', 'ArII', 'ArIII']).map((species) => (
             <div key={species} className="rounded border border-slate-200 p-2">
               <span className="font-medium">{species} 分数：</span>
-              <span className="font-mono">{Number(result.fractions[species] ?? 0).toExponential(4)}</span>
+              <span className="font-mono">{result.fractions[species]?.toExponential(4) ?? '未提供'}</span>
             </div>
           ))}
         </div>
+        <PopulationTable entries={Object.entries(result.populations_m3)} />
         <div>
           <p className="font-medium">关键谱线</p>
           {(result.key_lines ?? []).length > 0 ? <ul className="list-disc pl-4">
@@ -199,20 +288,36 @@ export function CRResearchPanel() {
         </div>}
         <div className="grid gap-2 sm:grid-cols-2">
           <div className="rounded border border-slate-200 p-2">
-            <p className="font-medium">源谱（理论辐亮度，{result.theory_wavelength_nm.length} 点）</p>
+            <p className="font-medium">理论源谱（W m⁻² sr⁻¹ nm⁻¹，{result.theory_wavelength_nm.length} 点）</p>
             <svg viewBox="0 0 420 72" className="h-20 w-full" role="img" aria-label="理论源谱">
               <polyline fill="none" stroke="currentColor" strokeWidth="1" points={theoryPoints} />
             </svg>
+            <p>真空波长 {result.theory_wavelength_nm[0]?.toFixed(2)}–{result.theory_wavelength_nm.at(-1)?.toFixed(2)} nm</p>
           </div>
           <div className="rounded border border-slate-200 p-2">
-            <p className="font-medium">仪器观测期望计数（{result.instrument_expected_counts.length} 像素）</p>
+            <p className="font-medium">虚拟仪器期望计数（未标定，{result.instrument_expected_counts.length} 像素）</p>
             <svg viewBox="0 0 420 72" className="h-20 w-full" role="img" aria-label="仪器期望计数">
               <polyline fill="none" stroke="currentColor" strokeWidth="1" points={instrumentPoints} />
             </svg>
+            <p>像素中心 {result.instrument_pixel_nm[0]?.toFixed(2)}–{result.instrument_pixel_nm.at(-1)?.toFixed(2)} nm</p>
           </div>
         </div>
         <ul className="list-disc pl-4">{result.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
-        <button type="button" className="workbench-button" onClick={() => download(result)}>下载结果 JSON</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="workbench-button" onClick={() => download(result)}>下载结果 JSON</button>
+          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'populations',
+            ['level_id', 'population_m3'], Object.entries(result.populations_m3))}>下载布居 CSV</button>
+          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'lines',
+            ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium', 'einstein_a_s', 'radiance_W_m2_sr'],
+            (result.lines ?? []).map((line) => [line.transition_id, line.upper_level_id, line.lower_level_id, line.wavelength_nm,
+              line.wavelength_medium, line.einstein_a_s, line.radiance_W_m2_sr]))}>下载谱线 CSV</button>
+          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'source',
+            ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm'],
+            result.theory_wavelength_nm.map((nm, i) => [nm, result.theory_radiance_W_m2_sr_nm[i]]))}>下载源谱 CSV</button>
+          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'instrument',
+            ['vacuum_pixel_center_nm', 'expected_uncalibrated_count'],
+            result.instrument_pixel_nm.map((nm, i) => [nm, result.instrument_expected_counts[i]]))}>下载仪器谱 CSV</button>
+        </div>
       </div>}
     </details>
   )
