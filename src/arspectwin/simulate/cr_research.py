@@ -19,6 +19,7 @@ from arspectwin.instrument.general import (
     build_generic_silicon_oes_model,
     simulate_general_spectrometer,
 )
+from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
 from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
@@ -126,6 +127,7 @@ class CRResearchModelInfo(StrictModel):
     scientific_meaning: str
     dataset_sha256: str
     level_count: int | None
+    process_count: int | None = None
     ar1_level_count: int | None
     research_only: bool
     production_admission: bool
@@ -269,6 +271,7 @@ def list_cr_research_models(
             scientific_meaning=str(entry.get("scientific_meaning", "")),
             dataset_sha256=str(entry.get("dataset_sha256", "")),
             level_count=entry.get("level_count"),
+            process_count=entry.get("process_count"),
             ar1_level_count=entry.get("ar1_level_count"),
             research_only=bool(entry.get("research_only", True)),
             production_admission=bool(entry.get("production_admission", False)),
@@ -437,10 +440,10 @@ def run_cr_research_spectrum(
         data, roles=model_state_roles(entry, data), los_m=request.los_m, **identity,
     )
     solve_s = time.perf_counter() - start
-    acceptance = metrics["solution_acceptance"]
-    if any(value is False for value in acceptance.values()):
-        failed = [name for name, passed in acceptance.items() if passed is False]
-        raise ValueError(f"CR numerical solution failed validation: {', '.join(failed)}")
+    acceptance = metrics.get("solution_acceptance")
+    if not isinstance(acceptance, dict):
+        raise ValueError("CR numerical solution failed validation: missing solver acceptance")
+    require_solution_acceptance(acceptance, mode=request.mode)
     start = time.perf_counter()
     radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
     theory_x, theory_y, pixel_x, expected, saturated = _make_spectrum(data, radiance, request)
@@ -456,6 +459,13 @@ def run_cr_research_spectrum(
         "Theory only. Optically thin source with user-specified intrinsic Gaussian width.",
         "Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.",
     ]
+    pixel_spacing_nm = (request.max_nm - request.min_nm) / request.pixel_count
+    if request.instrument_fwhm_nm < 2 * pixel_spacing_nm:
+        warnings.append(
+            f"Instrument FWHM covers fewer than two pixels "
+            f"({request.instrument_fwhm_nm / pixel_spacing_nm:.2f} pixels). "
+            "Use a narrower wavelength window or more pixels to resolve line shape.",
+        )
     warnings.extend(str(item) for item in entry.get("scientific_warnings", []))
     if request.model_id in MCELROY_MODEL_IDS:
         warnings.append(MCELROY_NODES_WARNING)

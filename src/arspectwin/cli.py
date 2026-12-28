@@ -486,6 +486,7 @@ def cr_research(
     max_nm: float = 900.0,
     gaussian_sigma_nm: float = 0.05,
     instrument_fwhm_nm: float = 0.2,
+    pixel_count: int = 2048,
     exposure_s: float = 0.01,
     without_lines: bool = False,
 ) -> None:
@@ -500,7 +501,8 @@ def cr_research(
             "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
             "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
             "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
-            "exposure_s": exposure_s, "include_lines": not without_lines,
+            "exposure_s": exposure_s, "pixel_count": pixel_count,
+            "include_lines": not without_lines,
         })
         result = run_cr_research_spectrum(request, asset_root=asset_root)
         payload = result.model_dump_json() + "\n"
