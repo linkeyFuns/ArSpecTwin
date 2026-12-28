@@ -96,7 +96,7 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
   it('exposes strictly five authoritative research workspaces with zero legacy stage labels', () => {
     assert.deepEqual(
       WORKSPACES.map((w) => w.id),
-      ['simulation', 'analysis', 'virtual-experiments', 'results', 'system'],
+      ['cr-simulation', 'scan-compare', 'analysis', 'results', 'system'],
     )
     for (const ws of WORKSPACES) {
       assert.doesNotMatch(ws.label, /\b(M1|M2|D5|D6|V0\.7)\b/i)

@@ -65,7 +65,7 @@ FRONTEND = ROOT / "frontend" / "src"
 REGISTRY = ROOT / "docs" / "v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
 EXPECTED_VERSION = "0.9.3"
-WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
+WORKSPACES = ["氩 CR 模拟", "参数扫描与模型对照", "光谱分析", "数据与结果", "系统与高级功能"]
 
 REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
     "synthesize-spec": ("physical_spectrum", "/api/scene-lab/virtual/spec/synthesize"),

@@ -5,8 +5,13 @@ import { Field } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import type { ApiResponse } from '../../api/generated/api.generated.ts'
 import { shortDigest } from '../../utils/format.ts'
+import { CRLineTable } from '../../components/cr/CRLineTable.tsx'
+import { CRPopulationTable } from '../../components/cr/CRPopulationTable.tsx'
+import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
+import { modelById, solverAcceptancePassed, CR_STATUS_LABELS } from '../../utils/crResearch.ts'
+import { downloadCRInstrumentCsv, downloadCRJson, downloadCRLinesCsv, downloadCRPopulationsCsv, downloadCRSourceCsv, downloadSavedCRSummary } from '../../utils/crExport.ts'
 
-type ResultsTab = 'runs' | 'history' | 'intake'
+type ResultsTab = 'cr-runs' | 'runs' | 'history' | 'intake'
 
 const RUN_LABELS: Record<string, string> = {
   source: '物理源谱',
@@ -25,10 +30,20 @@ const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
   other_report: '其他本地研究归档',
 }
 
-export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () => void }) {
-  const [tab, setTab] = useState<ResultsTab>('runs')
+export function ResultsWorkspace({
+  onOpenSimulation,
+  onOpenCRSimulation,
+}: {
+  onOpenSimulation: () => void
+  onOpenCRSimulation: () => void
+}) {
+  const [tab, setTab] = useState<ResultsTab>('cr-runs')
   const { state, controller } = useWorkbench()
-  const { scientificModel, observation, runs } = state
+  const { scientificModel, observation, runs, crResearch } = state
+  const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null)
+  const selectedSaved = crResearch.saved_runs.find((run) => run.id === selectedSavedId)
+    ?? crResearch.saved_runs[0]
+    ?? null
 
   const [replayRunId, setReplayRunId] = useState('')
   const [replayKind, setReplayKind] = useState<'spectrum' | 'sweep'>('spectrum')
@@ -69,6 +84,7 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
     <div className="space-y-5">
       <nav aria-label="数据与结果任务" className="flex flex-wrap gap-2">
         {[
+          { id: 'cr-runs' as const, label: `CR 研究运行（${crResearch.saved_runs.length}）` },
           { id: 'runs' as const, label: '运行归档与确定性重放' },
           { id: 'history' as const, label: '历史科研归档（只读）' },
           { id: 'intake' as const, label: '实验数据接入核查' },
@@ -86,6 +102,195 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
       </nav>
 
       <ErrorAlert message={runs.error} />
+
+      {tab === 'cr-runs' && (
+        <div className="space-y-4">
+          <div className="workbench-card space-y-3 p-3.5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">已保存的 CR 研究运行</h2>
+                <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                  保存记录绑定模型版本、数据集 SHA-256、条件身份与观测身份；浏览器仅持久化摘要（避免大体积谱线占满存储），完整结果在当前会话内保留，刷新页面后可通过“复算验证”按原始条件重新调用真实接口核验身份并重建结果。
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="workbench-secondary text-xs" onClick={onOpenCRSimulation}>
+                  前往氩 CR 模拟
+                </button>
+              </div>
+            </div>
+            {crResearch.saved_runs.length === 0 ? (
+              <p className="rounded border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-500">
+                当前尚无已保存的 CR 运行。在“氩 CR 模拟”计算结果后点击“保存到结果”即可在此查看、导出、复算或重新载入。
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-[11px]" data-testid="cr-saved-runs-table">
+                  <thead className="bg-slate-50 text-slate-500">
+                    <tr>
+                      <th className="px-2 py-1.5">运行 ID / 保存时间</th>
+                      <th className="px-2 py-1.5">模型</th>
+                      <th className="px-2 py-1.5">条件 / 身份</th>
+                      <th className="px-2 py-1.5">粒子分数</th>
+                      <th className="px-2 py-1.5">谱线数</th>
+                      <th className="px-2 py-1.5">适用域 / 验收</th>
+                      <th className="px-2 py-1.5">与会话结果</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {crResearch.saved_runs.map((run) => {
+                      const model = modelById(crResearch.catalog, run.model_id)
+                      const selected = selectedSaved?.id === run.id
+                      return (
+                        <tr
+                          key={run.id}
+                          className={`cursor-pointer align-top hover:bg-slate-50 ${selected ? 'bg-[#e8f2f2]' : ''}`}
+                          onClick={() => setSelectedSavedId(run.id)}
+                        >
+                          <td className="px-2 py-2 font-mono">
+                            <div className="font-medium">{run.id}</div>
+                            <div className="text-[10px] text-slate-500">{new Date(run.savedAt).toLocaleString()}</div>
+                          </td>
+                          <td className="px-2 py-2">
+                            <div className="font-medium">{model?.version_label ?? run.model_version}</div>
+                            <div className="font-mono text-[10px] text-slate-500">{run.model_id}</div>
+                          </td>
+                          <td className="px-2 py-2 font-mono text-[10px]">
+                            <div>Te {run.input.te_eV ?? '—'} eV · {run.input.mode ?? 'fixed_ne'}</div>
+                            <div>cond {run.condition_identity.slice(0, 12)}…</div>
+                            <div>obs {run.observation_identity.slice(0, 12)}…</div>
+                            <div>sha {run.dataset_sha256.slice(0, 12)}…</div>
+                          </td>
+                          <td className="px-2 py-2 font-mono">
+                            {Object.entries(run.fractions).map(([species, fraction]) => (
+                              <div key={species}>{species}: {fraction.toExponential(3)}</div>
+                            ))}
+                          </td>
+                          <td className="px-2 py-2 font-mono">{run.line_count}</td>
+                          <td className="px-2 py-2 text-[10px] leading-4">
+                            <div>{CR_STATUS_LABELS[run.applicability_status] ?? run.applicability_status}</div>
+                            <div className="mt-1">
+                              <InfoBadge tone={solverAcceptancePassed(run) ? 'ok' : 'blocked'}>
+                                {solverAcceptancePassed(run) ? '数值验收通过' : '数值验收未通过'}
+                              </InfoBadge>
+                            </div>
+                          </td>
+                          <td className="px-2 py-2 text-[10px]">
+                            {run.result ? '完整结果在内存' : '仅摘要（刷新/重开）'}
+                            {run.reproductionVerified === true && (
+                              <div className="mt-1 text-emerald-700">复算一致 · {run.reproducedAt ? new Date(run.reproducedAt).toLocaleString() : ''}</div>
+                            )}
+                            {run.reproductionVerified === false && <div className="mt-1 text-red-700">复算不一致</div>}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {selectedSaved && (
+            <div className="workbench-card space-y-3 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">运行 {selectedSaved.id} 详情与操作</h2>
+                  <p className="text-[11px] text-slate-500">
+                    {selectedSaved.model_version} · {CR_STATUS_LABELS[selectedSaved.applicability_status] ?? selectedSaved.applicability_status}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    className="workbench-secondary text-xs"
+                    onClick={() => {
+                      controller.loadSavedCRRun(selectedSaved.id)
+                      onOpenCRSimulation()
+                    }}
+                  >
+                    加载到 CR 工作区
+                  </button>
+                  <button
+                    type="button"
+                    className="workbench-primary text-xs"
+                    disabled={crResearch.reproduction.status === 'pending'}
+                    onClick={() => void controller.reproduceSavedCRRun(selectedSaved.id)}
+                  >
+                    {crResearch.reproduction.status === 'pending' && crResearch.reproduction.run_id === selectedSaved.id ? '复算验证中…' : '复算验证'}
+                  </button>
+                  {crResearch.reproduction.status === 'pending' && crResearch.reproduction.run_id === selectedSaved.id && (
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => controller.cancelCRReproduction()}>
+                      停止复算
+                    </button>
+                  )}
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => downloadSavedCRSummary(selectedSaved)}>
+                    导出摘要 JSON
+                  </button>
+                  <button
+                    type="button"
+                    className="workbench-secondary text-xs text-red-700"
+                    onClick={() => controller.deleteSavedCRRun(selectedSaved.id)}
+                  >
+                    删除保存记录
+                  </button>
+                </div>
+              </div>
+
+              {crResearch.reproduction.error && crResearch.reproduction.run_id === selectedSaved.id && (
+                <ErrorAlert message={crResearch.reproduction.error} />
+              )}
+              {crResearch.reproduction.status === 'valid' && crResearch.reproduction.run_id === selectedSaved.id && (
+                <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-800" role="status">
+                  复算完成：观测身份、条件身份、数据集哈希与模型标识与保存记录一致。
+                </p>
+              )}
+              {selectedSaved.warnings.length > 0 && (
+                <ul className="list-disc space-y-1 rounded border border-amber-200 bg-amber-50 p-2 pl-5 text-[11px] text-amber-900">
+                  {selectedSaved.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                </ul>
+              )}
+              <dl className="grid gap-2 text-[11px] sm:grid-cols-2 lg:grid-cols-3">
+                <div><dt className="text-slate-500">数据集完整 SHA-256</dt><dd className="break-all font-mono">{selectedSaved.dataset_sha256}</dd></div>
+                <div><dt className="text-slate-500">条件身份</dt><dd className="break-all font-mono">{selectedSaved.condition_identity}</dd></div>
+                <div><dt className="text-slate-500">观测身份</dt><dd className="break-all font-mono">{selectedSaved.observation_identity}</dd></div>
+              </dl>
+              {selectedSaved.key_lines.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-800">关键谱线</h3>
+                  <ul className="mt-1 divide-y divide-slate-100 rounded border border-slate-200 text-[11px]">
+                    {selectedSaved.key_lines.map((line) => (
+                      <li key={line.name} className="flex flex-wrap justify-between gap-2 px-2 py-1.5">
+                        <span>{line.name} · {line.wavelength_nm?.toFixed(4) ?? '—'} nm · {line.status}</span>
+                        <span className="font-mono">{line.radiance_W_m2_sr === null ? '未定义' : `${line.radiance_W_m2_sr.toExponential(4)} W m⁻² sr⁻¹`}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {selectedSaved.result ? (
+                <div className="space-y-3 border-t border-slate-200 pt-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRJson(selectedSaved.result!)}>下载结果 JSON</button>
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRPopulationsCsv(selectedSaved.result!)}>下载布居 CSV</button>
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRLinesCsv(selectedSaved.result!)}>下载谱线 CSV</button>
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRSourceCsv(selectedSaved.result!)}>下载源谱 CSV</button>
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRInstrumentCsv(selectedSaved.result!)}>下载仪器谱 CSV</button>
+                  </div>
+                  <CRResultStatusStrip result={selectedSaved.result} model={modelById(crResearch.catalog, selectedSaved.model_id)} />
+                  <CRPopulationTable result={selectedSaved.result} />
+                  <CRLineTable result={selectedSaved.result} limit={30} title="已保存运行谱线表" />
+                </div>
+              ) : (
+                <p className="rounded border border-dashed border-slate-300 bg-slate-50 p-3 text-[11px] text-slate-500">
+                  当前仅加载了持久化摘要；点击“复算验证”将按保存的原始输入调用真实研究接口，并核验观测身份与条件身份后在此恢复完整结果。
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {tab === 'runs' && (
         <div className="space-y-5">

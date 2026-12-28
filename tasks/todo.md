@@ -4854,3 +4854,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. 科学影响。真实固定密度、准中性和受限案例通过数值验收。McElroy45 复算保留 12/12 数值通过与 2/12 同源截断通过，历史来源替换 0/12 单列。离网格 1.4 eV 明确标记为探索。
 5. 已知问题与未运行项。实验验证暂缓，连续温度正式策略待批准，T03 与其他候选尚待物理数据准入，R3 远端 CI 未触发。基线 7741d07 常规 CI 通过。
 6. 接续。R3 固定提交｜Codex Desktop｜gpt-6.2-sol（可用性由接手者核实）｜high、全新独立只读｜固定复核真实资产与数值、前端和导出证据｜确认 CI、科学边界与发生变更的接口。
+
+## R3.1 前端架构收敛与 CR 科研工作台整合
+
+1. 改动。重构五区导航（默认“氩 CR 模拟”），移除旧 `CRResearchPanel` 重复入口并归档高级/夹具入口；将 CR 模型、草稿、结果、保存运行、复算、对照与扫描纳入 `workbenchState.ts` 共享 `crResearch` 切片；升级 `SpectrumChart`、新增 CR 主工作区/对照扫描/系统高级工作区及共享组件；后端模型目录补充权威 `temperature_nodes_eV` 并同步 OpenAPI 类型；更新前后端测试与文档。
+2. 能力。打开即进行 Ar I/Ar II CR 理论计算；模型按科学角色分组，McElroy 仅允许冻结节点，内部模型明确固定 Ar II 密度；结果在参数编辑时标记过期但保留，可保存摘要、刷新后复算核验、导出 JSON/CSV、送入共享光谱分析；同工况模型对照与 Te/ne 扫描逐点调用真实研究接口并显式拒绝不兼容条件；定量光谱图支持悬停读数、缩放/拖拽/重置、线性/对数、多曲线与峰值标记。
+3. 命令与结果。`npm --prefix frontend run lint` 0 warning/0 error；`npm --prefix frontend run build` 通过；`npm --prefix frontend test` 28 passed；`npm --prefix frontend run test:e2e` 默认 13 passed / 1 skipped（strict 需 CLI 结果环境变量），配置本地显式资产根与 R3 CLI 结果后 strict 项和真实 McElroy45 CLI/API 对照项通过；`.venv/Scripts/python.exe -m pytest tests/test_r2_architecture.py -k catalog` 2 passed；19 项架构守卫 failed: 0；`docs/textbook/verify_textbook.py` 0 broken links / 0 missing anchors；`mypy src backend` 535 files 0 issues；`python -m arspectwin.verify` 通过（后端专项 43 passed、Ruff/mypy/前端 lint/build）。
+4. 科学影响。前端不重算科学量，不硬编码模型白名单或冻结节点；运行前后分离数据可用性、数值验收、物理适用性/证据状态，完整 SHA/来源/许可/长警告折叠；未通过判据和警告透明显示；不改变求解物理、默认模型、冻结证据或实验验证边界。
+5. 已知问题与未运行项。默认 CI 环境缺少 strict CLI 结果时 strict E2E 仍按设计跳过；本轮未自动合并 PR，未修改连续温度正式策略、T03/205 态等未闭合物理数据；本地 `localStorage` 仅保存摘要，完整结果跨刷新需复算重建。
+6. 接续计划。R3.1 提交｜Codex Desktop｜推荐 gpt-6.3-astra（可用性由接手者核实）｜high、全新独立只读｜核对共享状态、真实 CR 计算/保存复算/对照扫描与科学边界｜确认无重复入口、默认模型未变、真实资产 E2E 与截图证据后决定是否合并。

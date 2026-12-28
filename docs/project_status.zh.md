@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-27（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-28（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-28 R3.1 前端架构收敛与 CR 科研工作台整合
+
+在 `codex/r3-1-frontend-cr-workbench` 分支以 main `21e0bbf` 为基础完成 R3.1 前端收敛：默认工作区改为“氩 CR 模拟”，一级导航统一为氩 CR 模拟/参数扫描与模型对照/光谱分析/数据与结果/系统与高级功能；移除重复的旧 `CRResearchPanel` 折叠入口，将系统状态、高级源谱合成、旧虚拟实验与合成 CR 测试夹具归入“系统与高级功能”。新增共享 `crResearch` 状态层，跨工作区保留模型/草稿/结果/保存运行，参数编辑仅标记过期而不清空结果；浏览器仅持久化运行摘要，复算调用真实接口并核验模型/数据集哈希/条件与观测身份。模型选择按注册表科学角色分组；后端目录新增 `temperature_nodes_eV`，McElroy 模型仅提供冻结节点；运行前后分别展示数据可用性、数值验收、物理适用性/证据状态与折叠的完整 SHA/来源/许可/警告。`SpectrumChart` 升级为定量可交互光谱图（悬停读数、缩放/拖拽/重置、线性/对数、多曲线叠加与峰值标记），并用于默认 CR 主区、共享光谱分析、模型对照与扫描点。`数据与结果` 可保存/导出/复算/载入 CR 运行。验证：前端 lint 0 warning、build 通过、单测 28 passed；Chromium E2E 默认 13 passed / 1 skipped（strict 需 CLI 环境变量），配置显式资产根与既有 R3 CLI 结果后 strict 项及真实 McElroy45 CLI/API 对照项通过；后端目录测试 2 passed、19 项架构守卫 failed: 0。所有 CR 结果仍为理论科研候选，不改默认 `crv12_306state`、冻结物理证据或生产准入边界；本地整改前后截图见 `reports/r3_1_frontend_redesign/`。详见 [R3.1 报告](R3_1_FRONTEND_CONVERGENCE.zh.md)。
 
 ## 2026-12-27 R2 架构收口（McElroy45 优先研究系统）
 

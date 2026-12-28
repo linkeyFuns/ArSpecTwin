@@ -32,6 +32,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void store.controller.bootstrap()
+    void store.controller.loadCRCatalog()
   }, [store])
 
   const value = useMemo(() => ({ state, controller: store.controller }), [state, store])

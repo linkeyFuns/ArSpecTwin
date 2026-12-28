@@ -1,5 +1,18 @@
 # 当前任务
 
+## R3.1 前端架构收敛与 CR 科研工作台整合
+
+分支 `codex/r3-1-frontend-cr-workbench`（基线 `main@21e0bbf`）。[验收计划](tasks/plan.md#r31-前端架构收敛与-cr-科研工作台整合2026-12-28) · [报告](docs/R3_1_FRONTEND_CONVERGENCE.zh.md)
+
+| 工作包 | 状态 | 验收证据 |
+|---|---|---|
+| UI-01 导航与信息架构 | DONE | 五区导航默认氩 CR 模拟；旧重复 CR 面板删除；高级/夹具入口明确标注。 |
+| UI-02 共享 CR 状态与结果流 | DONE | `crResearch` 状态、stale 保留、保存摘要/复算/载入、共享光谱分析；单测 28 passed。 |
+| UI-03 科学参数与质量状态 | DONE | 角色分组、冻结节点元数据、动态表单、预检、运行前后质量与折叠详情；目录测试 2 passed。 |
+| UI-04 科研光谱与对照扫描 | DONE | 可交互定量 `SpectrumChart`；真实模型对照与 Te/ne 扫描 E2E。 |
+| UI-05 端到端与截图 | DONE | 默认 E2E 13 passed / 1 skipped；显式资产根 strict 与真实 McElroy45 对照通过；本地前后截图已生成。 |
+| UI-06 独立审查与 PR | PENDING | 待提交 PR、CI 与独立只读复核；不自动合并。 |
+
 ## M10 Integration & Research Readiness
 
 基线 `main@fb9785e`，分支 `codex/crv13-m10-research-readiness`。[验收计划](tasks/plan.md#m10-integration--research-readiness)

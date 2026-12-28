@@ -1,0 +1,356 @@
+import type {
+  CRDraft,
+  CRModelCatalog,
+  CRModelGroupId,
+  CRModelInfo,
+  CRNormalizedRequest,
+  CRResearchMode,
+  CRResearchRequest,
+  CRResearchResult,
+  CRSavedRun,
+  CRSavedRunSummary,
+} from '../types/crResearch.ts'
+
+export const CR_DEFAULT_DRAFT: CRDraft = {
+  model_id: '',
+  mode: 'fixed_ne',
+  te_eV: '1.5',
+  ne_m3: '1e18',
+  total_ar_m3: '1e18',
+  min_nm: '300',
+  max_nm: '900',
+  los_m: '0.05',
+  pixel_count: '2048',
+  instrument_fwhm_nm: '0.2',
+  gaussian_sigma_nm: '0.05',
+  exposure_s: '0.01',
+  conversion_counts_m2_sr_per_joule: '1000',
+  include_lines: true,
+}
+
+export const CR_ROLE_LABELS: Record<string, string> = {
+  current_research_candidate: '当前研究基准',
+  explicit_research_candidate: '显式研究候选',
+  internal_comparison_only: '专项内部对照',
+  sensitivity_variant: '灵敏度变体',
+  historical_reference: '历史基准',
+  historical_control: '历史对照',
+}
+
+export const CR_STATUS_LABELS: Record<string, string> = {
+  PRIMARY_APPLICABILITY_DOMAIN_CONVERGED: '有限适用域内',
+  SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限/探索性（带误差界）',
+  OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED: '域外探索',
+  VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '无模型专属适用域证据',
+  HISTORICAL_MODEL_UPDATE_ONLY: '历史模型（仅更新记录）',
+}
+
+export const CR_AVAILABILITY_LABELS: Record<CRModelInfo['availability'], string> = {
+  available: '资产可用',
+  missing: '资产缺失',
+  hash_mismatch: '哈希不匹配',
+  manifest_mismatch: '清单不一致',
+}
+
+export const CR_MODE_LABELS: Record<CRResearchMode, string> = {
+  fixed_ne: '固定电子密度',
+  quasineutral: '准中性',
+}
+
+export const CR_CHECK_LABELS: Record<string, string> = {
+  full_matrix_residual_ok: '稳态矩阵残差',
+  nonnegative_ok: '有限且非负布居',
+  particle_number_conservation_ok: '粒子数守恒',
+  charge_neutrality_ok: '电荷中性',
+}
+
+export interface CRModelGroup {
+  id: CRModelGroupId
+  label: string
+  description: string
+  models: CRModelInfo[]
+}
+
+const GROUP_DEFINITIONS: ReadonlyArray<Omit<CRModelGroup, 'models'>> = [
+  { id: 'primary', label: '当前研究基准', description: '注册表当前候选（历史默认参考仍保持不变）' },
+  { id: 'research', label: '研究模型 / 显式候选', description: 'M9/M10/McElroy 等显式研究候选，按科学证据与资产状态单独核验' },
+  { id: 'internal', label: '专项研究 / 内部对照', description: '固定 Ar II 密度或专项内部对照，不构成统一跨价态模型' },
+  { id: 'sensitivity', label: '模型对照 / 灵敏度变体', description: '截断与灵敏度对照，不继承主模型适用域' },
+  { id: 'historical', label: '历史模型 / 对照', description: '历史基准与对照模型，保留可复算但非当前科研主入口' },
+]
+
+function groupIdForRole(role: string): CRModelGroupId {
+  if (role === 'current_research_candidate') return 'primary'
+  if (role === 'explicit_research_candidate') return 'research'
+  if (role === 'internal_comparison_only') return 'internal'
+  if (role === 'sensitivity_variant') return 'sensitivity'
+  return 'historical'
+}
+
+export function groupCRModels(models: CRModelInfo[]): CRModelGroup[] {
+  const buckets = new Map<CRModelGroupId, CRModelInfo[]>(GROUP_DEFINITIONS.map((group) => [group.id, []]))
+  models.forEach((model) => buckets.get(groupIdForRole(model.role))?.push(model))
+  return GROUP_DEFINITIONS
+    .map((group) => ({ ...group, models: buckets.get(group.id) ?? [] }))
+    .filter((group) => group.models.length > 0)
+}
+
+export function preferredCRModelId(catalog: CRModelCatalog | null): string {
+  if (!catalog) return ''
+  const research = catalog.models.filter(
+    (model) => model.role === 'explicit_research_candidate'
+      && model.model_scope === 'full_coupled_cr'
+      && model.availability === 'available',
+  )
+  if (research.length > 0) return research[research.length - 1].model_id
+  const defaultModel = catalog.models.find(
+    (model) => model.model_id === catalog.default_model_id && model.availability === 'available',
+  )
+  if (defaultModel) return defaultModel.model_id
+  const available = catalog.models.find((model) => model.availability === 'available')
+  if (available) return available.model_id
+  return catalog.default_model_id || catalog.models[0]?.model_id || ''
+}
+
+export function modelById(catalog: CRModelCatalog | null, modelId: string): CRModelInfo | null {
+  return catalog?.models.find((model) => model.model_id === modelId) ?? null
+}
+
+export function numberToInput(value: number): string {
+  if (!Number.isFinite(value)) return ''
+  if (value !== 0 && (Math.abs(value) >= 1e6 || Math.abs(value) < 1e-4)) {
+    return value.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', 'e')
+  }
+  return String(value)
+}
+
+export function adjustDraftForModel(draft: CRDraft, model: CRModelInfo | null): CRDraft {
+  if (!model) return { ...draft, model_id: '' }
+  const supported = model.supported_modes.length > 0 ? model.supported_modes : ['fixed_ne', 'quasineutral']
+  const mode = supported.includes(draft.mode) ? draft.mode : (supported.includes('fixed_ne') ? 'fixed_ne' : 'quasineutral')
+  let te = draft.te_eV
+  if (model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
+    const numeric = Number(te)
+    const node = model.temperature_nodes_eV.find((value) => Math.abs(value - numeric) <= 1e-9)
+    if (node === undefined) te = String(model.temperature_nodes_eV.includes(1.5) ? 1.5 : model.temperature_nodes_eV[0])
+  } else if (model.temperature_bounds_eV) {
+    const numeric = Number(te)
+    if (!Number.isFinite(numeric) || numeric < model.temperature_bounds_eV[0] || numeric > model.temperature_bounds_eV[1]) {
+      te = String(model.temperature_bounds_eV[0] === 1 ? 1.5 : model.temperature_bounds_eV[0])
+    }
+  }
+  return { ...draft, model_id: model.model_id, mode, te_eV: te }
+}
+
+export function draftFromRequest(input: CRResearchRequest): CRDraft {
+  return {
+    model_id: input.model_id,
+    mode: input.mode ?? 'fixed_ne',
+    te_eV: numberToInput(input.te_eV ?? 2),
+    ne_m3: numberToInput(input.ne_m3 ?? 1e17),
+    total_ar_m3: numberToInput(input.total_ar_m3 ?? 1e18),
+    min_nm: numberToInput(input.min_nm ?? 300),
+    max_nm: numberToInput(input.max_nm ?? 900),
+    los_m: numberToInput(input.los_m ?? 0.05),
+    pixel_count: numberToInput(input.pixel_count ?? 2048),
+    instrument_fwhm_nm: numberToInput(input.instrument_fwhm_nm ?? 0.2),
+    gaussian_sigma_nm: numberToInput(input.gaussian_sigma_nm ?? 0.05),
+    exposure_s: numberToInput(input.exposure_s ?? 0.01),
+    conversion_counts_m2_sr_per_joule: numberToInput(input.conversion_counts_m2_sr_per_joule ?? 1000),
+    include_lines: input.include_lines ?? true,
+  }
+}
+
+export interface CRValidationIssue {
+  field: keyof CRDraft | 'model'
+  message: string
+}
+
+export interface CRDraftValidation {
+  valid: boolean
+  issues: CRValidationIssue[]
+  warnings: string[]
+  request: CRNormalizedRequest | null
+}
+
+function parseNumber(
+  draft: CRDraft,
+  field: keyof CRDraft,
+  label: string,
+  issues: CRValidationIssue[],
+  bounds?: { min?: number; max?: number; integer?: boolean; exclusiveMin?: boolean },
+): number | null {
+  const raw = String(draft[field] ?? '').trim()
+  const value = Number(raw)
+  if (!raw || !Number.isFinite(value)) {
+    issues.push({ field, message: `${label} 必须是有限数值。` })
+    return null
+  }
+  if (bounds) {
+    if (bounds.exclusiveMin) {
+      if (value <= (bounds.min ?? 0)) {
+        issues.push({ field, message: `${label} 必须大于 ${bounds.min ?? 0}。` })
+        return null
+      }
+    } else if (bounds.min !== undefined && value < bounds.min) {
+      issues.push({ field, message: `${label} 必须不小于 ${bounds.min}。` })
+      return null
+    }
+    if (bounds.max !== undefined && value > bounds.max) {
+      issues.push({ field, message: `${label} 不得超过 ${bounds.max}。` })
+      return null
+    }
+    if (bounds.integer && !Number.isInteger(value)) {
+      issues.push({ field, message: `${label} 必须是整数。` })
+      return null
+    }
+  }
+  return value
+}
+
+export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDraftValidation {
+  const issues: CRValidationIssue[] = []
+  const warnings: string[] = []
+  if (!model) {
+    issues.push({ field: 'model', message: '请选择已登记的科研模型。' })
+    return { valid: false, issues, warnings, request: null }
+  }
+  if (model.availability !== 'available') {
+    issues.push({
+      field: 'model',
+      message: `当前模型资产不可用（${model.availability_detail}）。请先在数据包/资产根恢复对应模型，系统不会静默回退旧模型。`,
+    })
+  }
+  if (!model.supported_modes.includes(draft.mode)) {
+    issues.push({ field: 'mode', message: `模型 ${model.model_id} 不支持 ${CR_MODE_LABELS[draft.mode]}。` })
+  }
+  const te = parseNumber(draft, 'te_eV', '电子温度 Te', issues, { exclusiveMin: true, min: 0 })
+  if (te !== null) {
+    if (model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
+      const node = model.temperature_nodes_eV.find((value) => Math.abs(value - te) <= 1e-9)
+      if (node === undefined) {
+        issues.push({
+          field: 'te_eV',
+          message: `该模型仅接受冻结温度节点（eV）：${model.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')}。`,
+        })
+      }
+    } else if (model.temperature_bounds_eV) {
+      const [lo, hi] = model.temperature_bounds_eV
+      if (te < lo || te > hi) {
+        issues.push({ field: 'te_eV', message: `电子温度必须在模型硬温度界 ${lo}–${hi} eV 内。` })
+      }
+    }
+    if (model.temperature_domain_eV && (te < model.temperature_domain_eV[0] || te > model.temperature_domain_eV[1])) {
+      warnings.push(`电子温度 ${te} eV 超出已扫描证据域 ${model.temperature_domain_eV[0]}–${model.temperature_domain_eV[1]} eV，运行将标记为受限/探索性。`)
+    }
+  }
+  const ne = draft.mode === 'fixed_ne'
+    ? parseNumber(draft, 'ne_m3', '电子密度 ne', issues, { exclusiveMin: true, min: 0 })
+    : null
+  const total = parseNumber(draft, 'total_ar_m3', model.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度' : '总氩密度', issues, { exclusiveMin: true, min: 0 })
+  const minNm = parseNumber(draft, 'min_nm', '真空波段下限', issues, { min: 200, max: 1100 })
+  const maxNm = parseNumber(draft, 'max_nm', '真空波段上限', issues, { min: 200, max: 1100 })
+  if (minNm !== null && maxNm !== null && maxNm <= minNm) {
+    issues.push({ field: 'max_nm', message: '波段上限必须大于下限。' })
+  }
+  const los = parseNumber(draft, 'los_m', '光程', issues, { exclusiveMin: true, min: 0 })
+  const pixels = parseNumber(draft, 'pixel_count', '仪器像素数', issues, { min: 2, max: 4096, integer: true })
+  const fwhm = parseNumber(draft, 'instrument_fwhm_nm', '仪器线宽 FWHM', issues, { min: 0.01, max: 10 })
+  const sigma = parseNumber(draft, 'gaussian_sigma_nm', '理论高斯宽度', issues, { min: 0.01, max: 2 })
+  const exposure = parseNumber(draft, 'exposure_s', '曝光时间', issues, { exclusiveMin: true, min: 0 })
+  const conversion = parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
+  if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
+    || pixels === null || fwhm === null || sigma === null || exposure === null || conversion === null
+    || (draft.mode === 'fixed_ne' && ne === null)) {
+    return { valid: false, issues, warnings, request: null }
+  }
+  return {
+    valid: true,
+    issues,
+    warnings,
+    request: {
+      model_id: model.model_id,
+      mode: draft.mode,
+      te_eV: te,
+      ne_m3: draft.mode === 'fixed_ne' ? ne : null,
+      total_ar_m3: total,
+      los_m: los,
+      min_nm: minNm,
+      max_nm: maxNm,
+      gaussian_sigma_nm: sigma,
+      instrument_fwhm_nm: fwhm,
+      exposure_s: exposure,
+      conversion_counts_m2_sr_per_joule: conversion,
+      pixel_count: pixels,
+      include_lines: draft.include_lines,
+    },
+  }
+}
+
+export function savedRunSummary(result: CRResearchResult): CRSavedRunSummary {
+  return {
+    id: result.observation_identity.slice(0, 12),
+    savedAt: new Date().toISOString(),
+    input: result.input,
+    model_id: result.model_id,
+    model_version: result.model_version,
+    dataset_sha256: result.dataset_sha256,
+    condition_identity: result.condition_identity,
+    observation_identity: result.observation_identity,
+    applicability_status: result.applicability_status,
+    applicability_basis: result.applicability_basis,
+    fractions: result.fractions,
+    line_count: result.line_count,
+    key_lines: result.key_lines ?? [],
+    warnings: result.warnings,
+    solver_acceptance: result.solver_acceptance,
+  }
+}
+
+const STORAGE_KEY = 'arspectwin.r3.1.cr-saved-runs'
+
+export function loadPersistedCRRuns(): CRSavedRun[] {
+  try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return []
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is CRSavedRunSummary => (
+      Boolean(item) && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'
+      && Boolean((item as { input?: unknown }).input)
+    )).map((item) => ({ ...item }))
+  } catch {
+    return []
+  }
+}
+
+export function persistCRRuns(runs: CRSavedRun[]): void {
+  try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return
+    const summaries = runs.map(({ result: _result, ...summary }) => summary)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(summaries))
+  } catch {
+    // Storage quota/availability is non-fatal; in-memory archive remains authoritative.
+  }
+}
+
+export function solverAcceptancePassed(result: { solver_acceptance: CRResearchResult['solver_acceptance'] }): boolean {
+  const entries = Object.entries(result.solver_acceptance)
+  const applicable = entries.filter(([, value]) => value !== null)
+  return applicable.length > 0 && applicable.every(([, value]) => value === true)
+}
+
+export function applicabilityTone(status: string): 'ok' | 'warn' | 'blocked' | 'neutral' {
+  if (status === 'PRIMARY_APPLICABILITY_DOMAIN_CONVERGED') return 'ok'
+  if (status === 'SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS') return 'warn'
+  if (status === 'OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED') return 'warn'
+  return 'neutral'
+}
+
+export function criticalBadgeTone(model: CRModelInfo | null): 'ok' | 'warn' | 'blocked' | 'neutral' {
+  if (!model) return 'neutral'
+  if (model.availability !== 'available') return 'blocked'
+  if (model.evidence_status.includes('no_') || model.evidence_status.includes('not') || model.applicability_basis === 'internal_comparison_only_no_unified_domain') return 'warn'
+  return 'ok'
+}

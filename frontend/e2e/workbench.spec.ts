@@ -3,7 +3,16 @@ import { expect, test, type Page, type Response } from '@playwright/test'
 const virtual = '/api/scene-lab/virtual'
 const sourceEndpoint = `${virtual}/spec/synthesize`
 const observationEndpoint = `${virtual}/spec/observe`
-const workspaces = ['科学模拟', '光谱分析', '虚拟实验', '数据与结果', '实验与系统']
+const workspaces = ['氩 CR 模拟', '参数扫描与模型对照', '光谱分析', '数据与结果', '系统与高级功能']
+const SOURCE_TAB = '高级源谱合成（ScientificModelSpec）'
+const VIRTUAL_TAB = '虚拟实验（高级）'
+const FIXTURE_TAB = '合成 CR 测试夹具'
+const SYSTEM_TAB = '系统状态与实验门禁'
+
+async function openAdvanced(page: Page, tab: string) {
+  await page.getByRole('button', { name: '系统与高级功能', exact: true }).click()
+  await page.getByRole('button', { name: tab, exact: true }).click()
+}
 
 const responseFor = (page: Page, path: string) => page.waitForResponse(
   (response) => new URL(response.url()).pathname === path && response.request().method() === 'POST',
@@ -19,6 +28,7 @@ async function openN2(page: Page) {
   await expect(page.getByText('后端已连接')).toBeVisible()
   const nav = page.getByRole('navigation', { name: '科研工作区' })
   await expect(nav.getByRole('button')).toHaveText(workspaces)
+  await openAdvanced(page, SOURCE_TAB)
   const preset = page.getByLabel('科研预设模板（快速初始化）')
   await expect(preset).toBeEnabled()
   await preset.selectOption('n2_sps')
@@ -73,6 +83,7 @@ test('keeps a newer real spectrum across an out-of-order response and restores i
     await temperature.fill('820')
     await expect(page.getByRole('heading', { name: /物理源谱结果/ })).toHaveCount(0)
     await page.getByRole('button', { name: '数据与结果', exact: true }).click()
+    await page.getByRole('button', { name: '运行归档与确定性重放', exact: true }).click()
     await page.getByRole('button', { name: `恢复配置 ${newer.run_id}` }).click()
     await expect(page.getByText(`已恢复 ${newer.run_id} 的配置，可重新计算。`)).toBeVisible()
     await page.getByRole('button', { name: '查看恢复的科研配置' }).click()
@@ -99,7 +110,7 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   } })
   expect(seeded.ok(), await seeded.text()).toBe(true)
   await openN2(page)
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByText(/保存与加载自定义仪器配置/).click()
   await page.getByRole('listitem').filter({ hasText: id }).getByRole('button', { name: '加载' }).click()
   await expect(page.getByText(/已加载已保存仪器配置/)).toContainText(id)
@@ -162,12 +173,12 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   await expect(page.getByText('通过 (PASS)')).toBeVisible()
   await values.fill('650, 770')
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
-  await page.getByRole('button', { name: '实验与系统', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '实验与系统', exact: true })).toBeVisible()
+  await openAdvanced(page, SYSTEM_TAB)
+  await expect(page.getByRole('heading', { name: '系统与高级功能', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ar I / Ar II 耦合 CR 数据就绪状态' })).toBeVisible()
   await expect(page.getByText('未开放计算', { exact: true })).toBeVisible()
   await expect(page.getByText('等待授权', { exact: true }).first()).toBeVisible()
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByRole('button', { name: '双轴参数扫描' }).click()
   await expect(values).toHaveValue('650, 770')
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
@@ -198,7 +209,7 @@ test('preserves a saved response axis across source medium changes', async ({ pa
   expect(wrongWindow.status()).toBe(422)
 
   await page.getByLabel(/波长介质/).selectOption('air')
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByText(/保存与加载自定义仪器配置/).click()
   await page.getByRole('listitem').filter({ hasText: id }).getByRole('button', { name: '加载' }).click()
   await expect(page.getByText(/仪器保留原波长介质/)).toBeVisible()
@@ -212,9 +223,9 @@ test('preserves a saved response axis across source medium changes', async ({ pa
   expect(copy.config.wavelength_medium).toBe('vacuum')
   expect(copy.config.relative_response).toMatchObject(curve)
 
-  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await openAdvanced(page, SOURCE_TAB)
   await page.getByLabel(/波长介质/).selectOption('vacuum')
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   const outcome = responseFor(page, observationEndpoint)
   await page.getByRole('button', { name: '执行虚拟仪器观测' }).click()
   const actual = await checkedJson(await outcome)
@@ -223,7 +234,7 @@ test('preserves a saved response axis across source medium changes', async ({ pa
 
 test('retires mismatched or unreferenced optical bandwidths on load', async ({ page, request }) => {
   await openN2(page)
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByText(/光栅光学参数推导/).click()
   const derived = responseFor(page, `${virtual}/derive-optics-for-source`)
   await page.getByRole('button', { name: '推导并写入 FWHM' }).click()
@@ -236,9 +247,9 @@ test('retires mismatched or unreferenced optical bandwidths on load', async ({ p
   await page.getByRole('button', { name: '保存当前仪器配置' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: configId })).toBeVisible()
 
-  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await openAdvanced(page, SOURCE_TAB)
   await page.getByLabel(/终止波长 \(nm\)/).fill('385')
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByText(/保存与加载自定义仪器配置/).click()
   await page.getByRole('listitem').filter({ hasText: configId }).getByRole('button', { name: '加载' }).click()
   await expect(page.getByText(/光学推导与当前源谱不匹配/)).toBeVisible()
@@ -257,7 +268,7 @@ test('retires mismatched or unreferenced optical bandwidths on load', async ({ p
   expect(seeded.ok(), await seeded.text()).toBe(true)
   await page.reload()
   await expect(page.getByText('后端已连接')).toBeVisible()
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByText(/保存与加载自定义仪器配置/).click()
   await page.getByRole('listitem').filter({ hasText: legacyId }).getByRole('button', { name: '加载' }).click()
   await expect(page.getByText(/旧仪器配置的推导带宽缺少来源和参考波长/)).toBeVisible()
@@ -267,6 +278,8 @@ test('retires mismatched or unreferenced optical bandwidths on load', async ({ p
 // Synthetic form fixture values for the charge-ledger preflight and sweep-axis UI checks.
 test('checks charge constraints in the model editor and removes dependent sweep axes', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await openAdvanced(page, SOURCE_TAB)
   const preset = page.getByLabel('科研预设模板（快速初始化）')
   await expect(preset).toBeEnabled()
   await preset.selectOption('ar_discharge_dcms')
@@ -282,7 +295,7 @@ test('checks charge constraints in the model editor and removes dependent sweep 
   await electron.fill('1e18')
   await preflight.click()
   await expect(page.getByText('兼容性预检通过', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   await page.getByRole('button', { name: '双轴参数扫描' }).click()
   const axis = page.getByLabel('扫描物理参数')
   await expect(axis.locator('option[value="excitation_temperature_eV"]')).toHaveCount(1)
@@ -293,6 +306,8 @@ test('checks charge constraints in the model editor and removes dependent sweep 
 
 test('keeps abundance conversion and diagnostic results paired with the active draft', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await openAdvanced(page, SOURCE_TAB)
   const preset = page.getByLabel('科研预设模板（快速初始化）')
   await expect(preset).toBeEnabled()
   await preset.selectOption('ar_discharge_dcms')
@@ -338,13 +353,13 @@ test('keeps abundance conversion and diagnostic results paired with the active d
   await center.fill('758')
   await expect(page.getByText('单线拟合结果已过期，请重新计算。')).toBeVisible()
   await expect(page.getByText('真值 755.00000')).toHaveCount(0)
-  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await openAdvanced(page, SOURCE_TAB)
   await page.getByRole('button', { name: '光谱分析', exact: true }).click()
   await fitTab.click()
   await expect(center).toHaveValue('758')
   await expect(page.getByText('真值 755.00000')).toHaveCount(0)
 
-  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await openAdvanced(page, SOURCE_TAB)
   await preset.selectOption('transient_ar_i')
   const timing = page.getByLabel(/时间轴节点 time_s/)
   const originalTiming = await timing.inputValue()
@@ -413,7 +428,7 @@ test('renders injected synthetic composition inventory fixture read-only in sour
   await expect(page.getByText('1.010e+20 m⁻³').first()).toBeVisible()
   await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
 
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await openAdvanced(page, VIRTUAL_TAB)
   const observePattern = `**${observationEndpoint}`
   const independentInventory = {
     ...SYNTHETIC_COMPOSITION_INVENTORY,
@@ -463,9 +478,7 @@ test('selects the registered M10 research model and reports a missing local asse
   })
   await page.goto('/')
   await expect(page.getByText('后端已连接')).toBeVisible()
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
-  await page.getByRole('button', { name: '合成耦合 CR', exact: true }).click()
-  await page.getByText('登记模型的氩理论光谱', { exact: true }).click()
+  await page.locator('select[name="model"] option[value="crv13_m10_explicit_560"]').waitFor({ state: 'attached' })
   await page.locator('select[name="model"]').selectOption('crv13_m10_explicit_560')
   await page.locator('select[name="mode"]').selectOption('quasineutral')
   await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
@@ -476,8 +489,7 @@ test('selects the registered M10 research model and reports a missing local asse
 test('runs synthetic coupled-CR workbench with stale, cancel, failure and archive replay', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('后端已连接')).toBeVisible()
-  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
-  await page.getByRole('button', { name: '合成耦合 CR', exact: true }).click()
+  await openAdvanced(page, FIXTURE_TAB)
   await expect(page.getByText('仅合成 E3', { exact: true })).toBeVisible()
   await expect(page.getByText('层 D BLOCKED', { exact: true })).toBeVisible()
 

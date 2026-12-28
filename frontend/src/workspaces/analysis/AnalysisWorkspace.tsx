@@ -3,18 +3,23 @@ import { LineFitRequestBounds, N2TrotRecoveryRequestBounds } from '../../api/gen
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
-import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
+import { SpectrumChart, type SpectrumPeakMarker } from '../../components/spectrum/SpectrumChart.tsx'
+import { CRLineTable } from '../../components/cr/CRLineTable.tsx'
+import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
+import { downloadCRInstrumentCsv, downloadCRJson, downloadCRLinesCsv, downloadCRSourceCsv } from '../../utils/crExport.ts'
+import { modelById } from '../../utils/crResearch.ts'
 import { formatFixed, formatSci } from '../../utils/format.ts'
 import { DiagnosticsForm } from './DiagnosticsForm.tsx'
 import { DiagnosticsResults } from './DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from './useDiagnosticsStudy.ts'
 
-type AnalysisTab = 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
+type AnalysisTab = 'cr-spectrum' | 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
 
 export function AnalysisWorkspace() {
-  const [tab, setTab] = useState<AnalysisTab>('atomic-diagnostics')
   const { state, controller } = useWorkbench()
-  const { scientificModel, observation, analysis } = state
+  const { scientificModel, observation, analysis, crResearch } = state
+  const [tab, setTab] = useState<AnalysisTab>(() => (crResearch.result ? 'cr-spectrum' : 'atomic-diagnostics'))
+  const [crChartMode, setCrChartMode] = useState<'source' | 'instrument'>('source')
   const study = useDiagnosticsStudy('analysis')
   const sharedIdentification = analysis.lineIdSpectrum &&
     (analysis.lineIdSpectrum === scientificModel.sourceResult ||
@@ -51,10 +56,19 @@ export function AnalysisWorkspace() {
   const { draft: molecularDraft, result: molecularStudyResult } = molecularStudy
 
   const tabs: Array<{ id: AnalysisTab; label: string }> = [
+    { id: 'cr-spectrum', label: 'CR 理论光谱与峰值查询' },
     { id: 'atomic-diagnostics', label: '谱线识别与原子反演' },
     { id: 'line-fit', label: '单线轮廓拟合' },
     { id: 'molecular-trot', label: 'N₂ 分子转动温度诊断' },
   ]
+  const crResult = crResearch.result
+  const crModel = crResult ? modelById(crResearch.catalog, crResult.model_id) : null
+  const crPeaks: SpectrumPeakMarker[] = crResult
+    ? [...(crResult.main_lines ?? [])]
+      .sort((left, right) => right.radiance_W_m2_sr - left.radiance_W_m2_sr)
+      .slice(0, 8)
+      .map((line) => ({ x: line.wavelength_nm, label: line.transition_id }))
+    : []
 
   return (
     <div className="space-y-5">
@@ -73,6 +87,93 @@ export function AnalysisWorkspace() {
       </nav>
 
       <ErrorAlert message={analysis.error} />
+
+      {tab === 'cr-spectrum' && (
+        <div className="space-y-4">
+          {crResult ? (
+            <>
+              <div className="workbench-card space-y-3 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-900">共享 CR 理论光谱分析</h2>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      直接复用当前会话中由“氩 CR 模拟”产生的真实研究结果（不重算科学量）；支持定量坐标、悬停读数、缩放/对数轴、峰值标记与谱线筛选。
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="CR 分析光谱视图">
+                    {([
+                      ['source', '理论源谱'],
+                      ['instrument', '虚拟仪器谱'],
+                    ] as Array<['source' | 'instrument', string]>).map(([mode, label]) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        role="tab"
+                        aria-selected={crChartMode === mode}
+                        className="workbench-task text-xs"
+                        onClick={() => setCrChartMode(mode)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <CRResultStatusStrip result={crResult} model={crModel} />
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRJson(crResult)}>下载结果 JSON</button>
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRSourceCsv(crResult)}>下载源谱 CSV</button>
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRInstrumentCsv(crResult)}>下载仪器谱 CSV</button>
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => downloadCRLinesCsv(crResult)}>下载谱线 CSV</button>
+                </div>
+                {crChartMode === 'source' ? (
+                  <SpectrumChart
+                    x={crResult.theory_wavelength_nm}
+                    series={[{ name: '理论源谱（真空）', data: crResult.theory_radiance_W_m2_sr_nm, color: '#184b54' }]}
+                    xLabel="真空波长 / nm"
+                    yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹"
+                    physicalXAxis
+                    height={380}
+                    peaks={crPeaks}
+                    ariaLabel="CR 理论源谱分析"
+                  />
+                ) : (
+                  <SpectrumChart
+                    x={crResult.instrument_pixel_nm}
+                    series={[{ name: '虚拟仪器期望计数（未标定）', data: crResult.instrument_expected_counts, color: '#c2410c' }]}
+                    xLabel="真空像素中心 / nm"
+                    yLabel="期望计数（未标定）"
+                    physicalXAxis
+                    height={380}
+                    peaks={crPeaks}
+                    ariaLabel="CR 仪器谱分析"
+                  />
+                )}
+              </div>
+
+              <div className="workbench-card space-y-3 p-3.5">
+                <h2 className="text-sm font-semibold text-slate-900">峰值与谱线识别查询</h2>
+                {(crResult.main_lines ?? []).length > 0 && (
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    {(crResult.main_lines ?? []).slice(0, 5).map((line) => (
+                      <span key={line.transition_id} className="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-mono">
+                        {line.transition_id} · {line.wavelength_nm.toFixed(3)} nm · {line.radiance_W_m2_sr.toExponential(3)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <CRLineTable result={crResult} title="CR 模型谱线识别与筛选" />
+              </div>
+            </>
+          ) : (
+            <div className="workbench-card space-y-2 p-6 text-xs text-slate-600">
+              <h2 className="text-sm font-semibold text-slate-900">尚未载入 CR 理论光谱</h2>
+              <p className="leading-5">
+                请先在默认工作区“氩 CR 模拟”运行模型，或在“参数扫描与模型对照”中加载某个模型结果；共享结果会自动进入本分析页。
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {tab === 'atomic-diagnostics' && (
         <div className="space-y-5">

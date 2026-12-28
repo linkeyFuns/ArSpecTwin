@@ -81,6 +81,7 @@
 | CR v1.3 M10 | [CRV13_M10_REPORT.zh.md](./CRV13_M10_REPORT.zh.md) · [M10 3d 缺口](./CRV13_M10_AR2_3D_GAP_SUMMARY.json) · [M10 跨 n 完整带](./CRV13_M10_SPD_CROSS_FULLBAND_SUMMARY.json) · [M10 尾部变体](./CRV13_M10_TAIL_VARIANTS_SUMMARY.json) · [M10 验收](./CRV13_M10_ACCEPTANCE_SUMMARY.json) · [M10 发布](./CRV13_M10_RELEASE_SUMMARY.json) | 同源截断适用域/LOS/独立 BDF 瞬态、20 n 对跨 n 完整带替换、5 主导 3d 缺口闭合、尾部闭合变体与缺失分支审计、M10 最终模型注册/跨目录恢复/统一入口 |
 | McElroy 2024 Ar II | [MCELROY_2024_AR2_REPORT.zh.md](./MCELROY_2024_AR2_REPORT.zh.md) · [源审计](./MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json) · [映射审计](./MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json) · [单因素回归](./MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json) · [250 态对照](./MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json) · [发布](./MCELROY_2024_AR2_RELEASE_SUMMARY.json) | 作者授权 ADF04 ITYP=3 固定列解析（250 态/31,125 对/20 温度/有符号极限）、45 态 LSJ/能量/NIST 审计映射、45 态单因素统一候选（回归 0/12，默认不变）、独立 250 态内部 CR 对照（不晋升） |
 | R2 架构收口 | [R2_ARCHITECTURE_CLOSURE_REPORT.zh.md](./R2_ARCHITECTURE_CLOSURE_REPORT.zh.md) · [数据产品](./R2_DATA_PRODUCT_SUMMARY.json) · [McElroy45 验收](./R2_MCELROY_ACCEPTANCE_SUMMARY.json) · [McElroy 证据](./R2_MCELROY_EVIDENCE_SUMMARY.json) · [250 内部审计](./R2_250_INTERNAL_AUDIT_SUMMARY.json) · [集成验收](./R2_INTEGRATION_SUMMARY.json) | 统一注册表驱动模型清单、bundle 打包/恢复与独立目录三端一致；McElroy45 当前哈希绑定同源截断证据（有限域 2/12）、981+9 通道/关键线/详细平衡/光谱物种归因；250 态内部对照正式登记、205 新态缺口与 7 对等能/极小 A 审计 |
+| R3.1 前端收敛 | [R3_1_FRONTEND_CONVERGENCE.zh.md](./R3_1_FRONTEND_CONVERGENCE.zh.md) | 默认 CR 工作区与五区导航、共享 `crResearch` 状态与结果流、角色分组模型/冻结节点约束、科研级交互光谱图、模型对照/扫描、保存运行复算与共享分析、前后截图和验证记录 |
 
 ---
 
