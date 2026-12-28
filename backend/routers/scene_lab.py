@@ -1,7 +1,7 @@
 """Routes for the synthetic scene lab, V08-D virtual instrument lab, and run artifacts."""
 
 from threading import Lock
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse
@@ -49,6 +49,15 @@ from backend.coupled_cr_workbench import (
     CoupledCRSimulateResponse,
     CoupledCRStatusResponse,
     coupled_cr_service,
+)
+from backend.cr_research_archive import (
+    CRResearchArchiveDeleteResponse,
+    CRResearchArchiveDetail,
+    CRResearchArchiveList,
+    CRResearchArchiveSaveRequest,
+    CRResearchArchiveSummary,
+    CRResearchVerifyResponse,
+    cr_research_archive_service,
 )
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -421,6 +430,116 @@ def coupled_cr_research(request: CRResearchRequest) -> CRResearchResult:
             raise HTTPException(status_code=422, detail=str(error)) from error
     finally:
         _cr_research_lock.release()
+
+
+def _load_research_model_or_http(model_id: str) -> Any:
+    try:
+        get_model_entry(load_registry(), model_id)
+    except KeyError as error:
+        raise HTTPException(
+            status_code=422, detail=f"unknown CR research model id: {model_id}",
+        ) from error
+    try:
+        return load_cr_research_model(model_id)
+    except CRDatasetMissingError as error:
+        raise HTTPException(
+            status_code=409, detail=f"dataset missing for {model_id}; restore local assets",
+        ) from error
+    except CRDatasetDigestError as error:
+        raise HTTPException(
+            status_code=409, detail=f"dataset hash mismatch for {model_id}",
+        ) from error
+    except (KeyError, OSError, ValueError) as error:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"manifest or dataset invalid for {model_id}; "
+                "verify the configured CR asset root and dataset digest"
+            ),
+        ) from error
+
+
+@router.post("/virtual/coupled-cr/research/runs", response_model=CRResearchArchiveSummary)
+def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRResearchArchiveSummary:
+    """Archive a complete CR research result in the controlled local runs directory."""
+    try:
+        return cr_research_archive_service.save(request.result)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.get("/virtual/coupled-cr/research/runs", response_model=CRResearchArchiveList)
+def coupled_cr_research_runs() -> CRResearchArchiveList:
+    return cr_research_archive_service.list_runs()
+
+
+@router.get("/virtual/coupled-cr/research/runs/{run_id}", response_model=CRResearchArchiveDetail)
+def coupled_cr_research_run_detail(run_id: str) -> CRResearchArchiveDetail:
+    try:
+        return cr_research_archive_service.detail(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.get("/virtual/coupled-cr/research/runs/{run_id}/artifacts/{name}")
+def coupled_cr_research_run_artifact(run_id: str, name: str) -> FileResponse:
+    try:
+        path = cr_research_archive_service.artifact(run_id, name)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return FileResponse(path, filename=path.name)
+
+
+@router.delete(
+    "/virtual/coupled-cr/research/runs/{run_id}",
+    response_model=CRResearchArchiveDeleteResponse,
+)
+def coupled_cr_research_run_delete(run_id: str) -> CRResearchArchiveDeleteResponse:
+    try:
+        return cr_research_archive_service.delete(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.post(
+    "/virtual/coupled-cr/research/runs/{run_id}/verify",
+    response_model=CRResearchVerifyResponse,
+)
+def coupled_cr_research_run_verify(run_id: str) -> CRResearchVerifyResponse:
+    """Recompute an archived request and compare identities, numerical output and quality."""
+    try:
+        stored = cr_research_archive_service.read_for_verify(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    if not _cr_research_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another CR research calculation is running")
+    try:
+        model = _load_research_model_or_http(stored.request.model_id)
+        try:
+            recomputed = run_cr_research_spectrum(stored.request, loaded=model)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+    finally:
+        _cr_research_lock.release()
+    return cr_research_archive_service.compare(run_id, stored.result, recomputed)
 
 
 @router.post("/virtual/coupled-cr/scan", response_model=CoupledCRScanResponse)

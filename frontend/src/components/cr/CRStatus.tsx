@@ -38,7 +38,7 @@ export function CRResultStatusStrip({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5" aria-label="结果质量状态">
         <InfoBadge tone={model ? (model.availability === 'available' ? 'ok' : 'blocked') : 'neutral'}>
-          数据可用性：{model ? (CR_AVAILABILITY_LABELS[model.availability] ?? model.availability) : '以结果资产哈希为准'}
+          数据可用性：{model ? (CR_AVAILABILITY_LABELS[model.availability] ?? model.availability) : '当前模型目录未找到该结果模型'}
         </InfoBadge>
         <InfoBadge tone={solverOk ? 'ok' : 'blocked'}>
           数值验收：{solverOk ? '通过' : failed.length > 0 ? `未通过（${failed.join('、')}）` : '未通过/不完整'}

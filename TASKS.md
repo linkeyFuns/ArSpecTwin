@@ -1,5 +1,18 @@
 # 当前任务
 
+## R3.1.1 CR 科研工作台可靠性与产品可用性收敛
+
+分支 `codex/r3-1-frontend-cr-workbench`（PR #80，基线 `862c298`）。[验收计划](tasks/plan.md#r311-cr-科研工作台可靠性与产品可用性收敛2026-12-28) · [报告](docs/R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md)
+
+| 工作包 | 状态 | 验收证据 |
+|---|---|---|
+| R311-01 大数组绘图稳定 | DONE | 循环/归约极值、二分/包络采样、峰值弱线保留；48k–300k 单测与 300k+3×144k E2E。 |
+| R311-02 复算原子性与完整归档 | DONE | 受控 runs/cr_research 完整归档 + 统一运行清单；仅核验通过后更新，异常独立记录；后端/单测/真实 E2E。 |
+| R311-03 全合法扫描模式 | DONE | 固定 ne Te/ne + 准中性 Te；准中性 ne 明确拒绝；关系图与完整导出；单测/真实 E2E。 |
+| R311-04 同工况比较语义 | DONE | 跨 model_scope 禁止混比、逐模型独立身份、仅同网格叠加；单测/真实 E2E。 |
+| R311-05 状态/精度/界面与分析 | DONE | 默认模型遵守注册表、精确参数、draft/pending/result/stale/error 分离、模型跃迁表 vs NIST 识别、三视口截图。 |
+| R311-06 独立审查与 PR | VERIFYING | 待最终固定提交、全新只读审查与远端 CI；不自动合并。 |
+
 ## R3.1 前端架构收敛与 CR 科研工作台整合
 
 分支 `codex/r3-1-frontend-cr-workbench`（基线 `main@21e0bbf`）。[验收计划](tasks/plan.md#r31-前端架构收敛与-cr-科研工作台整合2026-12-28) · [报告](docs/R3_1_FRONTEND_CONVERGENCE.zh.md)

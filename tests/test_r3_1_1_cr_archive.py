@@ -1,0 +1,285 @@
+# ruff: noqa: E501
+"""R3.1.1 CR research archive integrity, verification semantics and API contracts."""
+
+from __future__ import annotations
+
+import json
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from arspectwin.simulate.cr_model_registry import (
+    CRDatasetMissingError,
+    condition_identity,
+    get_model_entry,
+    load_registry,
+)
+from arspectwin.simulate.cr_research import CRResearchRequest, CRResearchResult
+from backend.cr_research_archive import (
+    ARCHIVE_SCHEMA_VERSION,
+    CrResearchArchiveService,
+    compare_results,
+)
+from backend.errors import SimulatorInvalidRequestError
+from backend.main import app
+from backend.routers import run as run_router
+from backend.routers import scene_lab
+
+MODEL_ID = "crv12_306state"
+RUNS_URL = "/api/scene-lab/virtual/coupled-cr/research/runs"
+
+
+def _fixture_result(**overrides: Any) -> CRResearchResult:
+    entry = get_model_entry(load_registry(), MODEL_ID)
+    request = CRResearchRequest(
+        model_id=MODEL_ID, mode="fixed_ne", te_eV=1.5, ne_m3=1e17, total_ar_m3=1e18,
+        los_m=0.05, min_nm=690.0, max_nm=711.0, gaussian_sigma_nm=0.05,
+        instrument_fwhm_nm=0.2, exposure_s=0.01, conversion_counts_m2_sr_per_joule=1000.0,
+        pixel_count=8, include_lines=True,
+    )
+    dataset_sha = str(entry["dataset_sha256"])
+    payload: dict[str, Any] = {
+        "model_id": MODEL_ID,
+        "model_version": str(entry["version_label"]),
+        "dataset_sha256": dataset_sha,
+        "dataset_schema_version": "atomic-kinetics/1",
+        "snapshot_id": "fixture-snapshot",
+        "source_versions": {"fixture-source": "1.0.0"},
+        "asset_resolution_mode": "packaged",
+        "condition_identity": condition_identity(
+            model_id=MODEL_ID, dataset_sha256=dataset_sha, mode="fixed_ne",
+            te_eV=1.5, ne_m3=1e17, total_ar_m3=1e18,
+        ),
+        "observation_identity": sha256(
+            f"cr-research/1:{dataset_sha}:{request.model_dump_json()}".encode(),
+        ).hexdigest(),
+        "input": request.model_dump(mode="json"),
+        "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
+        "applicability_basis": "fixture basis",
+        "temperature_evaluation": "legacy_rate_tables",
+        "truncation_passed": None,
+        "adjacent_update_passed": None,
+        "observed_truncation_differences": None,
+        "observed_net_flux_abs_differences_m3_s": None,
+        "failed_criteria": [],
+        "warnings": ["theory only fixture"],
+        "research_only": True,
+        "production_admission": False,
+        "experimental_validation": False,
+        "ne_m3": 1e17,
+        "solver_acceptance": {
+            "full_matrix_residual_ok": True, "nonnegative_ok": True,
+            "particle_number_conservation_ok": True, "charge_neutrality_ok": None,
+        },
+        "full_matrix_normalized_residual": 1e-9,
+        "total_density_relative_error": 1e-10,
+        "fractions": {"ArI": 0.1, "ArII": 0.9, "ArIII": 0.0},
+        "populations_m3": {"ArI:1": 1e16, "ArII:1": 1e15},
+        "line_count": 1,
+        "lines": [{
+            "transition_id": "t1", "upper_level_id": "u1", "lower_level_id": "l1",
+            "wavelength_nm": 690.5, "wavelength_medium": "vacuum",
+            "einstein_a_s": 1e7, "radiance_W_m2_sr": 1e-4,
+        }],
+        "wavelength_medium": "vacuum",
+        "theory_wavelength_nm": [690.0, 700.0, 711.0],
+        "theory_radiance_W_m2_sr_nm": [0.0, 1e-4, 0.0],
+        "instrument_pixel_nm": [690.0, 693.0, 696.0, 699.0, 702.0, 705.0, 708.0, 711.0],
+        "instrument_expected_counts": [0.0, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+        "instrument_saturated_pixels": 0,
+        "visible_line_radiance_W_m2_sr": 1e-4,
+        "full_line_radiance_W_m2_sr": 1e-4,
+        "key_lines": [{
+            "name": "Ar II 480.74 nm", "transition_id": "t1", "wavelength_nm": 690.5,
+            "radiance_W_m2_sr": 1e-4, "status": "defined",
+        }],
+        "main_lines": [{
+            "transition_id": "t1", "upper_level_id": "u1", "lower_level_id": "l1",
+            "wavelength_nm": 690.5, "wavelength_medium": "vacuum", "radiance_W_m2_sr": 1e-4,
+        }],
+        "model_scope": "full_coupled_cr",
+        "license_access": "fixture license",
+        "timings_s": {"solve_and_metrics": 0.1},
+    }
+    payload.update(overrides)
+    return CRResearchResult.model_validate(payload)
+
+
+@pytest.fixture
+def archive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[CrResearchArchiveService, TestClient]:
+    service = CrResearchArchiveService(tmp_path / "cr_research")
+    monkeypatch.setattr(scene_lab, "cr_research_archive_service", service)
+    monkeypatch.setattr(run_router, "cr_research_archive_service", service)
+    return service, TestClient(app)
+
+
+def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
+    archive: tuple[CrResearchArchiveService, TestClient], tmp_path: Path,
+) -> None:
+    service, client = archive
+    result = _fixture_result()
+    saved = client.post(RUNS_URL, json={"result": result.model_dump(mode="json")})
+    assert saved.status_code == 200, saved.text
+    summary = saved.json()
+    run_id = summary["run_id"]
+    assert summary["schema_version"] == ARCHIVE_SCHEMA_VERSION
+    assert summary["status"] == "research_result_only"
+    assert summary["research_only"] is True and summary["production_admission"] is False
+    assert summary["experimental_validation"] is False
+    assert str(tmp_path) not in json.dumps(summary)
+
+    listed = client.get(RUNS_URL)
+    assert listed.status_code == 200
+    assert listed.json()["total_runs"] == 1
+    assert listed.json()["runs"][0]["run_id"] == run_id
+    assert listed.json()["runs"][0]["observation_identity"] == result.observation_identity
+
+    detail = client.get(f"{RUNS_URL}/{run_id}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["summary"]["run_id"] == run_id
+    assert detail.json()["result"]["observation_identity"] == result.observation_identity
+    assert detail.json()["result"]["theory_wavelength_nm"] == result.theory_wavelength_nm
+    assert detail.json()["result"]["populations_m3"]["ArII:1"] == 1e15
+
+    manifest_file = client.get(f"{RUNS_URL}/{run_id}/artifacts/manifest.json")
+    assert manifest_file.status_code == 200
+    assert manifest_file.json()["run_id"] == run_id
+    unified = client.get(f"/api/run/manifests/cr_research/{run_id}")
+    assert unified.status_code == 200, unified.text
+    unified_payload = unified.json()
+    assert unified_payload["run_kind"] == "cr_research"
+    assert unified_payload["task_id"] == "CR_RESEARCH"
+    assert unified_payload["execution_status"] == "completed"
+    assert unified_payload["observation_sha256"] == result.observation_identity
+    assert {item["name"] for item in unified_payload["artifacts"]} == {"manifest.json", "request.json", "result.json"}
+    index = client.get("/api/run/workbench-index")
+    assert index.status_code == 200
+    cr_rows = [row for row in index.json()["runs"] if row["run_id"] == run_id]
+    assert len(cr_rows) == 1 and cr_rows[0]["kind"] == "cr_research"
+    assert cr_rows[0]["manifest_url"] == f"/api/run/manifests/cr_research/{run_id}"
+    with pytest.raises(SimulatorInvalidRequestError):
+        service.artifact(run_id, "..")
+    with pytest.raises(SimulatorInvalidRequestError):
+        service.artifact(run_id, "../manifest.json")
+
+    duplicate = client.post(RUNS_URL, json={"result": result.model_dump(mode="json")})
+    assert duplicate.status_code == 200
+    assert duplicate.json()["run_id"] == run_id
+    assert len(list((tmp_path / "cr_research").iterdir())) == 1
+
+    tampered = _fixture_result(observation_identity="0" * 64)
+    rejected = client.post(RUNS_URL, json={"result": tampered.model_dump(mode="json")})
+    assert rejected.status_code == 422
+    assert "observation identity" in rejected.text
+
+    result_path = service.runs_root / run_id / "result.json"
+    original_bytes = result_path.read_bytes()
+    tampered_payload = json.loads(original_bytes)
+    tampered_payload["fractions"]["ArI"] = 0.9
+    result_path.write_bytes(json.dumps(tampered_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    corrupted = client.get(f"{RUNS_URL}/{run_id}")
+    assert corrupted.status_code == 409
+    assert "integrity failure" in corrupted.text
+    result_path.write_bytes(original_bytes)
+
+    deleted = client.delete(f"{RUNS_URL}/{run_id}")
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json()["deleted"] is True
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 404
+    assert client.delete(f"{RUNS_URL}/not-a-run-id").status_code == 422
+
+
+def test_archive_paths_and_symlink_like_outside_ids_are_rejected(
+    archive: tuple[CrResearchArchiveService, TestClient],
+) -> None:
+    _, client = archive
+    assert client.get(f"{RUNS_URL}/../../etc/passwd").status_code in (404, 422)
+    assert client.get(f"{RUNS_URL}/not12hex").status_code == 422
+    assert client.delete(f"{RUNS_URL}/not12hex").status_code == 422
+
+
+def test_verify_endpoint_separates_identity_numerical_quality_and_preserves_archive_on_mismatch(
+    archive: tuple[CrResearchArchiveService, TestClient], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, client = archive
+    result = _fixture_result()
+    saved = client.post(RUNS_URL, json={"result": result.model_dump(mode="json")}).json()
+    run_id = saved["run_id"]
+    original_result_bytes = (service.runs_root / run_id / "result.json").read_bytes()
+    original_manifest_bytes = (service.runs_root / run_id / "manifest.json").read_bytes()
+
+    calls: list[str] = []
+    monkeypatch.setattr(scene_lab, "load_cr_research_model", lambda model_id: {"model_id": model_id})
+    monkeypatch.setattr(
+        scene_lab, "run_cr_research_spectrum",
+        lambda request, loaded=None: (calls.append(request.model_id) or _fixture_result()),
+    )
+    verified = client.post(f"{RUNS_URL}/{run_id}/verify")
+    assert verified.status_code == 200, verified.text
+    payload = verified.json()
+    assert calls == [MODEL_ID]
+    assert payload["verified"] is True
+    assert payload["identity_matched"] is True and payload["numerical_matched"] is True
+    assert payload["quality_matched"] is True and payload["provenance_matched"] is True
+    assert payload["identity_mismatches"] == [] and payload["numerical_mismatches"] == []
+    assert payload["archived_result_content_sha256"] == payload["recomputed_result_content_sha256"]
+    assert payload["run_id"] == run_id
+
+    # Identity matches, but numerical output and quality differ: verification fails, archive untouched.
+    monkeypatch.setattr(
+        scene_lab, "run_cr_research_spectrum",
+        lambda request, loaded=None: _fixture_result(
+            fractions={"ArI": 0.2, "ArII": 0.8, "ArIII": 0.0},
+            warnings=["different quality warning"],
+        ),
+    )
+    mismatch = client.post(f"{RUNS_URL}/{run_id}/verify")
+    assert mismatch.status_code == 200, mismatch.text
+    bad = mismatch.json()
+    assert bad["verified"] is False
+    assert bad["identity_matched"] is True
+    assert bad["numerical_matched"] is False
+    assert bad["quality_matched"] is False
+    assert "fractions" in bad["numerical_mismatches"]
+    assert "warnings" in bad["quality_mismatches"]
+    assert bad["archived_result_content_sha256"] != bad["recomputed_result_content_sha256"]
+    assert (service.runs_root / run_id / "result.json").read_bytes() == original_result_bytes
+    assert (service.runs_root / run_id / "manifest.json").read_bytes() == original_manifest_bytes
+    unchanged = client.get(f"{RUNS_URL}/{run_id}").json()
+    assert unchanged["result"]["fractions"]["ArI"] == 0.1
+    assert unchanged["summary"]["warnings"] == ["theory only fixture"]
+
+    # Asset missing is explicit 409, never fallback.
+    def missing(_: str) -> Any:
+        raise CRDatasetMissingError("dataset missing")
+
+    monkeypatch.setattr(scene_lab, "load_cr_research_model", missing)
+    missing_response = client.post(f"{RUNS_URL}/{run_id}/verify")
+    assert missing_response.status_code == 409
+    assert "dataset missing" in missing_response.text
+
+
+def test_compare_results_identifies_model_input_and_provenance_mismatch() -> None:
+    archived = _fixture_result()
+    recomputed = _fixture_result(asset_resolution_mode="explicit_asset_root")
+    provenance = compare_results(archived, recomputed)
+    assert provenance.verified is True
+    assert provenance.provenance_matched is False
+    assert provenance.provenance_mismatches == ["asset_resolution_mode"]
+
+    changed_input = archived.model_copy(update={
+        "input": archived.input.model_copy(update={"te_eV": 1.75}),
+        "condition_identity": condition_identity(
+            model_id=MODEL_ID, dataset_sha256=archived.dataset_sha256, mode="fixed_ne",
+            te_eV=1.75, ne_m3=1e17, total_ar_m3=1e18,
+        ),
+    })
+    mismatch = compare_results(archived, changed_input)
+    assert mismatch.verified is False
+    assert mismatch.identity_matched is False
+    assert "input" in mismatch.identity_mismatches
+    assert "condition_identity" in mismatch.identity_mismatches
+    assert mismatch.numerical_matched is True

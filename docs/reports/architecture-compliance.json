@@ -72,7 +72,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=535 package_edges=129"
+      "inventory": "modules=536 package_edges=129"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -100,12 +100,12 @@
     "11_openapi_typescript_consistency": {
       "status": "passed",
       "errors": [],
-      "operations": 46
+      "operations": 52
     },
     "12_retired_api_enforcement": {
       "status": "passed",
       "errors": [],
-      "active_route_count": 48
+      "active_route_count": 54
     },
     "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",

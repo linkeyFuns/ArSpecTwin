@@ -84,8 +84,6 @@ test('default CR workspace runs real spectrum, keeps stale results, saves/reprod
   await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
   const response = await responsePromise
   expect(response.ok(), await response.text()).toBe(true)
-  const payload = await response.json()
-  const savedId = payload.observation_identity.slice(0, 12)
 
   await expect(page.getByRole('heading', { name: '氩 CR 理论光谱', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: '理论源谱' })).toBeVisible()
@@ -109,40 +107,57 @@ test('default CR workspace runs real spectrum, keeps stale results, saves/reprod
   await page.locator('input[name="min"]').fill('700')
   await expect(page.getByText(/参数已修改：当前结果已标记为“已过期”/)).toBeVisible()
   await expect(page.getByRole('img', { name: '理论源谱' })).toBeVisible()
+  const saveResponsePromise = page.waitForResponse(
+    (value) => new URL(value.url()).pathname === `${researchPath}/runs` && value.request().method() === 'POST',
+  )
   await page.getByRole('button', { name: '保存到结果', exact: true }).click()
+  const saveResponse = await saveResponsePromise
+  expect(saveResponse.ok(), await saveResponse.text()).toBe(true)
+  const savedRunId = (await saveResponse.json()).run_id as string
+  await expect(page.getByText(/已完整归档到受控本地运行目录/)).toBeVisible()
 
   await page.getByRole('button', { name: '数据与结果', exact: true }).click()
   await expect(page.getByRole('heading', { name: '数据与结果', exact: true })).toBeVisible()
-  await expect(page.getByTestId('cr-saved-runs-table').getByText(savedId, { exact: false }).first()).toBeVisible()
-  await expect(page.getByText(/完整结果在内存/).first()).toBeVisible()
-  const summaryPath = await downloadJson(page, '导出摘要 JSON', `${savedId}-summary.json`)
+  await expect(page.getByTestId('cr-saved-runs-table').getByText(savedRunId, { exact: false }).first()).toBeVisible()
+  await expect(page.getByText(/完整结果已在当前会话载入/).first()).toBeVisible()
+  const summaryPath = await downloadJson(page, '导出摘要 JSON', `${savedRunId}-summary.json`)
   expect(summaryPath).toBeTruthy()
 
-  // Browser persistence stores summaries only; reload and verify reproduction restores the full result.
+  // Full archive lives in the controlled backend runs directory; reload only lists summaries and restores without recomputation.
   await page.reload()
   await expect(page.getByText('后端已连接')).toBeVisible()
   await page.getByRole('button', { name: '数据与结果', exact: true }).click()
-  await expect(page.getByTestId('cr-saved-runs-table').getByText(savedId, { exact: false }).first()).toBeVisible()
-  await expect(page.getByText(/仅摘要（刷新\/重开）/).first()).toBeVisible()
-  const reproduceResponse = page.waitForResponse(
-    (value) => new URL(value.url()).pathname === researchPath && value.request().method() === 'POST',
+  await expect(page.getByTestId('cr-saved-runs-table').getByText(savedRunId, { exact: false }).first()).toBeVisible()
+  await expect(page.getByText(/完整结果已归档（未载入）/).first()).toBeVisible()
+  const verifyResponsePromise = page.waitForResponse(
+    (value) => new URL(value.url()).pathname === `${researchPath}/runs/${savedRunId}/verify` && value.request().method() === 'POST',
   )
   await page.getByRole('button', { name: '复算验证', exact: true }).click()
-  expect((await reproduceResponse).ok()).toBe(true)
-  await expect(page.getByText(/复算完成：观测身份、条件身份、数据集哈希与模型标识与保存记录一致/)).toBeVisible()
-  await expect(page.getByText(/复算一致/).first()).toBeVisible()
+  const verifyResponse = await verifyResponsePromise
+  expect(verifyResponse.ok(), await verifyResponse.text()).toBe(true)
+  expect((await verifyResponse.json()).verified).toBe(true)
+  await expect(page.getByText(/复算通过：身份、数值输出、质量\/证据均逐项一致/)).toBeVisible()
+  await expect(page.getByText(/复算通过（身份\+数值\+质量）/).first()).toBeVisible()
 
-  await page.getByRole('button', { name: '加载到 CR 工作区', exact: true }).click()
+  const detailResponsePromise = page.waitForResponse(
+    (value) => new URL(value.url()).pathname === `${researchPath}/runs/${savedRunId}` && value.request().method() === 'GET',
+  )
+  await page.getByRole('button', { name: '加载完整归档结果', exact: true }).click()
+  expect((await detailResponsePromise).ok()).toBe(true)
+  await expect(page.getByRole('button', { name: '下载结果 JSON', exact: true })).toBeVisible()
+  await expect(page.getByText(/完整结果已在当前会话载入/).first()).toBeVisible()
+
+  await page.getByRole('button', { name: '在 CR 工作区打开', exact: true }).click()
   await expect(page.getByRole('heading', { name: '氩 CR 模拟', exact: true })).toBeVisible()
   await expect(page.locator('input[name="min"]')).toHaveValue('690')
   await expect(page.getByRole('img', { name: '理论源谱' })).toBeVisible()
 
   await page.getByRole('button', { name: '光谱分析', exact: true }).click()
   await expect(page.getByRole('heading', { name: '光谱分析', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'CR 理论光谱与峰值查询', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('heading', { name: '共享 CR 理论光谱分析', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'CR 理论光谱与模型跃迁表', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: '共享 CR 理论光谱（只读复用）', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: 'CR 理论源谱分析' })).toBeVisible()
-  await expect(page.getByText('CR 模型谱线识别与筛选', { exact: false })).toBeVisible()
+  await expect(page.getByText(/CR 模型跃迁表（后端返回）/, { exact: false })).toBeVisible()
   await page.getByPlaceholder('跃迁 ID 或能级').fill('Ar')
   await expect(page.getByTestId('cr-line-table').getByRole('table')).toBeVisible()
 
@@ -178,7 +193,7 @@ test('compares models and scans Te/ne with real endpoints, then enforces preflig
     const shouldCheck = desired.some((name) => text.includes(name))
     if ((await checkbox.isChecked()) !== shouldCheck) await checkbox.click()
   }
-  const compareButton = page.getByRole('button', { name: /运行同工况模型对照（2 个）/ })
+  const compareButton = page.getByRole('button', { name: /运行模型对照（2 个）/ })
   await expect(compareButton).toBeEnabled()
   const compareResponses: Response[] = []
   const onResponse = (response: Response) => {
@@ -193,7 +208,7 @@ test('compares models and scans Te/ne with real endpoints, then enforces preflig
   page.off('response', onResponse)
   expect(compareResponses).toHaveLength(2)
   for (const item of compareResponses) expect(item.ok(), await item.text()).toBe(true)
-  const comparisonPath = await downloadJson(page, '导出模型对照摘要 JSON', 'cr-model-comparison-')
+  const comparisonPath = await downloadJson(page, '导出模型对照记录 JSON', 'cr-model-comparison-')
   expect(comparisonPath).toBeTruthy()
 
   await page.getByRole('button', { name: 'Te / ne 参数扫描', exact: true }).click()
@@ -209,13 +224,14 @@ test('compares models and scans Te/ne with real endpoints, then enforces preflig
   page.on('response', onScanResponse)
   await page.getByRole('button', { name: '运行 2 点扫描', exact: true }).click()
   await expect(page.getByTestId('cr-scan-table').locator('tbody tr')).toHaveCount(2, { timeout: 60_000 })
+  await expect(page.getByText('扫描完成', { exact: true })).toBeVisible({ timeout: 60_000 })
   page.off('response', onScanResponse)
   expect(scanResponses).toHaveLength(2)
   for (const item of scanResponses) expect(item.ok(), await item.text()).toBe(true)
   await page.getByTestId('cr-scan-table').locator('tbody tr').nth(1).click()
   await expect(page.getByRole('heading', { name: '所选扫描点光谱', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: '扫描点光谱' })).toBeVisible()
-  const scanPath = await downloadJson(page, '导出扫描摘要 JSON', 'cr-te_eV-')
+  const scanPath = await downloadJson(page, '导出扫描记录 JSON', 'cr-te_eV-')
   expect(scanPath).toBeTruthy()
 
   await page.getByRole('button', { name: '返回氩 CR 模拟', exact: true }).click()

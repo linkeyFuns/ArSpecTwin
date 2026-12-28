@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import type { CRResearchResult } from '../../types/crResearch.ts'
 
 type LineRow = NonNullable<CRResearchResult['lines']>[number]
@@ -9,52 +9,95 @@ interface CRLineTableProps {
   title?: string
 }
 
-export function CRLineTable({ result, limit = 60, title = '谱线识别与强度表' }: CRLineTableProps) {
-  const [query, setQuery] = useState('')
-  const [minWavelength, setMinWavelength] = useState(() => (
-    typeof result.input.min_nm === 'number' ? String(result.input.min_nm) : ''
-  ))
-  const [maxWavelength, setMaxWavelength] = useState(() => (
-    typeof result.input.max_nm === 'number' ? String(result.input.max_nm) : ''
-  ))
-  const [minRadiance, setMinRadiance] = useState('')
-  const [sortKey, setSortKey] = useState<'radiance' | 'wavelength' | 'transition'>('radiance')
-  const [page, setPage] = useState(0)
+interface LineFilterState {
+  key: string
+  query: string
+  minWavelength: string
+  maxWavelength: string
+  minRadiance: string
+  sortKey: 'radiance' | 'wavelength' | 'transition'
+  page: number
+}
 
+function defaultFilters(key: string, result: CRResearchResult): LineFilterState {
+  return {
+    key,
+    query: '',
+    minWavelength: typeof result.input.min_nm === 'number' ? String(result.input.min_nm) : '',
+    maxWavelength: typeof result.input.max_nm === 'number' ? String(result.input.max_nm) : '',
+    minRadiance: '',
+    sortKey: 'radiance',
+    page: 0,
+  }
+}
+
+export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: CRLineTableProps) {
+  const filterKey = `${result.observation_identity}:${result.input.min_nm ?? ''}:${result.input.max_nm ?? ''}`
+  const [storedFilters, setStoredFilters] = useState<LineFilterState>(() => defaultFilters(filterKey, result))
+  const filters = storedFilters.key === filterKey ? storedFilters : defaultFilters(filterKey, result)
+  const updateFilters = (patch: Partial<LineFilterState>) => {
+    setStoredFilters({ ...filters, ...patch, key: filterKey })
+  }
+  const deferredQuery = useDeferredValue(filters.query)
   const lines = useMemo<LineRow[]>(() => result.lines ?? [], [result.lines])
+  const linesAvailable = result.lines !== null && result.lines !== undefined
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    const lo = Number(minWavelength)
-    const hi = Number(maxWavelength)
-    const minR = Number(minRadiance)
+    const needle = deferredQuery.trim().toLowerCase()
+    const lo = Number(filters.minWavelength)
+    const hi = Number(filters.maxWavelength)
+    const minR = Number(filters.minRadiance)
     const rows = lines.filter((line) => {
       if (needle && !`${line.transition_id} ${line.upper_level_id} ${line.lower_level_id}`.toLowerCase().includes(needle)) return false
-      if (minWavelength.trim() && Number.isFinite(lo) && line.wavelength_nm < lo) return false
-      if (maxWavelength.trim() && Number.isFinite(hi) && line.wavelength_nm > hi) return false
-      if (minRadiance.trim() && Number.isFinite(minR) && line.radiance_W_m2_sr < minR) return false
+      if (filters.minWavelength.trim() && Number.isFinite(lo) && line.wavelength_nm < lo) return false
+      if (filters.maxWavelength.trim() && Number.isFinite(hi) && line.wavelength_nm > hi) return false
+      if (filters.minRadiance.trim() && Number.isFinite(minR) && line.radiance_W_m2_sr < minR) return false
       return true
     })
     return rows.sort((a, b) => {
-      if (sortKey === 'wavelength') return a.wavelength_nm - b.wavelength_nm
-      if (sortKey === 'transition') return a.transition_id.localeCompare(b.transition_id)
+      if (filters.sortKey === 'wavelength') return a.wavelength_nm - b.wavelength_nm
+      if (filters.sortKey === 'transition') return a.transition_id.localeCompare(b.transition_id)
       return b.radiance_W_m2_sr - a.radiance_W_m2_sr
     })
-  }, [lines, query, minWavelength, maxWavelength, minRadiance, sortKey])
+  }, [lines, deferredQuery, filters.minWavelength, filters.maxWavelength, filters.minRadiance, filters.sortKey])
 
   const pageSize = limit
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const current = Math.min(page, totalPages - 1)
+  const current = Math.min(filters.page, totalPages - 1)
   const visible = filtered.slice(current * pageSize, (current + 1) * pageSize)
+
+  if (!linesAvailable) {
+    return (
+      <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" data-testid="cr-line-table-unavailable">
+        <h3 className="font-semibold">本次运行未请求完整模型跃迁表（include_lines=false）</h3>
+        <p className="leading-5">
+          模型返回的 <code>lines</code> 为 null，不能据此认为模型没有谱线；本次结果仍包含 <strong>{result.line_count}</strong> 条模型总跃迁计数。
+          如需在此浏览、筛选或导出完整模型跃迁表，请重新运行并勾选“返回完整谱线表”（include_lines=true）。
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-2" data-testid="cr-line-table">
-      <h3 className="text-xs font-semibold text-slate-800">{title}（{filtered.length} / {lines.length} 条）</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold text-slate-800">{title}（筛选 {filtered.length} / 返回 {lines.length} 条；模型总跃迁 {result.line_count}）</h3>
+        <button
+          type="button"
+          className="workbench-secondary px-2 py-0.5 text-[11px]"
+          onClick={() => updateFilters({ minWavelength: '', maxWavelength: '', minRadiance: '', query: '', page: 0 })}
+        >
+          清除筛选
+        </button>
+      </div>
+      <p className="text-[11px] leading-5 text-slate-500">
+        这里是后端随模型返回的跃迁/辐射亮度表，不是独立的 NIST 峰位识别结果。默认按结果波段预筛选，可清除筛选查看全部返回谱线。
+      </p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <label className="text-[11px] text-slate-600">
           谱线/能级查询
           <input
-            value={query}
-            onChange={(event) => { setQuery(event.target.value); setPage(0) }}
+            value={filters.query}
+            onChange={(event) => updateFilters({ query: event.target.value, page: 0 })}
             placeholder="跃迁 ID 或能级"
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           />
@@ -64,8 +107,8 @@ export function CRLineTable({ result, limit = 60, title = '谱线识别与强度
           <input
             type="number"
             step="any"
-            value={minWavelength}
-            onChange={(event) => { setMinWavelength(event.target.value); setPage(0) }}
+            value={filters.minWavelength}
+            onChange={(event) => updateFilters({ minWavelength: event.target.value, page: 0 })}
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           />
         </label>
@@ -74,8 +117,8 @@ export function CRLineTable({ result, limit = 60, title = '谱线识别与强度
           <input
             type="number"
             step="any"
-            value={maxWavelength}
-            onChange={(event) => { setMaxWavelength(event.target.value); setPage(0) }}
+            value={filters.maxWavelength}
+            onChange={(event) => updateFilters({ maxWavelength: event.target.value, page: 0 })}
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           />
         </label>
@@ -84,16 +127,16 @@ export function CRLineTable({ result, limit = 60, title = '谱线识别与强度
           <input
             type="number"
             step="any"
-            value={minRadiance}
-            onChange={(event) => { setMinRadiance(event.target.value); setPage(0) }}
+            value={filters.minRadiance}
+            onChange={(event) => updateFilters({ minRadiance: event.target.value, page: 0 })}
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           />
         </label>
         <label className="text-[11px] text-slate-600">
           排序
           <select
-            value={sortKey}
-            onChange={(event) => { setSortKey(event.target.value as typeof sortKey); setPage(0) }}
+            value={filters.sortKey}
+            onChange={(event) => updateFilters({ sortKey: event.target.value as LineFilterState['sortKey'], page: 0 })}
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           >
             <option value="radiance">辐射亮度由强到弱</option>
@@ -102,11 +145,6 @@ export function CRLineTable({ result, limit = 60, title = '谱线识别与强度
           </select>
         </label>
       </div>
-      {lines.length === 1000 && (
-        <p className="text-[11px] text-slate-500">
-          返回谱线数达到 1000 条上限：当前展示的是模型返回的前 1000 条记录，导出 CSV 亦同；完整记录请使用结果 JSON。
-        </p>
-      )}
       <div className="max-h-72 overflow-auto rounded border border-slate-200">
         <table className="w-full border-collapse text-left text-[11px]">
           <thead className="sticky top-0 bg-slate-50 text-slate-500">
@@ -130,15 +168,15 @@ export function CRLineTable({ result, limit = 60, title = '谱线识别与强度
             ))}
           </tbody>
         </table>
-        {visible.length === 0 && <p className="p-3 text-xs text-slate-500">没有满足筛选条件的谱线。</p>}
+        {visible.length === 0 && <p className="p-3 text-xs text-slate-500">{lines.length === 0 ? '模型返回的完整跃迁表为空列表。' : '没有满足筛选条件的谱线；可点击“清除筛选”查看全部返回谱线。'}</p>}
       </div>
       {filtered.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" className="workbench-secondary text-xs" disabled={current === 0} onClick={() => setPage(current - 1)}>
+          <button type="button" className="workbench-secondary text-xs" disabled={current === 0} onClick={() => updateFilters({ page: current - 1 })}>
             上一页
           </button>
-          <span>第 {current + 1} / {totalPages} 页</span>
-          <button type="button" className="workbench-secondary text-xs" disabled={current + 1 >= totalPages} onClick={() => setPage(current + 1)}>
+          <span>第 {current + 1} / {totalPages} 页（每页 {pageSize} 条）</span>
+          <button type="button" className="workbench-secondary text-xs" disabled={current + 1 >= totalPages} onClick={() => updateFilters({ page: current + 1 })}>
             下一页
           </button>
         </div>

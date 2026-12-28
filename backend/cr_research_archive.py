@@ -1,0 +1,551 @@
+# ruff: noqa: E501
+"""Local-only archive for complete CR research results under the controlled runs directory.
+
+Reuses the existing ``runs/`` root, 12-hex run ids, path guards and atomic replacement
+helpers.  This is a minimal persistence adapter for ``CRResearchResult``; it is not a
+second scientific solver or a parallel workflow platform.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from datetime import UTC, datetime
+from hashlib import sha256
+from pathlib import Path
+from threading import Lock
+from typing import Any, Literal, cast
+
+from arspectwin.atomic_io import replace_with_retry
+from arspectwin.common.filesystem import reject_linked_path
+from arspectwin.schemas import StrictModel
+from arspectwin.simulate.cr_model_registry import condition_identity, get_model_entry, load_registry
+from arspectwin.simulate.cr_research import CRResearchKeyLine, CRResearchRequest, CRResearchResult
+from backend.errors import (
+    SimulatorInvalidRequestError,
+    SimulatorNotFoundError,
+    SimulatorUnavailableError,
+)
+from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
+
+ARCHIVE_SCHEMA_VERSION = "cr-research-archive/1.0.0"
+ARCHIVE_STATUS = "research_result_only"
+ARCHIVE_FILES = ("manifest.json", "request.json", "result.json")
+_ARCHIVE_FILE_PATTERN = re.compile(r"^(manifest|request|result)\.json$")
+
+_IDENTITY_FIELDS = (
+    "model_id", "model_version", "dataset_sha256", "dataset_schema_version",
+    "snapshot_id", "condition_identity", "observation_identity", "input",
+    "model_scope", "temperature_evaluation",
+)
+_PROVENANCE_FIELDS = ("asset_resolution_mode", "source_versions", "license_access")
+_QUALITY_FIELDS = (
+    "applicability_status", "applicability_basis", "truncation_passed",
+    "adjacent_update_passed", "observed_truncation_differences",
+    "observed_net_flux_abs_differences_m3_s", "failed_criteria", "warnings",
+    "research_only", "production_admission", "experimental_validation",
+    "wavelength_medium",
+)
+_EXCLUDED_FIELDS = {"timings_s"}
+
+
+def _canonical_bytes(payload: object) -> bytes:
+    return json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+
+
+def _digest(payload: object) -> str:
+    return sha256(_canonical_bytes(payload)).hexdigest()
+
+
+def _strict_json_loads(text: str) -> Any:
+    def reject_constant(token: str) -> Any:
+        raise ValueError(f"non-canonical JSON constant: {token}")
+
+    return json.loads(text, parse_constant=reject_constant)
+
+
+def _result_without_timings(result: dict[str, Any]) -> dict[str, Any]:
+    normalized = dict(result)
+    normalized.pop("timings_s", None)
+    return normalized
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+class CRResearchArchiveSaveRequest(StrictModel):
+    result: CRResearchResult
+
+
+class CRResearchArchiveSummary(StrictModel):
+    schema_version: str = ARCHIVE_SCHEMA_VERSION
+    run_id: str
+    archived_at: str
+    status: Literal["research_result_only"] = "research_result_only"
+    research_only: Literal[True] = True
+    production_admission: Literal[False] = False
+    experimental_validation: Literal[False] = False
+    model_id: str
+    model_version: str
+    dataset_sha256: str
+    dataset_schema_version: str
+    snapshot_id: str
+    source_versions: dict[str, str]
+    asset_resolution_mode: str
+    condition_identity: str
+    observation_identity: str
+    input: CRResearchRequest
+    applicability_status: str
+    applicability_basis: str
+    temperature_evaluation: str
+    truncation_passed: bool | None
+    adjacent_update_passed: bool | None
+    failed_criteria: list[str]
+    warnings: list[str]
+    ne_m3: float
+    solver_acceptance: dict[str, bool | None]
+    fractions: dict[str, float]
+    line_count: int
+    key_lines: list[CRResearchKeyLine]
+    request_sha256: str
+    result_content_sha256: str
+    result_stored_sha256: str
+    run_relative_path: str
+
+
+class CRResearchArchiveList(StrictModel):
+    runs: list[CRResearchArchiveSummary]
+    total_runs: int
+    root_relative_path: str
+    archive_available: bool
+
+
+class CRResearchArchiveDetail(StrictModel):
+    summary: CRResearchArchiveSummary
+    manifest: dict[str, Any]
+    result: CRResearchResult
+
+
+class CRResearchArchiveDeleteResponse(StrictModel):
+    run_id: str
+    deleted: bool
+    message: str
+
+
+class CRResearchIdentitySnapshot(StrictModel):
+    model_id: str
+    model_version: str
+    dataset_sha256: str
+    dataset_schema_version: str
+    snapshot_id: str
+    condition_identity: str
+    observation_identity: str
+    input: CRResearchRequest
+    model_scope: str
+    temperature_evaluation: str
+    asset_resolution_mode: str
+
+
+class CRResearchVerifyResponse(StrictModel):
+    run_id: str
+    verified: bool
+    identity_matched: bool
+    numerical_matched: bool
+    quality_matched: bool
+    provenance_matched: bool
+    identity_mismatches: list[str]
+    numerical_mismatches: list[str]
+    quality_mismatches: list[str]
+    provenance_mismatches: list[str]
+    archived_identity: CRResearchIdentitySnapshot
+    recomputed_identity: CRResearchIdentitySnapshot
+    archived_result_content_sha256: str
+    recomputed_result_content_sha256: str
+    archived_asset_resolution_mode: str
+    recomputed_asset_resolution_mode: str
+
+
+class _StoredArchive:
+    def __init__(self, root: Path, run_id: str, manifest: dict[str, Any],
+                 request: CRResearchRequest, result: CRResearchResult) -> None:
+        self.root = root
+        self.run_id = run_id
+        self.manifest = manifest
+        self.request = request
+        self.result = result
+
+    @property
+    def summary(self) -> CRResearchArchiveSummary:
+        return _summary_from_manifest(self.manifest, self.root)
+
+
+def _inside_root(path: Path, root: Path) -> Path:
+    resolved = path.resolve()
+    if not resolved.is_relative_to(root.resolve()):
+        raise SimulatorInvalidRequestError("CR research archive path escapes the runs root")
+    return resolved
+
+
+def _safe_run_dir(root: Path, run_id: str) -> Path:
+    if not RUN_ID_PATTERN.fullmatch(run_id):
+        raise SimulatorInvalidRequestError("CR research run ID must be 12 lowercase hex")
+    return _inside_root(root / run_id, root)
+
+
+def _archive_file(directory: Path, root: Path, name: str) -> Path:
+    if not _ARCHIVE_FILE_PATTERN.fullmatch(name):
+        raise SimulatorInvalidRequestError("unsupported CR research archive file")
+    target = _inside_root(directory / name, root)
+    try:
+        reject_linked_path(directory)
+        reject_linked_path(target)
+    except ValueError as error:
+        raise SimulatorUnavailableError("linked CR research archive path is rejected") from error
+    if not target.is_file():
+        raise SimulatorNotFoundError(f"CR research archive file missing: {name}")
+    return target
+
+
+def _validate_result_identity(result: CRResearchResult) -> None:
+    try:
+        entry = get_model_entry(load_registry(), result.model_id)
+    except KeyError as error:
+        raise ValueError(f"unknown CR research model id: {result.model_id}") from error
+    expected_sha = str(entry.get("dataset_sha256", ""))
+    if not expected_sha or expected_sha != result.dataset_sha256:
+        raise ValueError("result dataset hash does not match the current model registry")
+    if result.input.model_id != result.model_id:
+        raise ValueError("result input model id does not match result model id")
+    expected_observation = sha256(
+        f"cr-research/1:{result.dataset_sha256}:{result.input.model_dump_json()}".encode(),
+    ).hexdigest()
+    if result.observation_identity != expected_observation:
+        raise ValueError("result observation identity does not match its input and dataset hash")
+    expected_condition = condition_identity(
+        model_id=result.model_id,
+        dataset_sha256=result.dataset_sha256,
+        mode=result.input.mode,
+        te_eV=result.input.te_eV,
+        ne_m3=result.input.ne_m3,
+        total_ar_m3=result.input.total_ar_m3,
+    )
+    if result.condition_identity != expected_condition:
+        raise ValueError("result condition identity does not match its input and model registry")
+
+
+def _relative_archive_path(runs_root: Path, run_id: str) -> str:
+    target = (runs_root / run_id).resolve()
+    try:
+        return target.relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return f"{runs_root.name}/{run_id}"
+
+
+def _summary_from_manifest(manifest: dict[str, Any], runs_root: Path) -> CRResearchArchiveSummary:
+    input_payload = cast(dict[str, Any], manifest["input"])
+    return CRResearchArchiveSummary(
+        schema_version=str(manifest["schema_version"]),
+        run_id=str(manifest["run_id"]),
+        archived_at=str(manifest["archived_at"]),
+        model_id=str(manifest["model_id"]),
+        model_version=str(manifest["model_version"]),
+        dataset_sha256=str(manifest["dataset_sha256"]),
+        dataset_schema_version=str(manifest["dataset_schema_version"]),
+        snapshot_id=str(manifest["snapshot_id"]),
+        source_versions={str(k): str(v) for k, v in cast(dict[str, Any], manifest["source_versions"]).items()},
+        asset_resolution_mode=str(manifest["asset_resolution_mode"]),
+        condition_identity=str(manifest["condition_identity"]),
+        observation_identity=str(manifest["observation_identity"]),
+        input=CRResearchRequest.model_validate(input_payload),
+        applicability_status=str(manifest["applicability_status"]),
+        applicability_basis=str(manifest["applicability_basis"]),
+        temperature_evaluation=str(manifest["temperature_evaluation"]),
+        truncation_passed=cast(bool | None, manifest["truncation_passed"]),
+        adjacent_update_passed=cast(bool | None, manifest["adjacent_update_passed"]),
+        failed_criteria=[str(v) for v in cast(list[Any], manifest["failed_criteria"])],
+        warnings=[str(v) for v in cast(list[Any], manifest["warnings"])],
+        ne_m3=float(manifest["ne_m3"]),
+        solver_acceptance={str(k): cast(bool | None, v) for k, v in cast(dict[str, Any], manifest["solver_acceptance"]).items()},
+        fractions={str(k): float(v) for k, v in cast(dict[str, Any], manifest["fractions"]).items()},
+        line_count=int(manifest["line_count"]),
+        key_lines=[CRResearchKeyLine.model_validate(item) for item in cast(list[dict[str, Any]], manifest["key_lines"])],
+        request_sha256=str(manifest["request_sha256"]),
+        result_content_sha256=str(manifest["result_content_sha256"]),
+        result_stored_sha256=str(manifest["result_stored_sha256"]),
+        run_relative_path=_relative_archive_path(runs_root, str(manifest["run_id"])),
+    )
+
+
+def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchIdentitySnapshot:
+    payload = result.model_dump(mode="json") if isinstance(result, CRResearchResult) else result
+    return CRResearchIdentitySnapshot(
+        model_id=str(payload["model_id"]),
+        model_version=str(payload["model_version"]),
+        dataset_sha256=str(payload["dataset_sha256"]),
+        dataset_schema_version=str(payload["dataset_schema_version"]),
+        snapshot_id=str(payload["snapshot_id"]),
+        condition_identity=str(payload["condition_identity"]),
+        observation_identity=str(payload["observation_identity"]),
+        input=CRResearchRequest.model_validate(payload["input"]),
+        model_scope=str(payload.get("model_scope", "full_coupled_cr")),
+        temperature_evaluation=str(payload.get("temperature_evaluation", "legacy_rate_tables")),
+        asset_resolution_mode=str(payload.get("asset_resolution_mode", "unknown")),
+    )
+
+
+def compare_results(archived: CRResearchResult, recomputed: CRResearchResult) -> CRResearchVerifyResponse:
+    """Compare archived and recomputed results by identity, numerical output, quality and provenance."""
+    left = archived.model_dump(mode="json")
+    right = recomputed.model_dump(mode="json")
+    keys = sorted((set(left) | set(right)) - _EXCLUDED_FIELDS)
+    mismatches: dict[str, list[str]] = {
+        "identity": [], "numerical": [], "quality": [], "provenance": [],
+    }
+    for key in keys:
+        left_value = left.get(key)
+        right_value = right.get(key)
+        if _canonical_bytes(left_value) == _canonical_bytes(right_value):
+            continue
+        if key in _IDENTITY_FIELDS:
+            mismatches["identity"].append(key)
+        elif key in _QUALITY_FIELDS:
+            mismatches["quality"].append(key)
+        elif key in _PROVENANCE_FIELDS:
+            mismatches["provenance"].append(key)
+        else:
+            mismatches["numerical"].append(key)
+    identity_matched = not mismatches["identity"]
+    numerical_matched = not mismatches["numerical"]
+    quality_matched = not mismatches["quality"]
+    provenance_matched = not mismatches["provenance"]
+    return CRResearchVerifyResponse(
+        run_id=str(left.get("run_id", "")) if "run_id" in left else "",
+        verified=identity_matched and numerical_matched and quality_matched,
+        identity_matched=identity_matched,
+        numerical_matched=numerical_matched,
+        quality_matched=quality_matched,
+        provenance_matched=provenance_matched,
+        identity_mismatches=mismatches["identity"],
+        numerical_mismatches=mismatches["numerical"],
+        quality_mismatches=mismatches["quality"],
+        provenance_mismatches=mismatches["provenance"],
+        archived_identity=_identity_snapshot(archived),
+        recomputed_identity=_identity_snapshot(recomputed),
+        archived_result_content_sha256=_digest(_result_without_timings(left)),
+        recomputed_result_content_sha256=_digest(_result_without_timings(right)),
+        archived_asset_resolution_mode=str(left.get("asset_resolution_mode", "unknown")),
+        recomputed_asset_resolution_mode=str(right.get("asset_resolution_mode", "unknown")),
+    )
+
+
+class CrResearchArchiveService:
+    def __init__(self, runs_root: Path | str | None = None) -> None:
+        self._runs_root = Path(runs_root) if runs_root is not None else (RUNS_ROOT / "cr_research")
+        self._lock = Lock()
+
+    @property
+    def runs_root(self) -> Path:
+        return self._runs_root.resolve()
+
+    def _write_atomic(self, path: Path, payload: bytes) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
+        temporary.write_bytes(payload)
+        replace_with_retry(temporary, path)
+
+    def _manifest_for(
+        self,
+        run_id: str,
+        archived_at: str,
+        result: CRResearchResult,
+        result_payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        input_payload = result.input.model_dump(mode="json")
+        return {
+            "schema_version": ARCHIVE_SCHEMA_VERSION,
+            "run_id": run_id,
+            "archived_at": archived_at,
+            "status": ARCHIVE_STATUS,
+            "task_id": "CR_RESEARCH",
+            "execution_status": "completed",
+            "run_kind": "cr_research",
+            "identities": {
+                "observation_sha256": result.observation_identity,
+                "condition_sha256": result.condition_identity,
+            },
+            "research_only": True,
+            "production_admission": False,
+            "experimental_validation": False,
+            "model_id": result.model_id,
+            "model_version": result.model_version,
+            "dataset_sha256": result.dataset_sha256,
+            "dataset_schema_version": result.dataset_schema_version,
+            "snapshot_id": result.snapshot_id,
+            "source_versions": result.source_versions,
+            "asset_resolution_mode": result.asset_resolution_mode,
+            "condition_identity": result.condition_identity,
+            "observation_identity": result.observation_identity,
+            "input": input_payload,
+            "applicability_status": result.applicability_status,
+            "applicability_basis": result.applicability_basis,
+            "temperature_evaluation": result.temperature_evaluation,
+            "truncation_passed": result.truncation_passed,
+            "adjacent_update_passed": result.adjacent_update_passed,
+            "failed_criteria": result.failed_criteria,
+            "warnings": result.warnings,
+            "ne_m3": result.ne_m3,
+            "solver_acceptance": result.solver_acceptance,
+            "fractions": result.fractions,
+            "line_count": result.line_count,
+            "key_lines": [item.model_dump(mode="json") for item in result.key_lines],
+            "request_sha256": _digest(input_payload),
+            "result_content_sha256": _digest(_result_without_timings(result_payload)),
+            "result_stored_sha256": _digest(result_payload),
+        }
+
+    def _read_run(self, run_id: str) -> _StoredArchive:
+        directory = _safe_run_dir(self.runs_root, run_id)
+        files = {name: _archive_file(directory, self.runs_root, name) for name in ARCHIVE_FILES}
+        try:
+            raw_manifest = files["manifest.json"].read_bytes()
+            raw_request = files["request.json"].read_bytes()
+            raw_result = files["result.json"].read_bytes()
+            manifest = _strict_json_loads(raw_manifest.decode("utf-8"))
+            request_payload = _strict_json_loads(raw_request.decode("utf-8"))
+            result_payload = _strict_json_loads(raw_result.decode("utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError) as error:
+            raise SimulatorUnavailableError("CR research archive is unreadable or non-canonical") from error
+        if not isinstance(manifest, dict) or not isinstance(request_payload, dict) or not isinstance(result_payload, dict):
+            raise SimulatorUnavailableError("CR research archive payload is invalid")
+        try:
+            if (
+                manifest.get("schema_version") != ARCHIVE_SCHEMA_VERSION
+                or manifest.get("run_id") != run_id
+                or manifest.get("status") != ARCHIVE_STATUS
+                or manifest.get("research_only") is not True
+                or manifest.get("production_admission") is not False
+                or manifest.get("experimental_validation") is not False
+            ):
+                raise ValueError("manifest tags do not match")
+            if manifest.get("request_sha256") != _digest(request_payload):
+                raise ValueError("request hash mismatch")
+            if manifest.get("input") != request_payload:
+                raise ValueError("manifest input does not match request.json")
+            if manifest.get("result_stored_sha256") != _digest(result_payload):
+                raise ValueError("stored result hash mismatch")
+            if manifest.get("result_content_sha256") != _digest(_result_without_timings(result_payload)):
+                raise ValueError("result content hash mismatch")
+            request = CRResearchRequest.model_validate(request_payload)
+            result = CRResearchResult.model_validate(result_payload)
+        except (ValueError, TypeError) as error:
+            raise SimulatorUnavailableError(f"CR research archive integrity failure: {error}") from error
+        if result.input.model_dump(mode="json") != request_payload:
+            raise SimulatorUnavailableError("CR research archive request/result mismatch")
+        return _StoredArchive(self.runs_root, run_id, manifest, request, result)
+
+    def save(self, result: CRResearchResult) -> CRResearchArchiveSummary:
+        _validate_result_identity(result)
+        result_payload = result.model_dump(mode="json")
+        request_sha = _digest(result.input.model_dump(mode="json"))
+        content_sha = _digest(_result_without_timings(result_payload))
+        with self._lock:
+            root = self.runs_root
+            root.mkdir(parents=True, exist_ok=True)
+            try:
+                reject_linked_path(root)
+            except ValueError as error:
+                raise SimulatorUnavailableError("CR research archive root is a linked path") from error
+            # Idempotent save: identical request content and numerical content returns the existing run.
+            if root.is_dir():
+                for directory in sorted(root.iterdir()):
+                    if not directory.is_dir() or not RUN_ID_PATTERN.fullmatch(directory.name):
+                        continue
+                    try:
+                        stored = self._read_run(directory.name)
+                    except (SimulatorInvalidRequestError, SimulatorNotFoundError, SimulatorUnavailableError):
+                        continue
+                    if (
+                        stored.manifest.get("request_sha256") == request_sha
+                        and stored.manifest.get("result_content_sha256") == content_sha
+                        and stored.result.dataset_sha256 == result.dataset_sha256
+                    ):
+                        return stored.summary
+            run_id = uuid.uuid4().hex[:12]
+            directory = _safe_run_dir(root, run_id)
+            directory.mkdir(exist_ok=False)
+            archived_at = _now_iso()
+            manifest = self._manifest_for(run_id, archived_at, result, result_payload)
+            try:
+                self._write_atomic(directory / "request.json", _canonical_bytes(result.input.model_dump(mode="json")))
+                self._write_atomic(directory / "result.json", _canonical_bytes(result_payload))
+                self._write_atomic(directory / "manifest.json", _canonical_bytes(manifest))
+            except (OSError, ValueError) as error:
+                raise SimulatorUnavailableError("CR research result could not be archived") from error
+            return _summary_from_manifest(manifest, root)
+
+    def list_runs(self) -> CRResearchArchiveList:
+        runs: list[CRResearchArchiveSummary] = []
+        root = self.runs_root
+        try:
+            reject_linked_path(root)
+            available = root.is_dir()
+        except (OSError, ValueError):
+            available = False
+        if available and root.is_dir():
+            for directory in root.iterdir():
+                if not directory.is_dir() or not RUN_ID_PATTERN.fullmatch(directory.name):
+                    continue
+                try:
+                    stored = self._read_run(directory.name)
+                    runs.append(stored.summary)
+                except (SimulatorInvalidRequestError, SimulatorNotFoundError, SimulatorUnavailableError):
+                    continue
+        runs.sort(key=lambda item: (item.archived_at, item.run_id), reverse=True)
+        return CRResearchArchiveList(
+            runs=runs,
+            total_runs=len(runs),
+            root_relative_path=display_path(root),
+            archive_available=bool(available or not root.exists()),
+        )
+
+    def detail(self, run_id: str) -> CRResearchArchiveDetail:
+        stored = self._read_run(run_id)
+        return CRResearchArchiveDetail(summary=stored.summary, manifest=stored.manifest, result=stored.result)
+
+    def read_for_verify(self, run_id: str) -> _StoredArchive:
+        return self._read_run(run_id)
+
+    def compare(self, run_id: str, archived: CRResearchResult, recomputed: CRResearchResult) -> CRResearchVerifyResponse:
+        response = compare_results(archived, recomputed)
+        return response.model_copy(update={"run_id": run_id})
+
+    def delete(self, run_id: str) -> CRResearchArchiveDeleteResponse:
+        with self._lock:
+            directory = _safe_run_dir(self.runs_root, run_id)
+            try:
+                reject_linked_path(directory)
+            except ValueError as error:
+                raise SimulatorUnavailableError("linked CR research archive cannot be deleted") from error
+            if not directory.is_dir():
+                raise SimulatorNotFoundError(f"CR research archive not found: {run_id}")
+            for path in directory.rglob("*"):
+                _inside_root(path, self.runs_root)
+            for name in ARCHIVE_FILES:
+                target = directory / name
+                if target.exists():
+                    target.unlink()
+            directory.rmdir()
+            return CRResearchArchiveDeleteResponse(
+                run_id=run_id, deleted=True, message="CR research archive deleted from local runs directory",
+            )
+
+    def artifact(self, run_id: str, name: str) -> Path:
+        directory = _safe_run_dir(self.runs_root, run_id)
+        return _archive_file(directory, self.runs_root, name)
+
+
+cr_research_archive_service = CrResearchArchiveService()

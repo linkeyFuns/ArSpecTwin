@@ -5,7 +5,6 @@ import { diagnosticsApi } from '../api/services/diagnostics.ts'
 import { experimentApi } from '../api/services/experiment.ts'
 import { historyApi } from '../api/services/history.ts'
 import { simulationApi } from '../api/services/simulation.ts'
-import { coupledCrApi } from '../api/services/coupledCr.ts'
 import {
   activateInstrumentForSource,
   editInstrument,
@@ -16,28 +15,9 @@ import {
   withPreviousEvidence,
   WORKBENCH_OPTICS_SOURCE,
 } from '../utils/instrumentEvidence.ts'
-import type {
-  CRDraft,
-  CRModelCatalog,
-  CRResearchRequest,
-  CRResearchResult,
-  CRResearchState,
-  CRRunStatus,
-  CRScanPoint,
-  CRSavedRun,
-} from '../types/crResearch.ts'
-import {
-  adjustDraftForModel,
-  CR_DEFAULT_DRAFT,
-  draftFromRequest,
-  loadPersistedCRRuns,
-  modelById,
-  numberToInput,
-  persistCRRuns,
-  preferredCRModelId,
-  savedRunSummary,
-  validateCRDraft,
-} from '../utils/crResearch.ts'
+import type { CRResearchState } from '../types/crResearch.ts'
+import { createInitialCRResearchState, crResearchReducer, type CRAction } from '../state/crResearchState.ts'
+import { createCRResearchController, type CRResearchController } from '../controllers/crResearch.ts'
 import type {
   DomainIntersectionResult,
   ModelCapability,
@@ -159,6 +139,13 @@ export interface AnalysisState {
   statusError: string | null
   lineIdResult: LineIdentificationResponse | null
   lineIdSpectrum: DisplayedSpectrum | null
+  crLineId: {
+    result: LineIdentificationResponse | null
+    source_key: string | null
+    mode: 'source' | 'instrument' | null
+    pending: boolean
+    error: string | null
+  }
   lineFit: DiagnosticRun<LineFitRequest, LineFitResponse>
   study: {
     scope: StudyScope
@@ -191,28 +178,6 @@ export interface WorkbenchState {
   analysis: AnalysisState
   runs: RunState
   crResearch: CRResearchState
-}
-
-function createInitialCRResearchState(): CRResearchState {
-  return {
-    catalog: null,
-    catalog_status: 'idle',
-    catalog_error: null,
-    selected_model_id: '',
-    draft: { ...CR_DEFAULT_DRAFT },
-    result: null,
-    status: 'idle',
-    error: null,
-    request: null,
-    saved_runs: loadPersistedCRRuns(),
-    reproduction: { run_id: null, status: 'idle', error: null },
-    comparison: {
-      status: 'idle', error: null, request: null, model_ids: [], results: [], pending_model_id: null,
-    },
-    scan: {
-      status: 'idle', error: null, axis: null, values: [], points: [], pending_value: null,
-    },
-  }
 }
 
 export function createInitialWorkbenchState(): WorkbenchState {
@@ -284,6 +249,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       statusError: null,
       lineIdResult: null,
       lineIdSpectrum: null,
+      crLineId: { result: null, source_key: null, mode: null, pending: false, error: null },
       lineFit: {
         draft: { line_center_nm: 751.465, line_sigma_pm: 25.0, noise_scale: 0.02 },
         request: null, result: null, status: 'idle', error: null,
@@ -346,6 +312,7 @@ export type WorkbenchAction =
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse | null; error?: string }
   | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse | null; spectrum: DisplayedSpectrum | null }
+  | { type: 'SET_CR_LINE_ID'; run: AnalysisState['crLineId'] }
   | { type: 'SET_LINE_FIT'; run: AnalysisState['lineFit'] }
   | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
   | { type: 'SET_MOLECULAR_STUDY'; run: AnalysisState['molecularStudy'] }
@@ -356,37 +323,7 @@ export type WorkbenchAction =
   | { type: 'SET_REPLAY_RESULT'; result: ReplayVerificationResult | SweepReplayResult | null }
   | { type: 'SET_RESTORATION'; restoration: RunState['restoration'] }
   | { type: 'SET_EXPERIMENT_STATUS'; status: ExperimentInterfaceStatus }
-  | { type: 'CR_CATALOG_PENDING' }
-  | { type: 'CR_CATALOG_LOADED'; catalog: CRModelCatalog }
-  | { type: 'CR_CATALOG_FAILED'; error: string }
-  | { type: 'CR_SELECT_MODEL'; model_id: string }
-  | { type: 'CR_EDIT_DRAFT'; patch: Partial<CRDraft> }
-  | { type: 'CR_RUN_STARTED'; request: CRResearchRequest }
-  | { type: 'CR_RUN_SUCCEEDED'; result: CRResearchResult; request: CRResearchRequest }
-  | { type: 'CR_RUN_FAILED'; error: string }
-  | { type: 'CR_RUN_CANCELLED'; error: string }
-  | { type: 'CR_SAVE_RUN'; run: CRSavedRun }
-  | { type: 'CR_LOAD_RUN'; run: CRSavedRun }
-  | { type: 'CR_LOAD_RESULT'; result: CRResearchResult }
-  | { type: 'CR_DELETE_SAVED_RUN'; id: string }
-  | { type: 'CR_REPRODUCE_STARTED'; run_id: string }
-  | { type: 'CR_REPRODUCE_SUCCEEDED'; run_id: string; result: CRResearchResult; verified: boolean; reproduced_at: string }
-  | { type: 'CR_REPRODUCE_FAILED'; run_id: string; error: string }
-  | { type: 'CR_REPRODUCE_CANCELLED'; run_id: string; error: string }
-  | { type: 'CR_COMPARISON_STARTED'; request: CRResearchRequest; model_ids: string[] }
-  | { type: 'CR_COMPARISON_PROGRESS'; pending_model_id: string | null }
-  | { type: 'CR_COMPARISON_RESULT'; result: CRResearchResult }
-  | { type: 'CR_COMPARISON_SUCCEEDED' }
-  | { type: 'CR_COMPARISON_FAILED'; error: string }
-  | { type: 'CR_COMPARISON_CANCELLED'; error: string }
-  | { type: 'CR_COMPARISON_CLEAR' }
-  | { type: 'CR_SCAN_STARTED'; axis: 'te_eV' | 'ne_m3'; values: number[] }
-  | { type: 'CR_SCAN_PROGRESS'; pending_value: number | null }
-  | { type: 'CR_SCAN_POINT'; point: CRScanPoint }
-  | { type: 'CR_SCAN_SUCCEEDED' }
-  | { type: 'CR_SCAN_FAILED'; error: string }
-  | { type: 'CR_SCAN_CANCELLED'; error: string }
-  | { type: 'CR_SCAN_CLEAR' }
+  | CRAction
 
 function invalidateSweep(observation: ObservationState): Pick<
   ObservationState, 'sweepResult' | 'sweepRun'
@@ -416,6 +353,9 @@ function invalidateOptics(instrument: InstrumentConfigurationState): Pick<
 
 /** Pure 5-layer reducer enforcing source cache invalidation and instrument decoupling. */
 export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction): WorkbenchState {
+  if (action.type.startsWith('CR_')) {
+    return { ...state, crResearch: crResearchReducer(state.crResearch, action as CRAction) }
+  }
   switch (action.type) {
     case 'BOOTSTRAP_SIMULATION':
       return {
@@ -820,6 +760,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           pending: false, error: null,
         },
       }
+    case 'SET_CR_LINE_ID':
+      return {
+        ...state,
+        analysis: { ...state.analysis, crLineId: action.run },
+      }
     case 'SET_LINE_FIT':
       return {
         ...state,
@@ -874,329 +819,15 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         runs: { ...state.runs, experimentStatus: action.status },
       }
-    case 'CR_CATALOG_PENDING':
-      return {
-        ...state,
-        crResearch: { ...state.crResearch, catalog_status: 'loading', catalog_error: null },
-      }
-    case 'CR_CATALOG_LOADED': {
-      const cr = state.crResearch
-      const currentId = cr.selected_model_id
-      const modelId = modelById(action.catalog, currentId) ? currentId : preferredCRModelId(action.catalog)
-      const model = modelById(action.catalog, modelId)
-      const draft = adjustDraftForModel({ ...cr.draft, model_id: modelId }, model)
-      const changed = JSON.stringify(draft) !== JSON.stringify(cr.draft)
-      return {
-        ...state,
-        crResearch: {
-          ...cr,
-          catalog: action.catalog,
-          catalog_status: 'valid',
-          catalog_error: null,
-          selected_model_id: modelId,
-          draft,
-          status: cr.result && changed ? 'stale' : cr.status,
-        },
-      }
-    }
-    case 'CR_CATALOG_FAILED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch, catalog_status: 'failed', catalog_error: action.error,
-        },
-      }
-    case 'CR_SELECT_MODEL': {
-      const cr = state.crResearch
-      const model = modelById(cr.catalog, action.model_id)
-      if (!model) return state
-      const draft = adjustDraftForModel({ ...cr.draft, model_id: action.model_id }, model)
-      const changed = JSON.stringify(draft) !== JSON.stringify(cr.draft) || cr.selected_model_id !== action.model_id
-      return {
-        ...state,
-        crResearch: {
-          ...cr,
-          selected_model_id: action.model_id,
-          draft,
-          status: cr.result && changed ? 'stale' : cr.status,
-          error: null,
-        },
-      }
-    }
-    case 'CR_EDIT_DRAFT': {
-      const cr = state.crResearch
-      const draft = { ...cr.draft, ...action.patch }
-      const changed = JSON.stringify(draft) !== JSON.stringify(cr.draft)
-      if (!changed) return state
-      const status: CRRunStatus = cr.status === 'pending'
-        ? 'pending'
-        : cr.result ? 'stale' : (cr.status === 'failed' || cr.status === 'cancelled' ? 'idle' : cr.status)
-      return {
-        ...state,
-        crResearch: {
-          ...cr,
-          draft,
-          status,
-          error: status === 'idle' ? null : cr.error,
-        },
-      }
-    }
-    case 'CR_RUN_STARTED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          result: null,
-          status: 'pending',
-          error: null,
-          request: action.request,
-        },
-      }
-    case 'CR_RUN_SUCCEEDED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          result: action.result,
-          request: action.request,
-          status: 'valid',
-          error: null,
-        },
-      }
-    case 'CR_RUN_FAILED':
-      return {
-        ...state,
-        crResearch: { ...state.crResearch, status: 'failed', error: action.error },
-      }
-    case 'CR_RUN_CANCELLED':
-      return {
-        ...state,
-        crResearch: { ...state.crResearch, status: 'cancelled', error: action.error },
-      }
-    case 'CR_SAVE_RUN': {
-      const cr = state.crResearch
-      const rest = cr.saved_runs.filter((run) => run.id !== action.run.id)
-      return {
-        ...state,
-        crResearch: { ...cr, saved_runs: [action.run, ...rest] },
-      }
-    }
-    case 'CR_LOAD_RUN':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          selected_model_id: action.run.input.model_id,
-          draft: draftFromRequest(action.run.input),
-          result: action.run.result ?? null,
-          request: action.run.input,
-          status: action.run.result ? 'valid' : 'idle',
-          error: null,
-        },
-      }
-    case 'CR_LOAD_RESULT':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          selected_model_id: action.result.input.model_id,
-          draft: draftFromRequest(action.result.input),
-          result: action.result,
-          request: action.result.input,
-          status: 'valid',
-          error: null,
-        },
-      }
-    case 'CR_DELETE_SAVED_RUN':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          saved_runs: state.crResearch.saved_runs.filter((run) => run.id !== action.id),
-        },
-      }
-    case 'CR_REPRODUCE_STARTED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          reproduction: { run_id: action.run_id, status: 'pending', error: null },
-        },
-      }
-    case 'CR_REPRODUCE_SUCCEEDED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          reproduction: { run_id: action.run_id, status: 'valid', error: null },
-          saved_runs: state.crResearch.saved_runs.map((run) => (run.id === action.run_id
-            ? {
-              ...run,
-              result: action.result,
-              reproducedAt: action.reproduced_at,
-              reproductionVerified: action.verified,
-            }
-            : run)),
-        },
-      }
-    case 'CR_REPRODUCE_FAILED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          reproduction: { run_id: action.run_id, status: 'failed', error: action.error },
-        },
-      }
-    case 'CR_REPRODUCE_CANCELLED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          reproduction: { run_id: action.run_id, status: 'cancelled', error: action.error },
-        },
-      }
-    case 'CR_COMPARISON_STARTED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: {
-            status: 'pending',
-            error: null,
-            request: action.request,
-            model_ids: action.model_ids,
-            results: [],
-            pending_model_id: action.model_ids[0] ?? null,
-          },
-        },
-      }
-    case 'CR_COMPARISON_PROGRESS':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: { ...state.crResearch.comparison, pending_model_id: action.pending_model_id },
-        },
-      }
-    case 'CR_COMPARISON_RESULT':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: {
-            ...state.crResearch.comparison,
-            results: [...state.crResearch.comparison.results, action.result],
-            pending_model_id: null,
-          },
-        },
-      }
-    case 'CR_COMPARISON_SUCCEEDED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: { ...state.crResearch.comparison, status: 'valid', error: null, pending_model_id: null },
-        },
-      }
-    case 'CR_COMPARISON_FAILED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: { ...state.crResearch.comparison, status: 'failed', error: action.error, pending_model_id: null },
-        },
-      }
-    case 'CR_COMPARISON_CANCELLED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: { ...state.crResearch.comparison, status: 'cancelled', error: action.error, pending_model_id: null },
-        },
-      }
-    case 'CR_COMPARISON_CLEAR':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          comparison: { status: 'idle', error: null, request: null, model_ids: [], results: [], pending_model_id: null },
-        },
-      }
-    case 'CR_SCAN_STARTED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: {
-            status: 'pending',
-            error: null,
-            axis: action.axis,
-            values: action.values,
-            points: [],
-            pending_value: action.values[0] ?? null,
-          },
-        },
-      }
-    case 'CR_SCAN_PROGRESS':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: { ...state.crResearch.scan, pending_value: action.pending_value },
-        },
-      }
-    case 'CR_SCAN_POINT':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: {
-            ...state.crResearch.scan,
-            points: [...state.crResearch.scan.points, action.point],
-            pending_value: null,
-          },
-        },
-      }
-    case 'CR_SCAN_SUCCEEDED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: { ...state.crResearch.scan, status: 'valid', error: null, pending_value: null },
-        },
-      }
-    case 'CR_SCAN_FAILED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: { ...state.crResearch.scan, status: 'failed', error: action.error, pending_value: null },
-        },
-      }
-    case 'CR_SCAN_CANCELLED':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: { ...state.crResearch.scan, status: 'cancelled', error: action.error, pending_value: null },
-        },
-      }
-    case 'CR_SCAN_CLEAR':
-      return {
-        ...state,
-        crResearch: {
-          ...state.crResearch,
-          scan: { status: 'idle', error: null, axis: null, values: [], points: [], pending_value: null },
-        },
-      }
   }
+  return state
 }
 
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
-export interface WorkbenchController {
+export interface WorkbenchController extends CRResearchController {
   getState: () => WorkbenchState
   bootstrap: () => Promise<void>
   loadPresetTemplate: (templateId: PresetTemplateId) => Promise<ScientificModelSpec | null>
@@ -1225,6 +856,7 @@ export interface WorkbenchController {
   identifyStudyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
   ) => Promise<LineIdentificationResponse>
+  identifyCRSpectrum: (mode: 'source' | 'instrument') => Promise<LineIdentificationResponse | null>
   editLineFit: (patch: Partial<LineFitRequest>) => void
   fitSingleLine: (body?: LineFitRequest) => Promise<LineFitResponse | null>
   runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
@@ -1236,21 +868,6 @@ export interface WorkbenchController {
   restoreRunConfiguration: (runId: string) => Promise<ArchivedConfiguration | null>
   refreshDiagnosticsStatus: () => Promise<DiagnosticsStatusResponse | null>
   refreshExperimentStatus: () => Promise<ApiResponse<'GET /api/experiment/status'> | null>
-  loadCRCatalog: (force?: boolean) => Promise<CRModelCatalog | null>
-  selectCRModel: (modelId: string) => void
-  editCRDraft: (patch: Partial<CRDraft>) => void
-  runCRResearch: (requestOverride?: CRResearchRequest) => Promise<CRResearchResult | null>
-  cancelCRResearch: () => void
-  saveCurrentCRRun: () => CRSavedRun | null
-  loadSavedCRRun: (id: string) => CRSavedRun | null
-  loadCRResult: (result: CRResearchResult) => void
-  reproduceSavedCRRun: (id: string) => Promise<CRResearchResult | null>
-  cancelCRReproduction: () => void
-  deleteSavedCRRun: (id: string) => void
-  runCRComparison: (modelIds?: string[]) => Promise<CRResearchResult[] | null>
-  cancelCRComparison: () => void
-  runCRScan: (axis: 'te_eV' | 'ne_m3', values: number[]) => Promise<CRScanPoint[] | null>
-  cancelCRScan: () => void
 }
 
 /**
@@ -1272,21 +889,13 @@ export function createWorkbenchController(
   let sweepReqSeq = 0
   let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
+  let crLineIdReqSeq = 0
   let syntheticStudyReqSeq = 0
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
   let restoreReqSeq = 0
-  let crCatalogReqSeq = 0
-  let crResearchReqSeq = 0
-  let crComparisonReqSeq = 0
-  let crScanReqSeq = 0
-  let crReproduceReqSeq = 0
-  let crResearchAbort: AbortController | null = null
-  let crComparisonAbort: AbortController | null = null
-  let crScanAbort: AbortController | null = null
-  let crReproduceAbort: AbortController | null = null
-  let crCatalogPromise: Promise<CRModelCatalog | null> | null = null
+  const crController = createCRResearchController(() => getState().crResearch, dispatch, opts)
   const savingInstrumentIds = new Set<string>()
 
   const editDiagnostic = <Request, Result>(
@@ -1892,6 +1501,40 @@ export function createWorkbenchController(
         return null
       }
     },
+    async identifyCRSpectrum(mode) {
+      const crResult = getState().crResearch.result
+      if (!crResult) return null
+      const reqId = ++crLineIdReqSeq
+      const sourceKey = `${crResult.observation_identity}:${mode}`
+      const started = {
+        result: null,
+        source_key: sourceKey,
+        mode,
+        pending: true,
+        error: null,
+      }
+      dispatch({ type: 'SET_CR_LINE_ID', run: started })
+      const wavelength = mode === 'source' ? crResult.theory_wavelength_nm : crResult.instrument_pixel_nm
+      const intensity = mode === 'source' ? crResult.theory_radiance_W_m2_sr_nm : crResult.instrument_expected_counts
+      try {
+        const response = await diagnosticsApi.identifyLines({
+          wavelength_nm: wavelength,
+          intensity,
+          wavelength_medium: 'vacuum',
+          relative_prominence_fraction: 0.05,
+          match_tolerance_policy: 'fixed',
+          match_tolerance_nm: mode === 'source' ? 0.08 : 0.15,
+          instrument_fwhm_nm: crResult.input.instrument_fwhm_nm ?? null,
+        }, opts)
+        if (reqId !== crLineIdReqSeq) return null
+        dispatch({ type: 'SET_CR_LINE_ID', run: { ...started, result: response, pending: false } })
+        return response
+      } catch (err) {
+        if (reqId !== crLineIdReqSeq) return null
+        dispatch({ type: 'SET_CR_LINE_ID', run: { ...started, pending: false, error: errorMessage(err) } })
+        return null
+      }
+    },
     identifyStudyLines(body) {
       return diagnosticsApi.identifyLines(body, opts)
     },
@@ -2003,295 +1646,6 @@ export function createWorkbenchController(
         return null
       }
     },
-    async loadCRCatalog(force = false) {
-      const current = getState().crResearch
-      if (!force && current.catalog && current.catalog_status === 'valid') return current.catalog
-      if (crCatalogPromise) return crCatalogPromise
-      const reqId = ++crCatalogReqSeq
-      dispatch({ type: 'CR_CATALOG_PENDING' })
-      const pending = coupledCrApi.listModels(opts)
-        .then((catalog) => {
-          if (reqId !== crCatalogReqSeq) return null
-          dispatch({ type: 'CR_CATALOG_LOADED', catalog })
-          return catalog
-        })
-        .catch((err) => {
-          if (reqId === crCatalogReqSeq) dispatch({ type: 'CR_CATALOG_FAILED', error: errorMessage(err) })
-          return null
-        })
-        .finally(() => {
-          crCatalogPromise = null
-        })
-      crCatalogPromise = pending
-      return pending
-    },
-    selectCRModel(modelId) {
-      dispatch({ type: 'CR_SELECT_MODEL', model_id: modelId })
-    },
-    editCRDraft(patch) {
-      dispatch({ type: 'CR_EDIT_DRAFT', patch })
-    },
-    async runCRResearch(requestOverride) {
-      const cr = getState().crResearch
-      let request: CRResearchRequest | null = requestOverride ?? null
-      if (!request) {
-        const validation = validateCRDraft(cr.draft, modelById(cr.catalog, cr.selected_model_id))
-        if (!validation.valid || !validation.request) {
-          dispatch({
-            type: 'CR_RUN_FAILED',
-            error: validation.issues.map((issue) => issue.message).join(' ') || '当前参数不满足模型约束。',
-          })
-          return null
-        }
-        request = validation.request
-      }
-      const reqId = ++crResearchReqSeq
-      crResearchAbort?.abort()
-      const abort = new AbortController()
-      crResearchAbort = abort
-      const captured = structuredClone(request)
-      dispatch({ type: 'CR_RUN_STARTED', request: captured })
-      try {
-        const result = await coupledCrApi.research(captured, { ...opts, signal: abort.signal })
-        if (reqId !== crResearchReqSeq || abort.signal.aborted) return null
-        dispatch({ type: 'CR_RUN_SUCCEEDED', result, request: captured })
-        return result
-      } catch (err) {
-        if (reqId !== crResearchReqSeq || abort.signal.aborted) return null
-        dispatch({ type: 'CR_RUN_FAILED', error: errorMessage(err) })
-        return null
-      } finally {
-        if (crResearchAbort === abort) crResearchAbort = null
-      }
-    },
-    cancelCRResearch() {
-      crResearchReqSeq += 1
-      crResearchAbort?.abort()
-      crResearchAbort = null
-      if (getState().crResearch.status === 'pending') {
-        dispatch({ type: 'CR_RUN_CANCELLED', error: '已取消本次理论光谱计算。' })
-      }
-    },
-    saveCurrentCRRun() {
-      const cr = getState().crResearch
-      if (!cr.result) return null
-      const summary = savedRunSummary(cr.result)
-      const existing = cr.saved_runs.find((run) => run.id === summary.id)
-      const run: CRSavedRun = {
-        ...existing,
-        ...summary,
-        savedAt: existing?.savedAt ?? summary.savedAt,
-        result: cr.result,
-      }
-      dispatch({ type: 'CR_SAVE_RUN', run })
-      persistCRRuns(getState().crResearch.saved_runs)
-      return run
-    },
-    loadSavedCRRun(id) {
-      const run = getState().crResearch.saved_runs.find((item) => item.id === id)
-      if (!run) return null
-      dispatch({ type: 'CR_LOAD_RUN', run })
-      return run
-    },
-    loadCRResult(result) {
-      dispatch({ type: 'CR_LOAD_RESULT', result })
-    },
-    async reproduceSavedCRRun(id) {
-      const run = getState().crResearch.saved_runs.find((item) => item.id === id)
-      if (!run) return null
-      const reqId = ++crReproduceReqSeq
-      crReproduceAbort?.abort()
-      const abort = new AbortController()
-      crReproduceAbort = abort
-      const request = structuredClone(run.input)
-      dispatch({ type: 'CR_REPRODUCE_STARTED', run_id: id })
-      try {
-        const result = await coupledCrApi.research(request, { ...opts, signal: abort.signal })
-        if (reqId !== crReproduceReqSeq || abort.signal.aborted) return null
-        const verified = result.observation_identity === run.observation_identity
-          && result.condition_identity === run.condition_identity
-          && result.dataset_sha256 === run.dataset_sha256
-          && result.model_id === run.model_id
-        const reproducedAt = new Date().toISOString()
-        dispatch({
-          type: 'CR_REPRODUCE_SUCCEEDED', run_id: id, result, verified, reproduced_at: reproducedAt,
-        })
-        persistCRRuns(getState().crResearch.saved_runs)
-        if (!verified) {
-          dispatch({
-            type: 'CR_REPRODUCE_FAILED',
-            run_id: id,
-            error: '复算完成但结果身份与保存记录不一致，请检查模型资产哈希或缓存版本。',
-          })
-          return null
-        }
-        return result
-      } catch (err) {
-        if (reqId !== crReproduceReqSeq || abort.signal.aborted) return null
-        dispatch({ type: 'CR_REPRODUCE_FAILED', run_id: id, error: errorMessage(err) })
-        return null
-      } finally {
-        if (crReproduceAbort === abort) crReproduceAbort = null
-      }
-    },
-    cancelCRReproduction() {
-      crReproduceReqSeq += 1
-      crReproduceAbort?.abort()
-      crReproduceAbort = null
-      const reproduction = getState().crResearch.reproduction
-      if (reproduction.status === 'pending' && reproduction.run_id) {
-        dispatch({
-          type: 'CR_REPRODUCE_CANCELLED',
-          run_id: reproduction.run_id,
-          error: '已取消本次复算。',
-        })
-      }
-    },
-    deleteSavedCRRun(id) {
-      dispatch({ type: 'CR_DELETE_SAVED_RUN', id })
-      persistCRRuns(getState().crResearch.saved_runs)
-    },
-    async runCRComparison(modelIds) {
-      const cr = getState().crResearch
-      const catalog = cr.catalog
-      if (!catalog) {
-        dispatch({ type: 'CR_COMPARISON_FAILED', error: '模型注册表尚未加载。' })
-        return null
-      }
-      const ids = modelIds && modelIds.length > 0 ? modelIds : cr.comparison.model_ids
-      const uniqueIds = Array.from(new Set(ids))
-      if (uniqueIds.length < 2) {
-        dispatch({ type: 'CR_COMPARISON_FAILED', error: '请至少选择两个已登记模型进行同工况对照。' })
-        return null
-      }
-      const prepared: Array<{ modelId: string; request: CRResearchRequest }> = []
-      const issues: string[] = []
-      for (const modelId of uniqueIds) {
-        const model = modelById(catalog, modelId)
-        if (!model) {
-          issues.push(`${modelId}：模型未登记`)
-          continue
-        }
-        const validation = validateCRDraft({ ...cr.draft, model_id: modelId }, model)
-        if (!validation.valid || !validation.request) {
-          issues.push(`${modelId}：${validation.issues.map((issue) => issue.message).join(' ')}`)
-          continue
-        }
-        prepared.push({ modelId, request: validation.request })
-      }
-      if (issues.length > 0) {
-        dispatch({
-          type: 'CR_COMPARISON_FAILED',
-          error: `所选模型与当前工况不兼容（未启动任何计算）：${issues.join('；')}`,
-        })
-        return null
-      }
-      const reqId = ++crComparisonReqSeq
-      crComparisonAbort?.abort()
-      const abort = new AbortController()
-      crComparisonAbort = abort
-      dispatch({ type: 'CR_COMPARISON_STARTED', request: prepared[0].request, model_ids: uniqueIds })
-      const results: CRResearchResult[] = []
-      try {
-        for (const item of prepared) {
-          if (reqId !== crComparisonReqSeq || abort.signal.aborted) return null
-          dispatch({ type: 'CR_COMPARISON_PROGRESS', pending_model_id: item.modelId })
-          const result = await coupledCrApi.research(item.request, { ...opts, signal: abort.signal })
-          if (reqId !== crComparisonReqSeq || abort.signal.aborted) return null
-          results.push(result)
-          dispatch({ type: 'CR_COMPARISON_RESULT', result })
-        }
-        if (reqId !== crComparisonReqSeq || abort.signal.aborted) return null
-        dispatch({ type: 'CR_COMPARISON_SUCCEEDED' })
-        return results
-      } catch (err) {
-        if (reqId !== crComparisonReqSeq || abort.signal.aborted) return null
-        const prefix = results.length > 0 ? `已完成 ${results.length} 个模型，` : ''
-        dispatch({ type: 'CR_COMPARISON_FAILED', error: prefix + errorMessage(err) })
-        return null
-      } finally {
-        if (crComparisonAbort === abort) crComparisonAbort = null
-      }
-    },
-    cancelCRComparison() {
-      crComparisonReqSeq += 1
-      crComparisonAbort?.abort()
-      crComparisonAbort = null
-      if (getState().crResearch.comparison.status === 'pending') {
-        dispatch({ type: 'CR_COMPARISON_CANCELLED', error: '已取消模型对照，已完成的模型结果已保留。' })
-      }
-    },
-    async runCRScan(axis, values) {
-      const cr = getState().crResearch
-      const model = modelById(cr.catalog, cr.selected_model_id)
-      if (!model) {
-        dispatch({ type: 'CR_SCAN_FAILED', error: '请先选择科研模型。' })
-        return null
-      }
-      const uniqueValues = Array.from(new Set(values))
-      if (uniqueValues.length < 2 || uniqueValues.some((value) => !Number.isFinite(value))) {
-        dispatch({ type: 'CR_SCAN_FAILED', error: '扫描至少需要 2 个有限数值。' })
-        return null
-      }
-      const prepared: Array<{ value: number; te: number; ne: number; request: CRResearchRequest }> = []
-      const issues: string[] = []
-      for (const value of uniqueValues) {
-        const variant = { ...cr.draft, [axis]: numberToInput(value) }
-        const validation = validateCRDraft(variant, model)
-        if (!validation.valid || !validation.request) {
-          issues.push(`${axis === 'te_eV' ? 'Te' : 'ne'}=${value}：${validation.issues.map((issue) => issue.message).join(' ')}`)
-          continue
-        }
-        const req = validation.request
-        const ne = req.ne_m3
-        if (ne === null) {
-          issues.push(`${axis === 'te_eV' ? 'Te' : 'ne'}=${value}：准中性模式无法在请求前确定 ne_m3，不能作为扫描点。`)
-          continue
-        }
-        prepared.push({ value, te: req.te_eV, ne, request: req })
-      }
-      if (issues.length > 0) {
-        dispatch({
-          type: 'CR_SCAN_FAILED',
-          error: `扫描值与模型约束不兼容（未启动任何扫描）：${issues.join('；')}`,
-        })
-        return null
-      }
-      const reqId = ++crScanReqSeq
-      crScanAbort?.abort()
-      const abort = new AbortController()
-      crScanAbort = abort
-      dispatch({ type: 'CR_SCAN_STARTED', axis, values: uniqueValues })
-      const points: CRScanPoint[] = []
-      try {
-        for (const item of prepared) {
-          if (reqId !== crScanReqSeq || abort.signal.aborted) return null
-          dispatch({ type: 'CR_SCAN_PROGRESS', pending_value: item.value })
-          const result = await coupledCrApi.research(item.request, { ...opts, signal: abort.signal })
-          if (reqId !== crScanReqSeq || abort.signal.aborted) return null
-          const point: CRScanPoint = { value: item.value, te_eV: item.te, ne_m3: item.ne, result }
-          points.push(point)
-          dispatch({ type: 'CR_SCAN_POINT', point })
-        }
-        if (reqId !== crScanReqSeq || abort.signal.aborted) return null
-        dispatch({ type: 'CR_SCAN_SUCCEEDED' })
-        return points
-      } catch (err) {
-        if (reqId !== crScanReqSeq || abort.signal.aborted) return null
-        const prefix = points.length > 0 ? `已完成 ${points.length} / ${prepared.length} 个扫描点，` : ''
-        dispatch({ type: 'CR_SCAN_FAILED', error: prefix + errorMessage(err) })
-        return null
-      } finally {
-        if (crScanAbort === abort) crScanAbort = null
-      }
-    },
-    cancelCRScan() {
-      crScanReqSeq += 1
-      crScanAbort?.abort()
-      crScanAbort = null
-      if (getState().crResearch.scan.status === 'pending') {
-        dispatch({ type: 'CR_SCAN_CANCELLED', error: '已取消参数扫描，已完成的扫描点已保留。' })
-      }
-    },
+    ...crController,
   }
 }

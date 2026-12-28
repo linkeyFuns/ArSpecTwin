@@ -1,4 +1,5 @@
 import type {
+  CRArchiveSummary,
   CRDraft,
   CRModelCatalog,
   CRModelGroupId,
@@ -7,9 +8,9 @@ import type {
   CRResearchMode,
   CRResearchRequest,
   CRResearchResult,
-  CRSavedRun,
   CRSavedRunSummary,
 } from '../types/crResearch.ts'
+import type { SpectrumPeakMarker } from '../components/spectrum/SpectrumChart.tsx'
 
 export const CR_DEFAULT_DRAFT: CRDraft = {
   model_id: '',
@@ -25,6 +26,21 @@ export const CR_DEFAULT_DRAFT: CRDraft = {
   gaussian_sigma_nm: '0.05',
   exposure_s: '0.01',
   conversion_counts_m2_sr_per_joule: '1000',
+  include_lines: true,
+}
+
+export const CR_REQUEST_DEFAULTS = {
+  mode: 'fixed_ne' as CRResearchMode,
+  te_eV: 2,
+  total_ar_m3: 1e18,
+  los_m: 0.05,
+  min_nm: 300,
+  max_nm: 900,
+  gaussian_sigma_nm: 0.05,
+  instrument_fwhm_nm: 0.2,
+  exposure_s: 0.01,
+  conversion_counts_m2_sr_per_joule: 1000,
+  pixel_count: 2048,
   include_lines: true,
 }
 
@@ -95,32 +111,33 @@ export function groupCRModels(models: CRModelInfo[]): CRModelGroup[] {
     .filter((group) => group.models.length > 0)
 }
 
-export function preferredCRModelId(catalog: CRModelCatalog | null): string {
+/** Default model strictly follows the backend registry. Explicit research candidates are only recommended. */
+export function initialCRModelId(catalog: CRModelCatalog | null): string {
+  if (!catalog) return ''
+  if (catalog.default_model_id && modelById(catalog, catalog.default_model_id)) {
+    return catalog.default_model_id
+  }
+  return catalog.models[0]?.model_id ?? ''
+}
+
+export function recommendedCRModelId(catalog: CRModelCatalog | null): string {
   if (!catalog) return ''
   const research = catalog.models.filter(
     (model) => model.role === 'explicit_research_candidate'
       && model.model_scope === 'full_coupled_cr'
       && model.availability === 'available',
   )
-  if (research.length > 0) return research[research.length - 1].model_id
-  const defaultModel = catalog.models.find(
-    (model) => model.model_id === catalog.default_model_id && model.availability === 'available',
-  )
-  if (defaultModel) return defaultModel.model_id
-  const available = catalog.models.find((model) => model.availability === 'available')
-  if (available) return available.model_id
-  return catalog.default_model_id || catalog.models[0]?.model_id || ''
+  return research.length > 0 ? research[research.length - 1].model_id : ''
 }
 
 export function modelById(catalog: CRModelCatalog | null, modelId: string): CRModelInfo | null {
   return catalog?.models.find((model) => model.model_id === modelId) ?? null
 }
 
+/** Exact round-trip number-to-input string; never rounds or reformat-significant digits. */
 export function numberToInput(value: number): string {
   if (!Number.isFinite(value)) return ''
-  if (value !== 0 && (Math.abs(value) >= 1e6 || Math.abs(value) < 1e-4)) {
-    return value.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', 'e')
-  }
+  if (Object.is(value, -0)) return '0'
   return String(value)
 }
 
@@ -132,11 +149,11 @@ export function adjustDraftForModel(draft: CRDraft, model: CRModelInfo | null): 
   if (model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
     const numeric = Number(te)
     const node = model.temperature_nodes_eV.find((value) => Math.abs(value - numeric) <= 1e-9)
-    if (node === undefined) te = String(model.temperature_nodes_eV.includes(1.5) ? 1.5 : model.temperature_nodes_eV[0])
+    if (node === undefined) te = numberToInput(model.temperature_nodes_eV.includes(1.5) ? 1.5 : model.temperature_nodes_eV[0])
   } else if (model.temperature_bounds_eV) {
     const numeric = Number(te)
     if (!Number.isFinite(numeric) || numeric < model.temperature_bounds_eV[0] || numeric > model.temperature_bounds_eV[1]) {
-      te = String(model.temperature_bounds_eV[0] === 1 ? 1.5 : model.temperature_bounds_eV[0])
+      te = numberToInput(model.temperature_bounds_eV[0] === 1 ? 1.5 : model.temperature_bounds_eV[0])
     }
   }
   return { ...draft, model_id: model.model_id, mode, te_eV: te }
@@ -145,24 +162,26 @@ export function adjustDraftForModel(draft: CRDraft, model: CRModelInfo | null): 
 export function draftFromRequest(input: CRResearchRequest): CRDraft {
   return {
     model_id: input.model_id,
-    mode: input.mode ?? 'fixed_ne',
-    te_eV: numberToInput(input.te_eV ?? 2),
-    ne_m3: numberToInput(input.ne_m3 ?? 1e17),
-    total_ar_m3: numberToInput(input.total_ar_m3 ?? 1e18),
-    min_nm: numberToInput(input.min_nm ?? 300),
-    max_nm: numberToInput(input.max_nm ?? 900),
-    los_m: numberToInput(input.los_m ?? 0.05),
-    pixel_count: numberToInput(input.pixel_count ?? 2048),
-    instrument_fwhm_nm: numberToInput(input.instrument_fwhm_nm ?? 0.2),
-    gaussian_sigma_nm: numberToInput(input.gaussian_sigma_nm ?? 0.05),
-    exposure_s: numberToInput(input.exposure_s ?? 0.01),
-    conversion_counts_m2_sr_per_joule: numberToInput(input.conversion_counts_m2_sr_per_joule ?? 1000),
-    include_lines: input.include_lines ?? true,
+    mode: input.mode ?? CR_REQUEST_DEFAULTS.mode,
+    te_eV: numberToInput(input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV),
+    ne_m3: numberToInput(input.ne_m3 ?? 1e18),
+    total_ar_m3: numberToInput(input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3),
+    min_nm: numberToInput(input.min_nm ?? CR_REQUEST_DEFAULTS.min_nm),
+    max_nm: numberToInput(input.max_nm ?? CR_REQUEST_DEFAULTS.max_nm),
+    los_m: numberToInput(input.los_m ?? CR_REQUEST_DEFAULTS.los_m),
+    pixel_count: numberToInput(input.pixel_count ?? CR_REQUEST_DEFAULTS.pixel_count),
+    instrument_fwhm_nm: numberToInput(input.instrument_fwhm_nm ?? CR_REQUEST_DEFAULTS.instrument_fwhm_nm),
+    gaussian_sigma_nm: numberToInput(input.gaussian_sigma_nm ?? CR_REQUEST_DEFAULTS.gaussian_sigma_nm),
+    exposure_s: numberToInput(input.exposure_s ?? CR_REQUEST_DEFAULTS.exposure_s),
+    conversion_counts_m2_sr_per_joule: numberToInput(
+      input.conversion_counts_m2_sr_per_joule ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
+    ),
+    include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
   }
 }
 
 export interface CRValidationIssue {
-  field: keyof CRDraft | 'model'
+  field: keyof CRDraft | 'model' | 'grid'
   message: string
 }
 
@@ -171,6 +190,8 @@ export interface CRDraftValidation {
   issues: CRValidationIssue[]
   warnings: string[]
   request: CRNormalizedRequest | null
+  grid_intervals: number | null
+  grid_points: number | null
 }
 
 function parseNumber(
@@ -208,12 +229,18 @@ function parseNumber(
   return value
 }
 
+export function gridIntervalsFor(sigmaNm: number, fwhmNm: number, minNm: number, maxNm: number): number {
+  const step = Math.min(sigmaNm / 4, fwhmNm / 8)
+  if (!(step > 0) || !(maxNm > minNm)) return 0
+  return Math.max(2, Math.ceil((maxNm - minNm) / step))
+}
+
 export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDraftValidation {
   const issues: CRValidationIssue[] = []
   const warnings: string[] = []
   if (!model) {
     issues.push({ field: 'model', message: '请选择已登记的科研模型。' })
-    return { valid: false, issues, warnings, request: null }
+    return { valid: false, issues, warnings, request: null, grid_intervals: null, grid_points: null }
   }
   if (model.availability !== 'available') {
     issues.push({
@@ -247,7 +274,13 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   const ne = draft.mode === 'fixed_ne'
     ? parseNumber(draft, 'ne_m3', '电子密度 ne', issues, { exclusiveMin: true, min: 0 })
     : null
-  const total = parseNumber(draft, 'total_ar_m3', model.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度' : '总氩密度', issues, { exclusiveMin: true, min: 0 })
+  const total = parseNumber(
+    draft,
+    'total_ar_m3',
+    model.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度' : '总氩密度',
+    issues,
+    { exclusiveMin: true, min: 0 },
+  )
   const minNm = parseNumber(draft, 'min_nm', '真空波段下限', issues, { min: 200, max: 1100 })
   const maxNm = parseNumber(draft, 'max_nm', '真空波段上限', issues, { min: 200, max: 1100 })
   if (minNm !== null && maxNm !== null && maxNm <= minNm) {
@@ -259,10 +292,24 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   const sigma = parseNumber(draft, 'gaussian_sigma_nm', '理论高斯宽度', issues, { min: 0.01, max: 2 })
   const exposure = parseNumber(draft, 'exposure_s', '曝光时间', issues, { exclusiveMin: true, min: 0 })
   const conversion = parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
+
+  let gridIntervals: number | null = null
+  if (minNm !== null && maxNm !== null && maxNm > minNm && sigma !== null && fwhm !== null) {
+    gridIntervals = gridIntervalsFor(sigma, fwhm, minNm, maxNm)
+    if (gridIntervals > 300_000) {
+      issues.push({
+        field: 'grid',
+        message: `理论光谱网格区间数 ${gridIntervals.toLocaleString()} 超过后端上限 300,000；请增大高斯宽度/仪器线宽或缩小波段。`,
+      })
+    }
+  }
   if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
     || pixels === null || fwhm === null || sigma === null || exposure === null || conversion === null
     || (draft.mode === 'fixed_ne' && ne === null)) {
-    return { valid: false, issues, warnings, request: null }
+    return {
+      valid: false, issues, warnings, request: null,
+      grid_intervals: gridIntervals, grid_points: gridIntervals === null ? null : gridIntervals + 1,
+    }
   }
   return {
     valid: true,
@@ -284,54 +331,101 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       pixel_count: pixels,
       include_lines: draft.include_lines,
     },
+    grid_intervals: gridIntervals,
+    grid_points: gridIntervals === null ? null : gridIntervals + 1,
   }
 }
 
-export function savedRunSummary(result: CRResearchResult): CRSavedRunSummary {
+export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest {
+  const mode = input.mode ?? CR_REQUEST_DEFAULTS.mode
   return {
-    id: result.observation_identity.slice(0, 12),
-    savedAt: new Date().toISOString(),
-    input: result.input,
-    model_id: result.model_id,
-    model_version: result.model_version,
-    dataset_sha256: result.dataset_sha256,
-    condition_identity: result.condition_identity,
-    observation_identity: result.observation_identity,
-    applicability_status: result.applicability_status,
-    applicability_basis: result.applicability_basis,
-    fractions: result.fractions,
-    line_count: result.line_count,
-    key_lines: result.key_lines ?? [],
-    warnings: result.warnings,
-    solver_acceptance: result.solver_acceptance,
+    model_id: input.model_id,
+    mode,
+    te_eV: input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV,
+    ne_m3: mode === 'fixed_ne' ? (input.ne_m3 ?? null) : null,
+    total_ar_m3: input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3,
+    los_m: input.los_m ?? CR_REQUEST_DEFAULTS.los_m,
+    min_nm: input.min_nm ?? CR_REQUEST_DEFAULTS.min_nm,
+    max_nm: input.max_nm ?? CR_REQUEST_DEFAULTS.max_nm,
+    gaussian_sigma_nm: input.gaussian_sigma_nm ?? CR_REQUEST_DEFAULTS.gaussian_sigma_nm,
+    instrument_fwhm_nm: input.instrument_fwhm_nm ?? CR_REQUEST_DEFAULTS.instrument_fwhm_nm,
+    exposure_s: input.exposure_s ?? CR_REQUEST_DEFAULTS.exposure_s,
+    conversion_counts_m2_sr_per_joule: input.conversion_counts_m2_sr_per_joule
+      ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
+    pixel_count: input.pixel_count ?? CR_REQUEST_DEFAULTS.pixel_count,
+    include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
   }
 }
 
-const STORAGE_KEY = 'arspectwin.r3.1.cr-saved-runs'
-
-export function loadPersistedCRRuns(): CRSavedRun[] {
-  try {
-    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return []
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is CRSavedRunSummary => (
-      Boolean(item) && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'
-      && Boolean((item as { input?: unknown }).input)
-    )).map((item) => ({ ...item }))
-  } catch {
-    return []
+function sameNumber(left: number | null | undefined, right: number | null | undefined): boolean {
+  if (left === null || left === undefined || right === null || right === undefined) {
+    return (left ?? null) === (right ?? null)
   }
+  return left === right
 }
 
-export function persistCRRuns(runs: CRSavedRun[]): void {
-  try {
-    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return
-    const summaries = runs.map(({ result: _result, ...summary }) => summary)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(summaries))
-  } catch {
-    // Storage quota/availability is non-fatal; in-memory archive remains authoritative.
+export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): boolean {
+  const request = normalizeRequest(input)
+  if (draft.model_id !== request.model_id || draft.mode !== request.mode) return false
+  if (!sameNumber(Number(draft.te_eV), request.te_eV)) return false
+  if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
+  return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
+    && sameNumber(Number(draft.min_nm), request.min_nm)
+    && sameNumber(Number(draft.max_nm), request.max_nm)
+    && sameNumber(Number(draft.los_m), request.los_m)
+    && sameNumber(Number(draft.pixel_count), request.pixel_count)
+    && sameNumber(Number(draft.instrument_fwhm_nm), request.instrument_fwhm_nm)
+    && sameNumber(Number(draft.gaussian_sigma_nm), request.gaussian_sigma_nm)
+    && sameNumber(Number(draft.exposure_s), request.exposure_s)
+    && sameNumber(Number(draft.conversion_counts_m2_sr_per_joule), request.conversion_counts_m2_sr_per_joule)
+    && draft.include_lines === request.include_lines
+}
+
+export function requestEquals(left: CRResearchRequest, right: CRResearchRequest): boolean {
+  const a = normalizeRequest(left)
+  const b = normalizeRequest(right)
+  return a.model_id === b.model_id
+    && a.mode === b.mode
+    && sameNumber(a.te_eV, b.te_eV)
+    && sameNumber(a.ne_m3, b.ne_m3)
+    && sameNumber(a.total_ar_m3, b.total_ar_m3)
+    && sameNumber(a.los_m, b.los_m)
+    && sameNumber(a.min_nm, b.min_nm)
+    && sameNumber(a.max_nm, b.max_nm)
+    && sameNumber(a.gaussian_sigma_nm, b.gaussian_sigma_nm)
+    && sameNumber(a.instrument_fwhm_nm, b.instrument_fwhm_nm)
+    && sameNumber(a.exposure_s, b.exposure_s)
+    && sameNumber(a.conversion_counts_m2_sr_per_joule, b.conversion_counts_m2_sr_per_joule)
+    && sameNumber(a.pixel_count, b.pixel_count)
+    && a.include_lines === b.include_lines
+}
+
+export function isResultStale(result: CRResearchResult | null, draft: CRDraft): boolean {
+  if (!result) return false
+  return !draftMatchesRequest(draft, result.input)
+}
+
+export function archiveSummaryToSavedRun(summary: CRArchiveSummary): CRSavedRunSummary {
+  return {
+    id: summary.run_id,
+    savedAt: summary.archived_at,
+    input: summary.input,
+    model_id: summary.model_id,
+    model_version: summary.model_version,
+    dataset_sha256: summary.dataset_sha256,
+    condition_identity: summary.condition_identity,
+    observation_identity: summary.observation_identity,
+    applicability_status: summary.applicability_status,
+    applicability_basis: summary.applicability_basis,
+    fractions: summary.fractions,
+    line_count: summary.line_count,
+    key_lines: (summary.key_lines ?? []) as NonNullable<CRResearchResult['key_lines']>,
+    warnings: summary.warnings,
+    solver_acceptance: summary.solver_acceptance,
+    request_sha256: summary.request_sha256,
+    result_content_sha256: summary.result_content_sha256,
+    result_stored_sha256: summary.result_stored_sha256,
+    run_relative_path: summary.run_relative_path,
   }
 }
 
@@ -353,4 +447,18 @@ export function criticalBadgeTone(model: CRModelInfo | null): 'ok' | 'warn' | 'b
   if (model.availability !== 'available') return 'blocked'
   if (model.evidence_status.includes('no_') || model.evidence_status.includes('not') || model.applicability_basis === 'internal_comparison_only_no_unified_domain') return 'warn'
   return 'ok'
+}
+
+export function peaksFromResult(result: CRResearchResult | null): SpectrumPeakMarker[] {
+  if (!result) return []
+  const seen: number[] = []
+  return [...(result.main_lines ?? [])]
+    .sort((left, right) => right.radiance_W_m2_sr - left.radiance_W_m2_sr)
+    .filter((line) => {
+      if (seen.some((value) => Math.abs(value - line.wavelength_nm) < 0.02)) return false
+      seen.push(line.wavelength_nm)
+      return true
+    })
+    .slice(0, 8)
+    .map((line) => ({ x: line.wavelength_nm, label: line.transition_id }))
 }

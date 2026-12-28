@@ -7,17 +7,27 @@ import {
   workbenchReducer,
   type WorkbenchState,
 } from '../src/hooks/workbenchState.ts'
-import type { CRModelCatalog, CRResearchRequest, CRResearchResult } from '../src/types/crResearch.ts'
+import type { CRModelCatalog, CRNormalizedRequest, CRResearchRequest, CRResearchResult } from '../src/types/crResearch.ts'
 import {
-  draftFromRequest,
+  CR_DEFAULT_DRAFT,
+  gridIntervalsFor,
   groupCRModels,
+  initialCRModelId,
   modelById,
-  preferredCRModelId,
+  numberToInput,
+  recommendedCRModelId,
+  requestEquals,
   validateCRDraft,
 } from '../src/utils/crResearch.ts'
+import {
+  buildComparisonPlan,
+  buildComparisonRecord,
+  buildScanRecord,
+} from '../src/utils/crWorkflow.ts'
 
 const MODELS_URL = '/api/scene-lab/virtual/coupled-cr/models'
 const RESEARCH_URL = '/api/scene-lab/virtual/coupled-cr/research'
+const RUNS_URL = '/api/scene-lab/virtual/coupled-cr/research/runs'
 const MC45 = 'crv13_mcelroy45_explicit_560'
 const MC250 = 'crv13_mcelroy250_internal_ar2'
 const MCELROY_NODES = Array.from({ length: 15 }, (_, index) => Number((1 + 0.25 * index).toFixed(2)))
@@ -97,8 +107,9 @@ function sha(value: unknown): string {
 }
 
 function resultFor(request: CRResearchRequest, observationSalt = ''): CRResearchResult {
-  const input = structuredClone(request)
+  const input = structuredClone(request) as CRNormalizedRequest
   const conditionPayload = {
+    model_id: input.model_id,
     mode: input.mode ?? 'fixed_ne', te_eV: input.te_eV, ne_m3: input.ne_m3 ?? null, total_ar_m3: input.total_ar_m3,
     los_m: input.los_m, min_nm: input.min_nm, max_nm: input.max_nm, gaussian_sigma_nm: input.gaussian_sigma_nm,
     instrument_fwhm_nm: input.instrument_fwhm_nm, exposure_s: input.exposure_s,
@@ -108,6 +119,9 @@ function resultFor(request: CRResearchRequest, observationSalt = ''): CRResearch
   const conditionIdentity = sha(conditionPayload)
   const observationIdentity = sha({ model_id: input.model_id, conditionIdentity, observationSalt })
   const internal = input.model_id === MC250
+  const derivedNe = input.mode === 'quasineutral'
+    ? Number(((input.te_eV ?? 1) * 1e17).toPrecision(12))
+    : Number(input.ne_m3)
   return {
     input,
     model_id: input.model_id,
@@ -121,12 +135,12 @@ function resultFor(request: CRResearchRequest, observationSalt = ''): CRResearch
     observation_identity: observationIdentity,
     applicability_status: 'SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS',
     applicability_basis: 'unit-test restricted basis',
-    temperature_evaluation: input.model_id.startsWith('crv13_mcelroy') ? 'mcelroy-tabulated-nodes/1' : 'default',
+    temperature_evaluation: input.model_id.startsWith('crv13_mcelroy') ? 'mcelroy-tabulated-nodes/1' : 'legacy_rate_tables',
     fractions: internal ? { ArII: 1 } : { ArI: 0.1, ArII: 0.9, ArIII: 0 },
     line_count: 2,
     key_lines: [{ name: 'Ar II 480.74 nm', transition_id: 't-480', wavelength_nm: 480.74, radiance_W_m2_sr: input.te_eV === 1.5 ? 1.0 : 2.0, status: 'defined' }],
     main_lines: [{ transition_id: 't-480', upper_level_id: 'u1', lower_level_id: 'l1', wavelength_nm: 480.74, wavelength_medium: 'vacuum', radiance_W_m2_sr: 1.0 }],
-    lines: [],
+    lines: input.include_lines === false ? null : [],
     populations_m3: { 'ArI:1': 1e16, 'ArII:1': 1e15 },
     theory_wavelength_nm: [300, 900],
     theory_radiance_W_m2_sr_nm: [0, 1],
@@ -135,7 +149,7 @@ function resultFor(request: CRResearchRequest, observationSalt = ''): CRResearch
     instrument_saturated_pixels: 0,
     full_line_radiance_W_m2_sr: 1,
     visible_line_radiance_W_m2_sr: 1,
-    ne_m3: input.mode === 'quasineutral' ? 1e17 : Number(input.ne_m3),
+    ne_m3: derivedNe,
     solver_acceptance: {
       full_matrix_residual_ok: true,
       nonnegative_ok: true,
@@ -150,198 +164,545 @@ function resultFor(request: CRResearchRequest, observationSalt = ''): CRResearch
     observed_truncation_differences: null,
     observed_net_flux_abs_differences_m3_s: null,
     warnings: ['Restricted exploratory test warning'],
-    source_versions: {},
+    source_versions: { 'nist-vacuum': 'test-1' },
     timings_s: { solve: 0.01 },
   } as CRResearchResult
 }
 
-function makeHarness(options: { observationSalt?: () => string } = {}) {
+interface MockArchiveRecord {
+  runId: string
+  archivedAt: string
+  summary: Record<string, unknown>
+  result: CRResearchResult
+}
+
+function makeHarness(options: {
+  observationSalt?: () => string
+  archive?: Map<string, MockArchiveRecord>
+  verify?: (record: MockArchiveRecord) => Record<string, unknown>
+  research?: (body: CRResearchRequest) => Promise<{ status?: number; json: unknown }> | { status?: number; json: unknown }
+} = {}) {
   let state: WorkbenchState = createInitialWorkbenchState()
   const calls: Array<{ method: string; url: string; body: unknown }> = []
+  const archive = options.archive ?? new Map<string, MockArchiveRecord>()
+  let runCounter = 0
   const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ method, url, body })
+    let status = 200
     let payload: unknown
     if (method === 'GET' && url === MODELS_URL) payload = catalogFixture()
-    else if (method === 'POST' && url === RESEARCH_URL) payload = resultFor(body as CRResearchRequest, options.observationSalt?.() ?? '')
-    else throw new Error(`unexpected ${method} ${url}`)
-    return new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    else if (method === 'POST' && url === RESEARCH_URL) {
+      const response = options.research
+        ? await options.research(body as CRResearchRequest)
+        : { json: resultFor(body as CRResearchRequest, options.observationSalt?.() ?? '') }
+      status = response.status ?? 200
+      payload = response.json
+    } else if (method === 'POST' && url === RUNS_URL) {
+      const result = (body as { result: CRResearchResult }).result
+      const existing = [...archive.values()].find((item) => item.result.observation_identity === result.observation_identity)
+      if (existing) {
+        payload = existing.summary
+      } else {
+        runCounter += 1
+        const runId = runCounter.toString(16).padStart(12, '0')
+        const archivedAt = new Date(Date.UTC(2026, 11, 28, 12, 0, runCounter)).toISOString()
+        const summary = {
+          schema_version: 'cr-research-archive/1.0.0',
+          run_id: runId,
+          archived_at: archivedAt,
+          status: 'research_result_only',
+          research_only: true,
+          production_admission: false,
+          experimental_validation: false,
+          model_id: result.model_id,
+          model_version: result.model_version,
+          dataset_sha256: result.dataset_sha256,
+          dataset_schema_version: result.dataset_schema_version,
+          snapshot_id: result.snapshot_id,
+          source_versions: result.source_versions,
+          asset_resolution_mode: result.asset_resolution_mode,
+          condition_identity: result.condition_identity,
+          observation_identity: result.observation_identity,
+          input: result.input,
+          applicability_status: result.applicability_status,
+          applicability_basis: result.applicability_basis,
+          temperature_evaluation: result.temperature_evaluation,
+          truncation_passed: result.truncation_passed,
+          adjacent_update_passed: result.adjacent_update_passed,
+          failed_criteria: result.failed_criteria,
+          warnings: result.warnings,
+          ne_m3: result.ne_m3,
+          solver_acceptance: result.solver_acceptance,
+          fractions: result.fractions,
+          line_count: result.line_count,
+          key_lines: result.key_lines,
+          request_sha256: sha(result.input),
+          result_content_sha256: sha({ ...result, timings_s: undefined }),
+          result_stored_sha256: sha(result),
+          run_relative_path: `runs/cr_research/${runId}`,
+        }
+        archive.set(runId, { runId, archivedAt, summary, result })
+        payload = summary
+      }
+    } else if (method === 'GET' && url === RUNS_URL) {
+      payload = {
+        runs: [...archive.values()].map((item) => item.summary),
+        total_runs: archive.size,
+        root_relative_path: 'runs/cr_research',
+        archive_available: true,
+      }
+    } else if (method === 'GET' && url.startsWith(`${RUNS_URL}/`)) {
+      const runId = url.slice(`${RUNS_URL}/`.length)
+      const record = archive.get(runId)
+      if (!record) { status = 404; payload = { detail: 'not found' } }
+      else payload = { summary: record.summary, manifest: { run_id: runId }, result: record.result }
+    } else if (method === 'POST' && /\/research\/runs\/[^/]+\/verify$/.test(url)) {
+      const runId = url.split('/').at(-2)!
+      const record = archive.get(runId)
+      if (!record) { status = 404; payload = { detail: 'not found' } }
+      else if (options.verify) payload = options.verify(record)
+      else {
+        payload = {
+          run_id: runId, verified: true, identity_matched: true, numerical_matched: true,
+          quality_matched: true, provenance_matched: true, identity_mismatches: [],
+          numerical_mismatches: [], quality_mismatches: [], provenance_mismatches: [],
+          archived_identity: { model_id: record.result.model_id, model_version: record.result.model_version,
+            dataset_sha256: record.result.dataset_sha256, dataset_schema_version: record.result.dataset_schema_version,
+            snapshot_id: record.result.snapshot_id, condition_identity: record.result.condition_identity,
+            observation_identity: record.result.observation_identity, input: record.result.input,
+            model_scope: record.result.model_scope, temperature_evaluation: record.result.temperature_evaluation,
+            asset_resolution_mode: record.result.asset_resolution_mode },
+          recomputed_identity: { model_id: record.result.model_id, model_version: record.result.model_version,
+            dataset_sha256: record.result.dataset_sha256, dataset_schema_version: record.result.dataset_schema_version,
+            snapshot_id: record.result.snapshot_id, condition_identity: record.result.condition_identity,
+            observation_identity: record.result.observation_identity, input: record.result.input,
+            model_scope: record.result.model_scope, temperature_evaluation: record.result.temperature_evaluation,
+            asset_resolution_mode: record.result.asset_resolution_mode },
+          archived_result_content_sha256: 'archived-content',
+          recomputed_result_content_sha256: 'archived-content',
+          archived_asset_resolution_mode: record.result.asset_resolution_mode,
+          recomputed_asset_resolution_mode: record.result.asset_resolution_mode,
+        }
+      }
+    } else if (method === 'POST' && url === '/api/diagnostics/identify-lines') {
+      payload = {
+        peak_count: 1, registered_source_rows: 10, computable_transitions: 5,
+        identification_only_rows: 5, wavelength_medium: 'vacuum',
+        peaks: [{ peak_index: 0, wavelength_nm: 600, peak_height: 1, prominence: 1, integrated_area: 1,
+          fwhm_nm: 0.1, assignment_status: 'unique', blended: false, resolution_adequacy: 'resolved',
+          nearest_candidate_separation_nm: 0.01, uncertainty_note: 'fixture',
+          candidates: [{ species: 'Ar II', catalog_wavelength_nm: 600, catalog_medium: 'vacuum',
+            delta_wavelength_nm: 0, transition_id: 't1', einstein_a_s: 1e7, source_row: 1,
+            wavelength_kind: 'vacuum', computable_line_strength: true, missing_fields: [] }],
+          nearby_blend_candidates: [] }],
+      }
+    } else if (method === 'DELETE' && url.startsWith(`${RUNS_URL}/`)) {
+      const runId = url.slice(`${RUNS_URL}/`.length)
+      if (!archive.delete(runId)) { status = 404; payload = { detail: 'not found' } }
+      else payload = { run_id: runId, deleted: true, message: 'deleted' }
+    } else {
+      throw new Error(`unexpected ${method} ${url}`)
+    }
+    return new Response(JSON.stringify(payload), { status, headers: { 'Content-Type': 'application/json' } })
   }) as typeof fetch
   const controller = createWorkbenchController(
     () => state,
     (action) => { state = workbenchReducer(state, action) },
     { fetchImpl },
   )
-  return { getState: () => state, controller, calls }
+  return { getState: () => state, controller, calls, archive }
 }
 
-describe('R3.1 CR research shared state and model constraints', () => {
-  it('groups registered models by scientific role and prefers an available explicit research candidate', async () => {
+describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
+  it('follows backend default model strictly, groups roles, and recommends explicit candidate without auto-switching', async () => {
     const h = makeHarness()
     const catalog = await h.controller.loadCRCatalog()
     assert.ok(catalog)
     const groups = groupCRModels(catalog!.models)
     assert.deepEqual(groups.map((group) => group.id), ['primary', 'research', 'internal', 'sensitivity', 'historical'])
-    assert.equal(groups.find((group) => group.id === 'research')?.models[0].model_id, MC45)
-    assert.equal(preferredCRModelId(catalog), MC45)
-    assert.equal(h.getState().crResearch.selected_model_id, MC45)
-    assert.equal(h.getState().crResearch.draft.model_id, MC45)
-    assert.equal(h.getState().crResearch.draft.te_eV, '1.5')
-    assert.equal(h.getState().crResearch.draft.mode, 'fixed_ne')
+    assert.equal(initialCRModelId(catalog), 'crv12_306state')
+    assert.equal(recommendedCRModelId(catalog), MC45)
+    assert.equal(h.getState().crResearch.selected_model_id, 'crv12_306state')
+    assert.equal(h.getState().crResearch.draft.model_id, 'crv12_306state')
   })
 
-  it('validates frozen McElroy temperature nodes, hard bounds, applicability-domain warnings and internal density scope', async () => {
+  it('validates frozen nodes, hard bounds, internal density scope and backend grid interval limit', async () => {
     const h = makeHarness()
     await h.controller.loadCRCatalog()
     const catalog = h.getState().crResearch.catalog
     const mc45 = modelById(catalog, MC45)!
     const mc250 = modelById(catalog, MC250)!
+    h.controller.selectCRModel(MC45)
     const base = { ...h.getState().crResearch.draft }
-
     assert.equal(validateCRDraft(base, mc45).valid, true)
-    const offNode = validateCRDraft({ ...base, te_eV: '1.3' }, mc45)
-    assert.equal(offNode.valid, false)
-    assert.match(offNode.issues.map((issue) => issue.message).join(' '), /冻结温度节点/)
-    const outsideDomain = validateCRDraft({ ...base, te_eV: '4.0' }, mc45)
-    assert.equal(outsideDomain.valid, true)
-    assert.equal(outsideDomain.warnings.length, 1)
-    assert.match(outsideDomain.warnings[0], /超出已扫描证据域/)
-
-    const internalQuasi = validateCRDraft({ ...base, model_id: MC250, mode: 'quasineutral' }, mc250)
-    assert.equal(internalQuasi.valid, false)
-    assert.match(internalQuasi.issues.map((issue) => issue.message).join(' '), /不支持/)
-    const internalFixed = validateCRDraft({ ...base, model_id: MC250, total_ar_m3: '3e17' }, mc250)
-    assert.equal(internalFixed.valid, true)
-    assert.equal(internalFixed.request?.total_ar_m3, 3e17)
-
-    h.controller.selectCRModel(MC250)
-    assert.equal(h.getState().crResearch.draft.model_id, MC250)
-    assert.equal(h.getState().crResearch.draft.mode, 'fixed_ne')
-    h.controller.editCRDraft({ te_eV: '1.3' })
-    assert.equal(validateCRDraft(h.getState().crResearch.draft, mc250).valid, false)
+    assert.equal(validateCRDraft({ ...base, te_eV: '1.3' }, mc45).valid, false)
+    assert.equal(validateCRDraft({ ...base, te_eV: '2.5' }, mc45).valid, true)
+    assert.equal(validateCRDraft({ ...base, model_id: MC250, mode: 'quasineutral' }, mc250).valid, false)
+    assert.equal(validateCRDraft({ ...base, model_id: MC250, total_ar_m3: '3e17' }, mc250).valid, true)
+    const tooFine = validateCRDraft({ ...base, model_id: 'crv12_306state', gaussian_sigma_nm: '0.01', instrument_fwhm_nm: '0.02', min_nm: '200', max_nm: '1100' }, modelById(catalog, 'crv12_306state'))
+    assert.equal(tooFine.valid, false)
+    assert.match(tooFine.issues.map((issue) => issue.message).join(' '), /300,000/)
+    assert.ok(gridIntervalsFor(0.012, 0.024, 200, 1100) <= 300_000)
   })
 
-  it('keeps shared results across parameter edits as stale, saves/loads runs and verifies reproduction identity', async () => {
-    let salt = ''
-    const h = makeHarness({ observationSalt: () => salt })
-    await h.controller.loadCRCatalog()
-    h.controller.editCRDraft({ te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '1e18' })
-    const result = await h.controller.runCRResearch()
-    assert.ok(result)
-    assert.equal(h.getState().crResearch.status, 'valid')
-    assert.equal(h.getState().crResearch.result?.model_id, MC45)
-    const callBody = h.calls.filter((call) => call.url === RESEARCH_URL).at(-1)?.body as Record<string, unknown>
-    assert.equal(callBody.te_eV, 1.5)
-    assert.equal(callBody.ne_m3, 1e17)
-    assert.equal(callBody.mode, 'fixed_ne')
-    assert.equal(callBody.min_nm, 300)
-    assert.equal(callBody.max_nm, 900)
-    assert.equal(callBody.pixel_count, 2048)
+  it('preserves exact high-precision parameters without display rounding', () => {
+    const values = [1.2345678901234567, 0.30000000000000004, 1e-7, 1e18, 123456789.12345679]
+    for (const value of values) {
+      const text = numberToInput(value)
+      assert.equal(Number(text), value)
+      assert.equal(numberToInput(Number(text)), text)
+    }
+    const draft = { ...CR_DEFAULT_DRAFT, model_id: 'crv12_306state', te_eV: '1.2345678901234567', ne_m3: '123456789.12345679' }
+    const validation = validateCRDraft(draft, catalogFixture().models.find((model) => model.model_id === 'crv12_306state')!)
+    assert.equal(validation.valid, true)
+    assert.equal(validation.request?.te_eV, 1.2345678901234567)
+    assert.equal(validation.request?.ne_m3, 123456789.12345679)
+    assert.equal(requestEquals(validation.request!, validation.request!), true)
+  })
 
+  it('keeps the last successful result while a new run is pending, failed or cancelled, and ignores late responses', async () => {
+    let release: ((value: { json: unknown }) => void) | null = null
+    let requestCount = 0
+    const h = makeHarness({
+      research: (body) => {
+        requestCount += 1
+        if (requestCount === 1) return { json: resultFor(body, 'first') }
+        return new Promise((resolve) => { release = resolve }).then((response) => ({ json: resultFor(body, 'late-' + response.json) }))
+      },
+    })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel(MC45)
+    h.controller.editCRDraft({ te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '1e18' })
+    const first = await h.controller.runCRResearch()
+    assert.ok(first)
     h.controller.editCRDraft({ ne_m3: '2e17' })
-    assert.equal(h.getState().crResearch.status, 'stale')
-    assert.ok(h.getState().crResearch.result, 'result must be preserved (not cleared) on parameter edit')
-    assert.equal(h.getState().crResearch.result?.input.ne_m3, 1e17)
-
-    const saved = h.controller.saveCurrentCRRun()
-    assert.ok(saved)
-    assert.equal(h.getState().crResearch.saved_runs.length, 1)
-    assert.equal(saved!.id, result!.observation_identity.slice(0, 12))
-    h.controller.editCRDraft({ ne_m3: '3e17' })
-    const loaded = h.controller.loadSavedCRRun(saved!.id)
-    assert.ok(loaded)
-    assert.equal(h.getState().crResearch.draft.ne_m3, '1e17')
-    assert.equal(h.getState().crResearch.status, 'valid')
-    assert.equal(h.getState().crResearch.result?.observation_identity, result!.observation_identity)
-
-    const reproduced = await h.controller.reproduceSavedCRRun(saved!.id)
-    assert.ok(reproduced)
-    assert.equal(h.getState().crResearch.reproduction.status, 'valid')
-    assert.equal(h.getState().crResearch.saved_runs[0].reproductionVerified, true)
-    assert.equal(h.getState().crResearch.saved_runs[0].result?.observation_identity, result!.observation_identity)
-
-    salt = 'changed'
-    const mismatched = await h.controller.reproduceSavedCRRun(saved!.id)
-    assert.equal(mismatched, null)
-    assert.equal(h.getState().crResearch.saved_runs[0].reproductionVerified, false)
-    assert.equal(h.getState().crResearch.reproduction.status, 'failed')
-    assert.match(h.getState().crResearch.reproduction.error ?? '', /不一致/)
-
-    h.controller.deleteSavedCRRun(saved!.id)
-    assert.equal(h.getState().crResearch.saved_runs.length, 0)
+    assert.equal(h.getState().crResearch.result_stale, true)
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    // Start a second run and observe that the first result stays visible while pending.
+    const secondPromise = h.controller.runCRResearch()
+    assert.equal(h.getState().crResearch.status, 'pending')
+    assert.equal(h.getState().crResearch.pending_request?.ne_m3, 2e17)
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    // Cancel browser wait: result remains; late server completion must not overwrite.
+    h.controller.cancelCRResearch()
+    assert.equal(h.getState().crResearch.status, 'cancelled')
+    assert.match(h.getState().crResearch.error ?? '', /服务器端已开始的求解可能继续/)
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    release?.({ json: 'ignored' })
+    await secondPromise
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    assert.equal(h.getState().crResearch.status, 'cancelled')
   })
 
-  it('runs sequential same-condition model comparison and explicit CR parameter scans through the real research endpoint', async () => {
-    const h = makeHarness()
+  it('retains the previous result on a failed new run and clears pending state explicitly', async () => {
+    let count = 0
+    const h = makeHarness({
+      research: (body) => {
+        count += 1
+        return count === 1 ? { json: resultFor(body) } : { status: 422, json: { detail: 'new run failed' } }
+      },
+    })
     await h.controller.loadCRCatalog()
-    h.controller.editCRDraft({ te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '1e18' })
-
-    const compared = await h.controller.runCRComparison(['crv12_306state', MC45])
-    assert.ok(compared)
-    assert.equal(compared!.length, 2)
-    assert.equal(h.getState().crResearch.comparison.status, 'valid')
-    const comparisonCalls = h.calls.filter((call) => call.url === RESEARCH_URL)
-    assert.equal(comparisonCalls.length, 2)
-    const firstBody = comparisonCalls[0].body as Record<string, unknown>
-    const secondBody = comparisonCalls[1].body as Record<string, unknown>
-    assert.equal(firstBody.model_id, 'crv12_306state')
-    assert.equal(secondBody.model_id, MC45)
-    assert.equal(firstBody.te_eV, secondBody.te_eV)
-    assert.equal(firstBody.ne_m3, secondBody.ne_m3)
-    assert.equal(firstBody.min_nm, secondBody.min_nm)
-
-    const callsBeforeRejected = h.calls.filter((call) => call.url === RESEARCH_URL).length
-    h.controller.editCRDraft({ mode: 'quasineutral' })
-    const rejected = await h.controller.runCRComparison(['crv12_306state', MC250])
-    assert.equal(rejected, null)
-    assert.equal(h.calls.filter((call) => call.url === RESEARCH_URL).length, callsBeforeRejected)
-    assert.match(h.getState().crResearch.comparison.error ?? '', /不兼容/)
-
-    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
-    const scanned = await h.controller.runCRScan('te_eV', [1.5, 2.0])
-    assert.ok(scanned)
-    assert.equal(scanned!.length, 2)
-    assert.equal(h.getState().crResearch.scan.status, 'valid')
-    assert.equal(h.getState().crResearch.scan.axis, 'te_eV')
-    assert.deepEqual(h.getState().crResearch.scan.points.map((point) => point.te_eV), [1.5, 2.0])
-
-    const callsBeforeNodeReject = h.calls.filter((call) => call.url === RESEARCH_URL).length
-    const nodeRejected = await h.controller.runCRScan('te_eV', [1.3, 1.5])
-    assert.equal(nodeRejected, null)
-    assert.equal(h.calls.filter((call) => call.url === RESEARCH_URL).length, callsBeforeNodeReject)
-    assert.match(h.getState().crResearch.scan.error ?? '', /冻结温度节点/)
-
-    h.controller.editCRDraft({ te_eV: '1.5', mode: 'fixed_ne' })
-    const scannedNe = await h.controller.runCRScan('ne_m3', [1e17, 1e18])
-    assert.ok(scannedNe)
-    assert.equal(scannedNe!.length, 2)
-    assert.deepEqual(h.getState().crResearch.scan.points.map((point) => point.ne_m3), [1e17, 1e18])
-    const callsBeforeQuasiNe = h.calls.filter((call) => call.url === RESEARCH_URL).length
-    h.controller.editCRDraft({ mode: 'quasineutral' })
-    const quasiNeRejected = await h.controller.runCRScan('ne_m3', [1e17, 1e18])
-    assert.equal(quasiNeRejected, null)
-    assert.equal(h.calls.filter((call) => call.url === RESEARCH_URL).length, callsBeforeQuasiNe)
-    assert.match(h.getState().crResearch.scan.error ?? '', /准中性/)
+    h.controller.selectCRModel(MC45)
+    h.controller.editCRDraft({ te_eV: '1.5', ne_m3: '1e17' })
+    const first = await h.controller.runCRResearch()
+    assert.ok(first)
+    h.controller.editCRDraft({ te_eV: '2' })
+    const failed = await h.controller.runCRResearch()
+    assert.equal(failed, null)
+    assert.equal(h.getState().crResearch.status, 'failed')
+    assert.match(h.getState().crResearch.error ?? '', /new run failed/)
+    assert.equal(h.getState().crResearch.pending_request, null)
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    assert.equal(h.getState().crResearch.result_stale, true)
   })
 
-  it('adopts a comparison result into the shared CR workspace state without recomputation', async () => {
-    const h = makeHarness()
+  it('archives complete results on the backend, restores them after refresh, and verifies without overwriting on mismatch', async () => {
+    const sharedArchive = new Map<string, MockArchiveRecord>()
+    let verifyMode: 'ok' | 'mismatch' = 'ok'
+    const harnessOptions = {
+      archive: sharedArchive,
+      verify: (record: MockArchiveRecord) => {
+        const base = {
+          run_id: record.runId,
+          archived_identity: {
+            model_id: record.result.model_id, model_version: record.result.model_version,
+            dataset_sha256: record.result.dataset_sha256, dataset_schema_version: record.result.dataset_schema_version,
+            snapshot_id: record.result.snapshot_id, condition_identity: record.result.condition_identity,
+            observation_identity: record.result.observation_identity, input: record.result.input,
+            model_scope: record.result.model_scope, temperature_evaluation: record.result.temperature_evaluation,
+            asset_resolution_mode: record.result.asset_resolution_mode,
+          },
+          recomputed_identity: {
+            model_id: record.result.model_id, model_version: record.result.model_version,
+            dataset_sha256: record.result.dataset_sha256, dataset_schema_version: record.result.dataset_schema_version,
+            snapshot_id: record.result.snapshot_id, condition_identity: record.result.condition_identity,
+            observation_identity: record.result.observation_identity, input: record.result.input,
+            model_scope: record.result.model_scope, temperature_evaluation: record.result.temperature_evaluation,
+            asset_resolution_mode: record.result.asset_resolution_mode,
+          },
+          archived_result_content_sha256: 'archived-hash',
+          recomputed_result_content_sha256: verifyMode === 'ok' ? 'archived-hash' : 'different-hash',
+          archived_asset_resolution_mode: record.result.asset_resolution_mode,
+          recomputed_asset_resolution_mode: record.result.asset_resolution_mode,
+        }
+        if (verifyMode === 'ok') {
+          return {
+            ...base, verified: true, identity_matched: true, numerical_matched: true,
+            quality_matched: true, provenance_matched: true, identity_mismatches: [],
+            numerical_mismatches: [], quality_mismatches: [], provenance_mismatches: [],
+          }
+        }
+        return {
+          ...base, verified: false, identity_matched: true, numerical_matched: false,
+          quality_matched: true, provenance_matched: true, identity_mismatches: [],
+          numerical_mismatches: ['fractions', 'theory_radiance_W_m2_sr_nm'],
+          quality_mismatches: [], provenance_mismatches: [],
+        }
+      },
+    }
+    const h = makeHarness(harnessOptions)
     await h.controller.loadCRCatalog()
-    h.controller.editCRDraft({ te_eV: '2.0' })
+    h.controller.selectCRModel(MC45)
+    h.controller.editCRDraft({ te_eV: '1.5', ne_m3: '1e17', include_lines: false })
     const result = await h.controller.runCRResearch()
     assert.ok(result)
-    const draft = draftFromRequest(result!.input)
-    assert.equal(draft.model_id, MC45)
-    assert.equal(draft.te_eV, '2')
-    h.controller.editCRDraft({ ne_m3: '5e17' })
-    assert.equal(h.getState().crResearch.status, 'stale')
-    const callsBefore = h.calls.length
-    h.controller.loadCRResult(result!)
+    const saved = await h.controller.saveCurrentCRRun()
+    assert.ok(saved)
+    assert.equal(h.getState().crResearch.save_status.status, 'saved')
+    assert.equal(h.getState().crResearch.saved_runs.length, 1)
+    assert.equal(saved!.id, h.getState().crResearch.saved_runs[0].id)
+    // Duplicate save request reuses backend idempotent archive entry.
+    const duplicate = await h.controller.saveCurrentCRRun()
+    assert.equal(duplicate?.id, saved!.id)
+    assert.equal(sharedArchive.size, 1)
+
+    // Simulate a fresh browser/server session: backend archive list restores the summary.
+    const fresh = makeHarness(harnessOptions)
+    await fresh.controller.loadCRCatalog()
+    await fresh.controller.loadCRRuns()
+    assert.equal(fresh.getState().crResearch.saved_runs.length, 1)
+    assert.equal(fresh.getState().crResearch.saved_runs[0].result, undefined)
+    const loaded = await fresh.controller.loadSavedCRRun(saved!.id)
+    assert.ok(loaded?.result)
+    assert.equal(loaded!.result?.observation_identity, result!.observation_identity)
+    assert.equal(fresh.getState().crResearch.result?.observation_identity, result!.observation_identity)
+
+    verifyMode = 'ok'
+    const verified = await fresh.controller.reproduceSavedCRRun(saved!.id)
+    assert.ok(verified?.verified)
+    assert.equal(fresh.getState().crResearch.reproduction.status, 'valid')
+    assert.equal(fresh.getState().crResearch.saved_runs[0].reproductionVerified, true)
+    assert.equal(fresh.getState().crResearch.saved_runs[0].result?.observation_identity, result!.observation_identity)
+
+    // Numerical mismatch must preserve original saved result, summary, hash and prior status; anomaly kept separately.
+    verifyMode = 'mismatch'
+    const mismatch = await fresh.controller.reproduceSavedCRRun(saved!.id)
+    assert.equal(mismatch, null)
+    assert.equal(fresh.getState().crResearch.reproduction.status, 'failed')
+    assert.match(fresh.getState().crResearch.reproduction.error ?? '', /数值输出一致性：不一致/)
+    assert.match(fresh.getState().crResearch.reproduction.error ?? '', /原保存结果与摘要未被修改/)
+    assert.equal(fresh.getState().crResearch.saved_runs[0].reproductionVerified, true)
+    assert.equal(fresh.getState().crResearch.saved_runs[0].result?.observation_identity, result!.observation_identity)
+    assert.deepEqual(fresh.getState().crResearch.reproduction.anomaly?.verification.numerical_mismatches, ['fractions', 'theory_radiance_W_m2_sr_nm'])
+    assert.equal(sharedArchive.get(saved!.id)?.result.observation_identity, result!.observation_identity)
+
+    const deleted = await fresh.controller.deleteSavedCRRun(saved!.id)
+    assert.equal(deleted, true)
+    assert.equal(fresh.getState().crResearch.saved_runs.length, 0)
+    assert.equal(sharedArchive.size, 0)
+  })
+
+  it('supports fixed-ne Te/ne scans and quasineutral Te scans using backend-returned ne while rejecting quasineutral ne scans', async () => {
+    const h = makeHarness()
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    // Fixed-ne Te scan with exact high-precision values.
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '123456789.12345679' })
+    const fixedTe = await h.controller.runCRScan('te_eV', [1.25, 1.734567890123456])
+    assert.ok(fixedTe)
+    assert.equal(h.getState().crResearch.scan.plan?.axis, 'te_eV')
+    const scanBodies = h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).slice(-2).map((call) => call.body as Record<string, unknown>)
+    assert.equal(scanBodies[0].ne_m3, 123456789.12345679)
+    assert.equal(scanBodies[1].te_eV, 1.734567890123456)
+    assert.equal(fixedTe![1].result.input.te_eV, 1.734567890123456)
+    assert.equal(fixedTe![0].ne_m3, 123456789.12345679)
+
+    // Fixed-ne ne scan.
+    const highNe = Number('1.2345678901234567e18')
+    const fixedNe = await h.controller.runCRScan('ne_m3', [1e16, highNe])
+    assert.ok(fixedNe)
+    const neBodies = h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).slice(-2).map((call) => call.body as Record<string, unknown>)
+    assert.equal(neBodies[1].ne_m3, highNe)
+    assert.equal(fixedNe![1].request.ne_m3, highNe)
+    assert.equal(fixedNe![1].ne_m3, highNe)
+    const plan = validateCRDraft(
+      { ...h.getState().crResearch.draft, mode: 'quasineutral' },
+      modelById(h.getState().crResearch.catalog, 'crv12_306state'),
+    )
+    assert.equal(plan.valid, true)
+    assert.equal(plan.request?.ne_m3, null)
+
+    // Quasineutral Te scan: no ne required in request; returned ne stored per point.
+    h.controller.editCRDraft({ mode: 'quasineutral' })
+    const quasiTe = await h.controller.runCRScan('te_eV', [1.2, 1.8])
+    assert.ok(quasiTe)
+    const quasiBodies = h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).slice(-2).map((call) => call.body as Record<string, unknown>)
+    assert.equal(quasiBodies[0].mode, 'quasineutral')
+    assert.equal(quasiBodies[0].ne_m3, null)
+    assert.equal(quasiTe![0].result.input.ne_m3, null)
+    assert.equal(quasiTe![0].ne_m3, 1.2e17)
+    assert.equal(quasiTe![1].ne_m3, 1.8e17)
+
+    // Quasineutral ne scan is rejected before any request.
+    const before = h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).length
+    const rejected = await h.controller.runCRScan('ne_m3', [1e17, 2e17])
+    assert.equal(rejected, null)
+    assert.equal(h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).length, before)
+    assert.match(h.getState().crResearch.scan.error ?? '', /准中性模式不能扫描固定电子密度/)
+
+    // McElroy frozen node scan still rejects off-node values.
+    h.controller.selectCRModel(MC45)
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const offNode = await h.controller.runCRScan('te_eV', [1.3, 1.5])
+    assert.equal(offNode, null)
+    assert.match(h.getState().crResearch.scan.error ?? '', /冻结温度节点/)
+  })
+
+  it('records failed scan points, continues remaining points and exports full request identities', async () => {
+    const h = makeHarness({
+      research: (body) => {
+        if (body.te_eV === 1.75) return { status: 422, json: { detail: 'synthetic point failure' } }
+        return { json: resultFor(body) }
+      },
+    })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const result = await h.controller.runCRScan('te_eV', [1.5, 1.75, 2.0])
+    assert.equal(result, null)
+    const scan = h.getState().crResearch.scan
+    assert.equal(scan.status, 'failed')
+    assert.deepEqual(scan.points.map((point) => point.value), [1.5, 2.0])
+    assert.deepEqual(scan.failures.map((failure) => failure.value), [1.75])
+    assert.match(scan.error ?? '', /1\.75/)
+    const record = buildScanRecord(scan)
+    assert.ok(record)
+    assert.equal(record!.points.length, 3)
+    assert.equal(record!.points[1].status, 'failed')
+    assert.equal(record!.points[0].status, 'completed')
+    assert.equal(record!.requests.length, 3)
+    assert.equal(record!.points[0].condition_identity, scan.points[0].result.condition_identity)
+  })
+
+  it('forbids mixing full coupled and fixed-Ar-II internal scopes in same-condition comparison and keeps independent identities', async () => {
+    const h = makeHarness()
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '1e18' })
+
+    const mixed = await h.controller.runCRComparison(['crv12_306state', MC250])
+    assert.equal(mixed, null)
+    assert.match(h.getState().crResearch.comparison.error ?? '', /密度含义不同|禁止标记为同物理工况/)
+    assert.equal(h.calls.filter((call) => call.method === 'POST' && call.url === RESEARCH_URL).length, 0)
+
+    // Invalid selection check uses the shared contract.
+    const evalPlanned = buildComparisonPlan(h.getState().crResearch.catalog, h.getState().crResearch.draft, ['crv12_306state', MC250])
+    assert.equal(evalPlanned.valid, false)
+
+    // Valid same-scope comparison keeps per-model identities and continues after a runtime failure.
+    let failMc45 = true
+    const h2 = makeHarness({
+      research: (body) => {
+        if (body.model_id === MC45 && failMc45) {
+          failMc45 = false
+          return { status: 422, json: { detail: 'runtime failure for one model' } }
+        }
+        return { json: resultFor(body) }
+      },
+    })
+    await h2.controller.loadCRCatalog()
+    h2.controller.selectCRModel('crv12_306state')
+    h2.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '1e18' })
+    const compared = await h2.controller.runCRComparison(['crv12_306state', MC45])
+    assert.equal(compared, null)
+    const comparison = h2.getState().crResearch.comparison
+    assert.equal(comparison.status, 'failed')
+    assert.equal(comparison.results.length, 1)
+    assert.equal(comparison.failures.length, 1)
+    assert.equal(comparison.failures[0].model_id, MC45)
+    const plan = comparison.plan
+    assert.ok(plan)
+    assert.notEqual(plan!.models[0].request.model_id, plan!.models[1].request.model_id)
+    const record = buildComparisonRecord(plan!, comparison.results, comparison.failures)
+    assert.equal(record.condition_identity_policy, 'per_model_independent')
+    assert.equal('condition_identity' in record, false)
+    assert.equal(record.models[0].condition_identity, comparison.results[0].condition_identity)
+    assert.equal(record.models[1].status, 'failed')
+    assert.equal(record.models[1].condition_identity, null)
+
+    // Internal model retains standalone/own-scope research and is not silently compared with full models.
+    h2.controller.selectCRModel(MC250)
+    h2.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17', total_ar_m3: '3e17' })
+    const internal = await h2.controller.runCRResearch()
+    assert.ok(internal)
+    assert.equal(internal!.model_scope, 'internal_ar2_fixed_density_comparison')
+  })
+
+  it('uses the existing identify-lines contract for CR source/instrument views without claiming parameter inversion', async () => {
+    const h = makeHarness()
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17', include_lines: false })
+    const result = await h.controller.runCRResearch()
+    assert.ok(result)
+    const sourceResponse = await h.controller.identifyCRSpectrum('source')
+    assert.ok(sourceResponse)
+    const sourceCall = h.calls.filter((call) => call.url === '/api/diagnostics/identify-lines').at(-1)
+    assert.ok(sourceCall)
+    const sourceBody = sourceCall!.body as Record<string, unknown>
+    assert.deepEqual(sourceBody.wavelength_nm, result!.theory_wavelength_nm)
+    assert.deepEqual(sourceBody.intensity, result!.theory_radiance_W_m2_sr_nm)
+    assert.equal(sourceBody.wavelength_medium, 'vacuum')
+    assert.equal(h.getState().analysis.crLineId.source_key, `${result!.observation_identity}:source`)
+    assert.equal(h.getState().analysis.crLineId.mode, 'source')
+    assert.equal(h.getState().analysis.crLineId.result?.peak_count, 1)
+
+    const instrumentResponse = await h.controller.identifyCRSpectrum('instrument')
+    assert.ok(instrumentResponse)
+    const instrumentBody = h.calls.filter((call) => call.url === '/api/diagnostics/identify-lines').at(-1)!.body as Record<string, unknown>
+    assert.deepEqual(instrumentBody.wavelength_nm, result!.instrument_pixel_nm)
+    assert.deepEqual(instrumentBody.intensity, result!.instrument_expected_counts)
+    assert.equal(h.getState().analysis.crLineId.mode, 'instrument')
+    assert.equal(h.getState().analysis.crLineId.source_key, `${result!.observation_identity}:instrument`)
+  })
+
+  it('does not overwrite a loaded result with a late response after loading another result and clears stale draft state', async () => {
+    let release: ((value: { json: unknown }) => void) | null = null
+    let first = true
+    const h = makeHarness({
+      research: (body) => {
+        if (first) {
+          first = false
+          return new Promise((resolve) => { release = resolve }).then((response) => ({ json: resultFor(body, String(response.json)) }))
+        }
+        return { json: resultFor(body, 'immediate') }
+      },
+    })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const pending = h.controller.runCRResearch()
+    const immediateResult = resultFor({ ...h.getState().crResearch.draft, model_id: 'crv12_306state', mode: 'fixed_ne', te_eV: 2, ne_m3: 1e17, total_ar_m3: 1e18, los_m: 0.05, min_nm: 300, max_nm: 900, gaussian_sigma_nm: 0.05, instrument_fwhm_nm: 0.2, exposure_s: 0.01, conversion_counts_m2_sr_per_joule: 1000, pixel_count: 2048, include_lines: true } as CRResearchRequest, 'loaded')
+    h.controller.loadCRResult(immediateResult)
     assert.equal(h.getState().crResearch.status, 'valid')
-    assert.equal(h.getState().crResearch.result?.observation_identity, result!.observation_identity)
-    assert.equal(h.getState().crResearch.draft.ne_m3, '1e18')
-    assert.equal(h.calls.length, callsBefore)
+    assert.equal(h.getState().crResearch.result?.observation_identity, immediateResult.observation_identity)
+    release?.({ json: 'late' })
+    await pending
+    assert.equal(h.getState().crResearch.result?.observation_identity, immediateResult.observation_identity)
+    assert.equal(h.getState().crResearch.status, 'valid')
   })
 })

@@ -1,8 +1,17 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  buildLinearTicks,
+  buildLogTicks,
+  buildSpectrumPaths,
+  computeYExtent,
+  finiteXDomain,
+  isMonotonicAscending,
+  nearestXIndex,
+} from '../../utils/spectrumData.ts'
 
 export interface SpectrumSeries {
   name: string
-  data: Array<number | null>
+  data: ReadonlyArray<number | null>
   color: string
   dash?: string
 }
@@ -14,13 +23,14 @@ export interface SpectrumPeakMarker {
 }
 
 interface SpectrumChartProps {
-  x: number[]
+  x: ReadonlyArray<number>
   series: SpectrumSeries[]
   xLabel?: string
   yLabel?: string
   physicalXAxis?: boolean
   allowNegativeY?: boolean
   showLegend?: boolean
+  allowSeriesToggle?: boolean
   height?: number
   peaks?: SpectrumPeakMarker[]
   emptyMessage?: string
@@ -29,6 +39,7 @@ interface SpectrumChartProps {
 
 const PAD = { l: 66, r: 20, t: 20, b: 48 }
 const CHART_WIDTH = 920
+const EMPTY_HIDDEN: ReadonlySet<string> = new Set()
 
 function formatTick(value: number, span: number): string {
   if (value === 0) return '0'
@@ -46,25 +57,6 @@ function formatReadout(value: number, span: number): string {
   return value.toFixed(span < 0.5 ? 4 : 3)
 }
 
-function buildLinearTicks(min: number, max: number, count = 5): number[] {
-  if (!(max > min)) return [min]
-  return Array.from({ length: count }, (_, index) => min + ((max - min) * index) / (count - 1))
-}
-
-function buildLogTicks(logMin: number, logMax: number): number[] {
-  const ticks: number[] = []
-  const start = Math.ceil(logMin)
-  const end = Math.floor(logMax)
-  if (end - start <= 12) {
-    for (let exponent = start; exponent <= end; exponent += 1) ticks.push(10 ** exponent)
-  } else {
-    const step = Math.ceil((end - start) / 5)
-    for (let exponent = start; exponent <= end; exponent += step) ticks.push(10 ** exponent)
-  }
-  if (ticks.length === 0) return [10 ** logMin, 10 ** logMax]
-  return ticks
-}
-
 export function SpectrumChart({
   x,
   series,
@@ -73,6 +65,7 @@ export function SpectrumChart({
   physicalXAxis = false,
   allowNegativeY = false,
   showLegend = true,
+  allowSeriesToggle = true,
   height = 340,
   peaks = [],
   emptyMessage = '无可绘制光谱数据点。',
@@ -83,106 +76,86 @@ export function SpectrumChart({
   const [logY, setLogY] = useState(false)
   const [viewStore, setViewStore] = useState<{ key: string; range: { min: number; max: number } | null } | null>(null)
   const [hoverStore, setHoverStore] = useState<{ key: string; index: number | null } | null>(null)
+  const [hiddenStore, setHiddenStore] = useState<{ key: string; names: ReadonlySet<string> } | null>(null)
   const [drag, setDrag] = useState<{ pointerId: number; startX: number; startMin: number; startMax: number } | null>(null)
+
   const resetKey = `${x.length}:${x[0] ?? ''}:${x[x.length - 1] ?? ''}`
+  const seriesKey = series.map((item) => item.name).join('\u0001')
+  const hiddenKey = `${resetKey}:${seriesKey}`
   const viewRange = viewStore?.key === resetKey ? viewStore.range : null
   const setViewRange = (range: { min: number; max: number } | null) => setViewStore({ key: resetKey, range })
   const hoverIndex = hoverStore?.key === resetKey ? hoverStore.index : null
   const setHoverIndex = (index: number | null) => setHoverStore({ key: resetKey, index })
+  const hiddenNames = hiddenStore?.key === hiddenKey ? hiddenStore.names : EMPTY_HIDDEN
+  const toggleSeries = (name: string) => {
+    const next = new Set(hiddenNames)
+    if (next.has(name)) next.delete(name)
+    else next.add(name)
+    setHiddenStore({ key: hiddenKey, names: next })
+  }
 
-  const fullDomain = useMemo(() => {
-    const finiteX = x.filter((value) => Number.isFinite(value))
-    if (finiteX.length === 0) return { min: 0, max: 1 }
-    const min = Math.min(...finiteX)
-    const max = Math.max(...finiteX)
-    return max > min ? { min, max } : { min: min - 0.5, max: max + 0.5 }
-  }, [x])
-
-  const view = viewRange ?? fullDomain
+  const monotonic = useMemo(() => isMonotonicAscending(x), [x])
+  const fullDomain = useMemo(() => finiteXDomain(x), [x])
+  const view = viewRange ?? { min: fullDomain.min, max: fullDomain.max }
   const viewSpan = Math.max(view.max - view.min, 1e-12)
   const plotW = CHART_WIDTH - PAD.l - PAD.r
   const plotH = height - PAD.t - PAD.b
 
-  const visibleValues = useMemo(() => {
-    const values: number[] = []
-    for (const item of series) {
-      for (let index = 0; index < item.data.length; index += 1) {
-        const value = item.data[index]
-        const xv = x[index]
-        if (typeof value !== 'number' || !Number.isFinite(value)) continue
-        if (typeof xv !== 'number' || !Number.isFinite(xv)) continue
-        if (xv < view.min - 1e-12 || xv > view.max + 1e-12) continue
-        values.push(value)
-      }
-    }
-    return values
-  }, [series, x, view.min, view.max])
+  const rawExtent = useMemo(
+    () => computeYExtent(x, series, view.min, view.max, logY, allowNegativeY, hiddenNames, monotonic),
+    [x, series, view.min, view.max, logY, allowNegativeY, hiddenNames, monotonic],
+  )
+  const activeLog = logY && rawExtent.hasPositive
+  const linearFallbackExtent = useMemo(
+    () => (logY && !rawExtent.hasPositive
+      ? computeYExtent(x, series, view.min, view.max, false, allowNegativeY, hiddenNames, monotonic)
+      : rawExtent),
+    [logY, rawExtent, allowNegativeY, hiddenNames, monotonic, series, view.max, view.min, x],
+  )
+  const yExtent = activeLog ? rawExtent : linearFallbackExtent
+  const yMin = yExtent.min
+  const yMax = yExtent.max
+  const ySpan = Math.max(yMax - yMin, 1e-30)
+  const hiddenSet = hiddenNames
 
-  const hasPositive = visibleValues.some((value) => value > 0)
-  const activeLog = logY && hasPositive
-  const hasNonPositiveVisible = visibleValues.some((value) => value <= 0)
-
-  let yMin = 0
-  let yMax = 1
-  if (activeLog) {
-    const positive = visibleValues.filter((value) => value > 0)
-    const logMin = Math.log10(Math.min(...positive))
-    const logMax = Math.log10(Math.max(...positive))
-    yMin = logMin === logMax ? logMin - 0.5 : logMin
-    yMax = logMin === logMax ? logMax + 0.5 : logMax
-  } else {
-    const finite = visibleValues.length > 0 ? visibleValues : series.flatMap((item) =>
-      item.data.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)),
-    )
-    const fallback = finite.length > 0 ? finite : [0, 1]
-    if (allowNegativeY) {
-      const maxAbs = Math.max(...fallback.map((value) => Math.abs(value)), 1e-12)
-      yMin = -maxAbs
-      yMax = maxAbs
-    } else {
-      yMin = 0
-      yMax = Math.max(...fallback, 1e-30)
-      if (!(yMax > yMin)) yMax = yMin + 1
-    }
-  }
-
-  const xToPixel = (xv: number) => PAD.l + ((xv - view.min) / viewSpan) * plotW
-  const pixelToX = (px: number) => view.min + ((px - PAD.l) / plotW) * viewSpan
-  const valueToPixel = (value: number): number | null => {
+  const xToPixel = useCallback(
+    (xv: number) => PAD.l + ((xv - view.min) / viewSpan) * plotW,
+    [view.min, viewSpan, plotW],
+  )
+  const pixelToX = useCallback(
+    (px: number) => view.min + ((px - PAD.l) / plotW) * viewSpan,
+    [view.min, viewSpan, plotW],
+  )
+  const valueToPixel = useCallback((value: number): number | null => {
     if (!Number.isFinite(value)) return null
     if (activeLog) {
       if (value <= 0) return null
-      return PAD.t + ((yMax - Math.log10(value)) / (yMax - yMin)) * plotH
+      return PAD.t + ((yMax - Math.log10(value)) / Math.max(yMax - yMin, 1e-30)) * plotH
     }
-    return PAD.t + ((yMax - value) / (yMax - yMin)) * plotH
-  }
+    return PAD.t + ((yMax - value) / ySpan) * plotH
+  }, [activeLog, yMax, yMin, ySpan, plotH])
 
-  const toSegments = (arr: Array<number | null>) => {
-    const segments: string[] = []
-    let current: string[] = []
-    arr.forEach((value, index) => {
-      const xv = x[index]
-      if (typeof value !== 'number' || !Number.isFinite(value) || typeof xv !== 'number' || !Number.isFinite(xv)) {
-        if (current.length > 0) {
-          segments.push(current.join(' '))
-          current = []
-        }
-        return
-      }
-      const yPx = valueToPixel(value)
-      if (yPx === null) {
-        if (current.length > 0) {
-          segments.push(current.join(' '))
-          current = []
-        }
-        return
-      }
-      const xPx = xToPixel(xv)
-      current.push(`${xPx.toFixed(2)},${yPx.toFixed(2)}`)
+  const renderedSeries = useMemo(() => series.map((item) => {
+    if (hiddenSet.has(item.name)) {
+      return { item, hidden: true, segments: [] as string[], pointCount: 0 }
+    }
+    const paths = buildSpectrumPaths({
+      x,
+      values: item.data,
+      viewMin: view.min,
+      viewMax: view.max,
+      plotWidth: plotW,
+      xToPixel,
+      valueToPixel,
+      monotonic,
     })
-    if (current.length > 0) segments.push(current.join(' '))
-    return segments
-  }
+    return {
+      item,
+      hidden: false,
+      segments: paths.segments.map((segment) => segment.points.map(([xPx, yPx]) => `${xPx.toFixed(2)},${yPx.toFixed(2)}`).join(' ')),
+      pointCount: paths.renderedPointCount,
+    }
+  }), [series, hiddenSet, x, view.min, view.max, plotW, xToPixel, valueToPixel, monotonic])
 
   const zoomAround = (factor: number, anchorX: number) => {
     const nextSpan = Math.max(viewSpan * factor, (fullDomain.max - fullDomain.min) / 500)
@@ -197,11 +170,8 @@ export function SpectrumChart({
       nextMax = fullDomain.max
       nextMin = Math.max(fullDomain.min, nextMax - nextSpan)
     }
-    if (nextMax - nextMin < fullDomain.max - fullDomain.min) {
-      setViewRange({ min: nextMin, max: nextMax })
-    } else {
-      setViewRange(null)
-    }
+    if (nextMax - nextMin < fullDomain.max - fullDomain.min) setViewRange({ min: nextMin, max: nextMax })
+    else setViewRange(null)
   }
 
   useEffect(() => {
@@ -236,21 +206,6 @@ export function SpectrumChart({
     return () => svg.removeEventListener('wheel', listener)
   }, [fullDomain.max, fullDomain.min, plotW, resetKey, view.max, view.min, viewSpan])
 
-  const nearestIndex = (targetX: number): number | null => {
-    let best = -1
-    let bestDistance = Infinity
-    for (let index = 0; index < x.length; index += 1) {
-      const xv = x[index]
-      if (!Number.isFinite(xv)) continue
-      const distance = Math.abs(xv - targetX)
-      if (distance < bestDistance) {
-        bestDistance = distance
-        best = index
-      }
-    }
-    return best >= 0 ? best : null
-  }
-
   const updateHover = (event: ReactPointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const svgX = ((event.clientX - rect.left) / rect.width) * CHART_WIDTH
@@ -259,22 +214,17 @@ export function SpectrumChart({
       return
     }
     const target = pixelToX(svgX)
-    if (target < fullDomain.min || target > fullDomain.max) {
+    if (target < fullDomain.min - 1e-12 || target > fullDomain.max + 1e-12) {
       setHoverIndex(null)
       return
     }
-    setHoverIndex(nearestIndex(target))
+    setHoverIndex(nearestXIndex(x, target, monotonic))
   }
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    setDrag({
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startMin: view.min,
-      startMax: view.max,
-    })
+    setDrag({ pointerId: event.pointerId, startX: event.clientX, startMin: view.min, startMax: view.max })
   }
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -292,9 +242,7 @@ export function SpectrumChart({
         nextMax = fullDomain.max
         nextMin = Math.max(fullDomain.min, nextMax - (drag.startMax - drag.startMin))
       }
-      if (drag.startMax - drag.startMin < fullDomain.max - fullDomain.min) {
-        setViewRange({ min: nextMin, max: nextMax })
-      }
+      if (drag.startMax - drag.startMin < fullDomain.max - fullDomain.min) setViewRange({ min: nextMin, max: nextMax })
       return
     }
     updateHover(event)
@@ -303,9 +251,7 @@ export function SpectrumChart({
   const handlePointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (drag && drag.pointerId === event.pointerId) {
       setDrag(null)
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId)
-      }
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
     }
   }
 
@@ -320,12 +266,17 @@ export function SpectrumChart({
   const xTicks = buildLinearTicks(view.min, view.max, 5)
   const yTicks = activeLog ? buildLogTicks(yMin, yMax) : buildLinearTicks(yMin, yMax, 5)
   const hoverX = hoverIndex !== null ? x[hoverIndex] : null
-  const hoverXV = hoverX
-  const xUnitLabel = xLabel
+  const hoverXV = typeof hoverX === 'number' && Number.isFinite(hoverX) ? hoverX : null
   const zoomed = view.min > fullDomain.min + 1e-12 || view.max < fullDomain.max - 1e-12
+  const totalRendered = renderedSeries.reduce((sum, entry) => sum + entry.pointCount, 0)
 
   return (
-    <div className="spectrum-chart space-y-2" data-testid="spectrum-chart" data-physical-x={physicalXAxis ? 'true' : 'false'}>
+    <div
+      className="spectrum-chart space-y-2"
+      data-testid="spectrum-chart"
+      data-physical-x={physicalXAxis ? 'true' : 'false'}
+      data-rendered-points={totalRendered}
+    >
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-0.5">
           <button
@@ -358,7 +309,7 @@ export function SpectrumChart({
           type="button"
           className={`spectrum-tool-button border ${activeLog ? 'border-[#276c72] bg-[#e8f2f2] text-[#184b54]' : 'border-slate-200 bg-white text-slate-700'}`}
           onClick={() => setLogY((value) => !value)}
-          disabled={!hasPositive && !logY}
+          disabled={!rawExtent.hasPositive && !logY}
           aria-label={activeLog ? '切换为线性纵轴' : '切换为对数纵轴'}
           aria-pressed={activeLog}
         >
@@ -368,25 +319,53 @@ export function SpectrumChart({
           横轴范围 {formatTick(view.min, viewSpan)}–{formatTick(view.max, viewSpan)} nm
           <span className="ml-2 hidden sm:inline">滚轮缩放 · 拖拽平移 · 双击重置</span>
         </span>
-        {activeLog && hasNonPositiveVisible && (
+        {activeLog && rawExtent.hasNonPositive && (
           <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">
             对数轴仅显示正强度点，非正值已跳过
+          </span>
+        )}
+        {!activeLog && logY && (
+          <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">
+            当前可见范围无正强度点，临时按线性纵轴显示
           </span>
         )}
       </div>
 
       {showLegend && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
-          {series.map((item) => (
-            <li key={item.name} className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="w-5 border-t-2"
-                style={{ borderColor: item.color, borderTopStyle: item.dash ? 'dashed' : 'solid' }}
-              />
-              {item.name}
-            </li>
-          ))}
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-700" aria-label="光谱图例">
+          {series.map((item) => {
+            const hidden = hiddenNames.has(item.name)
+            return (
+              <li key={item.name}>
+                {allowSeriesToggle ? (
+                  <button
+                    type="button"
+                    aria-pressed={!hidden}
+                    aria-label={`${hidden ? '显示' : '隐藏'}曲线 ${item.name}`}
+                    onClick={() => toggleSeries(item.name)}
+                    className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-left ${hidden ? 'border-slate-200 bg-slate-50 text-slate-400 line-through' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}
+                    title={hidden ? '点击显示该曲线' : '点击隐藏该曲线'}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-5 border-t-2"
+                      style={{ borderColor: hidden ? '#cbd5e1' : item.color, borderTopStyle: item.dash ? 'dashed' : 'solid' }}
+                    />
+                    {item.name}
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="w-5 border-t-2"
+                      style={{ borderColor: item.color, borderTopStyle: item.dash ? 'dashed' : 'solid' }}
+                    />
+                    {item.name}
+                  </span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
 
@@ -418,7 +397,7 @@ export function SpectrumChart({
                 <line x1={PAD.l} y1={yPx} x2={CHART_WIDTH - PAD.r} y2={yPx} stroke="#e2e8f0" strokeWidth="0.7" />
                 <line x1={PAD.l - 4} y1={yPx} x2={PAD.l} y2={yPx} stroke="#94a3b8" />
                 <text x={PAD.l - 8} y={yPx + 3} fontSize="10" textAnchor="end" fill="#475569">
-                  {formatTick(value, yMax - yMin)}
+                  {formatTick(value, activeLog ? yMax - yMin : yMax - yMin)}
                 </text>
               </g>
             )
@@ -441,7 +420,7 @@ export function SpectrumChart({
           })}
 
           {!activeLog && allowNegativeY && (
-            <line x1={PAD.l} y1={valueToPixel(0) ?? 0} x2={CHART_WIDTH - PAD.r} y2={valueToPixel(0) ?? 0} stroke="#94a3b8" strokeDasharray="4 3" />
+            <line x1={PAD.l} y1={valueToPixel(0) ?? 0} x2={CHART_WIDTH - PAD.r} y2={valueToPixel(yMin < 0 ? 0 : yMin) ?? 0} stroke="#94a3b8" strokeDasharray="4 3" />
           )}
 
           <g clipPath={`url(#${clipId})`}>
@@ -460,8 +439,9 @@ export function SpectrumChart({
                 </g>
               )
             })}
-            {series.map((item) =>
-              toSegments(item.data).map((points, index) => (
+            {renderedSeries.map(({ item, segments, hidden }) => {
+              if (hidden) return null
+              return segments.map((points, index) => (
                 <polyline
                   key={`${item.name}-${index}`}
                   fill="none"
@@ -471,8 +451,8 @@ export function SpectrumChart({
                   strokeDasharray={item.dash}
                   points={points}
                 />
-              )),
-            )}
+              ))
+            })}
             {hoverIndex !== null && hoverXV !== null && (
               <line
                 x1={xToPixel(hoverXV)}
@@ -484,7 +464,8 @@ export function SpectrumChart({
                 strokeDasharray="2 2"
               />
             )}
-            {hoverIndex !== null && series.map((item) => {
+            {hoverIndex !== null && hoverXV !== null && series.map((item) => {
+              if (hiddenNames.has(item.name)) return null
               const value = item.data[hoverIndex]
               if (typeof value !== 'number') return null
               const yPx = valueToPixel(value)
@@ -492,7 +473,7 @@ export function SpectrumChart({
               return (
                 <circle
                   key={`hover-${item.name}`}
-                  cx={xToPixel(hoverXV ?? 0)}
+                  cx={xToPixel(hoverXV)}
                   cy={yPx}
                   r="2.8"
                   fill={item.color}
@@ -507,7 +488,7 @@ export function SpectrumChart({
           <line x1={PAD.l} y1={PAD.t + plotH} x2={CHART_WIDTH - PAD.r} y2={PAD.t + plotH} stroke="#94a3b8" />
 
           <text x={PAD.l + plotW / 2} y={height - 8} fontSize="11" textAnchor="middle" fill="#334155">
-            {xUnitLabel}
+            {xLabel}
           </text>
           {yLabel && (
             <text
@@ -533,6 +514,7 @@ export function SpectrumChart({
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-medium">λ = {formatReadout(hoverXV, viewSpan)} nm</span>
             {series.map((item) => {
+              if (hiddenNames.has(item.name)) return null
               const value = item.data[hoverIndex]
               return (
                 <span key={item.name} className="font-mono">

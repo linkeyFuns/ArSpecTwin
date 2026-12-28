@@ -123,6 +123,8 @@ def _extract_artifacts(
         names = SWEEP_ARTIFACTS
     elif store.kind == "analysis":
         names = ("result.json", manifest_name)
+    elif store.kind == "cr_research":
+        names = ("manifest.json", "request.json", "result.json")
     else:
         base = ("result.json", manifest_name, "receipt.json", "request.json")
         names = (

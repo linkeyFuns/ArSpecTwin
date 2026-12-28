@@ -28,7 +28,7 @@ _LEGACY_BROADBAND_ARTIFACTS: tuple[str, ...] = (
     "request.json",
 )
 
-RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
+RunKind = Literal["source", "observation", "analysis", "broadband", "sweep", "cr_research"]
 ExecutionStatus = Literal["completed", "failed", "blocked"]
 INDEX_LIMIT = 50
 
@@ -52,7 +52,7 @@ class WorkbenchRunIndex(StrictModel):
 
 @dataclass(frozen=True)
 class RunStoreView:
-    kind: Literal["observation", "analysis", "broadband", "sweep"]
+    kind: Literal["observation", "analysis", "broadband", "sweep", "cr_research"]
     root: Path
     artifact: Callable[[str, str], Path]
 
@@ -62,6 +62,7 @@ _PREFIX = {
     "analysis": "/api/diagnostics/runs",
     "broadband": "/api/run/manifests/broadband",
     "sweep": SWEEP_ARTIFACT_PATH,
+    "cr_research": "/api/scene-lab/virtual/coupled-cr/research/runs",
 }
 
 
@@ -125,6 +126,8 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
         artifacts = SWEEP_ARTIFACTS
     elif store.kind == "analysis":
         artifacts = ("result.json", manifest_name)
+    elif store.kind == "cr_research":
+        artifacts = ("manifest.json", "request.json", "result.json")
     else:
         if document.get("run_mode") == "pure_physical_source":
             kind = "source"

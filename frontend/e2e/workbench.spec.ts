@@ -342,7 +342,7 @@ test('keeps abundance conversion and diagnostic results paired with the active d
   }
 
   await page.getByRole('button', { name: '光谱分析', exact: true }).click()
-  const fitTab = page.getByRole('button', { name: '单线轮廓拟合', exact: true })
+  const fitTab = page.getByRole('button', { name: '合成单线轮廓拟合', exact: true })
   await fitTab.click()
   const center = page.getByLabel('真值中心波长 (nm)')
   await center.fill('755')
