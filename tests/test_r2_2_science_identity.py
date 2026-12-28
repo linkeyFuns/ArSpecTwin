@@ -86,7 +86,10 @@ def test_evidence_index_resolves_from_index_location(tmp_path, monkeypatch) -> N
 
     evidence = tmp_path / "runs" / "temperature"
     evidence.mkdir(parents=True)
-    (evidence / "test.json").write_text('{"model_id":"model","key_lines":[1]}', encoding="utf-8")
+    (evidence / "test.json").write_text(json.dumps({
+        "model_id": "model", "key_lines": [1], "unvalidated_offgrid": True,
+        "warnings": ["research only"], "visible_W_m2_sr": 0.25, "solver_acceptance": {"ok": True},
+    }), encoding="utf-8")
     index = tmp_path / "indexes" / "index.json"
     monkeypatch.setattr(sys, "argv", ["index", "--evidence", str(evidence), "--output", str(index)])
     main()
@@ -95,3 +98,7 @@ def test_evidence_index_resolves_from_index_location(tmp_path, monkeypatch) -> N
         (index.parent / data["evidence_root_from_index"]) / data["files"][0]["path"]
     ).resolve() == (evidence / "test.json")
     assert data["files"][0]["key_lines"] == [1]
+    assert data["files"][0]["unvalidated_offgrid"] is True
+    assert data["files"][0]["warnings"] == ["research only"]
+    assert data["files"][0]["visible_W_m2_sr"] == 0.25
+    assert data["files"][0]["solver_acceptance"] == {"ok": True}

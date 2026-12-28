@@ -44,28 +44,38 @@ def main() -> None:
             "temperature_evaluation",
             "input",
             "applicability_status",
+            "unvalidated_offgrid",
             "failed_criteria",
+            "warnings",
+            "solver_acceptance",
             "fractions",
             "key_lines",
             "visible_line_radiance_W_m2_sr",
+            "visible_W_m2_sr",
             "line_count",
         ):
             if key in result:
                 entry[key] = result[key]
-        for key in ("method", "prototype_identity", "scientific_status", "source_data_identity"):
+        for key in (
+            "method", "prototype_identity", "scientific_status", "source_data_identity",
+            "raw_source_sha256", "source_sha256",
+        ):
             if key in data:
                 entry[key] = data[key]
         if "models" in data and isinstance(data["models"], dict):
             entry["models"] = {
                 model: {
                     "dataset_sha256": row.get("dataset_sha256"),
-                    "paired_channels": row.get("paired_channels"),
+                    "paired_channels": row.get("paired_channels", row.get("pairs")),
                     "methods": {
                         method: {
                             "cross_validation": details.get("cross_validation"),
                             "exploratory_spectra": details.get("exploratory_spectra"),
+                            "mixed_knot_cross_validation": details.get("unweighted"),
                         }
-                        for method, details in row.get("methods", {}).items()
+                        for method, details in row.get(
+                            "methods", row.get("candidate_methods", {}),
+                        ).items()
                     },
                 }
                 for model, row in data["models"].items()
