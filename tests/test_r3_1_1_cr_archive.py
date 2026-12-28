@@ -224,6 +224,29 @@ def test_archive_legacy_canonical_hash_and_new_file_hash(
     assert response.status_code == 200
     assert response.content == result.read_bytes()
     assert client.get(RUNS_URL).json()["total_runs"] == 1
+    manifest["fractions"]["ArI"] = "overflow-placeholder"
+    manifest_path.write_text(json.dumps(manifest).replace('"overflow-placeholder"', "1e999"), encoding="utf-8")
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
+    assert client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json").status_code == 409
+
+
+def test_archive_read_error_hides_local_path(
+    archive: tuple[CrResearchArchiveService, TestClient], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, client = archive
+    run_id = service.save(_fixture_result()).run_id
+    original = Path.read_bytes
+
+    def reject_result(path: Path) -> bytes:
+        if path.name == "result.json":
+            raise PermissionError(13, "engineering fixture", str(path))
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", reject_result)
+    for suffix in ("", "/artifacts/result.json"):
+        response = client.get(f"{RUNS_URL}/{run_id}{suffix}")
+        assert response.status_code == 409
+        assert response.json()["detail"] == "CR research archive files could not be read"
 
 
 @pytest.mark.parametrize("defect", ["unknown", "missing_self_hash", "conflicting_identity"])

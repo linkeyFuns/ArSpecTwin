@@ -588,21 +588,16 @@ class CrResearchArchiveService:
             request = CRResearchRequest.model_validate(request_payload)
             result = CRResearchResult.model_validate(result_payload)
             _validate_bound_identity(result)
-        except (KeyError, OSError, RecursionError, ValueError, TypeError) as error:
+            if _canonical_bytes(result.input.model_dump(mode="json")) != _canonical_bytes(request_payload):
+                raise ValueError("request/result mismatch")
+            expected = self._manifest_for(run_id, manifest["archived_at"], result, result_payload, members)
+            for field in (*_MANIFEST_RESULT_FIELDS, "identities"):
+                if _canonical_bytes(manifest[field]) != _canonical_bytes(expected[field]):
+                    raise ValueError(f"manifest field does not match result: {field}")
+        except OSError as error:
+            raise SimulatorUnavailableError("CR research archive files could not be read") from error
+        except (KeyError, RecursionError, ValueError, TypeError) as error:
             raise SimulatorUnavailableError(f"CR research archive integrity failure: {error}") from error
-        if _canonical_bytes(result.input.model_dump(mode="json")) != _canonical_bytes(request_payload):
-            raise SimulatorUnavailableError("CR research archive request/result mismatch")
-        expected = self._manifest_for(run_id, str(manifest["archived_at"]), result, result_payload, members)
-        for field in _MANIFEST_RESULT_FIELDS:
-            if field not in manifest or _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
-                raise SimulatorUnavailableError(
-                    f"CR research archive manifest field does not match result: {field}"
-                )
-        for field in ("archived_at", "task_id", "execution_status", "run_kind", "identities"):
-            if _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
-                raise SimulatorUnavailableError(
-                    f"CR research archive manifest metadata mismatch: {field}"
-                )
         return _StoredArchive(root, run_id, manifest, request, result, raw_files)
 
     def save(self, result: CRResearchResult) -> CRResearchArchiveSummary:
