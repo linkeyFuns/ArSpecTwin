@@ -152,6 +152,8 @@ def write_json(path: Path, data: object) -> None:
 
 def prototype_identities(spectrum: dict, method: str, pairs: Pairs) -> tuple[str, str, str]:
     """Bind a research evaluation to the model, all rates and observation settings."""
+    if len(pairs.source_sha256) != 64 or any(c not in "0123456789abcdef" for c in pairs.source_sha256):
+        raise ValueError("prototype requires a verified raw source SHA-256")
     digest = sha256()
     digest.update(pairs.source_sha256.encode("ascii"))
     for array in (pairs.upsilon, pairs.gap, pairs.g_low, pairs.g_high):
@@ -208,9 +210,8 @@ def variant_spectrum(
         patch("arspectwin.simulate.cr_metrics.evaluate_kinetic_process", research_rate),
     ):
         spectrum = run_cr_research_spectrum(request, loaded=loaded).model_dump(mode="json")
-    if te in NODES:
-        # The historical node replay must remain byte-identical to production.
-        return {"prototype_identity": spectrum["observation_identity"], "method": method, "result": spectrum}
+    baseline_condition = spectrum["condition_identity"]
+    baseline_observation = spectrum["observation_identity"]
     condition, observation, source_identity = prototype_identities(spectrum, method, pairs)
     spectrum["condition_identity"] = condition
     spectrum["observation_identity"] = observation
@@ -225,9 +226,11 @@ def variant_spectrum(
     )
     return {
         "prototype_identity": observation,
+        "baseline_condition_identity": baseline_condition,
+        "baseline_observation_identity": baseline_observation,
         "source_data_identity": source_identity,
         "raw_source_sha256": pairs.source_sha256,
-        "scientific_status": "UNVALIDATED_OFFGRID_RESEARCH_ONLY",
+        "scientific_status": "FROZEN_NODE_RESEARCH_REPLAY" if te in NODES else "UNVALIDATED_OFFGRID_RESEARCH_ONLY",
         "method": method,
         "result": spectrum,
     }
@@ -257,7 +260,8 @@ def audit_model(loaded: LoadedCRResearchModel, parsed, output: Path, source_sha2
         total_ar_m3=1e18 if loaded.entry["model_id"] == MODEL45 else 3e17, include_lines=False,
     ), loaded=loaded).model_dump(mode="json")
     replay = variant_spectrum(loaded, pairs, (up, down), "linear-te", node, 2)["result"]
-    differences = sorted(key for key in native_result if key not in {"timings_s", "temperature_evaluation"}
+    differences = sorted(key for key in native_result if key not in {"timings_s", "temperature_evaluation", "condition_identity",
+                                        "observation_identity", "warnings"}
                          and native_result[key] != replay[key])
     if differences:
         raise ValueError(f"frozen-node spectrum changed: {differences}")

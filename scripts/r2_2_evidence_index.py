@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 
@@ -45,6 +46,7 @@ def main() -> None:
             "applicability_status",
             "failed_criteria",
             "fractions",
+            "key_lines",
             "visible_line_radiance_W_m2_sr",
             "line_count",
         ):
@@ -53,13 +55,38 @@ def main() -> None:
         for key in ("method", "prototype_identity", "scientific_status", "source_data_identity"):
             if key in data:
                 entry[key] = data[key]
+        if "models" in data and isinstance(data["models"], dict):
+            entry["models"] = {
+                model: {
+                    "dataset_sha256": row.get("dataset_sha256"),
+                    "paired_channels": row.get("paired_channels"),
+                    "methods": {
+                        method: {
+                            "cross_validation": details.get("cross_validation"),
+                            "exploratory_spectra": details.get("exploratory_spectra"),
+                        }
+                        for method, details in row.get("methods", {}).items()
+                    },
+                }
+                for model, row in data["models"].items()
+                if isinstance(row, dict)
+            }
         entries.append(entry)
     if not entries:
         raise ValueError("no JSON evidence found")
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    output_parent = args.output.resolve().parent
+    try:
+        root_location = os.path.relpath(root, output_parent)
+    except ValueError:
+        root_location = str(root)
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(
-            {"schema": "r2.2-local-evidence-index/1", "files": entries},
+            {
+                "schema": "r2.2-local-evidence-index/1",
+                "evidence_root_from_index": root_location,
+                "files": entries,
+            },
             stream,
             indent=2,
             allow_nan=False,
