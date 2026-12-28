@@ -39,6 +39,11 @@ WIDTHS = (0.5, 1.0)
 METHOD = "linear-te"
 
 
+def require_solver_acceptance(acceptance: dict) -> None:
+    if not acceptance or any(value is False for value in acceptance.values()):
+        raise ValueError(f"numerical solver acceptance failed: {acceptance}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-root", required=True, type=Path)
@@ -83,8 +88,7 @@ def main() -> None:
                 with (patch("arspectwin.kinetics.atomic_dataset_solver.evaluate_kinetic_process", evaluate),
                       patch("arspectwin.simulate.cr_metrics.evaluate_kinetic_process", evaluate)):
                     result = run_cr_research_spectrum(request, loaded=loaded).model_dump(mode="json")
-                if not result["solver_acceptance"] or any(value is False for value in result["solver_acceptance"].values()):
-                    raise ValueError(f"numerical solver acceptance failed: {result['solver_acceptance']}")
+                require_solver_acceptance(result["solver_acceptance"])
                 if len(result["lines"]) != result["line_count"] or not result["lines"]:
                     raise ValueError("complete line output is required")
                 condition, observation, source = prototype_identities(result, METHOD, pairs)
