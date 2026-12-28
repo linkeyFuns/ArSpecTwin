@@ -73,7 +73,7 @@
 | 固定 ne Te/ne 扫描、准中性 Te 扫描 | 统一 research 服务 | 共享计划契约、关系图、失败点/取消状态 | 单测、真实 E2E 高精度导出 |
 | 准中性 ne 扫描拒绝 | 契约拒绝 | 选项禁用/说明/预检拒绝 | 单测、E2E |
 | 同工况模型对照 | 逐模型独立 condition/observation 身份 | scope/密度预检、独立记录、图例开关、网格检查 | 单测、真实 E2E |
-| 完整归档/恢复/复算验证 | `runs/cr_research` + list/detail/save/verify/delete/artifact；统一运行清单 | 保存/刷新恢复/加载/核验/anomaly 独立展示 | 后端 4 项、单测、真实 E2E、真实资产验证 |
+| 完整归档/恢复/复算验证 | `runs/cr_research` + list/detail/save/verify/delete/artifact；统一运行清单 | 保存/刷新恢复/加载/核验/anomaly 独立展示 | 后端 6 项、单测、真实 E2E、真实资产验证 |
 | CR 光谱分析 | 既有 identify-lines/fit/molecular 契约 | 模型跃迁表 vs NIST 峰位识别分离 | 单测、真实 E2E 截图 |
 | 一级工作区桌面布局 | 同源静态托管 | 五工作区 × 三视口无溢出 | E2E 15 张截图 |
 
@@ -85,7 +85,7 @@
 
 测试（以本轮最终提交前实际运行记录为准）：
 
-- 前端 `npm run lint`：0 warning / 0 error；`npm run build`：通过；`npm test`：42 passed（含 CR 契约/状态/归档并发与加载竞争、NIST 识别契约与 4 档大规模绘图表、零/负/NaN/Infinity）。
+- 前端 `npm run lint`：0 warning / 0 error；`npm run build`：通过；`npm test`：43 passed（含 CR 契约/状态/归档并发与加载竞争、NIST 识别契约与 4 档大规模绘图表、零/负/NaN/Infinity）。
 - Chromium Playwright 默认：19 项中 18 passed / 1 skipped（strict 项需独立 CLI 结果与显式资产根）；显式本地资产根 + R3 CLI 结果：真实 McElroy45 CLI/API/Web 对照 2 项通过。新增合成 300k 绘图夹具、真实准中性 Te 扫描、保存/复算不一致保护、失败扫描点选择及三视口 15 张布局截图检查。
 - Python：`tests/test_r3_1_1_cr_archive.py` 6 passed + `tests/test_r2_architecture.py` 16 passed 共 22 passed；Ruff 通过；mypy 536 文件 0 issues；19 项架构守卫 failed: 0；`python -m arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` 通过。
 - 真实本地显式资产根 McElroy45 窄窗（690–711 nm，768 像素）CLI/API 逐字段比较（排除 timings）：无不一致字段；保存端点权威重算后归档成功、完整归档读取成功、独立复算验证 `verified=true`（身份/数值/质量/来源均一致），结果见 `reports/r3_1_1_reliability/real_asset_verification.json`。

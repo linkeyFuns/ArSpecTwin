@@ -224,6 +224,22 @@ def test_manifest_summary_tamper_and_missing_keys_are_rejected_without_500(
     manifest_path.write_bytes(original)
     assert client.get(f"{RUNS_URL}/{run_id}").status_code == 200
 
+    changed_time = json.loads(original)
+    changed_time["archived_at"] = "2099-01-01T00:00:00+00:00"
+    manifest_path.write_bytes(json.dumps(changed_time, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
+    assert client.post(f"{RUNS_URL}/{run_id}/verify").status_code == 409
+    missing_time = json.loads(original)
+    missing_time.pop("archived_at")
+    manifest_path.write_bytes(json.dumps(missing_time, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
+    assert client.post(f"{RUNS_URL}/{run_id}/verify").status_code == 409
+    # Idempotent save must skip the corrupt entry rather than crashing with 500.
+    skipped = client.post(RUNS_URL, json={"result": _fixture_result().model_dump(mode="json")})
+    assert skipped.status_code == 200, skipped.text
+    assert skipped.json()["run_id"] != run_id
+    manifest_path.write_bytes(original)
+
 
 def test_save_endpoint_rejects_forged_result_and_archive_root_link(
     archive: tuple[CrResearchArchiveService, TestClient], monkeypatch: pytest.MonkeyPatch,
@@ -233,6 +249,10 @@ def test_save_endpoint_rejects_forged_result_and_archive_root_link(
     rejected = client.post(RUNS_URL, json={"result": forged.model_dump(mode="json")})
     assert rejected.status_code == 422
     assert "authoritative recomputation" in rejected.text and "fractions" in rejected.text
+    forged_provenance = _fixture_result(license_access="forged license")
+    provenance_rejected = client.post(RUNS_URL, json={"result": forged_provenance.model_dump(mode="json")})
+    assert provenance_rejected.status_code == 422
+    assert "provenance" in provenance_rejected.text and "license_access" in provenance_rejected.text
     assert not service.runs_root.exists() or not any(service.runs_root.iterdir())
 
     with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
@@ -250,10 +270,18 @@ def test_save_endpoint_rejects_forged_result_and_archive_root_link(
             raise ValueError("symlink/junction paths unsupported")
         original(path)
 
+    # Prime one valid archive before simulating a linked root on every read/write path.
+    seed = client.post(RUNS_URL, json={"result": _fixture_result().model_dump(mode="json")})
+    assert seed.status_code == 200, seed.text
+    seed_id = seed.json()["run_id"]
     monkeypatch.setattr(cr_research_archive, "reject_linked_path", reject_root)
     linked_save = client.post(RUNS_URL, json={"result": _fixture_result().model_dump(mode="json")})
     assert linked_save.status_code == 409
     assert "linked path" in linked_save.text
+    assert client.get(f"{RUNS_URL}/{seed_id}").status_code == 409
+    assert client.post(f"{RUNS_URL}/{seed_id}/verify").status_code == 409
+    assert client.get(f"{RUNS_URL}/{seed_id}/artifacts/manifest.json").status_code == 409
+    assert client.delete(f"{RUNS_URL}/{seed_id}").status_code == 409
     assert client.get(RUNS_URL).status_code == 200
 
 

@@ -475,11 +475,12 @@ def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRRes
     finally:
         _cr_research_lock.release()
     comparison = compare_results(submitted, authoritative)
-    if not comparison.verified:
+    if not comparison.verified or not comparison.provenance_matched:
         mismatches = [
             ("identity", comparison.identity_mismatches),
             ("numerical", comparison.numerical_mismatches),
             ("quality", comparison.quality_mismatches),
+            ("provenance", comparison.provenance_mismatches),
         ]
         fields = "；".join(f"{label}[{', '.join(items)}]" for label, items in mismatches if items)
         detail = (

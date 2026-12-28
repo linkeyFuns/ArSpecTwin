@@ -261,10 +261,8 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
           },
         }
       }
-      return {
-        ...cr,
-        archive_error: `先前保存请求失败（当前结果已切换）：${action.error}`,
-      }
+      // Late failure for an older result never pollutes the newer result's save/archive status.
+      return cr
     }
     case 'CR_LOAD_RUN_STARTED':
       return {

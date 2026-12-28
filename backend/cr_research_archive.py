@@ -209,18 +209,26 @@ def _inside_root(path: Path, root: Path) -> Path:
 def _safe_run_dir(root: Path, run_id: str) -> Path:
     if not RUN_ID_PATTERN.fullmatch(run_id):
         raise SimulatorInvalidRequestError("CR research run ID must be 12 lowercase hex")
-    return _inside_root(root / run_id, root)
+    raw = root / run_id
+    try:
+        reject_linked_path(raw)
+        reject_linked_path(root)
+    except ValueError as error:
+        raise SimulatorUnavailableError("linked CR research archive path is rejected") from error
+    return _inside_root(raw, root)
 
 
 def _archive_file(directory: Path, root: Path, name: str) -> Path:
     if not _ARCHIVE_FILE_PATTERN.fullmatch(name):
         raise SimulatorInvalidRequestError("unsupported CR research archive file")
-    target = _inside_root(directory / name, root)
+    raw = directory / name
     try:
         reject_linked_path(directory)
-        reject_linked_path(target)
+        reject_linked_path(raw)
+        reject_linked_path(root)
     except ValueError as error:
         raise SimulatorUnavailableError("linked CR research archive path is rejected") from error
+    target = _inside_root(raw, root)
     if not target.is_file():
         raise SimulatorNotFoundError(f"CR research archive file missing: {name}")
     return target
@@ -428,7 +436,7 @@ class CrResearchArchiveService:
         result_payload: dict[str, Any],
     ) -> dict[str, Any]:
         input_payload = result.input.model_dump(mode="json")
-        return {
+        manifest = {
             "schema_version": ARCHIVE_SCHEMA_VERSION,
             "run_id": run_id,
             "archived_at": archived_at,
@@ -469,9 +477,14 @@ class CrResearchArchiveService:
             "result_content_sha256": _digest(_result_without_timings(result_payload)),
             "result_stored_sha256": _digest(result_payload),
         }
+        manifest["manifest_sha256"] = _digest(manifest)
+        return manifest
 
     def _read_run(self, run_id: str) -> _StoredArchive:
-        root = self._checked_root()
+        try:
+            root = self._checked_root()
+        except ValueError as error:
+            raise SimulatorUnavailableError("CR research archive root is a linked path") from error
         directory = _safe_run_dir(root, run_id)
         files = {name: _archive_file(directory, root, name) for name in ARCHIVE_FILES}
         try:
@@ -486,6 +499,16 @@ class CrResearchArchiveService:
         if not isinstance(manifest, dict) or not isinstance(request_payload, dict) or not isinstance(result_payload, dict):
             raise SimulatorUnavailableError("CR research archive payload is invalid")
         try:
+            manifest_hash = manifest.get("manifest_sha256")
+            if not isinstance(manifest_hash, str) or not manifest_hash:
+                raise ValueError("manifest self hash missing")
+            manifest_payload = {key: value for key, value in manifest.items() if key != "manifest_sha256"}
+            if manifest_hash != _digest(manifest_payload):
+                raise ValueError("manifest self hash mismatch")
+            archived_at = manifest.get("archived_at")
+            if not isinstance(archived_at, str) or not archived_at:
+                raise ValueError("manifest archived_at missing")
+            datetime.fromisoformat(archived_at)
             if (
                 manifest.get("schema_version") != ARCHIVE_SCHEMA_VERSION
                 or manifest.get("run_id") != run_id
@@ -505,17 +528,17 @@ class CrResearchArchiveService:
                 raise ValueError("result content hash mismatch")
             request = CRResearchRequest.model_validate(request_payload)
             result = CRResearchResult.model_validate(result_payload)
-        except (ValueError, TypeError) as error:
+        except (KeyError, ValueError, TypeError) as error:
             raise SimulatorUnavailableError(f"CR research archive integrity failure: {error}") from error
         if result.input.model_dump(mode="json") != request_payload:
             raise SimulatorUnavailableError("CR research archive request/result mismatch")
-        expected = self._manifest_for(run_id, str(manifest.get("archived_at", "")), result, result_payload)
+        expected = self._manifest_for(run_id, str(manifest["archived_at"]), result, result_payload)
         for field in _MANIFEST_RESULT_FIELDS:
             if field not in manifest or _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
                 raise SimulatorUnavailableError(
                     f"CR research archive manifest field does not match result: {field}"
                 )
-        for field in ("task_id", "execution_status", "run_kind", "identities"):
+        for field in ("archived_at", "task_id", "execution_status", "run_kind", "identities"):
             if _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
                 raise SimulatorUnavailableError(
                     f"CR research archive manifest metadata mismatch: {field}"
@@ -540,7 +563,8 @@ class CrResearchArchiveService:
                         continue
                     try:
                         stored = self._read_run(directory.name)
-                    except (SimulatorInvalidRequestError, SimulatorNotFoundError, SimulatorUnavailableError):
+                    except (KeyError, TypeError, SimulatorInvalidRequestError,
+                            SimulatorNotFoundError, SimulatorUnavailableError):
                         continue
                     if (
                         stored.manifest.get("request_sha256") == request_sha
@@ -624,6 +648,7 @@ class CrResearchArchiveService:
                 raise SimulatorNotFoundError(f"CR research archive not found: {run_id}")
             try:
                 for child in list(directory.iterdir()):
+                    reject_linked_path(child)
                     resolved = _inside_root(child, root)
                     reject_linked_path(resolved)
                     if resolved.is_file():
