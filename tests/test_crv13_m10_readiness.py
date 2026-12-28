@@ -63,7 +63,12 @@ def test_research_export_preserves_offgrid_and_unverified_results(
         entry.pop("evidence_summary")
     monkeypatch.setattr(cr_research, "model_state_roles", lambda *_: {})
     monkeypatch.setattr(cr_research, "solve_and_measure", lambda *_, **_kw: {
-        "ne_m3": 1e18, "solution_acceptance": {"full_matrix_residual_ok": True},
+        "ne_m3": 1e18, "solution_acceptance": {
+            "full_matrix_residual_ok": True,
+            "nonnegative_ok": True,
+            "particle_number_conservation_ok": True,
+            "charge_neutrality_ok": None,
+        },
         "full_matrix_normalized_residual": 0.0, "total_density_relative_error": 0.0,
         "fractions": {"ArI": 1.0},
         "populations_m3": {level.level_id: 1.0 for level in data.snapshot.levels},
