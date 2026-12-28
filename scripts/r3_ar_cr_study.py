@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,7 +14,11 @@ import numpy as np
 
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.mcelroy_product import default_raw_path, load_parsed_source
-from arspectwin.simulate.cr_model_registry import get_asset_entry, load_data_manifest
+from arspectwin.simulate.cr_model_registry import (
+    condition_identity,
+    get_asset_entry,
+    load_data_manifest,
+)
 from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
@@ -21,6 +26,8 @@ from arspectwin.simulate.cr_research import (
     load_cr_research_model,
     run_cr_research_spectrum,
 )
+from scripts.r2_2_parameter_scan import DENSITIES, TEMPERATURES
+from scripts.r2_2_parameter_scan import name as scan_name
 
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt  # noqa: E402
@@ -116,28 +123,82 @@ def resolved_study(
     }
 
 
+def verified_scan_row(
+    index_path: Path, row: dict[str, Any], assets: dict[str, Any]
+) -> dict[str, Any]:
+    """Read plotted quantities from a hash-checked result with matching identities."""
+    filename = row["file"]
+    if not isinstance(filename, str) or Path(filename).name != filename or "\\" in filename:
+        raise ValueError("scan result must be a filename within the index directory")
+    path = (index_path.parent / filename).resolve()
+    if path.parent != index_path.parent.resolve() or sha256_file(path) != row["sha256"]:
+        raise ValueError(f"scan result hash or location mismatch: {filename}")
+    result = json.loads(path.read_bytes())
+    request = CRResearchRequest.model_validate(result["input"])
+    model_id = request.model_id
+    if model_id not in assets or row["model_id"] != model_id:
+        raise ValueError(f"scan model mismatch: {filename}")
+    expected = CRResearchRequest(
+        model_id=model_id, mode="fixed_ne", te_eV=request.te_eV, ne_m3=request.ne_m3,
+        total_ar_m3=1e18, min_nm=200, max_nm=1100, pixel_count=4096,
+        instrument_fwhm_nm=1.0, include_lines=True,
+    )
+    if (
+        request.ne_m3 is None or request.te_eV not in TEMPERATURES
+        or request.ne_m3 not in DENSITIES or request != expected
+        or filename != scan_name(model_id, request.te_eV, request.ne_m3, 1.0)
+    ):
+        raise ValueError(f"scan condition mismatch: {filename}")
+    digest = assets[model_id]["dataset_sha256"]
+    if result["dataset_sha256"] != digest or row["dataset_sha256"] != digest:
+        raise ValueError(f"scan dataset mismatch: {filename}")
+    for field in (
+        "input", "condition_identity", "observation_identity", "source_versions",
+        "key_lines", "fractions", "applicability_status", "line_count",
+    ):
+        if row[field] != result[field]:
+            raise ValueError(f"scan {field} mismatch: {filename}")
+    if result["source_versions"] != assets[model_id]["source_versions"]:
+        raise ValueError(f"scan source versions mismatch: {filename}")
+    condition = condition_identity(
+        model_id=model_id, dataset_sha256=digest, mode=request.mode,
+        te_eV=request.te_eV, ne_m3=request.ne_m3, total_ar_m3=request.total_ar_m3,
+    )
+    observation = hashlib.sha256(
+        f"cr-research/1:{digest}:{request.model_dump_json()}".encode()
+    ).hexdigest()
+    if result["condition_identity"] != condition or result["observation_identity"] != observation:
+        raise ValueError(f"scan scientific identity mismatch: {filename}")
+    return result
+
+
 def plot(
     scan_index: Path,
     results: dict[str, CRResearchResult],
+    assets: dict[str, Any],
     output: Path,
 ) -> dict[str, Any]:
     index = json.loads(scan_index.read_bytes())
+    if (index["grid"]["temperature_eV"] != list(TEMPERATURES)
+            or index["grid"]["electron_density_m3"] != list(DENSITIES)):
+        raise ValueError("scan grid differs from the verified research grid")
     cases = {
         (item["model_id"], item["input"]["te_eV"], item["input"]["ne_m3"]): item
         for item in index["results"]
         if item["input"]["instrument_fwhm_nm"] == 1.0
     }
-    model_spectra = []
-    for model_id in (MODELS[1], M45):
-        item = cases[model_id, 1.5, 1e17]
-        path = scan_index.parent / item["file"]
-        if sha256_file(path) != item["sha256"]:
-            raise ValueError(f"comparison spectrum hash mismatch: {path}")
-        model_spectra.append(json.loads(path.read_bytes()))
     temperatures = index["grid"]["temperature_eV"]
     densities = index["grid"]["electron_density_m3"]
     temp_cases = [cases[M45, temp, 1e18] for temp in temperatures]
     density_cases = [cases[M45, 1.0, density] for density in densities]
+    comparison_cases = [cases[model, 1.5, 1e17] for model in (MODELS[1], M45)]
+    verified = {
+        item["file"]: verified_scan_row(scan_index, item, assets)
+        for item in (*temp_cases, *density_cases, *comparison_cases)
+    }
+    model_spectra = [verified[item["file"]] for item in comparison_cases]
+    temp_results = [verified[item["file"]] for item in temp_cases]
+    density_results = [verified[item["file"]] for item in density_cases]
     style = json.loads(
         (ROOT / "docs/assets/academic_figure_style_20261030/profile.json").read_bytes(),
     )
@@ -173,8 +234,8 @@ def plot(
         xlabel="Vacuum wavelength (nm)", ylabel=r"Radiance (W m$^{-2}$ sr$^{-1}$ nm$^{-1}$)"
     )
     for ai, entries, xs in (
-        (axes[0, 1], temp_cases, temperatures),
-        (axes[1, 0], density_cases, densities),
+        (axes[0, 1], temp_results, temperatures),
+        (axes[1, 0], density_results, densities),
     ):
         for name, label, color, line in (
             ("ArI_811p75", "Ar I 811.75 nm", blue, "o-"),
@@ -195,7 +256,7 @@ def plot(
     ):
         axes[1, 1].plot(
             temperatures,
-            [e["fractions"][species] for e in temp_cases],
+            [e["fractions"][species] for e in temp_results],
             line,
             label=label,
             color=color,
@@ -259,7 +320,7 @@ def main() -> None:
     )
     strict = CRResearchResult.model_validate_json(args.strict_cli.read_bytes())
     results, pixels = resolved_study(strict, model, args.output)
-    figure_inputs = plot(args.scan_index, results, args.output)
+    figure_inputs = plot(args.scan_index, results, assets, args.output)
     write_json(
         args.output / "study-index.json",
         {
