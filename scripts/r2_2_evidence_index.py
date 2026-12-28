@@ -44,10 +44,14 @@ def main() -> None:
             "temperature_evaluation",
             "input",
             "applicability_status",
+            "unvalidated_offgrid",
             "failed_criteria",
+            "warnings",
+            "solver_acceptance",
             "fractions",
             "key_lines",
             "visible_line_radiance_W_m2_sr",
+            "visible_W_m2_sr",
             "line_count",
         ):
             if key in result:

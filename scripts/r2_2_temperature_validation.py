@@ -88,14 +88,20 @@ def save(path: Path, value: object) -> None:
         stream.write("\n")
 
 
-def conditions(root: Path) -> list[dict]:
-    files = (
-        "strict-fixed.cli.json",
-        "strict-quasineutral.cli.json",
-        "restricted-fixed.cli.json",
-        "smoke-mcelroy250.cli.json",
-    )
-    return [json.loads((root / name).read_bytes()) for name in files]
+def conditions(root: Path) -> dict[str, dict[str, dict]]:
+    files = {
+        "strict-fixed": (MODEL45, "strict-fixed.cli.json"),
+        "strict-quasineutral": (MODEL45, "strict-quasineutral.cli.json"),
+        "restricted-fixed": (MODEL45, "restricted-fixed.cli.json"),
+        "internal-fixed": (MODEL250, "smoke-mcelroy250.cli.json"),
+    }
+    by_model: dict[str, dict[str, dict]] = {MODEL45: {}, MODEL250: {}}
+    for name, (model, filename) in files.items():
+        result = json.loads((root / filename).read_bytes())
+        if result.get("model_id") != model:
+            raise ValueError(f"wrong reference model in {filename}: expected {model}")
+        by_model[model][name] = result
+    return by_model
 
 
 def build_weights(pairs, result: dict, upper_ids: set[str]) -> tuple[np.ndarray, np.ndarray]:
@@ -185,7 +191,6 @@ def main() -> None:
     parsed, source_sha = load_parsed_source(args.raw_adf04)
     native = np.asarray(parsed.temperatures_K) * KELVIN_TO_EV
     evidence = conditions(args.release_evidence)
-    cases = ("strict-fixed", "strict-quasineutral", "restricted-fixed", "internal-fixed")
     report = {
         "status": "OFFLINE_METHOD_RESEARCH", "source_sha256": source_sha,
         "protocol": "Source holdout followed by recomputation of all 15 derived assembly knots, then mixed-knot candidate evaluation.",
@@ -197,8 +202,6 @@ def main() -> None:
         pairs = replace(mapped_pairs(loaded, parsed), source_sha256=source_sha)
         if len(pairs.excitation) != (990 if model == MODEL45 else 31118):
             raise ValueError(f"unexpected verified collision pair count for {model}")
-        selected = [(name, result) for name, result in zip(cases, evidence, strict=True)
-                    if result["model_id"] == model]
         upper = {item.upper_level_id for item in loaded.dataset.snapshot.transitions
                  if item.transition_id in {line["transition_id"] for line in KEY_LINES.values()}}
         by_case = {}
@@ -208,7 +211,7 @@ def main() -> None:
             "restricted-fixed": {"mode": "fixed_ne", "te_eV": 1.5, "ne_m3": 1e17, "total_ar_m3": 1e18},
             "internal-fixed": {"mode": "fixed_ne", "te_eV": 1.5, "ne_m3": 1e17, "total_ar_m3": 3e17},
         }
-        for name, result in selected:
+        for name, result in evidence[model].items():
             verify_evidence(loaded, result, expected[name])
             by_case[name] = {
                 "te_eV": result["input"]["te_eV"], "mode": result["input"]["mode"],

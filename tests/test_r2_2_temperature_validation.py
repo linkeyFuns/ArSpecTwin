@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from scripts.r2_1_temperature_study import NODES, interpolate
-from scripts.r2_2_temperature_validation import mixed_holdout, weighted_quantile
+from scripts.r2_2_temperature_validation import conditions, mixed_holdout, weighted_quantile
 
 
 @pytest.mark.parametrize("method", ["linear-te", "linear-log-te", "pchip-log-log"])
@@ -33,6 +33,13 @@ def test_weighted_quantiles_disclose_missing_weight() -> None:
     absent = weighted_quantile(np.array([1.0, 3.0]), np.zeros(2))
     assert absent["p95"] is None
     assert absent["total_weight"] == 0
+
+
+def test_mislabeled_reference_cannot_be_skipped(tmp_path) -> None:
+    (tmp_path / "strict-fixed.cli.json").write_text('{"model_id":"wrong-model"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="wrong reference model in strict-fixed"):
+        conditions(tmp_path)
+
 
 def test_quasineutral_prototype_identity_binds_source_method_and_request() -> None:
     from types import SimpleNamespace

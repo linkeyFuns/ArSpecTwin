@@ -45,6 +45,11 @@ def main() -> None:
     state_index.update(M10_INITIAL)
     files = [args.dense_prefix.with_suffix(".lev"), args.dense_prefix.with_suffix(".cir"),
              args.t03_prefix.with_suffix(".lev"), args.t03_prefix.with_suffix(".cir")]
+    file_hashes = [sha(path) for path in files]
+    # The recorded state-index mapping belongs to these exact dense tables.
+    expected_dense = [m8["inputs"][f"dense_ar2_{kind}_sha256"] for kind in ("lev", "cir")]
+    if file_hashes[:2] != expected_dense:
+        raise ValueError("dense FAC table SHA-256 differs from the recorded M8 mapping inputs")
     dense_levels = parse_fac_levels(files[0])
     dense_blocks = parse_fac_rate_table(files[1])
     level_by_index = {item["index"]: item for item in dense_levels}
@@ -119,8 +124,8 @@ def main() -> None:
     result = {
         "dataset_sha256": loaded.entry["dataset_sha256"], "source_files": [
             {"path": str(path.resolve().relative_to(ROOT)) if path.resolve().is_relative_to(ROOT)
-             else str(path.resolve()), "sha256": sha(path), "bytes": path.stat().st_size}
-            for path in files
+             else str(path.resolve()), "sha256": digest, "bytes": path.stat().st_size}
+            for path, digest in zip(files, file_hashes, strict=True)
         ],
         "dense_blocks_total": len(dense_blocks), "branches": branches,
         "remaining_state_candidates": candidates,
