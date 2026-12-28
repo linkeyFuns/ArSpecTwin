@@ -183,6 +183,7 @@
       "scientific_meaning": "Current research baseline: all 12 f_g configurations explicit, f_g superlevels removed, 11 s/p/d superlevels, coherent tier15 RR, Arnold DR total constraint, AKD87/88/dense whitelist",
       "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
       "level_count": 306,
+      "process_count": 18483,
       "ar1_level_count": 256,
       "state_roles": {
         "low_state_ids": [
@@ -1546,6 +1547,7 @@
       "scientific_meaning": "Explicit 560-state Ar I/Ar II CR model with M9 branch-resolved Ar II ionization/TBR, M9/M10 full-band within-n and cross-n spd-internal replacement, and M10 dominant 3d Ar II gap closure; research candidate only, not default",
       "dataset_sha256": "f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac",
       "level_count": 560,
+      "process_count": 260071,
       "ar1_level_count": 510,
       "state_roles": {
         "low_state_ids": [
@@ -2094,9 +2096,10 @@
       "model_id": "crv13_mcelroy45_explicit_560",
       "version_label": "CR v1.3 M10 + McElroy 2024 Ar II internal-collision single-factor 560-state research candidate",
       "role": "explicit_research_candidate",
-      "scientific_meaning": "Explicit 560-state Ar I/Ar II/Ar III model derived from crv13_m10_explicit_560 by replacing only the internal excitation/deexcitation source among the original 45 Ar II states with author-authorized McElroy 2024 ADF04 ITYP=3 Maxwellian Upsilon rates; levels, NIST-priority radiative transitions and all cross-charge processes unchanged; single-factor sensitivity variant with frozen-budget regression criteria passing 0/12; explicit research candidate only, not default and no domain claim",
+      "scientific_meaning": "Explicit 560-state Ar I/Ar II/Ar III model derived from crv13_m10_explicit_560 by replacing only the internal excitation/deexcitation source among the original 45 Ar II states with author-authorized McElroy 2024 ADF04 ITYP=3 Maxwellian Upsilon rates; levels, NIST-priority radiative transitions and all cross-charge processes unchanged; source-replacement criteria passing 0/12; separate same-source cutoff evidence admits 2/12 scanned conditions to a limited research domain; explicit research candidate",
       "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
       "level_count": 560,
+      "process_count": 260089,
       "ar1_level_count": 510,
       "state_roles": {
         "low_state_ids": [
@@ -2655,6 +2658,7 @@
       "scientific_meaning": "Fixed-Ar-II-density internal collisional-radiative comparison built from all 250 McElroy 2024 ADF04 ITYP=3 levels, full positive-energy-gap internal excitation/deexcitation (31,118 pairs), audited 7 zero-energy-gap degenerate pairs excluded by current dataset energy-order validation (not interpreted as forbidden), and NIST-priority/McElroy radiative transitions; no Ar I, no Ar III and no cross-charge processes; not a unified cross-charge model and not a default candidate",
       "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
       "level_count": 250,
+      "process_count": 62236,
       "ar1_level_count": 0,
       "state_roles": {
         "low_state_ids": [],

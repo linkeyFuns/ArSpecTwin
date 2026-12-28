@@ -39,16 +39,13 @@ WIDTHS = (0.5, 1.0)
 METHOD = "linear-te"
 
 
-def require_solver_acceptance(acceptance: dict) -> None:
-    if not acceptance or any(value is False for value in acceptance.values()):
-        raise ValueError(f"numerical solver acceptance failed: {acceptance}")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-root", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--mode", required=True, choices=("fixed_ne", "quasineutral"))
+    parser.add_argument("--temperature", action="append", type=float, help="Off-grid Te in eV. Repeat to scan.")
+    parser.add_argument("--electron-density", action="append", type=float, help="Fixed electron density in m^-3.")
     parser.add_argument("--raw-adf04", default=default_raw_path(), type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -60,9 +57,11 @@ def main() -> None:
     native = np.asarray(parsed.temperatures_K) * KELVIN_TO_EV
     knots = np.unique(np.concatenate((native, NODES)))
     strengths = interpolate(native, pairs.upsilon, knots, "linear-te")
-    densities = (1e17, 1e18) if args.mode == "fixed_ne" else (None,)
+    if args.mode == "quasineutral" and args.electron_density:
+        parser.error("--electron-density is applicable only in fixed_ne mode")
+    densities = (args.electron_density or (1e17, 1e18)) if args.mode == "fixed_ne" else (None,)
     rows = []
-    for te in TEMPERATURES:
+    for te in args.temperature or TEMPERATURES:
         if te in NODES or te < NODES[0] or te > NODES[-1]:
             raise ValueError("scan temperatures must be off-grid and inside the interpolation interval")
         values = interpolate(knots, strengths, np.array([te]), METHOD)
@@ -88,7 +87,6 @@ def main() -> None:
                 with (patch("arspectwin.kinetics.atomic_dataset_solver.evaluate_kinetic_process", evaluate),
                       patch("arspectwin.simulate.cr_metrics.evaluate_kinetic_process", evaluate)):
                     result = run_cr_research_spectrum(request, loaded=loaded).model_dump(mode="json")
-                require_solver_acceptance(result["solver_acceptance"])
                 if len(result["lines"]) != result["line_count"] or not result["lines"]:
                     raise ValueError("complete line output is required")
                 condition, observation, source = prototype_identities(result, METHOD, pairs)

@@ -446,6 +446,15 @@ test('renders injected synthetic composition inventory fixture read-only in sour
 })
 
 test('selects the registered M10 research model and reports a missing local asset', async ({ page }) => {
+  // Exercise an asset disappearing after catalog discovery, including on clean CI hosts.
+  await page.route('**/api/scene-lab/virtual/coupled-cr/models', async (route) => {
+    const response = await route.fetch()
+    const catalog = await response.json()
+    catalog.models = catalog.models.map((model: { model_id: string; availability: string }) =>
+      model.model_id === 'crv13_m10_explicit_560' ? { ...model, availability: 'available' } : model,
+    )
+    await route.fulfill({ response, json: catalog })
+  })
   await page.route('**/api/scene-lab/virtual/coupled-cr/research', async (route) => {
     expect(route.request().postDataJSON()).toMatchObject({
       model_id: 'crv13_m10_explicit_560', mode: 'quasineutral', ne_m3: null,

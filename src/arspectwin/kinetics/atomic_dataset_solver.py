@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, Literal
 
 import numpy as np
 from scipy.optimize import brentq
@@ -20,6 +21,29 @@ from arspectwin.kinetics.system import (
     assemble_rate_matrix,
     solve_population,
 )
+
+
+def require_solution_acceptance(
+    acceptance: Mapping[str, object], *, mode: Literal["fixed_ne", "quasineutral"],
+) -> None:
+    """Require explicit results for every applicable steady-state check."""
+    required = (
+        "full_matrix_residual_ok",
+        "nonnegative_ok",
+        "particle_number_conservation_ok",
+        "charge_neutrality_ok",
+    )
+    failed = []
+    for name in required:
+        if name not in acceptance:
+            failed.append(f"{name} (missing)")
+        elif acceptance[name] is not True and not (
+            name == "charge_neutrality_ok" and mode == "fixed_ne" and acceptance[name] is None
+        ):
+            failed.append(name)
+    failed.extend(name for name, value in acceptance.items() if name not in required and value is False)
+    if failed:
+        raise ValueError(f"CR numerical solution failed validation: {', '.join(failed)}")
 
 
 def _dataset_component_matrices(
