@@ -3980,7 +3980,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。同步本地 `main` 到 `origin/main @ dd68c31`（PR #44 合并提交），新建任务分支 `codex/v012bcd-v013ab-cr-platform`；登记五个里程碑与验收范围，未修改科学代码。
 2. **能力**。规划在既有耦合 CR 平台上连续交付：科学契约/运行身份与工程可靠性（V0.12-B）、多窗口/多波段联合诊断（V0.12-C）、解析/守恒/重复恢复/性能验证（V0.12-D）、统一科研工作台整合（V0.13-A）、实验数据研究准备适配（V0.13-B）。
-3. **命令与结果**。基线定向 `pytest` 41 passed；`git status` 干净；无未合并 PR。
+3. **命令与结果**。基线定向 `pytest` 42 passed；`git status` 干净；无未合并 PR。
 4. **科学影响**。本轮不新增物理公式、默认假设或权威求解器替换；ADR-0030 求解器扩展仍待审批；全部验证限定 synthetic E2/E3，真实实验 E4–E6 不宣称。
 5. **已知问题与未运行项**。五个里程碑尚未实现；真实数据授权与 EXP-AR 标定仍阻塞；未授权远端写入/合并/发布。
 6. **接续计划**。从 V0.12-B 契约加固开始，逐阶段提交与验收。接手建议：任务与起始提交｜五个连续里程碑实现与固定提交独立审查，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或模型 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜跨契约/诊断/性能/工作台/实验五层需分段验证；交付与验收｜每阶段定向测试/回归/静态检查/守卫/教材检查通过，Critical/Required 闭环，冻结身份与层 D 等门禁不变。
@@ -4868,7 +4868,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 1. 改动。循环/归约与二分/像素包络采样重构 `SpectrumChart`；新增后端 `runs/cr_research` 完整归档与统一运行清单接入；拆分 CR state/controller/planner/views；实现精确参数、独立比较计划、准中性 Te 扫描、扫描关系图、模型跃迁表与 NIST 峰位识别分离、谱线表状态重置与说明、桌面截图布局。
 2. 能力。300,001 点与三模型 144,003 点叠加稳定渲染且保留峰值/弱线；完整结果可保存、刷新恢复、独立复算并区分身份/数值/质量/来源，不覆盖原归档；固定 ne Te/ne 与准中性 Te 扫描全部可用；全耦合与内部模型禁止错误同工况比较；NIST 峰位识别仅识别不宣称反演。
-3. 命令与结果。`npm run lint` 0/0；`npm run build` 通过；`npm test` 39 passed；Chromium 默认 17 passed / 1 skipped，显式资产根真实 McElroy45 对照 2 passed；`pytest tests/test_r3_1_1_cr_archive.py tests/test_r2_architecture.py` 20 passed；Ruff/mypy 536/19 项守卫/`arspectwin.verify`/教材通过；真实 CLI/API 无不一致字段且归档 verify=true。
+3. 命令与结果。`npm run lint` 0/0；`npm run build` 通过；`npm test` 42 passed；Chromium 默认 18 passed / 1 skipped（19 项），显式资产根真实 McElroy45 对照 2 passed；`pytest tests/test_r3_1_1_cr_archive.py tests/test_r2_architecture.py` 22 passed（归档 6 项）；Ruff/mypy 536/19 项守卫/`arspectwin.verify`/教材通过；真实 CLI/API 无不一致字段且归档 verify=true。
 4. 科学影响。不改物理公式、冻结数据集/默认模型/McElroy 节点策略/2-12 截断结论；前端不重算科学量；结果质量按结果自身模型身份展示；比较/扫描导出保留独立身份与差异，不以软件通过替代物理适用域或实验验证。
-5. 已知问题与未运行项。复算验证状态为会话内且不写回归档；对照/扫描批量归档仅 JSON 导出；严格域真实资产 E2E 依赖本地显式资产根与 CLI 结果环境；独立审查/远端 CI 待固定提交后执行。
+5. 已知问题与未运行项。保存端点会权威重算一次；复算验证状态为会话内且不写回归档；对照/扫描批量归档仅 JSON 导出；严格域真实资产 E2E 依赖本地显式资产根与 CLI 结果环境；独立审查/远端 CI 待固定提交后执行。
 6. 接续计划。R3.1.1 固定提交｜Codex Desktop｜推荐 gpt-6.3-astra（可用性由接手者核实）｜high、全新独立只读｜核对归档完整性/复算语义/扫描与比较边界/绘图性能及真实资产证据｜确认 Critical/Required 清零与 CI 后决定是否合并。

@@ -11,6 +11,7 @@ from typing import Literal
 
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.schemas import StrictModel
+from backend.cr_research_archive import CrResearchArchiveService
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -106,7 +107,11 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
     manifest_name = "broadband-ar-i.manifest.json" if store.kind == "broadband" else "manifest.json"
     try:
         path = store.artifact(run_id, manifest_name)
-        document = json.loads(path.read_bytes())
+        if store.kind == "cr_research":
+            stored = CrResearchArchiveService(store.root).read_for_verify(run_id)
+            document = stored.manifest
+        else:
+            document = json.loads(path.read_bytes())
         timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
         # The sweep store validates its run ID in the digest-bound definition.
         if not isinstance(document, dict) or (
@@ -114,8 +119,8 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
         ):
             return None
     except (
-        OSError, ValueError, SimulatorInvalidRequestError, SimulatorNotFoundError,
-        SimulatorUnavailableError,
+        KeyError, TypeError, OSError, ValueError, SimulatorInvalidRequestError,
+        SimulatorNotFoundError, SimulatorUnavailableError,
     ):
         return None
 

@@ -176,6 +176,7 @@ export interface CRSaveStatus {
   run_id: string | null
   error: string | null
   saved_at: string | null
+  result_key: string | null
 }
 
 export interface CRArchiveActionState {

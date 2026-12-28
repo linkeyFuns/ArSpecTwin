@@ -17,10 +17,12 @@ from arspectwin.simulate.cr_model_registry import (
     get_model_entry,
     load_registry,
 )
-from arspectwin.simulate.cr_research import CRResearchRequest, CRResearchResult
+from arspectwin.simulate.cr_research import CRResearchRequest, CRResearchResult, _license_for_entry
+from backend import cr_research_archive
 from backend.cr_research_archive import (
     ARCHIVE_SCHEMA_VERSION,
     CrResearchArchiveService,
+    _validate_mcelroy_node,
     compare_results,
 )
 from backend.errors import SimulatorInvalidRequestError
@@ -101,7 +103,7 @@ def _fixture_result(**overrides: Any) -> CRResearchResult:
             "wavelength_nm": 690.5, "wavelength_medium": "vacuum", "radiance_W_m2_sr": 1e-4,
         }],
         "model_scope": "full_coupled_cr",
-        "license_access": "fixture license",
+        "license_access": _license_for_entry(entry),
         "timings_s": {"solve_and_metrics": 0.1},
     }
     payload.update(overrides)
@@ -113,6 +115,8 @@ def archive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[CrResearch
     service = CrResearchArchiveService(tmp_path / "cr_research")
     monkeypatch.setattr(scene_lab, "cr_research_archive_service", service)
     monkeypatch.setattr(run_router, "cr_research_archive_service", service)
+    monkeypatch.setattr(scene_lab, "load_cr_research_model", lambda model_id: {"model_id": model_id})
+    monkeypatch.setattr(scene_lab, "run_cr_research_spectrum", lambda request, loaded=None: _fixture_result())
     return service, TestClient(app)
 
 
@@ -173,7 +177,8 @@ def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
     tampered = _fixture_result(observation_identity="0" * 64)
     rejected = client.post(RUNS_URL, json={"result": tampered.model_dump(mode="json")})
     assert rejected.status_code == 422
-    assert "observation identity" in rejected.text
+    assert "authoritative recomputation" in rejected.text
+    assert "observation_identity" in rejected.text
 
     result_path = service.runs_root / run_id / "result.json"
     original_bytes = result_path.read_bytes()
@@ -190,6 +195,66 @@ def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
     assert deleted.json()["deleted"] is True
     assert client.get(f"{RUNS_URL}/{run_id}").status_code == 404
     assert client.delete(f"{RUNS_URL}/not-a-run-id").status_code == 422
+
+
+def test_manifest_summary_tamper_and_missing_keys_are_rejected_without_500(
+    archive: tuple[CrResearchArchiveService, TestClient],
+) -> None:
+    service, client = archive
+    result = _fixture_result()
+    saved = client.post(RUNS_URL, json={"result": result.model_dump(mode="json")})
+    assert saved.status_code == 200, saved.text
+    run_id = saved.json()["run_id"]
+    manifest_path = service.runs_root / run_id / "manifest.json"
+    original = manifest_path.read_bytes()
+    tampered = json.loads(original)
+    tampered["applicability_status"] = "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED"
+    tampered["solver_acceptance"] = {key: True for key in tampered["solver_acceptance"]}
+    tampered["fractions"] = {"ArI": 0.9, "ArII": 0.1, "ArIII": 0.0}
+    manifest_path.write_bytes(json.dumps(tampered, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
+    assert client.post(f"{RUNS_URL}/{run_id}/verify").status_code == 409
+    assert client.get(RUNS_URL).json()["total_runs"] == 0
+    broken = json.loads(original)
+    broken.pop("fractions")
+    manifest_path.write_bytes(json.dumps(broken, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
+    listed = client.get(RUNS_URL)
+    assert listed.status_code == 200 and listed.json()["total_runs"] == 0
+    manifest_path.write_bytes(original)
+    assert client.get(f"{RUNS_URL}/{run_id}").status_code == 200
+
+
+def test_save_endpoint_rejects_forged_result_and_archive_root_link(
+    archive: tuple[CrResearchArchiveService, TestClient], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, client = archive
+    forged = _fixture_result(fractions={"ArI": 0.9, "ArII": 0.1, "ArIII": 0.0})
+    rejected = client.post(RUNS_URL, json={"result": forged.model_dump(mode="json")})
+    assert rejected.status_code == 422
+    assert "authoritative recomputation" in rejected.text and "fractions" in rejected.text
+    assert not service.runs_root.exists() or not any(service.runs_root.iterdir())
+
+    with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
+        _validate_mcelroy_node(CRResearchRequest(
+            model_id="crv13_mcelroy45_explicit_560", mode="fixed_ne", te_eV=1.3, ne_m3=1e18,
+        ))
+    _validate_mcelroy_node(CRResearchRequest(
+        model_id="crv13_mcelroy45_explicit_560", mode="fixed_ne", te_eV=1.25, ne_m3=1e18,
+    ))
+
+    original = cr_research_archive.reject_linked_path
+
+    def reject_root(path: Path) -> None:
+        if Path(path) == service.runs_root:
+            raise ValueError("symlink/junction paths unsupported")
+        original(path)
+
+    monkeypatch.setattr(cr_research_archive, "reject_linked_path", reject_root)
+    linked_save = client.post(RUNS_URL, json={"result": _fixture_result().model_dump(mode="json")})
+    assert linked_save.status_code == 409
+    assert "linked path" in linked_save.text
+    assert client.get(RUNS_URL).status_code == 200
 
 
 def test_archive_paths_and_symlink_like_outside_ids_are_rejected(

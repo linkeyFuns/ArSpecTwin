@@ -181,6 +181,8 @@ function makeHarness(options: {
   archive?: Map<string, MockArchiveRecord>
   verify?: (record: MockArchiveRecord) => Record<string, unknown>
   research?: (body: CRResearchRequest) => Promise<{ status?: number; json: unknown }> | { status?: number; json: unknown }
+  saveDelay?: (result: CRResearchResult) => Promise<void> | void
+  detailDelay?: (runId: string) => Promise<void> | void
 } = {}) {
   let state: WorkbenchState = createInitialWorkbenchState()
   const calls: Array<{ method: string; url: string; body: unknown }> = []
@@ -202,6 +204,7 @@ function makeHarness(options: {
       payload = response.json
     } else if (method === 'POST' && url === RUNS_URL) {
       const result = (body as { result: CRResearchResult }).result
+      if (options.saveDelay) await options.saveDelay(result)
       const existing = [...archive.values()].find((item) => item.result.observation_identity === result.observation_identity)
       if (existing) {
         payload = existing.summary
@@ -256,6 +259,7 @@ function makeHarness(options: {
       }
     } else if (method === 'GET' && url.startsWith(`${RUNS_URL}/`)) {
       const runId = url.slice(`${RUNS_URL}/`.length)
+      if (options.detailDelay) await options.detailDelay(runId)
       const record = archive.get(runId)
       if (!record) { status = 404; payload = { detail: 'not found' } }
       else payload = { summary: record.summary, manifest: { run_id: runId }, result: record.result }
@@ -678,6 +682,138 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.deepEqual(instrumentBody.intensity, result!.instrument_expected_counts)
     assert.equal(h.getState().analysis.crLineId.mode, 'instrument')
     assert.equal(h.getState().analysis.crLineId.source_key, `${result!.observation_identity}:instrument`)
+  })
+
+  it('protects concurrent saves: in-flight save for an old result cannot overwrite new result save status, and duplicate same-result saves are deduplicated', async () => {
+    const pendingDelays = new Map<string, { promise: Promise<void>; resolve: () => void }>()
+    const delayFor = (result: CRResearchResult) => {
+      const key = `${result.observation_identity}`
+      let entry = pendingDelays.get(key)
+      if (!entry) {
+        const deferred = Promise.withResolvers<void>()
+        entry = { promise: deferred.promise, resolve: deferred.resolve }
+        pendingDelays.set(key, entry)
+      }
+      return entry.promise
+    }
+    const h = makeHarness({ saveDelay: delayFor })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const resultA = await h.controller.runCRResearch()
+    assert.ok(resultA)
+    const saveA = h.controller.saveCurrentCRRun()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const saveADuplicate = h.controller.saveCurrentCRRun()
+    assert.equal(h.calls.filter((call) => call.method === 'POST' && call.url === RUNS_URL).length, 1)
+    pendingDelays.get(resultA!.observation_identity)!.resolve()
+    const savedA = await saveA
+    const savedADuplicateResult = await saveADuplicate
+    assert.equal(savedADuplicateResult?.id, savedA?.id)
+    assert.equal(h.calls.filter((call) => call.method === 'POST' && call.url === RUNS_URL).length, 1)
+
+    // New result B while another save (A2) is still in flight.
+    const resultA2 = await h.controller.runCRResearch()
+    assert.ok(resultA2)
+    const slowSave = h.controller.saveCurrentCRRun()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const requestB = {
+      model_id: 'crv12_306state', mode: 'fixed_ne', te_eV: 2, ne_m3: 1e17, total_ar_m3: 1e18,
+      los_m: 0.05, min_nm: 300, max_nm: 900, gaussian_sigma_nm: 0.05, instrument_fwhm_nm: 0.2,
+      exposure_s: 0.01, conversion_counts_m2_sr_per_joule: 1000, pixel_count: 2048, include_lines: true,
+    } as CRResearchRequest
+    const resultB = resultFor(requestB, 'B')
+    h.controller.loadCRResult(resultB)
+    assert.equal(h.getState().crResearch.save_status.status, 'idle')
+    const saveB = h.controller.saveCurrentCRRun()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    // Resolve B first; status must show B saved.
+    pendingDelays.get(resultB.observation_identity)!.resolve()
+    const savedB = await saveB
+    assert.ok(savedB)
+    assert.equal(h.getState().crResearch.result?.observation_identity, resultB.observation_identity)
+    assert.equal(h.getState().crResearch.save_status.run_id, savedB!.id)
+    // Late completion of A must not overwrite B's save status, though it is archived as its own record.
+    pendingDelays.get(resultA2!.observation_identity)!.resolve()
+    await slowSave
+    assert.equal(h.getState().crResearch.save_status.run_id, savedB!.id)
+    assert.equal(h.getState().crResearch.save_status.status, 'saved')
+    assert.equal(h.getState().crResearch.result?.observation_identity, resultB.observation_identity)
+    assert.equal(h.getState().crResearch.saved_runs.length, 2)
+    assert.equal(h.getState().crResearch.saved_runs.some((run) => run.id === savedA!.id), true)
+  })
+
+  it('aborts an in-flight archive detail load when a newer research result is loaded so late archive data cannot overwrite it', async () => {
+    const detailStarted = Promise.withResolvers<void>()
+    const detailRelease = Promise.withResolvers<void>()
+    let holdDetail = false
+    const h = makeHarness({
+      detailDelay: async (runId) => {
+        if (holdDetail) {
+          detailStarted.resolve()
+          await detailRelease.promise
+        }
+        void runId
+      },
+    })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const resultA = await h.controller.runCRResearch()
+    assert.ok(resultA)
+    const saved = await h.controller.saveCurrentCRRun()
+    assert.ok(saved)
+    holdDetail = true
+    const loadPromise = h.controller.loadSavedCRRun(saved!.id)
+    await detailStarted.promise
+    assert.equal(h.getState().crResearch.archive_action.kind, 'loading')
+    const requestB = {
+      model_id: 'crv12_306state', mode: 'fixed_ne', te_eV: 2, ne_m3: 1e17, total_ar_m3: 1e18,
+      los_m: 0.05, min_nm: 300, max_nm: 900, gaussian_sigma_nm: 0.05, instrument_fwhm_nm: 0.2,
+      exposure_s: 0.01, conversion_counts_m2_sr_per_joule: 1000, pixel_count: 2048, include_lines: true,
+    } as CRResearchRequest
+    const resultB = resultFor(requestB, 'newer-result')
+    h.controller.loadCRResult(resultB)
+    assert.equal(h.getState().crResearch.result?.observation_identity, resultB.observation_identity)
+    assert.equal(h.getState().crResearch.archive_action.kind, null)
+    detailRelease.resolve()
+    const late = await loadPromise
+    assert.equal(late, null)
+    assert.equal(h.getState().crResearch.result?.observation_identity, resultB.observation_identity)
+  })
+
+  it('loading an archived run aborts an in-flight research wait so a late calculation cannot overwrite the restored archive result', async () => {
+    let researchCalls = 0
+    const lateStarted = Promise.withResolvers<void>()
+    const lateRelease = Promise.withResolvers<void>()
+    const h = makeHarness({
+      research: async (body) => {
+        researchCalls += 1
+        if (researchCalls === 1) return { json: resultFor(body) }
+        lateStarted.resolve()
+        await lateRelease.promise
+        return { json: resultFor(body, 'late-after-archive-load') }
+      },
+    })
+    await h.controller.loadCRCatalog()
+    h.controller.selectCRModel('crv12_306state')
+    h.controller.editCRDraft({ mode: 'fixed_ne', te_eV: '1.5', ne_m3: '1e17' })
+    const first = await h.controller.runCRResearch()
+    const saved = await h.controller.saveCurrentCRRun()
+    assert.ok(first && saved)
+    h.controller.editCRDraft({ te_eV: '2' })
+    const pending = h.controller.runCRResearch()
+    await lateStarted.promise
+    assert.equal(h.getState().crResearch.status, 'pending')
+    const loaded = await h.controller.loadSavedCRRun(saved!.id)
+    assert.ok(loaded?.result)
+    assert.equal(h.getState().crResearch.status, 'valid')
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    assert.equal(h.getState().crResearch.pending_request, null)
+    lateRelease.resolve()
+    await pending
+    assert.equal(h.getState().crResearch.result?.observation_identity, first!.observation_identity)
+    assert.equal(h.getState().crResearch.status, 'valid')
   })
 
   it('does not overwrite a loaded result with a late response after loading another result and clears stale draft state', async () => {

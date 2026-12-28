@@ -47,7 +47,7 @@ export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSha
   }
 }
 
-function sameConditions(left: CRSharedConditions, right: CRSharedConditions): boolean {
+export function sharedConditionsMatch(left: CRSharedConditions, right: CRSharedConditions): boolean {
   return left.mode === right.mode
     && left.ne_m3 === right.ne_m3
     && left.total_ar_m3 === right.total_ar_m3
@@ -158,7 +158,7 @@ export function buildComparisonPlan(
   const scope = modelPlans[0]?.model_scope ?? ''
   const densityMeaning = densityMeaningForScope(scope)
   const shared = modelPlans[0] ? sharedConditionsFromRequest(modelPlans[0].request) : null
-  if (shared && modelPlans.some((item) => !sameConditions(shared, sharedConditionsFromRequest(item.request)))) {
+  if (shared && modelPlans.some((item) => !sharedConditionsMatch(shared, sharedConditionsFromRequest(item.request)))) {
     issues.push('所选模型的密度、观测配置或等离子体条件不一致，无法建立共享条件记录。')
   }
   if (issues.length > 0 || !shared || modelPlans.length !== uniqueIds.length) {
@@ -346,9 +346,10 @@ export function buildScanRecord(state: CRScanState) {
           visible_line_radiance_W_m2_sr: point.result.visible_line_radiance_W_m2_sr,
         }
       }
-      let status: 'failed' | 'pending' | 'not_run' = 'not_run'
+      let status: 'failed' | 'pending' | 'cancelled' | 'not_run' = 'not_run'
       if (failure) status = 'failed'
       else if (state.status === 'pending') status = 'pending'
+      else if (state.status === 'cancelled') status = 'cancelled'
       return {
         requested_value: value,
         status,

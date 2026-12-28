@@ -14,10 +14,10 @@
 
 ### P0-02 保存运行与复算身份的原子性
 
-- 后端新增 `backend/cr_research_archive.py`，在既有受控 `runs/cr_research/<12hex>` 本地目录保存完整 `result.json`、`request.json` 和哈希绑定 `manifest.json`，并接入既有统一运行索引/清单（新增 `cr_research` run kind、manifest/artifact 路由）。保存执行幂等去重与身份校验，读取校验请求哈希、完整结果哈希、内容哈希（排除非确定性 `timings_s`）与清单标签；删除限制在受控根内并拒绝路径逃逸/链接路径。
+- 后端新增 `backend/cr_research_archive.py`，在既有受控 `runs/cr_research/<12hex>` 本地目录保存完整 `result.json`、`request.json` 和哈希绑定 `manifest.json`（manifest 摘要字段与 `result.json` 逐字段交叉校验），并接入既有统一运行索引/清单（新增 `cr_research` run kind、manifest/artifact 路由）。保存执行幂等去重与身份校验，读取校验请求哈希、完整结果哈希、内容哈希（排除非确定性 `timings_s`）与清单标签；删除限制在受控根内并拒绝路径逃逸/链接路径。
 - 前端移除 localStorage 摘要持久化，改为后端归档列表 + 完整归档详情读取：刷新/重启后可点击“加载完整归档结果”直接恢复完整结果，无需重新计算；保存失败/加载失败/删除失败均显示明确错误，不再静默保存。
 - 复算验证改为调用 `POST /api/scene-lab/virtual/coupled-cr/research/runs/{run_id}/verify`：分别核对身份（模型、数据集哈希、条件身份、观测身份、输入参数、快照/评价策略）、数值输出（布居、分数、光谱数组、谱线与关键线、残差、求解验收等）、质量/证据（适用域、失败判据、警告等）与来源/解析模式；不再仅凭身份相同宣称逐字段复现成功。
-- 仅当身份、数值与质量核验全部通过才更新保存运行的 `reproducedAt / reproductionVerified / verification` 元数据；核验失败时保留原保存结果、摘要、哈希和既有验证状态，将异常复算详情写入独立 `reproduction.anomaly` 记录，前端不提供把异常结果混入已验证运行的路径。覆盖真实成功、数值不一致、资产变化/缺失、删除、取消、重复保存、并发/迟到响应等用例。
+- 仅当身份、数值与质量核验全部通过才更新保存运行的 `reproducedAt / reproductionVerified / verification` 元数据；核验失败时保留原保存结果、摘要、哈希和既有验证状态，将异常复算详情写入独立 `reproduction.anomaly` 记录，前端不提供把异常结果混入已验证运行的路径。保存请求按结果身份键控，旧结果在途保存的迟到响应只追加其自身归档记录、不会覆盖新结果的保存状态；归档详情加载使用独立序号并在新计算/新结果/草稿编辑时中止，迟到归档响应不能覆盖新结果；覆盖真实成功、数值不一致、资产变化/缺失、删除、取消、重复保存、并发保存、归档加载竞争、迟到响应与清单/结果篡改用例。
 
 ### P0-03 完整合法 CR 参数扫描模式
 
@@ -85,10 +85,10 @@
 
 测试（以本轮最终提交前实际运行记录为准）：
 
-- 前端 `npm run lint`：0 warning / 0 error；`npm run build`：通过；`npm test`：39 passed（含 CR 契约/状态/归档与 4 档大规模绘图表、零/负/NaN/Infinity）。
-- Chromium Playwright 默认：18 项中 17 passed / 1 skipped（strict 项需独立 CLI 结果与显式资产根）；显式本地资产根 + R3 CLI 结果：真实 McElroy45 CLI/API/Web 对照 2 项通过。
-- Python：`tests/test_r3_1_1_cr_archive.py` + `tests/test_r2_architecture.py` 20 passed；Ruff 通过；mypy 536 文件 0 issues；19 项架构守卫 failed: 0；`python -m arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` 通过。
-- 真实本地显式资产根 McElroy45 窄窗（690–711 nm，768 像素）CLI/API 逐字段比较（排除 timings）：无不一致字段；完整归档保存/读取/复算验证 `verified=true`（身份/数值/质量/来源均一致），结果见 `reports/r3_1_1_reliability/real_asset_verification.json`。
+- 前端 `npm run lint`：0 warning / 0 error；`npm run build`：通过；`npm test`：42 passed（含 CR 契约/状态/归档并发与加载竞争、NIST 识别契约与 4 档大规模绘图表、零/负/NaN/Infinity）。
+- Chromium Playwright 默认：19 项中 18 passed / 1 skipped（strict 项需独立 CLI 结果与显式资产根）；显式本地资产根 + R3 CLI 结果：真实 McElroy45 CLI/API/Web 对照 2 项通过。新增合成 300k 绘图夹具、真实准中性 Te 扫描、保存/复算不一致保护、失败扫描点选择及三视口 15 张布局截图检查。
+- Python：`tests/test_r3_1_1_cr_archive.py` 6 passed + `tests/test_r2_architecture.py` 16 passed 共 22 passed；Ruff 通过；mypy 536 文件 0 issues；19 项架构守卫 failed: 0；`python -m arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` 通过。
+- 真实本地显式资产根 McElroy45 窄窗（690–711 nm，768 像素）CLI/API 逐字段比较（排除 timings）：无不一致字段；保存端点权威重算后归档成功、完整归档读取成功、独立复算验证 `verified=true`（身份/数值/质量/来源均一致），结果见 `reports/r3_1_1_reliability/real_asset_verification.json`。
 
 ## 5. 截图与本地证据
 
@@ -102,6 +102,6 @@
 ## 6. 科学边界与剩余问题
 
 - 所有 CR 结果仍为理论研究候选；不宣称生产准入或实验验证；`crv12_306state` 默认与冻结证据未变；McElroy45 同源截断 2/12、来源替换 0/12 结论保持原状。
-- 复算验证结果不写回归档文件（归档保持不可变）；刷新后验证状态需重新执行独立复算，异常记录仅在当前会话独立展示。
+- 复算验证结果不写回归档文件（归档保持不可变）；刷新后验证状态需重新执行独立复算，异常记录仅在当前会话独立展示。保存操作会在服务端重新执行一次权威求解以校验提交结果，因此耗时约等于一次 CR 计算。
 - 对照/扫描结果当前通过前端 JSON 导出保留完整条件与身份；完整单结果归档使用统一 `runs/cr_research`，未新增扫描/对照批量归档平台。
 - 真实 McElroy45 严格域 Web 验收仍依赖本地显式资产根与独立 CLI 结果环境变量；CI 默认跳过该条件项，其余真实 crv12/准中性/归档测试与合成渲染夹具照常运行。

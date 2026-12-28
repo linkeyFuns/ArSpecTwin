@@ -185,6 +185,9 @@ export function CRSavedRunsPanel({ onOpenCRSimulation }: { onOpenCRSimulation: (
               </p>
               <p className="break-all font-mono text-[10px]">归档内容哈希 {verification.archived_result_content_sha256}</p>
               <p className="break-all font-mono text-[10px]">复算内容哈希 {verification.recomputed_result_content_sha256}</p>
+              {!verification.provenance_matched && (
+                <p className="text-[11px] text-amber-900">来源/解析模式与归档不同（{verification.provenance_mismatches.join('、')}）；身份+数值+质量复算通过，但来源差异需单独审查。</p>
+              )}
             </div>
           )}
           {anomaly && cr.reproduction.run_id === selectedSaved.id && (

@@ -51,8 +51,12 @@ export function CRScanPanel({ onOpenCRSimulation }: { onOpenCRSimulation: () => 
   const failures = scan.failures
   const completedByValue = useMemo(() => new Map(points.map((point) => [point.value, point])), [points])
   const failuresByValue = useMemo(() => new Map(failures.map((failure) => [failure.value, failure])), [failures])
-  const selectedPoint = points.find((point) => point.value === selectedScanValue) ?? points.at(-1) ?? null
-  const selectedFailure = failures.find((failure) => failure.value === selectedScanValue) ?? null
+  const selectedPoint = selectedScanValue === null
+    ? (points.at(-1) ?? null)
+    : (points.find((point) => point.value === selectedScanValue) ?? null)
+  const selectedFailure = selectedScanValue === null
+    ? null
+    : (failures.find((failure) => failure.value === selectedScanValue) ?? null)
 
   const statusFor = (value: number): 'completed' | 'failed' | 'pending' | 'cancelled' | 'not_run' => {
     if (completedByValue.has(value)) return 'completed'

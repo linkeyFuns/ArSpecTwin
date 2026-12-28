@@ -17,6 +17,7 @@ from typing import Any
 
 from arspectwin.schemas import StrictModel
 from backend.code_identity import UNIFIED_RUN_MANIFEST_SCHEMA
+from backend.cr_research_archive import CrResearchArchiveService
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -162,7 +163,10 @@ def read_unified_run_manifest(
     manifest_name = "broadband-ar-i.manifest.json" if store.kind == "broadband" else "manifest.json"
     path: Path = store.artifact(run_id, manifest_name)
     try:
-        document = json.loads(path.read_bytes())
+        if store.kind == "cr_research":
+            document = CrResearchArchiveService(store.root).read_for_verify(run_id).manifest
+        else:
+            document = json.loads(path.read_bytes())
         archived_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
     except FileNotFoundError as err:
         raise SimulatorNotFoundError(f"未找到运行清单：{run_id}") from err

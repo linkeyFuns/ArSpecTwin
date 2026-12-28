@@ -57,6 +57,7 @@ from backend.cr_research_archive import (
     CRResearchArchiveSaveRequest,
     CRResearchArchiveSummary,
     CRResearchVerifyResponse,
+    compare_results,
     cr_research_archive_service,
 )
 from backend.errors import (
@@ -461,9 +462,33 @@ def _load_research_model_or_http(model_id: str) -> Any:
 
 @router.post("/virtual/coupled-cr/research/runs", response_model=CRResearchArchiveSummary)
 def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRResearchArchiveSummary:
-    """Archive a complete CR research result in the controlled local runs directory."""
+    """Archive only after authoritative recomputation matches identity, numerics and quality."""
+    submitted = request.result
+    if not _cr_research_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another CR research calculation is running")
     try:
-        return cr_research_archive_service.save(request.result)
+        model = _load_research_model_or_http(submitted.model_id)
+        try:
+            authoritative = run_cr_research_spectrum(submitted.input, loaded=model)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+    finally:
+        _cr_research_lock.release()
+    comparison = compare_results(submitted, authoritative)
+    if not comparison.verified:
+        mismatches = [
+            ("identity", comparison.identity_mismatches),
+            ("numerical", comparison.numerical_mismatches),
+            ("quality", comparison.quality_mismatches),
+        ]
+        fields = "；".join(f"{label}[{', '.join(items)}]" for label, items in mismatches if items)
+        detail = (
+            "submitted CR research result does not match authoritative recomputation: "
+            f"{fields}"
+        )
+        raise HTTPException(status_code=422, detail=detail)
+    try:
+        return cr_research_archive_service.save(authoritative)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except SimulatorUnavailableError as error:

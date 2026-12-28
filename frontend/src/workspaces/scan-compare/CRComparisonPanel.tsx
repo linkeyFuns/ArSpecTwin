@@ -17,6 +17,8 @@ import {
   buildComparisonPlan,
   buildComparisonRecord,
   describeSharedConditions,
+  sharedConditionsFromRequest,
+  sharedConditionsMatch,
 } from '../../utils/crWorkflow.ts'
 import { saveFile } from '../../utils/crExport.ts'
 
@@ -123,17 +125,7 @@ export function CRComparisonPanel({
     if (!plan) return false
     const validation = validateCRDraft(cr.draft, modelById(catalog, cr.selected_model_id))
     if (!validation.request) return true
-    const request = validation.request
-    const shared = plan.shared_conditions
-    return shared.mode !== request.mode
-      || shared.ne_m3 !== request.ne_m3
-      || shared.total_ar_m3 !== request.total_ar_m3
-      || shared.min_nm !== request.min_nm
-      || shared.max_nm !== request.max_nm
-      || shared.instrument_fwhm_nm !== request.instrument_fwhm_nm
-      || shared.gaussian_sigma_nm !== request.gaussian_sigma_nm
-      || shared.los_m !== request.los_m
-      || shared.pixel_count !== request.pixel_count
+    return !sharedConditionsMatch(plan.shared_conditions, sharedConditionsFromRequest(validation.request))
   }, [catalog, cr.draft, cr.selected_model_id, plan])
 
   const exportRecord = () => {

@@ -19,6 +19,7 @@ import {
   archiveSummaryToSavedRun,
   modelById,
   normalizeRequest,
+  savedResultKey,
   validateCRDraft,
 } from '../utils/crResearch.ts'
 import {
@@ -95,7 +96,7 @@ export function createCRResearchController(
   let crLoadRunAbort: AbortController | null = null
   let crCatalogPromise: Promise<CRModelCatalog | null> | null = null
   let crArchivePromise: Promise<CRSavedRunSummary[] | null> | null = null
-  let crSaveInFlight: Promise<CRSavedRun | null> | null = null
+  const crSaveInFlight = new Map<string, Promise<CRSavedRun | null>>()
 
   const abortPendingResearchWait = (reason: string) => {
     if (getCR().status !== 'pending') return
@@ -152,8 +153,23 @@ export function createCRResearchController(
     return pending
   }
 
-  const selectCRModel = (modelId: string) => dispatch({ type: 'CR_SELECT_MODEL', model_id: modelId })
-  const editCRDraft = (patch: Partial<CRDraft>) => dispatch({ type: 'CR_EDIT_DRAFT', patch })
+  const abortPendingArchiveLoad = () => {
+    if (crLoadRunAbort || getCR().archive_action.kind === 'loading') {
+      crLoadRunReqSeq += 1
+      crLoadRunAbort?.abort()
+      crLoadRunAbort = null
+      dispatch({ type: 'CR_LOAD_RUN_ABORTED' })
+    }
+  }
+
+  const selectCRModel = (modelId: string) => {
+    abortPendingArchiveLoad()
+    dispatch({ type: 'CR_SELECT_MODEL', model_id: modelId })
+  }
+  const editCRDraft = (patch: Partial<CRDraft>) => {
+    abortPendingArchiveLoad()
+    dispatch({ type: 'CR_EDIT_DRAFT', patch })
+  }
 
   const runCRResearch = async (requestOverride?: CRResearchRequest) => {
     const cr = getCR()
@@ -171,7 +187,11 @@ export function createCRResearchController(
       request = validation.request
     }
     const normalized = normalizeRequest(structuredClone(request))
+    abortPendingArchiveLoad()
     const reqId = ++crResearchReqSeq
+    crLoadRunReqSeq += 1
+    crLoadRunAbort?.abort()
+    crLoadRunAbort = null
     crResearchAbort?.abort()
     const abort = new AbortController()
     crResearchAbort = abort
@@ -210,31 +230,33 @@ export function createCRResearchController(
   }
 
   const saveCurrentCRRun = async () => {
-    if (crSaveInFlight) return crSaveInFlight
     const cr = getCR()
     const result = cr.result
     if (!result) return null
-    dispatch({ type: 'CR_SAVE_STARTED' })
+    const key = savedResultKey(result)
+    if (!key) return null
+    const existing = crSaveInFlight.get(key)
+    if (existing) return existing
+    dispatch({ type: 'CR_SAVE_STARTED', result_key: key })
     const pending = (async () => {
       try {
         const response: CRArchiveSaveResponse = await coupledCrApi.saveResearchRun({ result }, opts)
         const mismatch = summaryMismatch(response, result)
         if (mismatch) {
-          dispatch({ type: 'CR_SAVE_FAILED', error: mismatch })
+          dispatch({ type: 'CR_SAVE_FAILED', result_key: key, error: mismatch })
           return null
         }
         const summary = archiveSummaryToSavedRun(response)
-        dispatch({ type: 'CR_SAVE_SUCCEEDED', run: summary, result, at: nowIso() })
-        const saved: CRSavedRun = { ...summary, result }
-        return saved
+        dispatch({ type: 'CR_SAVE_SUCCEEDED', run: summary, result, result_key: key, at: nowIso() })
+        return { ...summary, result }
       } catch (err) {
-        dispatch({ type: 'CR_SAVE_FAILED', error: errorMessage(err) })
+        dispatch({ type: 'CR_SAVE_FAILED', result_key: key, error: errorMessage(err) })
         return null
       } finally {
-        crSaveInFlight = null
+        crSaveInFlight.delete(key)
       }
     })()
-    crSaveInFlight = pending
+    crSaveInFlight.set(key, pending)
     return pending
   }
 
@@ -277,6 +299,7 @@ export function createCRResearchController(
   }
 
   const loadCRResult = (result: CRResearchResult) => {
+    abortPendingArchiveLoad()
     abortPendingResearchWait('已停止浏览器等待之前的理论光谱计算，准备载入对照/扫描结果。')
     dispatch({ type: 'CR_LOAD_RESULT', result, at: nowIso() })
   }
@@ -445,9 +468,10 @@ export function createCRResearchController(
           if (plan.axis === 'ne_m3' && result.input.ne_m3 !== value) {
             issues.push(`结果 ne=${result.input.ne_m3} 与计划扫描值 ${value} 不一致`)
           }
-          if (plan.axis === 'ne_m3' && plan.base_request.mode === 'fixed_ne') {
-            const relative = Math.abs(result.ne_m3 - value) / Math.max(1, Math.abs(value))
-            if (!(relative <= 1e-12)) issues.push('固定电子密度扫描返回的 ne_m3 与扫描值不一致')
+          if (request.mode === 'fixed_ne' && request.ne_m3 !== null) {
+            const expectedNe = request.ne_m3
+            const relative = Math.abs(result.ne_m3 - expectedNe) / Math.max(1, Math.abs(expectedNe))
+            if (!(relative <= 1e-12)) issues.push('固定电子密度求解返回的 ne_m3 与请求不一致')
           }
           if (issues.length > 0) throw new Error(`结果一致性失败：${issues.join('；')}`)
           const point: CRScanPoint = {

@@ -405,6 +405,11 @@ export function isResultStale(result: CRResearchResult | null, draft: CRDraft): 
   return !draftMatchesRequest(draft, result.input)
 }
 
+export function savedResultKey(result: CRResearchResult | null): string | null {
+  if (!result) return null
+  return `${result.model_id}:${result.dataset_sha256}:${result.condition_identity}:${result.observation_identity}`
+}
+
 export function archiveSummaryToSavedRun(summary: CRArchiveSummary): CRSavedRunSummary {
   return {
     id: summary.run_id,

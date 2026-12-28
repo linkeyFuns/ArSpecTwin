@@ -340,3 +340,48 @@ test('model switch preserves old result context and a reproduce mismatch never o
   const downloaded = JSON.parse(await (await import('node:fs/promises')).readFile(path!, 'utf-8'))
   expect(downloaded.observation_identity).toBe(originalResult.observation_identity)
 })
+
+test('failed scan point selection shows the failure itself and never borrows the last successful spectrum', async ({ page, request }) => {
+  const catalog = await (await request.get(`${modelsPath}`)).json()
+  const model = catalog.models.find((item: CatalogModel) => item.model_id === 'crv12_306state' && item.availability === 'available')
+  test.skip(!model, 'crv12_306state backend model is unavailable on this host')
+  await page.route(`**${researchPath}`, async (route) => {
+    if (new URL(route.request().url()).pathname !== researchPath) {
+      await route.fallback()
+      return
+    }
+    const body = route.request().postDataJSON() as Record<string, unknown>
+    if (body.te_eV === 1.75) {
+      await route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ detail: 'synthetic point failure' }) })
+      return
+    }
+    await route.continue()
+  })
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.locator('select[name="model"] option[value="crv12_306state"]').waitFor({ state: 'attached' })
+  await page.locator('select[name="model"]').selectOption('crv12_306state')
+  await page.locator('select[name="mode"]').selectOption('fixed_ne')
+  await page.locator('input[name="te"]').fill('1.5')
+  await page.locator('input[name="ne"]').fill('1e17')
+  await page.locator('input[name="total"]').fill('1e18')
+  await page.locator('input[name="min"]').fill('690')
+  await page.locator('input[name="max"]').fill('711')
+  await page.locator('input[name="pixels"]').fill('64')
+  await page.getByText('高级观测与转换参数', { exact: true }).click()
+  await page.getByRole('checkbox', { name: '返回完整谱线表' }).uncheck()
+  await page.getByRole('button', { name: '转到参数扫描与模型对照', exact: true }).click()
+  await page.getByRole('button', { name: 'Te / ne 参数扫描', exact: true }).click()
+  await page.locator('textarea[name="scan-values"]').fill('1.5, 1.75')
+  await page.getByRole('button', { name: '运行 2 点扫描', exact: true }).click()
+  await expect(page.getByText('存在失败点', { exact: true })).toBeVisible({ timeout: 90000 })
+  const rows = page.getByTestId('cr-scan-table').locator('tbody tr')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0)).toContainText('已完成')
+  await expect(rows.nth(1)).toContainText('失败')
+  await rows.nth(1).click()
+  await expect(page.getByText(/扫描值 1\.75 计算失败：synthetic point failure/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: '所选扫描点光谱', exact: true })).toHaveCount(0)
+  await expect(rows.nth(0)).not.toHaveClass(/bg-\[#e8f2f2\]/)
+  await expect(rows.nth(1)).toHaveClass(/bg-\[#e8f2f2\]/)
+})

@@ -19,9 +19,17 @@ from typing import Any, Literal, cast
 
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
+from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
+from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.cr_model_registry import condition_identity, get_model_entry, load_registry
-from arspectwin.simulate.cr_research import CRResearchKeyLine, CRResearchRequest, CRResearchResult
+from arspectwin.simulate.cr_research import (
+    MCELROY_MODEL_IDS,
+    CRResearchKeyLine,
+    CRResearchRequest,
+    CRResearchResult,
+    _license_for_entry,
+)
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -48,6 +56,14 @@ _QUALITY_FIELDS = (
     "wavelength_medium",
 )
 _EXCLUDED_FIELDS = {"timings_s"}
+_MANIFEST_RESULT_FIELDS = (
+    "model_id", "model_version", "dataset_sha256", "dataset_schema_version",
+    "snapshot_id", "source_versions", "asset_resolution_mode", "condition_identity",
+    "observation_identity", "input", "applicability_status", "applicability_basis",
+    "temperature_evaluation", "truncation_passed", "adjacent_update_passed",
+    "failed_criteria", "warnings", "ne_m3", "solver_acceptance", "fractions",
+    "line_count", "key_lines",
+)
 
 
 def _canonical_bytes(payload: object) -> bytes:
@@ -210,6 +226,19 @@ def _archive_file(directory: Path, root: Path, name: str) -> Path:
     return target
 
 
+def _validate_mcelroy_node(request: CRResearchRequest) -> None:
+    if request.model_id not in MCELROY_MODEL_IDS:
+        return
+    te = float(request.te_eV)
+    index = round((te - 1.0) / 0.25)
+    node = 1.0 + 0.25 * index
+    if not 0 <= index <= 14 or abs(te - node) > 1e-9:
+        raise ValueError(
+            f"electron temperature {te:g} eV is not a verified McElroy temperature node "
+            f"({MCELROY_TEMPERATURE_POLICY})"
+        )
+
+
 def _validate_result_identity(result: CRResearchResult) -> None:
     try:
         entry = get_model_entry(load_registry(), result.model_id)
@@ -218,8 +247,31 @@ def _validate_result_identity(result: CRResearchResult) -> None:
     expected_sha = str(entry.get("dataset_sha256", ""))
     if not expected_sha or expected_sha != result.dataset_sha256:
         raise ValueError("result dataset hash does not match the current model registry")
+    if result.model_version != str(entry.get("version_label", "")):
+        raise ValueError("result model version does not match the current model registry")
+    expected_scope = str(entry.get("model_scope", "full_coupled_cr"))
+    if result.model_scope != expected_scope:
+        raise ValueError("result model scope does not match the current model registry")
+    expected_evaluation = MCELROY_TEMPERATURE_POLICY if result.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+    if result.temperature_evaluation != expected_evaluation:
+        raise ValueError("result temperature evaluation policy does not match the model")
+    if result.license_access != _license_for_entry(entry):
+        raise ValueError("result license access does not match the current model registry")
     if result.input.model_id != result.model_id:
         raise ValueError("result input model id does not match result model id")
+    supported_modes = [str(value) for value in entry.get("supported_modes", ["fixed_ne", "quasineutral"])]
+    if result.input.mode not in supported_modes:
+        raise ValueError(f"mode {result.input.mode!r} is not supported for model {result.model_id}")
+    hard_bounds = entry.get("temperature_bounds_eV")
+    if isinstance(hard_bounds, (list, tuple)) and len(hard_bounds) == 2:
+        lo, hi = float(hard_bounds[0]), float(hard_bounds[1])
+        if not lo <= float(result.input.te_eV) <= hi:
+            raise ValueError(
+                f"electron temperature {float(result.input.te_eV):g} eV outside hard domain "
+                f"[{lo:g}, {hi:g}] eV for model {result.model_id}"
+            )
+    _validate_mcelroy_node(result.input)
+    require_solution_acceptance(result.solver_acceptance, mode=result.input.mode)
     expected_observation = sha256(
         f"cr-research/1:{result.dataset_sha256}:{result.input.model_dump_json()}".encode(),
     ).hexdigest()
@@ -344,12 +396,23 @@ def compare_results(archived: CRResearchResult, recomputed: CRResearchResult) ->
 
 class CrResearchArchiveService:
     def __init__(self, runs_root: Path | str | None = None) -> None:
-        self._runs_root = Path(runs_root) if runs_root is not None else (RUNS_ROOT / "cr_research")
+        if runs_root is None:
+            self._runs_root = RUNS_ROOT / "cr_research"
+        else:
+            candidate = Path(runs_root)
+            self._runs_root = candidate if candidate.is_absolute() else candidate.absolute()
         self._lock = Lock()
 
     @property
     def runs_root(self) -> Path:
-        return self._runs_root.resolve()
+        """Raw (unresolved) root for link-safe validation and unified index listing."""
+        return self._runs_root
+
+    def _checked_root(self) -> Path:
+        reject_linked_path(self._runs_root)
+        resolved = self._runs_root.resolve()
+        reject_linked_path(resolved)
+        return resolved
 
     def _write_atomic(self, path: Path, payload: bytes) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -408,8 +471,9 @@ class CrResearchArchiveService:
         }
 
     def _read_run(self, run_id: str) -> _StoredArchive:
-        directory = _safe_run_dir(self.runs_root, run_id)
-        files = {name: _archive_file(directory, self.runs_root, name) for name in ARCHIVE_FILES}
+        root = self._checked_root()
+        directory = _safe_run_dir(root, run_id)
+        files = {name: _archive_file(directory, root, name) for name in ARCHIVE_FILES}
         try:
             raw_manifest = files["manifest.json"].read_bytes()
             raw_request = files["request.json"].read_bytes()
@@ -445,7 +509,18 @@ class CrResearchArchiveService:
             raise SimulatorUnavailableError(f"CR research archive integrity failure: {error}") from error
         if result.input.model_dump(mode="json") != request_payload:
             raise SimulatorUnavailableError("CR research archive request/result mismatch")
-        return _StoredArchive(self.runs_root, run_id, manifest, request, result)
+        expected = self._manifest_for(run_id, str(manifest.get("archived_at", "")), result, result_payload)
+        for field in _MANIFEST_RESULT_FIELDS:
+            if field not in manifest or _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
+                raise SimulatorUnavailableError(
+                    f"CR research archive manifest field does not match result: {field}"
+                )
+        for field in ("task_id", "execution_status", "run_kind", "identities"):
+            if _canonical_bytes(manifest.get(field)) != _canonical_bytes(expected[field]):
+                raise SimulatorUnavailableError(
+                    f"CR research archive manifest metadata mismatch: {field}"
+                )
+        return _StoredArchive(root, run_id, manifest, request, result)
 
     def save(self, result: CRResearchResult) -> CRResearchArchiveSummary:
         _validate_result_identity(result)
@@ -453,12 +528,11 @@ class CrResearchArchiveService:
         request_sha = _digest(result.input.model_dump(mode="json"))
         content_sha = _digest(_result_without_timings(result_payload))
         with self._lock:
-            root = self.runs_root
-            root.mkdir(parents=True, exist_ok=True)
             try:
-                reject_linked_path(root)
+                root = self._checked_root()
             except ValueError as error:
                 raise SimulatorUnavailableError("CR research archive root is a linked path") from error
+            root.mkdir(parents=True, exist_ok=True)
             # Idempotent save: identical request content and numerical content returns the existing run.
             if root.is_dir():
                 for directory in sorted(root.iterdir()):
@@ -484,16 +558,23 @@ class CrResearchArchiveService:
                 self._write_atomic(directory / "result.json", _canonical_bytes(result_payload))
                 self._write_atomic(directory / "manifest.json", _canonical_bytes(manifest))
             except (OSError, ValueError) as error:
+                try:
+                    for child in directory.iterdir():
+                        if child.is_file():
+                            child.unlink()
+                    directory.rmdir()
+                except OSError:
+                    pass
                 raise SimulatorUnavailableError("CR research result could not be archived") from error
             return _summary_from_manifest(manifest, root)
 
     def list_runs(self) -> CRResearchArchiveList:
         runs: list[CRResearchArchiveSummary] = []
-        root = self.runs_root
         try:
-            reject_linked_path(root)
+            root = self._checked_root()
             available = root.is_dir()
         except (OSError, ValueError):
+            root = self.runs_root
             available = False
         if available and root.is_dir():
             for directory in root.iterdir():
@@ -502,7 +583,8 @@ class CrResearchArchiveService:
                 try:
                     stored = self._read_run(directory.name)
                     runs.append(stored.summary)
-                except (SimulatorInvalidRequestError, SimulatorNotFoundError, SimulatorUnavailableError):
+                except (KeyError, TypeError, ValueError, SimulatorInvalidRequestError,
+                        SimulatorNotFoundError, SimulatorUnavailableError):
                     continue
         runs.sort(key=lambda item: (item.archived_at, item.run_id), reverse=True)
         return CRResearchArchiveList(
@@ -514,7 +596,11 @@ class CrResearchArchiveService:
 
     def detail(self, run_id: str) -> CRResearchArchiveDetail:
         stored = self._read_run(run_id)
-        return CRResearchArchiveDetail(summary=stored.summary, manifest=stored.manifest, result=stored.result)
+        try:
+            summary = stored.summary
+        except (KeyError, TypeError, ValueError) as error:
+            raise SimulatorUnavailableError("CR research archive summary is invalid") from error
+        return CRResearchArchiveDetail(summary=summary, manifest=stored.manifest, result=stored.result)
 
     def read_for_verify(self, run_id: str) -> _StoredArchive:
         return self._read_run(run_id)
@@ -525,27 +611,39 @@ class CrResearchArchiveService:
 
     def delete(self, run_id: str) -> CRResearchArchiveDeleteResponse:
         with self._lock:
-            directory = _safe_run_dir(self.runs_root, run_id)
+            try:
+                root = self._checked_root()
+            except ValueError as error:
+                raise SimulatorUnavailableError("CR research archive root is a linked path") from error
+            directory = _safe_run_dir(root, run_id)
             try:
                 reject_linked_path(directory)
             except ValueError as error:
                 raise SimulatorUnavailableError("linked CR research archive cannot be deleted") from error
             if not directory.is_dir():
                 raise SimulatorNotFoundError(f"CR research archive not found: {run_id}")
-            for path in directory.rglob("*"):
-                _inside_root(path, self.runs_root)
-            for name in ARCHIVE_FILES:
-                target = directory / name
-                if target.exists():
-                    target.unlink()
-            directory.rmdir()
+            try:
+                for child in list(directory.iterdir()):
+                    resolved = _inside_root(child, root)
+                    reject_linked_path(resolved)
+                    if resolved.is_file():
+                        resolved.unlink()
+                    elif resolved.is_dir():
+                        raise SimulatorUnavailableError("CR research archive directory contains nested directories")
+                directory.rmdir()
+            except (OSError, ValueError) as error:
+                raise SimulatorUnavailableError(f"CR research archive could not be deleted: {error}") from error
             return CRResearchArchiveDeleteResponse(
                 run_id=run_id, deleted=True, message="CR research archive deleted from local runs directory",
             )
 
     def artifact(self, run_id: str, name: str) -> Path:
-        directory = _safe_run_dir(self.runs_root, run_id)
-        return _archive_file(directory, self.runs_root, name)
+        try:
+            root = self._checked_root()
+        except ValueError as error:
+            raise SimulatorUnavailableError("CR research archive root is a linked path") from error
+        directory = _safe_run_dir(root, run_id)
+        return _archive_file(directory, root, name)
 
 
 cr_research_archive_service = CrResearchArchiveService()

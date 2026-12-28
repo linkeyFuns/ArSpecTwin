@@ -20,6 +20,7 @@ import {
   initialCRModelId,
   isResultStale,
   modelById,
+  savedResultKey,
 } from '../utils/crResearch.ts'
 
 export function createInitialCRResearchState(): CRResearchState {
@@ -40,7 +41,7 @@ export function createInitialCRResearchState(): CRResearchState {
     archive_status: 'idle',
     archive_error: null,
     archive_loaded_at: null,
-    save_status: { status: 'idle', run_id: null, error: null, saved_at: null },
+    save_status: { status: 'idle', run_id: null, error: null, saved_at: null, result_key: null },
     archive_action: { kind: null, run_id: null, error: null },
     reproduction: { run_id: null, status: 'idle', error: null, verification: null, anomaly: null },
     comparison: {
@@ -72,12 +73,13 @@ export type CRAction =
   | { type: 'CR_ARCHIVE_PENDING' }
   | { type: 'CR_ARCHIVE_LOADED'; runs: CRSavedRunSummary[]; at: string }
   | { type: 'CR_ARCHIVE_FAILED'; error: string }
-  | { type: 'CR_SAVE_STARTED' }
-  | { type: 'CR_SAVE_SUCCEEDED'; run: CRSavedRunSummary; result: CRResearchResult; at: string }
-  | { type: 'CR_SAVE_FAILED'; error: string }
+  | { type: 'CR_SAVE_STARTED'; result_key: string }
+  | { type: 'CR_SAVE_SUCCEEDED'; run: CRSavedRunSummary; result: CRResearchResult; result_key: string; at: string }
+  | { type: 'CR_SAVE_FAILED'; result_key: string; error: string }
   | { type: 'CR_LOAD_RUN_STARTED'; run_id: string }
   | { type: 'CR_LOAD_RUN_SUCCEEDED'; run: CRSavedRun; at: string }
   | { type: 'CR_LOAD_RUN_FAILED'; run_id: string; error: string }
+  | { type: 'CR_LOAD_RUN_ABORTED' }
   | { type: 'CR_DELETE_RUN_STARTED'; run_id: string }
   | { type: 'CR_DELETE_RUN_SUCCEEDED'; run_id: string }
   | { type: 'CR_DELETE_RUN_FAILED'; run_id: string; error: string }
@@ -178,7 +180,7 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
         status: 'valid',
         error: null,
         last_outcome: { kind: 'succeeded', at: action.at, message: null },
-        save_status: { status: 'idle', run_id: null, error: null, saved_at: null },
+        save_status: { status: 'idle', run_id: null, error: null, saved_at: null, result_key: null },
       }
     case 'CR_LOAD_RESULT': {
       const draft = draftFromRequest(action.result.input)
@@ -193,7 +195,7 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
         error: null,
         pending_request: null,
         last_outcome: { kind: 'succeeded', at: action.at, message: null },
-        save_status: { status: 'idle', run_id: null, error: null, saved_at: null },
+        save_status: { status: 'idle', run_id: null, error: null, saved_at: null, result_key: null },
         archive_action: { kind: null, run_id: null, error: null },
       }
     }
@@ -226,7 +228,12 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
     case 'CR_ARCHIVE_FAILED':
       return { ...cr, archive_status: 'failed', archive_error: action.error }
     case 'CR_SAVE_STARTED':
-      return { ...cr, save_status: { status: 'saving', run_id: null, error: null, saved_at: null } }
+      return {
+        ...cr,
+        save_status: {
+          status: 'saving', run_id: null, error: null, saved_at: null, result_key: action.result_key,
+        },
+      }
     case 'CR_SAVE_SUCCEEDED': {
       const existing = cr.saved_runs.find((run) => run.id === action.run.id)
       const archived: CRSavedRun = {
@@ -235,17 +242,30 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
         result: action.result,
       }
       const rest = cr.saved_runs.filter((run) => run.id !== action.run.id)
+      const currentKey = savedResultKey(cr.result)
       return {
         ...cr,
         saved_runs: [archived, ...rest],
-        save_status: { status: 'saved', run_id: action.run.id, error: null, saved_at: action.at },
+        save_status: currentKey === action.result_key
+          ? { status: 'saved', run_id: action.run.id, error: null, saved_at: action.at, result_key: action.result_key }
+          : cr.save_status,
       }
     }
-    case 'CR_SAVE_FAILED':
+    case 'CR_SAVE_FAILED': {
+      const currentKey = savedResultKey(cr.result)
+      if (currentKey === action.result_key) {
+        return {
+          ...cr,
+          save_status: {
+            status: 'failed', run_id: null, error: action.error, saved_at: null, result_key: action.result_key,
+          },
+        }
+      }
       return {
         ...cr,
-        save_status: { status: 'failed', run_id: null, error: action.error, saved_at: null },
+        archive_error: `先前保存请求失败（当前结果已切换）：${action.error}`,
       }
+    }
     case 'CR_LOAD_RUN_STARTED':
       return {
         ...cr,
@@ -269,7 +289,10 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
         pending_request: null,
         last_outcome: { kind: 'succeeded', at: action.at, message: null },
         saved_runs: [loaded, ...rest],
-        save_status: { status: 'saved', run_id: loaded.id, error: null, saved_at: loaded.savedAt },
+        save_status: {
+          status: 'saved', run_id: loaded.id, error: null, saved_at: loaded.savedAt,
+          result_key: savedResultKey(loaded.result ?? null),
+        },
         archive_action: { kind: null, run_id: null, error: null },
       }
     }
@@ -277,6 +300,12 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
       return {
         ...cr,
         archive_action: { kind: null, run_id: action.run_id, error: action.error },
+      }
+    case 'CR_LOAD_RUN_ABORTED':
+      if (cr.archive_action.kind !== 'loading') return cr
+      return {
+        ...cr,
+        archive_action: { kind: null, run_id: null, error: null },
       }
     case 'CR_DELETE_RUN_STARTED':
       return {
@@ -289,7 +318,7 @@ export function crResearchReducer(cr: CRResearchState, action: CRAction): CRRese
         saved_runs: cr.saved_runs.filter((run) => run.id !== action.run_id),
         archive_action: { kind: null, run_id: null, error: null },
         save_status: cr.save_status.run_id === action.run_id
-          ? { status: 'idle', run_id: null, error: null, saved_at: null }
+          ? { status: 'idle', run_id: null, error: null, saved_at: null, result_key: null }
           : cr.save_status,
         reproduction: cr.reproduction.run_id === action.run_id
           ? { run_id: null, status: 'idle', error: null, verification: null, anomaly: cr.reproduction.anomaly }

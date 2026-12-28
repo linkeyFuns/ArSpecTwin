@@ -77,8 +77,13 @@ export function ScanRelationshipChart({
   const xLog = plan.axis === 'ne_m3' && points.every((point) => point.value > 0)
   const xValue = (value: number) => (xLog ? Math.log10(value) : value)
   const xDomainValues = points.map((point) => xValue(point.value))
-  let xMin = Math.min(...xDomainValues)
-  let xMax = Math.max(...xDomainValues)
+  let xMin = Infinity
+  let xMax = -Infinity
+  for (const value of xDomainValues) {
+    if (value < xMin) xMin = value
+    if (value > xMax) xMax = value
+  }
+  if (!Number.isFinite(xMin) || !Number.isFinite(xMax)) { xMin = 0; xMax = 1 }
   if (xMin === xMax) { xMin -= 0.5; xMax += 0.5 }
   const yCandidates = points.map((point) => metricValue(point, metric)).filter((value): value is number => value !== null)
   const positiveOnly = yCandidates.filter((value) => value > 0)
@@ -87,12 +92,20 @@ export function ScanRelationshipChart({
   let yMax = 1
   if (activeLogY) {
     const logged = yCandidates.map((value) => Math.log10(value))
-    yMin = Math.min(...logged)
-    yMax = Math.max(...logged)
+    yMin = Infinity
+    yMax = -Infinity
+    for (const value of logged) {
+      if (value < yMin) yMin = value
+      if (value > yMax) yMax = value
+    }
     if (yMin === yMax) { yMin -= 0.5; yMax += 0.5 }
   } else {
-    yMin = Math.min(0, ...yCandidates)
-    yMax = Math.max(...yCandidates, yMin + 1e-30)
+    yMin = 0
+    yMax = yMin + 1e-30
+    for (const value of yCandidates) {
+      if (value < yMin) yMin = value
+      if (value > yMax) yMax = value
+    }
     if (yMin === yMax) yMax = yMin + 1
   }
   const width = 920

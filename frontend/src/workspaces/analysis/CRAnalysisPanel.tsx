@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { ErrorAlert, InfoBadge } from '../../components/shared/StatusBanner.tsx'
-import { SpectrumChart, type SpectrumPeakMarker } from '../../components/spectrum/SpectrumChart.tsx'
+import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import { CRLineTable } from '../../components/cr/CRLineTable.tsx'
 import { CRResultContext } from '../cr-simulation/CRResultPanels.tsx'
 import { downloadCRInstrumentCsv, downloadCRJson, downloadCRLinesCsv, downloadCRSourceCsv } from '../../utils/crExport.ts'
-import { modelById } from '../../utils/crResearch.ts'
+import { modelById, peaksFromResult } from '../../utils/crResearch.ts'
 
 type ChartMode = 'source' | 'instrument'
 
@@ -27,10 +27,7 @@ export function CRAnalysisPanel() {
     )
   }
 
-  const peaks: SpectrumPeakMarker[] = [...(result.main_lines ?? [])]
-    .sort((left, right) => right.radiance_W_m2_sr - left.radiance_W_m2_sr)
-    .slice(0, 8)
-    .map((line) => ({ x: line.wavelength_nm, label: line.transition_id }))
+  const peaks = peaksFromResult(result)
   const sourceKey = `${result.observation_identity}:${chartMode}`
   const lineId = analysis.crLineId
   const lineIdMatches = lineId.source_key === sourceKey && lineId.result !== null
