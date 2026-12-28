@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -164,10 +165,18 @@ def read_unified_run_manifest(
     path: Path = store.artifact(run_id, manifest_name)
     try:
         if store.kind == "cr_research":
-            document = CrResearchArchiveService(store.root).read_for_verify(run_id).manifest
+            verified = CrResearchArchiveService(store.root).read_for_verify(run_id)
+            archived_at = datetime.fromisoformat(verified.manifest["archived_at"])
+            document = {
+                **verified.manifest,
+                "artifacts": [
+                    {"name": name, "sha256": sha256(data).hexdigest(), "bytes": len(data)}
+                    for name, data in verified.raw_files.items()
+                ],
+            }
         else:
             document = json.loads(path.read_bytes())
-        archived_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+            archived_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
     except FileNotFoundError as err:
         raise SimulatorNotFoundError(f"未找到运行清单：{run_id}") from err
     except (OSError, ValueError) as err:

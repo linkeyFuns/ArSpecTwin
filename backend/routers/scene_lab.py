@@ -3,7 +3,7 @@
 from threading import Lock
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 
 from arspectwin.instrument.virtual_twin import (
@@ -497,8 +497,11 @@ def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRRes
 
 
 @router.get("/virtual/coupled-cr/research/runs", response_model=CRResearchArchiveList)
-def coupled_cr_research_runs() -> CRResearchArchiveList:
-    return cr_research_archive_service.list_runs()
+def coupled_cr_research_runs(
+    offset: int = Query(default=0, ge=0),
+    limit: int | None = Query(default=None, ge=1, le=200),
+) -> CRResearchArchiveList:
+    return cr_research_archive_service.list_runs(offset=offset, limit=limit)
 
 
 @router.get("/virtual/coupled-cr/research/runs/{run_id}", response_model=CRResearchArchiveDetail)
@@ -514,16 +517,20 @@ def coupled_cr_research_run_detail(run_id: str) -> CRResearchArchiveDetail:
 
 
 @router.get("/virtual/coupled-cr/research/runs/{run_id}/artifacts/{name}")
-def coupled_cr_research_run_artifact(run_id: str, name: str) -> FileResponse:
+def coupled_cr_research_run_artifact(run_id: str, name: str) -> Response:
     try:
-        path = cr_research_archive_service.artifact(run_id, name)
+        data = cr_research_archive_service.download(run_id, name)
     except SimulatorInvalidRequestError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except SimulatorNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    return FileResponse(path, filename=path.name)
+    return Response(
+        content=data,
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
 
 
 @router.delete(

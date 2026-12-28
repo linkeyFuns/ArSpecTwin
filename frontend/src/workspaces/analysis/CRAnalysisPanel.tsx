@@ -94,12 +94,16 @@ export function CRAnalysisPanel() {
           <button
             type="button"
             className="workbench-primary px-3 py-1.5 text-xs"
-            disabled={lineId.pending}
+            disabled={lineId.pending || (chartMode === 'source'
+              ? result.theory_wavelength_nm.length : result.instrument_pixel_nm.length) < 3}
             onClick={() => void controller.identifyCRSpectrum(chartMode)}
           >
             {lineId.pending ? 'NIST 峰位识别中…' : '识别当前 CR 视图峰位（NIST 候选）'}
           </button>
         </div>
+        {chartMode === 'instrument' && result.instrument_pixel_nm.length < 3 && (
+          <p className="text-xs text-slate-600">峰位识别至少需要 3 个像素，才能检查峰位两侧的采样值。</p>
+        )}
         <ErrorAlert message={lineId.error} />
         {lineIdStale && (
           <p className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900" role="status">

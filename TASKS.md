@@ -1,5 +1,11 @@
 # 当前任务
 
+## R3.1.2 工程终审与 R4.0 科研准备
+
+- 已验证。PR #80 基线 `78ba7e5`。真实 560 态整谱识别、100 份工程归档性能、真实 CLI/API 归档复算已完成。[工程验收说明](docs/R3_1_2_CR_ENGINEERING_CLOSURE.zh.md)
+- 验证中。固定提交独立复审和完整 CI 是合并前的验收条件。
+- 待执行。R4.0 正式计算从阶段 A 合并后的主线开始。[复算方案](docs/R4_AR_CR_RESEARCH_PLAN.zh.md)
+
 ## R3.1.1 CR 科研工作台可靠性与产品可用性收敛
 
 分支 `codex/r3-1-frontend-cr-workbench`（PR #80，基线 `862c298`）。[验收计划](tasks/plan.md#r311-cr-科研工作台可靠性与产品可用性收敛2026-12-28) · [报告](docs/R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md)

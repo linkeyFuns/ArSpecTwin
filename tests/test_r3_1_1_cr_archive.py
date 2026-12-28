@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -159,6 +160,11 @@ def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
     assert unified_payload["execution_status"] == "completed"
     assert unified_payload["observation_sha256"] == result.observation_identity
     assert {item["name"] for item in unified_payload["artifacts"]} == {"manifest.json", "request.json", "result.json"}
+    for artifact in unified_payload["artifacts"]:
+        download = client.get(artifact["download_url"])
+        assert download.status_code == 200
+        assert artifact["sha256"] == sha256(download.content).hexdigest()
+        assert artifact["size_bytes"] == len(download.content)
     index = client.get("/api/run/workbench-index")
     assert index.status_code == 200
     cr_rows = [row for row in index.json()["runs"] if row["run_id"] == run_id]
@@ -188,6 +194,8 @@ def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
     corrupted = client.get(f"{RUNS_URL}/{run_id}")
     assert corrupted.status_code == 409
     assert "integrity failure" in corrupted.text
+    assert client.get(f"{RUNS_URL}/{run_id}/artifacts/manifest.json").status_code == 409
+    assert client.get(unified_payload["artifacts"][2]["download_url"]).status_code == 409
     result_path.write_bytes(original_bytes)
 
     deleted = client.delete(f"{RUNS_URL}/{run_id}")
@@ -195,6 +203,109 @@ def test_archive_save_list_detail_artifact_idempotency_tamper_and_delete(
     assert deleted.json()["deleted"] is True
     assert client.get(f"{RUNS_URL}/{run_id}").status_code == 404
     assert client.delete(f"{RUNS_URL}/not-a-run-id").status_code == 422
+
+
+def test_archive_legacy_canonical_hash_and_new_file_hash(
+    archive: tuple[CrResearchArchiveService, TestClient],
+) -> None:
+    service, client = archive
+    run_id = service.save(_fixture_result()).run_id
+    directory = service.runs_root / run_id
+    result = directory / "result.json"
+    result.write_bytes(b"\n" + result.read_bytes())
+    assert client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json").status_code == 409
+    manifest_path = directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["schema_version"] = "cr-research-archive/1.0.0"
+    manifest.pop("file_sha256")
+    manifest.pop("manifest_sha256")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    response = client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json")
+    assert response.status_code == 200
+    assert response.content == result.read_bytes()
+    assert client.get(RUNS_URL).json()["total_runs"] == 1
+
+
+@pytest.mark.parametrize("defect", ["unknown", "missing_self_hash", "conflicting_identity"])
+def test_resealed_inconsistent_archive_rejected(
+    archive: tuple[CrResearchArchiveService, TestClient], defect: str,
+) -> None:
+    service, client = archive
+    run_id = service.save(_fixture_result()).run_id
+    directory = service.runs_root / run_id
+    manifest_path = directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest.pop("manifest_sha256")
+    if defect == "unknown":
+        manifest["unknown"] = "unexpected"
+    if defect == "conflicting_identity":
+        path = directory / "result.json"
+        payload = json.loads(path.read_bytes())
+        payload["observation_identity"] = "0" * 64
+        raw = cr_research_archive._canonical_bytes(payload)
+        path.write_bytes(raw)
+        manifest["file_sha256"]["result.json"] = sha256(raw).hexdigest()
+        manifest["result_stored_sha256"] = cr_research_archive._digest(payload)
+        manifest["result_content_sha256"] = cr_research_archive._digest(
+            cr_research_archive._result_without_timings(payload),
+        )
+        manifest["observation_identity"] = payload["observation_identity"]
+        manifest["identities"]["observation_sha256"] = payload["observation_identity"]
+    if defect != "missing_self_hash":
+        manifest["manifest_sha256"] = cr_research_archive._digest(manifest)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json").status_code == 409
+
+
+@pytest.mark.parametrize("defect", ["directory", "link", "missing", "rename_failed"])
+def test_delete_preflights_every_member(
+    archive: tuple[CrResearchArchiveService, TestClient], defect: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, client = archive
+    run_id = service.save(_fixture_result()).run_id
+    directory = service.runs_root / run_id
+    if defect == "directory":
+        (directory / "other").mkdir()
+    if defect == "link":
+        os.link(directory / "result.json", service.runs_root / "linked-result.json")
+    if defect == "missing":
+        (directory / "result.json").unlink()
+    if defect == "rename_failed":
+        def fail_rename(_source: Path, _target: Path) -> None:
+            raise PermissionError("engineering fixture")
+        monkeypatch.setattr(cr_research_archive, "replace_with_retry", fail_rename)
+    before = {child.name: child.read_bytes() for child in directory.iterdir() if child.is_file()}
+    if defect in {"link", "missing", "directory"}:
+        assert client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json").status_code in (404, 409)
+    response = client.delete(f"{RUNS_URL}/{run_id}")
+    assert response.status_code == (404 if defect == "missing" else 409)
+    assert {child.name: child.read_bytes() for child in directory.iterdir() if child.is_file()} == before
+
+
+def test_paginated_list_and_dedup_only_load_matching_engineering_fixture(
+    archive: tuple[CrResearchArchiveService, TestClient], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, client = archive
+    original = _fixture_result()
+    seed = service.save(original)
+    result_reads: list[Path] = []
+    read_bytes = Path.read_bytes
+
+    def count_result_reads(path: Path) -> bytes:
+        if path.name == "result.json":
+            result_reads.append(path)
+        return read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", count_result_reads)
+    distinct = service.save(_fixture_result(theory_radiance_W_m2_sr_nm=[2.0, 3.0, 2.0]))
+    page = client.get(f"{RUNS_URL}?offset=1&limit=1")
+    assert page.status_code == 200
+    assert page.json()["total_runs"] == 2
+    assert [row["run_id"] for row in page.json()["runs"]] == [seed.run_id]
+    assert client.get("/api/run/workbench-index").status_code == 200
+    assert result_reads == []
+    assert service.save(original).run_id == seed.run_id != distinct.run_id
+    assert result_reads == [service.runs_root / seed.run_id / "result.json"]
 
 
 def test_manifest_summary_tamper_and_missing_keys_are_rejected_without_500(

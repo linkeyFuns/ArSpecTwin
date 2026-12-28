@@ -207,7 +207,7 @@ test('compares models and scans Te/ne with real endpoints, then enforces preflig
   await expect(page.getByRole('img', { name: '同工况多模型光谱叠加' })).toBeVisible()
   page.off('response', onResponse)
   expect(compareResponses).toHaveLength(2)
-  for (const item of compareResponses) expect(item.ok(), await item.text()).toBe(true)
+  for (const item of compareResponses) expect(item.ok(), `CR comparison HTTP ${item.status()}`).toBe(true)
   const comparisonPath = await downloadJson(page, '导出模型对照记录 JSON', 'cr-model-comparison-')
   expect(comparisonPath).toBeTruthy()
 
@@ -227,7 +227,7 @@ test('compares models and scans Te/ne with real endpoints, then enforces preflig
   await expect(page.getByText('扫描完成', { exact: true })).toBeVisible({ timeout: 60_000 })
   page.off('response', onScanResponse)
   expect(scanResponses).toHaveLength(2)
-  for (const item of scanResponses) expect(item.ok(), await item.text()).toBe(true)
+  for (const item of scanResponses) expect(item.ok(), `CR scan HTTP ${item.status()}`).toBe(true)
   await page.getByTestId('cr-scan-table').locator('tbody tr').nth(1).click()
   await expect(page.getByRole('heading', { name: '所选扫描点光谱', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: '扫描点光谱' })).toBeVisible()

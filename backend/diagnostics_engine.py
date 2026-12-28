@@ -105,11 +105,15 @@ class DiagnosticsStatusResponse(BaseModel):
     experimental_validation: Literal[False] = False
 
 
+# The CR source grid supports 300,000 intervals plus the final endpoint.
+MAX_LINE_IDENTIFICATION_POINTS = 300_001
+
+
 class LineIdentificationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    wavelength_nm: list[float] = Field(min_length=5, max_length=20000)
-    intensity: list[float] = Field(min_length=5, max_length=20000)
+    wavelength_nm: list[float] = Field(min_length=3, max_length=MAX_LINE_IDENTIFICATION_POINTS)
+    intensity: list[float] = Field(min_length=3, max_length=MAX_LINE_IDENTIFICATION_POINTS)
     wavelength_medium: Literal["vacuum", "air"] = "vacuum"
     min_prominence: float = Field(default=10.0, gt=0.0)
     relative_prominence_fraction: float | None = Field(default=None, gt=0.0, le=1.0)

@@ -18,6 +18,45 @@ from backend.main import create_app
 from backend.routers import diagnostics as diag_router
 
 
+@pytest.mark.parametrize("points,band", [
+    (48_001, (300.0, 900.0)),
+    (300_001, (250.0, 1000.0)),
+    (3, (750.58, 750.60)),
+    (4096, (690.0, 711.0)),
+])
+def test_identification_keeps_original_peak_indices(
+    points: int, band: tuple[float, float], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Engineering fixture with single-sample peaks and an empty catalog.
+    monkeypatch.setattr(diag_router.service, "_load_sources", lambda: ({}, ()))
+    wavelength = np.linspace(*band, points)
+    heights = np.zeros(points)
+    peaks = [points // 2]
+    heights[peaks[0]] = 1
+    if points > 3:
+        peaks += [points // 2 + 2, points - 2]
+        heights[peaks[1:]] = [0.002, 0.01]
+    response = TestClient(create_app()).post("/api/diagnostics/identify-lines", json={
+        "wavelength_nm": wavelength.tolist(),
+        "intensity": heights.tolist(),
+        "relative_prominence_fraction": 0.001,
+    })
+    assert response.status_code == 200
+    assert [row["peak_index"] for row in response.json()["peaks"]] == peaks
+
+
+def test_identification_rejects_above_cr_grid_capacity() -> None:
+    maximum = diag_mod.MAX_LINE_IDENTIFICATION_POINTS
+    response = TestClient(create_app()).post("/api/diagnostics/identify-lines", json={
+        "wavelength_nm": [500.0] * (maximum + 1),
+        "intensity": [0.0] * (maximum + 1),
+    })
+    assert response.status_code == 422
+    assert {tuple(error["loc"]) for error in response.json()["detail"]} == {
+        ("body", "wavelength_nm"), ("body", "intensity"),
+    }
+
+
 def test_diagnostics_status_unavailable_sanitizes_and_reports_only_missing(tmp_path: Path) -> None:
     # When manifests=None, source_root must be honored (no PROJECT_ROOT fallback, R5).
     svc_default = DiagnosticsEngineService(source_root=tmp_path, runs_root=tmp_path / "runs")

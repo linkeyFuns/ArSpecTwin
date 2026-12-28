@@ -108,11 +108,11 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
     try:
         path = store.artifact(run_id, manifest_name)
         if store.kind == "cr_research":
-            stored = CrResearchArchiveService(store.root).read_for_verify(run_id)
-            document = stored.manifest
+            document, _ = CrResearchArchiveService(store.root).manifest_summary(run_id)
+            timestamp = datetime.fromisoformat(document["archived_at"])
         else:
             document = json.loads(path.read_bytes())
-        timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+            timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
         # The sweep store validates its run ID in the digest-bound definition.
         if not isinstance(document, dict) or (
             store.kind != "sweep" and document.get("run_id") != run_id
