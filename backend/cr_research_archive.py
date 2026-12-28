@@ -19,6 +19,8 @@ from stat import S_ISREG
 from threading import Lock
 from typing import Any, Literal, cast
 
+from pydantic import ConfigDict
+
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
@@ -118,6 +120,8 @@ class CRResearchArchiveSaveRequest(StrictModel):
 
 
 class CRResearchArchiveSummary(StrictModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     schema_version: str = ARCHIVE_SCHEMA_VERSION
     run_id: str
     archived_at: str
@@ -343,38 +347,13 @@ def _relative_archive_path(runs_root: Path, run_id: str) -> str:
 
 
 def _summary_from_manifest(manifest: dict[str, Any], runs_root: Path) -> CRResearchArchiveSummary:
-    input_payload = cast(dict[str, Any], manifest["input"])
-    return CRResearchArchiveSummary(
-        schema_version=str(manifest["schema_version"]),
-        run_id=str(manifest["run_id"]),
-        archived_at=str(manifest["archived_at"]),
-        model_id=str(manifest["model_id"]),
-        model_version=str(manifest["model_version"]),
-        dataset_sha256=str(manifest["dataset_sha256"]),
-        dataset_schema_version=str(manifest["dataset_schema_version"]),
-        snapshot_id=str(manifest["snapshot_id"]),
-        source_versions={str(k): str(v) for k, v in cast(dict[str, Any], manifest["source_versions"]).items()},
-        asset_resolution_mode=str(manifest["asset_resolution_mode"]),
-        condition_identity=str(manifest["condition_identity"]),
-        observation_identity=str(manifest["observation_identity"]),
-        input=CRResearchRequest.model_validate(input_payload),
-        applicability_status=str(manifest["applicability_status"]),
-        applicability_basis=str(manifest["applicability_basis"]),
-        temperature_evaluation=str(manifest["temperature_evaluation"]),
-        truncation_passed=cast(bool | None, manifest["truncation_passed"]),
-        adjacent_update_passed=cast(bool | None, manifest["adjacent_update_passed"]),
-        failed_criteria=[str(v) for v in cast(list[Any], manifest["failed_criteria"])],
-        warnings=[str(v) for v in cast(list[Any], manifest["warnings"])],
-        ne_m3=float(manifest["ne_m3"]),
-        solver_acceptance={str(k): cast(bool | None, v) for k, v in cast(dict[str, Any], manifest["solver_acceptance"]).items()},
-        fractions={str(k): float(v) for k, v in cast(dict[str, Any], manifest["fractions"]).items()},
-        line_count=int(manifest["line_count"]),
-        key_lines=[CRResearchKeyLine.model_validate(item) for item in cast(list[dict[str, Any]], manifest["key_lines"])],
-        request_sha256=str(manifest["request_sha256"]),
-        result_content_sha256=str(manifest["result_content_sha256"]),
-        result_stored_sha256=str(manifest["result_stored_sha256"]),
-        run_relative_path=_relative_archive_path(runs_root, str(manifest["run_id"])),
-    )
+    fields = CRResearchArchiveSummary.model_fields
+    payload = {key: value for key, value in manifest.items() if key in fields}
+    try:
+        payload["run_relative_path"] = _relative_archive_path(runs_root, manifest["run_id"])
+        return CRResearchArchiveSummary.model_validate(payload, strict=True)
+    except (KeyError, OSError, TypeError, ValueError, OverflowError) as error:
+        raise SimulatorUnavailableError("CR research archive summary is invalid") from error
 
 
 def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchIdentitySnapshot:
@@ -596,7 +575,7 @@ class CrResearchArchiveService:
                     raise ValueError(f"manifest field does not match result: {field}")
         except OSError as error:
             raise SimulatorUnavailableError("CR research archive files could not be read") from error
-        except (KeyError, RecursionError, ValueError, TypeError) as error:
+        except (KeyError, OverflowError, RecursionError, ValueError, TypeError) as error:
             raise SimulatorUnavailableError(f"CR research archive integrity failure: {error}") from error
         return _StoredArchive(root, run_id, manifest, request, result, raw_files)
 
@@ -679,11 +658,7 @@ class CrResearchArchiveService:
 
     def detail(self, run_id: str) -> CRResearchArchiveDetail:
         stored = self._read_run(run_id)
-        try:
-            summary = stored.summary
-        except (KeyError, TypeError, ValueError) as error:
-            raise SimulatorUnavailableError("CR research archive summary is invalid") from error
-        return CRResearchArchiveDetail(summary=summary, manifest=stored.manifest, result=stored.result)
+        return CRResearchArchiveDetail(summary=stored.summary, manifest=stored.manifest, result=stored.result)
 
     def read_for_verify(self, run_id: str) -> _StoredArchive:
         return self._read_run(run_id)

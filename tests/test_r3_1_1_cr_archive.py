@@ -228,6 +228,7 @@ def test_archive_legacy_canonical_hash_and_new_file_hash(
     manifest_path.write_text(json.dumps(manifest).replace('"overflow-placeholder"', "1e999"), encoding="utf-8")
     assert client.get(f"{RUNS_URL}/{run_id}").status_code == 409
     assert client.get(f"{RUNS_URL}/{run_id}/artifacts/result.json").status_code == 409
+    assert client.post(f"{RUNS_URL}/{run_id}/verify").status_code == 409
 
 
 def test_archive_read_error_hides_local_path(
@@ -247,6 +248,32 @@ def test_archive_read_error_hides_local_path(
         response = client.get(f"{RUNS_URL}/{run_id}{suffix}")
         assert response.status_code == 409
         assert response.json()["detail"] == "CR research archive files could not be read"
+    assert client.post(f"{RUNS_URL}/{run_id}/verify").json()["detail"] == (
+        "CR research archive files could not be read"
+    )
+
+
+@pytest.mark.parametrize("invalid_fraction", [10 ** 400, "NaN", {"invalid": 1}])
+def test_lists_isolate_invalid_summary(
+    archive: tuple[CrResearchArchiveService, TestClient], invalid_fraction: object,
+) -> None:
+    service, client = archive
+    valid = service.save(_fixture_result())
+    invalid = service.save(_fixture_result(theory_radiance_W_m2_sr_nm=[2.0, 3.0, 2.0]))
+    path = service.runs_root / invalid.run_id / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest.pop("manifest_sha256")
+    manifest["fractions"]["ArI"] = invalid_fraction
+    manifest["manifest_sha256"] = cr_research_archive._digest(manifest)
+    path.write_bytes(cr_research_archive._canonical_bytes(manifest))
+    for url in (RUNS_URL, "/api/run/workbench-index"):
+        response = client.get(url)
+        assert response.status_code == 200
+        assert [
+            run["run_id"] for run in response.json()["runs"]
+            if run.get("kind", "cr_research") == "cr_research"
+        ] == [valid.run_id]
+    assert client.get(f"{RUNS_URL}/{invalid.run_id}").status_code == 409
 
 
 @pytest.mark.parametrize("defect", ["unknown", "missing_self_hash", "conflicting_identity"])
