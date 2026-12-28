@@ -7,6 +7,7 @@ import { ErrorAlert } from '../../components/shared/StatusBanner.tsx'
 type ResearchResult = ApiResponse<'POST /api/scene-lab/virtual/coupled-cr/research'>
 type ModelCatalog = ApiResponse<'GET /api/scene-lab/virtual/coupled-cr/models'>
 type ModelInfo = ModelCatalog['models'][number]
+const secondaryButton = 'workbench-secondary disabled:opacity-50'
 
 const statusLabels: Record<string, string> = {
   PRIMARY_APPLICABILITY_DOMAIN_CONVERGED: '有限适用域内',
@@ -80,7 +81,7 @@ function PopulationTable({ entries }: { entries: [string, number][] }) {
     <details>
       <summary className="cursor-pointer font-medium">能级布居（{entries.length} 态）</summary>
       <Field label="按能级 ID 筛选">
-        <input className="workbench-input" value={query} onChange={(event) => { setQuery(event.target.value); setPage(0) }} />
+        <input className="workbench-input block" value={query} onChange={(event) => { setQuery(event.target.value); setPage(0) }} />
       </Field>
       <table className="w-full text-left">
         <thead><tr><th>能级 ID</th><th>数密度（m⁻³）</th></tr></thead>
@@ -90,9 +91,9 @@ function PopulationTable({ entries }: { entries: [string, number][] }) {
       </table>
       {filtered.length === 0 ? <p>没有匹配的能级。</p> : (
         <div className="flex items-center gap-2">
-          <button type="button" className="workbench-button" disabled={page === 0} onClick={() => setPage(page - 1)}>上一页</button>
+          <button type="button" className={secondaryButton} disabled={page === 0} onClick={() => setPage(page - 1)}>上一页</button>
           <span>第 {page + 1} / {Math.ceil(filtered.length / pageSize)} 页</span>
-          <button type="button" className="workbench-button" disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage(page + 1)}>下一页</button>
+          <button type="button" className={secondaryButton} disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage(page + 1)}>下一页</button>
         </div>
       )}
     </details>
@@ -195,8 +196,8 @@ export function CRResearchPanel() {
       <p className="text-xs text-slate-600">由受控模型注册表提供模型清单与证据状态；使用显式核验资产计算并导出本征光谱、虚拟仪器期望计数与完整谱线。</p>
       <ErrorAlert message={catalogError} />
       <form onSubmit={run} onChange={() => setResult(null)} className="space-y-3">
-        <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="科研模型">
+        <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_label]:min-w-0 [&_label>span]:block [&_.workbench-input]:block [&_.workbench-input]:w-full">
+          <div className="min-w-0 sm:col-span-2 lg:col-span-4"><Field label="科研模型">
             <select name="model" value={modelId} onChange={(event) => {
               const id = event.target.value
               setModelId(id)
@@ -209,7 +210,7 @@ export function CRResearchPanel() {
                 </option>
               ))}
             </select>
-          </Field>
+          </Field></div>
           <Field label="电子密度模式">
             <select name="mode" className="workbench-input" value={mode}
               onChange={(e) => setMode(e.target.value as typeof mode)}>
@@ -244,10 +245,13 @@ export function CRResearchPanel() {
           </Field>
         </fieldset>
         {selectedModel && <ModelDetails model={selectedModel} />}
-        <button type="submit" disabled={pending || selectedModel?.availability !== 'available'} className="workbench-button">
-          {pending ? '计算中…' : '计算理论光谱'}
-        </button>
-        {pending && <button type="button" className="workbench-button" onClick={() => activeRequest.current?.abort()}>停止等待</button>}
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={pending || selectedModel?.availability !== 'available'}
+            className="rounded-md bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50">
+            {pending ? '计算中…' : '计算理论光谱'}
+          </button>
+          {pending && <button type="button" className={secondaryButton} onClick={() => activeRequest.current?.abort()}>停止等待</button>}
+        </div>
       </form>
       <ErrorAlert message={error} />
       {result && <div className="space-y-3 text-xs" aria-live="polite">
@@ -304,17 +308,17 @@ export function CRResearchPanel() {
         </div>
         <ul className="list-disc pl-4">{result.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="workbench-button" onClick={() => download(result)}>下载结果 JSON</button>
-          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'populations',
+          <button type="button" className={secondaryButton} onClick={() => download(result)}>下载结果 JSON</button>
+          <button type="button" className={secondaryButton} onClick={() => saveCsv(result, 'populations',
             ['level_id', 'population_m3'], Object.entries(result.populations_m3))}>下载布居 CSV</button>
-          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'lines',
+          <button type="button" className={secondaryButton} onClick={() => saveCsv(result, 'lines',
             ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium', 'einstein_a_s', 'radiance_W_m2_sr'],
             (result.lines ?? []).map((line) => [line.transition_id, line.upper_level_id, line.lower_level_id, line.wavelength_nm,
               line.wavelength_medium, line.einstein_a_s, line.radiance_W_m2_sr]))}>下载谱线 CSV</button>
-          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'source',
+          <button type="button" className={secondaryButton} onClick={() => saveCsv(result, 'source',
             ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm'],
             result.theory_wavelength_nm.map((nm, i) => [nm, result.theory_radiance_W_m2_sr_nm[i]]))}>下载源谱 CSV</button>
-          <button type="button" className="workbench-button" onClick={() => saveCsv(result, 'instrument',
+          <button type="button" className={secondaryButton} onClick={() => saveCsv(result, 'instrument',
             ['vacuum_pixel_center_nm', 'expected_uncalibrated_count'],
             result.instrument_pixel_nm.map((nm, i) => [nm, result.instrument_expected_counts[i]]))}>下载仪器谱 CSV</button>
         </div>

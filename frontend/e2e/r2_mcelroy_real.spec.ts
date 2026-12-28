@@ -153,6 +153,7 @@ test('strict McElroy45 workbench exports a resolved narrow window', async ({ pag
   expect(mismatchedScientificFields(result, JSON.parse(await readFile(strictPath!, 'utf-8')))).toEqual([])
   await panel.getByText('能级布居（560 态）', { exact: true }).click()
   await expect(panel.getByRole('table')).toBeVisible()
+  await panel.getByText('能级布居（560 态）', { exact: true }).click()
   for (const [label, rows] of [
     ['下载布居 CSV', 560], ['下载谱线 CSV', 86260],
     ['下载源谱 CSV', result.theory_wavelength_nm.length], ['下载仪器谱 CSV', 768],
