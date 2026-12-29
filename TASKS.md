@@ -4,7 +4,7 @@
 
 ## R3.2 架构治理与代码仓库整理
 
-- 状态：**VERIFYING**（分支 `chore/r3-2-architecture-consolidation`，起点 `main @ 1c052d0`，待固定提交独立只读审查与远端 CI）。
+- 状态：**DONE（本地待合并）**（分支 `chore/r3-2-architecture-consolidation`，起点 `main @ 1c052d0`，固定提交 `3fb7d17` 经全新独立只读审查 **APPROVE**，Critical=0 / Required=0；待负责人授权推送/开 PR 与远端 CI）。
 - 已落实：负责人决策 1A（MIT 源码许可与数据许可分离）、2（R2 之前 4 份历史文档逐字节归档至 `docs/history/`，体积 -96.9%）、3A（D0–D3 + 独立外部验证层 ADR-0031）、4A（Web 启动分离安装/构建并校验 `index.html + assets/`）；CLI/后端/前端三大文件模块化；消除 4 组模块环（6 → 2）；`r4_audit_model_sources.py` 去硬编码；全库分类清单与 ADR-0032。详见 [R3.2 报告](docs/R3_2_CONSOLIDATION_REPORT.zh.md)。
 
 ## R4.0 氩 CR 首批科研复算与数据来源

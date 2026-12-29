@@ -145,3 +145,12 @@
 4. **科学影响**：无。默认模型保持 `crv12_306state`，冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
 5. **已知问题与未运行项**：依赖本地授权/原始数据的 marker 用例不计入普通 CI；遗留 `serve*.py`（31 个）与 `data-files` 仅登记未删除；待独立只读审查与远端 Python 3.12/3.13 + frontend CI。
 6. **接续计划**：立即在本会话启动全新 `research` 子智能体执行固定提交独立只读审查。
+
+### R3.2 固定提交独立只读审查结论（2026-12-29）
+
+- 审查对象：固定提交 `3fb7d17`（基线 `main @ 1c052d0`，提交链 `c52e410` → `085c4f1` → `699c87e` → `7439271` → `3fb7d17`）
+- 审查方式：全新独立只读 `research` 子智能体（`1097a01f-16f6-4f15-96cb-0a515db60a8d`）
+- 结论：**APPROVE**（**Critical: 0 / Required: 0 / Suggestion: 3**）
+- 已核验冻结不变量：`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`pyproject.toml` `version="0.9.3"` 与 `data-files` 完整、`workflows/serve*.py` 零删除、`scripts/check_architecture_compliance.py` 未放宽、`scripts/audit_package_imports.py` 棘轮仅收缩（`module_cycles` 6 → 2）、19/19 架构守卫通过（Check 15 `measured`）。
+- 3 项非阻塞建议留待后续迭代：`models.py` 增一空行；`external_verification.py` 可考虑让 `model_comparison` 也禁止 `validates_physical_data_truth=True`；`docs/history/README.md` 可补充基准提交 SHA `1c052d0`。
+- 接续建议：`R3.2（本地待合并）`｜由项目负责人决定是否推送分支、开启 PR 并跑远端 Python 3.12/3.13 + frontend CI，通过后合并至 `main`；合并后即可在干净主线上独立推进 R4 科研模型闭环。
