@@ -11,7 +11,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from arspectwin.identifiability.m1_width_profile_run import ARRAYS, RESULT
+from arspectwin.identifiability.m1_width_profile_constants import ARRAYS, RESULT
 from arspectwin.learn.m1_frozen_predictor import read_json
 
 COLORS = {"free_shapes": "#245a86", "saved_shapes": "#bd6b30", "frozen": "#67717b"}

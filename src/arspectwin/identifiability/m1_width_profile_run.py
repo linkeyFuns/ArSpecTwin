@@ -14,6 +14,12 @@ import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.identifiability.m1_width_profile import MODES, resolution_context, width_profile
+from arspectwin.identifiability.m1_width_profile_constants import (
+    ARRAYS as ARRAYS,
+)
+from arspectwin.identifiability.m1_width_profile_constants import (
+    RESULT as RESULT,
+)
 from arspectwin.infer import m1_observation_inputs as inputs
 from arspectwin.infer import m1_observation_task as task
 from arspectwin.infer.m1_native_forward import build_native_forward
@@ -23,8 +29,6 @@ from arspectwin.schemas import StrictModel
 
 INPUTS = "width-profile.inputs.json"
 STATE = "width-profile.state.json"
-RESULT = "width-profile.manifest.json"
-ARRAYS = "width-profile.npz"
 CLAIM = "runner.claim.json"
 METHOD = "discrete_conditional_width_profile_same_joint_reference_shape_ablation"
 

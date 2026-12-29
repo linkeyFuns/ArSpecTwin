@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -13,6 +12,15 @@ from pydantic import Field
 
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import digest, merge_sources, pin, read_json
+from arspectwin.platform.m1_archive_paths import (
+    Candidate as Candidate,
+)
+from arspectwin.platform.m1_archive_paths import (
+    file_under as file_under,
+)
+from arspectwin.platform.m1_archive_paths import (
+    safe_path as safe_path,
+)
 from arspectwin.platform.m1_native_jobs import atomic_json, now
 from arspectwin.schemas import StrictModel
 
@@ -33,30 +41,6 @@ class ArchiveConfig(StrictModel):
     learning_directories: list[Path] = Field(default_factory=list, max_length=32)
     recovery_directories: list[Path] = Field(default_factory=list, max_length=32)
     max_entries: int = Field(default=128, ge=1, le=256)
-
-
-@dataclass(frozen=True)
-class Candidate:
-    kind: str
-    directory: Path
-    session: Path | None = None
-
-
-def safe_path(path: Path) -> Path:
-    absolute = path.absolute()
-    if any(p.is_symlink() or p.is_junction() for p in (absolute, *absolute.parents)):
-        raise ValueError("archive paths cannot use symlinks or junctions")
-    return absolute.resolve()
-
-
-def file_under(root: Path, relative: str) -> Path:
-    value = Path(relative)
-    if value.is_absolute() or ".." in value.parts:
-        raise ValueError("archive artifact path escape")
-    result = safe_path(root / value)
-    if not result.is_relative_to(safe_path(root)) or not result.is_file():
-        raise ValueError("registered archive artifact required")
-    return result
 
 
 def discover(config: ArchiveConfig, excluded: set[Path]) -> list[Candidate]:

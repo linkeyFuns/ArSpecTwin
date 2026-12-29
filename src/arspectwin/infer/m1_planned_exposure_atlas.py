@@ -12,14 +12,18 @@ import numpy as np
 
 from arspectwin.infer import m1_observation_inputs as inputs
 from arspectwin.infer import m1_planned_exposure_recovery as recovery
+from arspectwin.infer.m1_planned_exposure_atlas_constants import (
+    ARRAYS as ARRAYS,
+)
+from arspectwin.infer.m1_planned_exposure_atlas_constants import (
+    MANIFEST as MANIFEST,
+)
 from arspectwin.infer.m1_velocity_noise_run import MODES
 from arspectwin.learn.m1_frozen_predictor import digest, merge_sources, pin, read_json
 from arspectwin.platform.m1_exposure_browser import no_links
 from arspectwin.platform.m1_native_jobs import atomic_json, now
 from arspectwin.simulate.m1_planned_exposure_job import safe_output
 
-MANIFEST = "planned-atlas.manifest.json"
-ARRAYS = "planned-atlas.npz"
 STATE = "planned-atlas.state.json"
 REQUIRED_PLAN_ROWS = (0, 1, 2)
 BRANCH_ARRAYS = (
