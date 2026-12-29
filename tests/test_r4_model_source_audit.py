@@ -34,10 +34,16 @@ def audit_fixture(tmp_path):
                 {"level_id": "A", "source_id": "nist-radiative"},
                 {"level_id": "B", "source_id": "nist-radiative"},
             ],
-            "transitions": [{
-                "transition_id": "rad", "source_id": "nist-radiative",
-                "upper_level_id": "B", "lower_level_id": "A", "einstein_a_s": 9.87e6,
-            }],
+            "transitions": [
+                {
+                    "transition_id": "rad", "source_id": "nist-radiative",
+                    "upper_level_id": "B", "lower_level_id": "A", "einstein_a_s": 9.87e6,
+                },
+                {
+                    "transition_id": "rad2", "source_id": "nist-radiative",
+                    "upper_level_id": "B", "lower_level_id": "A", "einstein_a_s": 9.87e6,
+                },
+            ],
         },
         "processes": [
             process("up", "openadas-adf04-ssh42", "excitation", "A", "B"),
@@ -50,7 +56,8 @@ def audit_fixture(tmp_path):
     provenance.write_text(
         "process_id,source_id,conversion_method\n"
         "up,openadas-adf04-ssh42,fixture_conversion\n"
-        "down,openadas-adf04-ssh42,fixture_conflict\n",
+        "down,openadas-adf04-ssh42,fixture_conflict\n"
+        "rad,nist-radiative,radiative_fixture_conversion\n",
         encoding="utf-8",
     )
     descriptor = {
@@ -71,6 +78,8 @@ def test_model_audit_distinguishes_source_rights_and_provenance(audit_fixture):
     summary = audit_model(*audit_fixture)
     assert summary["openadas_direct_counts"] == {"excitation": 1}
     assert summary["level_source_counts"] == {"nist-radiative": 2}
+    assert summary["radiative_provenance_checks"] == {"matched": 1, "snapshot_source": 1}
+    assert summary["provenance_rows_outside_current_records"] == 0
     assert summary["provenance_checks"] == {
         "source_conflict": 1, "matched": 1, "opposite_collision_source_mismatch": 1,
     }
@@ -82,7 +91,9 @@ def test_model_audit_distinguishes_source_rights_and_provenance(audit_fixture):
     assert rows["down"]["legacy_source_status"] == "reviewed"
     assert rows["down"]["rights_evidence"] == "author_authorization_with_citation_recorded"
     assert rows["down"]["conversion_method"] == ""
-    assert rows["rad"]["provenance_link"] == "snapshot_source"
+    assert rows["rad"]["provenance_link"] == "matched"
+    assert rows["rad"]["conversion_method"] == "radiative_fixture_conversion"
+    assert rows["rad2"]["provenance_link"] == "snapshot_source"
     with gzip.open(path, "rt", encoding="utf-8") as stream:
         text = stream.read()
     assert "1.23e-14" not in text and "9870000" not in text

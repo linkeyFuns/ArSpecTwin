@@ -103,6 +103,22 @@ def _member_hash(path: Path, expected: str) -> str:
     return actual
 
 
+def _provenance_link(
+    row: dict[str, Any] | None, source_id: str, *, absent: str,
+) -> dict[str, Any]:
+    if row is None:
+        return {"provenance_link": absent}
+    if row["source_id"] != source_id:
+        return {"provenance_link": "source_conflict"}
+    return {
+        "provenance_link": "matched",
+        **{
+            key: row.get(key)
+            for key in ("source_asset_id", "conversion_method", "grade", "quality_state")
+        },
+    }
+
+
 def _node_balance(
     up: dict[str, Any], down: dict[str, Any], levels: dict[str, dict[str, Any]],
 ) -> tuple[int, float] | None:
@@ -149,6 +165,7 @@ def audit_model(
         provenance = _indexed(list(csv.DictReader(stream)), "process_id")
     usage: Counter[tuple[str, str]] = Counter()
     coverage: Counter[str] = Counter()
+    radiative_coverage: Counter[str] = Counter()
     collisions: dict[tuple[str, str], dict[str, Any]] = {}
     ambiguous: set[tuple[str, str]] = set()
     mix: dict[tuple[str, str], dict[str, int | float]] = {}
@@ -172,12 +189,8 @@ def audit_model(
         for process_id, item in sorted(processes.items()):
             src = item["source_id"]
             src_metadata = _metadata(sources[src])
-            row = provenance.get(process_id)
-            link = "missing"
-            if row is not None:
-                link = "matched" if row["source_id"] == src else "source_conflict"
-            coverage[link] += 1
-            fields = row if link == "matched" and row is not None else {}
+            link = _provenance_link(provenance.get(process_id), src, absent="missing")
+            coverage[link["provenance_link"]] += 1
             app = item.get("applicability") or {}
             writer.writerow({
                 **src_metadata,
@@ -185,10 +198,7 @@ def audit_model(
                 "from_level_id": item["from_level_id"], "to_level_id": item["to_level_id"],
                 "mechanism": item.get("recombination_mechanism"),
                 "quantity": item["quantity"], "unit": item["unit"],
-                "source_asset_id": fields.get("source_asset_id"),
-                "conversion_method": fields.get("conversion_method"),
-                "grade": fields.get("grade"), "quality_state": fields.get("quality_state"),
-                "provenance_link": link,
+                **link,
                 **{key: app.get(key) for key in FIELDS[-6:]},
             })
             usage[(src, item["kind"])] += 1
@@ -215,11 +225,14 @@ def audit_model(
                         group["maximum_symmetric_relative_residual"] = max(maximum, residual)
         for transition_id, item in sorted(transitions.items()):
             src = item["source_id"]
+            link = _provenance_link(provenance.get(transition_id), src, absent="snapshot_source")
+            radiative_coverage[link["provenance_link"]] += 1
             writer.writerow({
                 **_metadata(sources[src]),
                 "record_type": "radiative", "record_id": transition_id, "kind": "radiative",
                 "from_level_id": item["upper_level_id"], "to_level_id": item["lower_level_id"],
-                "quantity": "einstein_a", "unit": "1/s", "provenance_link": "snapshot_source",
+                "quantity": "einstein_a", "unit": "1/s",
+                **link,
             })
             usage[(src, "radiative")] += 1
     openadas: Counter[str] = Counter()
@@ -240,11 +253,14 @@ def audit_model(
         "level_source_counts": dict(sorted(level_sources.items())),
         "openadas_direct_counts": dict(sorted(openadas.items())),
         "provenance_checks": dict(coverage),
+        "radiative_provenance_checks": dict(radiative_coverage),
         "opposite_collision_source_groups": [
             {"excitation_source_id": up, "deexcitation_source_id": down, **stats}
             for (up, down), stats in sorted(mix.items())
         ],
-        "provenance_rows_outside_current_processes": len(provenance.keys() - processes.keys()),
+        "provenance_rows_outside_current_records": len(
+            provenance.keys() - processes.keys() - transitions.keys()
+        ),
     }
 
 
