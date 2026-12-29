@@ -8,7 +8,7 @@ version = "0.9.3"
 description = "Traceable forward modelling and inference for low-temperature argon OES."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
-license = {text = "Proprietary - research prototype"}
+license = {text = "MIT"}
 authors = [{name = "ArSpecTwin contributors"}]
 dependencies = [
   "matplotlib>=3.9,<4",
@@ -86,12 +86,14 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 # Historical figure-generation scripts are documentation assets, not runtime code.
 extend-exclude = ["docs/assets"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+# Keep existing typing.Generic / TypeVar / TypeAlias forms to avoid unsafe PEP 695 runtime churn during R3.2.
+ignore = ["UP040", "UP046", "UP047"]
 
 [tool.mypy]
 python_version = "3.12"

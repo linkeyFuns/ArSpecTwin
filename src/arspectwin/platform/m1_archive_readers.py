@@ -9,9 +9,9 @@ from arspectwin.infer.m1_native_recovery_bridge import INPUTS, inspect_recovery_
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.infer.m1_observation_task import TARGET_NAMES, TARGET_UNITS
 from arspectwin.learn.m1_frozen_predictor import digest, merge_sources, pin, read_json
+from arspectwin.platform.m1_archive_paths import Candidate, file_under, safe_path
 from arspectwin.platform.m1_native_jobs import DOWNLOADS as LEARNING_DOWNLOADS
 from arspectwin.platform.m1_recovery_browser import DOWNLOADS as RECOVERY_DOWNLOADS
-from arspectwin.platform.m1_session_archive import Candidate, file_under, safe_path
 from arspectwin.simulate.m1_instrument_job import inspect_instrument_job
 
 

@@ -5,17 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256
 from arspectwin.kinetics.system import RateProcess
+from arspectwin.kinetics.topology_types import CRStateRole, ReducedCRTopology
 from arspectwin.schemas import StrictModel
-
-if TYPE_CHECKING:
-    from arspectwin.kinetics.reduced import ReducedCRTopology
 
 
 class EffectiveRelaxationRecord(StrictModel):
@@ -89,8 +87,6 @@ def validate_effective_relaxation_snapshot(
     topology: ReducedCRTopology,
 ) -> None:
     """Require one 4s-to-ground return rate for every 4s state in the topology."""
-
-    from arspectwin.kinetics.reduced import CRStateRole
 
     ground_states = [
         state.state_id for state in topology.states if state.role is CRStateRole.GROUND_RESERVOIR

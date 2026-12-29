@@ -13,4 +13,4 @@
 | Ochkin 2009、SR430 手册 | 当前用于参考和链接。模型参数需区分厂家规格、用户标定与合成假设。 [Ochkin 出版说明](https://www.wiley-vch.de/de/fachgebiete/naturwissenschaften/physik-11ph/atom-u-molekuelphysik-11ph9/spectroscopy-of-low-temperature-plasma-978-3-527-40778-1) · [SR430 手册](https://www.thinksrs.com/downloads/pdfs/manuals/SR430m.pdf) |
 | 用户实验与合成数据 | 实验数据保留所有者、授权范围、处理记录和校准来源。合成产物的发布范围还取决于上游输入。现有选择及原始数据仍按原清单处理。 |
 
-包元数据为 proprietary research prototype。开发环境元数据显示 Pydantic、PyYAML、Typer、pytest 为 MIT，NumPy 安装包提供组合许可证表达式，SciPy 和 Matplotlib 使用各自附带通知。发行前需从锁定环境收集全部直接、传递、打包依赖和嵌入资产的许可证文本，复核代码版权、数据与派生产物、文献/图稿和仪器说明书的分发范围。 [包配置](../../pyproject.toml) · [来源总表](references.yaml) · [当前数据策略](third_party_data.yaml)
+软件源代码采用 MIT 许可（根目录 `LICENSE` 与 `pyproject.toml` 已统一，2026-12-29 R3.2 负责人决策 1A）。代码许可与本表所列第三方原子/文献/实验数据许可**完全独立**，不包含 `OPEN-ADAS`、`LXCat`、作者授权数据或其他受限数据的再分发权。开发环境元数据显示 Pydantic、PyYAML、Typer、pytest 为 MIT，NumPy 安装包提供组合许可证表达式，SciPy 和 Matplotlib 使用各自附带通知。发行前需从锁定环境收集全部直接、传递、打包依赖和嵌入资产的许可证文本，复核代码版权、数据与派生产物、文献/图稿和仪器说明书的分发范围。 [包配置](../../pyproject.toml) · [来源总表](references.yaml) · [当前数据策略](third_party_data.yaml)

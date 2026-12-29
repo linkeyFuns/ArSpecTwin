@@ -46,6 +46,7 @@ PACKAGE_LAYER_RANK: dict[str, int] = {
     "arspectwin.platform": 6,
     "arspectwin.desktop": 6,
     "arspectwin.cli": 6,
+    "arspectwin.cli_commands": 6,
     "arspectwin.web": 6,
     "arspectwin.verify": 6,
     "backend": 6,
@@ -89,26 +90,8 @@ HISTORICAL_CYCLIC_IMPORTS: dict[str, tuple[str, ...]] = {
         "learn.m1_evaluation_protocol",
         "learn.m1_frozen_evaluation",
     ),
-    "identifiability.m1_width_profile_figures": (
-        "identifiability.m1_width_profile_run",
-    ),
-    "identifiability.m1_width_profile_run": (
-        "identifiability.m1_width_profile_figures",
-    ),
     "infer.m1_operating_recovery": (
         "simulate.m1_operating_sweep",
-    ),
-    "infer.m1_planned_exposure_atlas": (
-        "infer.m1_planned_exposure_atlas_figures",
-    ),
-    "infer.m1_planned_exposure_atlas_figures": (
-        "infer.m1_planned_exposure_atlas",
-    ),
-    "kinetics.closure": (
-        "kinetics.reduced",
-    ),
-    "kinetics.reduced": (
-        "kinetics.closure",
     ),
     "learn.m1_branch_ablation": (
         "datasets.m1_learning",
@@ -141,17 +124,11 @@ HISTORICAL_CYCLIC_IMPORTS: dict[str, tuple[str, ...]] = {
         "learn.m1_ridge",
         "learn.m1_summary_ridge",
     ),
-    "platform.m1_archive_readers": (
-        "platform.m1_session_archive",
-    ),
     "platform.m1_saved_comparison": (
         "simulate.m1_scenario_batch_report",
     ),
     "platform.m1_scenario_browser": (
         "platform.m1_saved_comparison",
-    ),
-    "platform.m1_session_archive": (
-        "platform.m1_archive_readers",
     ),
     "simulate.m1_joint_design": (
         "datasets.m1_learning",

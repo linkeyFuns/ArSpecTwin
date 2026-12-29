@@ -2,6 +2,7 @@
 param(
     [int]$Port = 8000,
     [switch]$NoBrowser,
+    [switch]$Setup,
     [switch]$Rebuild
 )
 
@@ -13,6 +14,7 @@ if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
 
 $arguments = @('-X', 'utf8', '-m', 'arspectwin.web', '--port', "$Port")
 if ($NoBrowser) { $arguments += '--no-browser' }
+if ($Setup) { $arguments += '--setup' }
 if ($Rebuild) { $arguments += '--build' }
 & $python @arguments
 exit $LASTEXITCODE

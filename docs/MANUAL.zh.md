@@ -144,7 +144,7 @@ python -m venv .venv
 ### 7.2 启动离线全栈工作台（推荐日常入口）
 
 ```powershell
-# 方式 A：一键脚本（缺前端依赖或构建产物时自动安装与构建）
+# 方式 A：一键脚本（默认仅检查完整 frontend/dist；首次初始化请传 -Setup，重新构建传 -Rebuild）
 .\Start-ArSpecTwin-Fullstack.ps1
 
 # 方式 B：直接通过 Python 模块启动（默认 127.0.0.1:8000）

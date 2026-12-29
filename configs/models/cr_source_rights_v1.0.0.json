@@ -1,0 +1,54 @@
+{
+  "schema_version": "cr-source-rights/1",
+  "purpose": "Declarative provenance and usage-rights metadata for CR model source IDs (data layer orthogonal to quality grade and redistribution rights).",
+  "default_audit_model_ids": [
+    "crv12_306state",
+    "crv13_m10_explicit_560",
+    "crv13_mcelroy45_explicit_560",
+    "crv13_mcelroy250_internal_ar2"
+  ],
+  "sources": {
+    "openadas-adf04-ssh42": {
+      "provider": "OPEN-ADAS",
+      "source_method": "ADF04 collision data",
+      "reference": "https://open.adas.ac.uk/terms-and-conditions",
+      "rights_evidence": "personal_research_recorded_system_use_written_agreement_unverified",
+      "data_layer": "D0"
+    },
+    "openadas-adf07": {
+      "provider": "OPEN-ADAS",
+      "source_method": "ADF07 electron-impact ionization coefficients",
+      "reference": "https://open.adas.ac.uk/terms-and-conditions",
+      "rights_evidence": "personal_research_recorded_system_use_written_agreement_unverified",
+      "data_layer": "D0"
+    },
+    "mcelroy-2024-ar2-adf04": {
+      "provider": "McElroy 2024",
+      "source_method": "ADF04 Maxwellian effective collision strengths",
+      "reference": "https://doi.org/10.1016/j.jqsrt.2024.109080",
+      "rights_evidence": "author_authorization_with_citation_recorded",
+      "data_layer": "D0"
+    },
+    "nist-radiative": {
+      "provider": "NIST ASD",
+      "source_method": "evaluated radiative reference",
+      "reference": "https://physics.nist.gov/asd",
+      "rights_evidence": "see_source_manifest",
+      "data_layer": "D0"
+    },
+    "fac_akd82_high_rydberg_network": {
+      "provider": "FAC AKD-82",
+      "source_method": "local theoretical calculation",
+      "reference": "scripts/run_akd82_high_rydberg_network.py",
+      "rights_evidence": "recorded_local_restricted",
+      "data_layer": "D0"
+    },
+    "akd82_scenario_reservoir": {
+      "provider": "ArSpecTwin AKD-82",
+      "source_method": "derived inverse rates and reservoir scenarios",
+      "reference": "scripts/run_akd82_high_rydberg_network.py",
+      "rights_evidence": "recorded_local_restricted",
+      "data_layer": "D1"
+    }
+  }
+}

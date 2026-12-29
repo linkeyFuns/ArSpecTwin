@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from arspectwin.infer.m1_planned_exposure_atlas import ARRAYS, MANIFEST
+from arspectwin.infer.m1_planned_exposure_atlas_constants import ARRAYS, MANIFEST
 from arspectwin.learn.m1_frozen_predictor import canonical, pin, read_json
 
 COLORS = {"constant_wavelength": "#244f83", "constant_velocity": "#cf6b2e"}

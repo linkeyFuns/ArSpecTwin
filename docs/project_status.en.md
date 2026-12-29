@@ -88,5 +88,5 @@ Delivered single-origin FastAPI + React offline workbench (no CDN), public-datab
 - **Open Blockers (External Data or Human Decision)**:
   - Experimental calibration & measurements: `EXP-AR`, `EXP-AR-SR430`, `V04-W4`, `ARII-EXP`.
   - Scientific data & physics review: `V04-W2` / `ARII-POP` (state-resolved Ar II kinetics), `B4 / C751` (isolated BSR candidate), `EEDF-PHYS`.
-  - Governance & engineering: `B5` (frozen artifact path migration), `V03-REL` (license mismatch between root `LICENSE` MIT and `pyproject.toml` proprietary metadata).
+  - Governance & engineering: `B5` (frozen artifact path migration), `V03-REL` (MIT license metadata conflict resolved in R3.2 decision 1A on 2026-12-29; source-code MIT remains strictly separate from third-party atomic data licenses).
 - **Historical Archive**: The earlier 2026-10-28 status document body (including `JC1–JC3` joint condition, legacy M2 milestone table, and onset-policy contrasts) is archived verbatim in [history/project_status_20261028.en.md](history/project_status_20261028.en.md). For full chronological logs, see [progress_log.md](progress_log.md) and [tasks/todo.md](../tasks/todo.md).

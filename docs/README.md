@@ -83,6 +83,7 @@
 | R2 架构收口 | [R2_ARCHITECTURE_CLOSURE_REPORT.zh.md](./R2_ARCHITECTURE_CLOSURE_REPORT.zh.md) · [数据产品](./R2_DATA_PRODUCT_SUMMARY.json) · [McElroy45 验收](./R2_MCELROY_ACCEPTANCE_SUMMARY.json) · [McElroy 证据](./R2_MCELROY_EVIDENCE_SUMMARY.json) · [250 内部审计](./R2_250_INTERNAL_AUDIT_SUMMARY.json) · [集成验收](./R2_INTEGRATION_SUMMARY.json) | 统一注册表驱动模型清单、bundle 打包/恢复与独立目录三端一致；McElroy45 当前哈希绑定同源截断证据（有限域 2/12）、981+9 通道/关键线/详细平衡/光谱物种归因；250 态内部对照正式登记、205 新态缺口与 7 对等能/极小 A 审计 |
 | R3.1 前端收敛 | [R3_1_FRONTEND_CONVERGENCE.zh.md](./R3_1_FRONTEND_CONVERGENCE.zh.md) | 默认 CR 工作区与五区导航、共享 `crResearch` 状态与结果流、角色分组模型/冻结节点约束、科研级交互光谱图、模型对照/扫描、保存运行复算与共享分析、前后截图和验证记录 |
 | R3.1.1 CR 可靠性 | [R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md](./R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md) | 大数组绘图稳定与性能、完整本地归档与复算原子性、准中性扫描、独立比较条件记录、默认模型/精确参数、状态分离、NIST 峰位识别区分与桌面截图验证 |
+| R3.2 架构整理 | [R3_2_CONSOLIDATION_REPORT.zh.md](./R3_2_CONSOLIDATION_REPORT.zh.md) · [资产清单](./R3_2_REPOSITORY_INVENTORY.json) · [ADR-0031](./decisions/ADR-0031-autonomous-cr-kernel-data-layers-and-external-verification.md) · [ADR-0032](./decisions/ADR-0032-legacy-entry-lifecycle-and-retirement-gates.md) · [历史归档](./history/README.md) | CLI/后端/前端模块化、模块环 6→2、D0–D3 与外部验证层契约、MIT/启动分离整改、R4 来源审计去硬编码、全库静态引用分类与全量验收 |
 
 ---
 

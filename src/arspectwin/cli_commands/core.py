@@ -1,0 +1,127 @@
+"""Top-level CLI commands (info and CR research model entries)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from arspectwin import __version__
+from arspectwin.cli_commands.apps import app
+
+
+@app.command()
+def info() -> None:
+    """Print software status without claiming a validated physical model."""
+
+    typer.echo(f"ArSpecTwin {__version__}")
+    typer.echo("research prototype; no bundled atomic database or diagnostic claim")
+
+
+@app.command("cr-research")
+def cr_research(
+    out: Annotated[Path, typer.Option(help="New JSON result file.")],
+    model_id: str = "crv12_306state",
+    asset_root: Path | None = None,
+    mode: str = "fixed_ne",
+    te: Annotated[float, typer.Option(help="Electron temperature in eV.")] = 2.0,
+    ne: Annotated[float | None, typer.Option(help="Electron number density in m^-3.")] = None,
+    total: Annotated[float, typer.Option(help="Total argon number density in m^-3.")] = 1e18,
+    los_m: float = 0.05,
+    min_nm: float = 300.0,
+    max_nm: float = 900.0,
+    gaussian_sigma_nm: float = 0.05,
+    instrument_fwhm_nm: float = 0.2,
+    pixel_count: int = 2048,
+    exposure_s: float = 0.01,
+    without_lines: bool = False,
+) -> None:
+    """Export a registered CR theory spectrum and an uncalibrated virtual observation."""
+    from arspectwin.simulate.cr_research import CRResearchRequest, run_cr_research_spectrum
+
+    try:
+        if out.exists():
+            raise FileExistsError(f"refusing to overwrite: {out}")
+        request = CRResearchRequest.model_validate({
+            "model_id": model_id, "mode": mode, "te_eV": te,
+            "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
+            "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
+            "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
+            "exposure_s": exposure_s, "pixel_count": pixel_count,
+            "include_lines": not without_lines,
+        })
+        result = run_cr_research_spectrum(request, asset_root=asset_root)
+        payload = result.model_dump_json() + "\n"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8", newline="\n") as output:
+            output.write(payload)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"{result.model_id} {result.applicability_status} "
+               f"{result.line_count} lines -> {out}")
+
+
+@app.command("cr-models")
+def cr_models(
+    asset_root: Path | None = None,
+    registry: Path | None = None,
+    skip_hash: bool = False,
+) -> None:
+    """List registry-bound CR research models, availability, license and evidence metadata."""
+    from arspectwin.simulate.cr_research import list_cr_research_models
+
+    try:
+        catalog = list_cr_research_models(
+            asset_root=asset_root, registry_path=registry, verify_hashes=not skip_hash,
+        )
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(catalog.model_dump_json(indent=2))
+
+
+@app.command("cr-restore")
+def cr_restore(
+    model_id: Annotated[str, typer.Option(help="Registered CR model id.")],
+    asset_root: Annotated[Path, typer.Option(help="Explicit asset root destination.")],
+    bundle_dir: Annotated[Path | None, typer.Option(help="Local hash-locked bundle root.")] = None,
+) -> None:
+    """Restore a registered model into an explicit asset root from local source or bundle."""
+    from arspectwin.simulate.cr_model_registry import (
+        restore_model_asset,
+        restore_model_bundle,
+        verify_restored_asset,
+    )
+
+    try:
+        if bundle_dir is not None:
+            restored = restore_model_bundle(bundle_dir, asset_root, model_id=model_id)
+        else:
+            restored = restore_model_asset(model_id, asset_root)
+        verified = verify_restored_asset(model_id, asset_root)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(json.dumps(
+        {"restored": restored, "verified": verified}, ensure_ascii=False, indent=2,
+    ))
+
+
+@app.command("cr-package")
+def cr_package(
+    model_id: Annotated[str, typer.Option(help="Registered CR model id.")],
+    destination: Annotated[Path, typer.Option(help="Bundle destination root.")],
+) -> None:
+    """Create a local-only hash-locked model bundle with source and license metadata."""
+    from arspectwin.simulate.cr_model_registry import package_model_bundle
+
+    try:
+        result = package_model_bundle(model_id, destination)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+
