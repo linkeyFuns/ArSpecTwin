@@ -73,19 +73,22 @@ export function downloadCRLinesCsv(result: CRResearchResult): void {
 
 export function downloadCRSourceCsv(result: CRResearchResult): void {
   const components = Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
+  const continuum = result.optical_diagnostics?.continuum
   const emComponents = Object.entries(result.forward?.species_emissivity_W_m3_sr_nm ?? {})
   saveCsvForResult(
     result,
     'source',
     ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm', 'emissivity_W_m3_sr_nm', 'relative_to_total_peak',
       ...components.map(([species]) => `${species}_W_m2_sr_nm`),
-      ...emComponents.map(([species]) => `${species}_W_m3_sr_nm`)],
+      ...emComponents.map(([species]) => `${species}_W_m3_sr_nm`),
+      ...(continuum ? ['free_free_W_m2_sr_nm', 'approximate_free_bound_W_m2_sr_nm'] : [])],
     result.theory_wavelength_nm.map((nm, index) => [
       nm, result.theory_radiance_W_m2_sr_nm[index],
       result.forward?.emissivity_W_m3_sr_nm?.[index],
       result.forward?.relative_to_total_peak?.[index],
       ...components.map(([, values]) => values[index]),
       ...emComponents.map(([, values]) => values[index]),
+      ...(continuum ? [continuum.free_free_W_m2_sr_nm[index], continuum.approximate_free_bound_W_m2_sr_nm[index]] : []),
     ]),
   )
 }
@@ -97,4 +100,12 @@ export function downloadCRInstrumentCsv(result: CRResearchResult): void {
     ['vacuum_pixel_center_nm', 'expected_uncalibrated_count'],
     result.instrument_pixel_nm.map((nm, index) => [nm, result.instrument_expected_counts[index]]),
   )
+}
+
+
+export function downloadCROpticalDepthCsv(result: CRResearchResult): void {
+  const depth = result.optical_diagnostics?.line_depth
+  if (!depth) return
+  saveCsvForResult(result, 'line-depth', ['transition_id', 'vacuum_center_nm', 'signed_optical_depth'],
+    depth.transition_ids.map((id, index) => [id, depth.vacuum_centers_nm[index], depth.signed_line_center_depth[index]]))
 }

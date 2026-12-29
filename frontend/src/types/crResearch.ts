@@ -42,6 +42,8 @@ export interface CRDraft {
   include_natural: boolean
   include_van_der_waals: boolean
   include_stark: boolean
+  continuum_diagnostic: boolean
+  line_depth_diagnostic: boolean
   min_nm: string
   max_nm: string
   los_m: string

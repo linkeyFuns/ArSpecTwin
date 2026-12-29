@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.constants import c as speed_of_light
+from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.schemas import AtomicLevel, Transition, WavelengthMedium
 from arspectwin.spectra.lines import voigt_profile
@@ -103,6 +104,29 @@ class SelfAbsorptionResult:
     emergent_integrated_radiance_W_m2_sr: float
     total_transmission_ratio: float
     simulation_assumption_only: bool = True
+
+
+def signed_line_center_optical_depth(
+    centers_vac_m: FloatArray,
+    einstein_a_s: FloatArray,
+    lower_m3: FloatArray,
+    upper_m3: FloatArray,
+    weight_ratio: FloatArray,
+    sigma_m: FloatArray,
+    gamma_m: FloatArray,
+    line_of_sight_m: float,
+) -> FloatArray:
+    """Return dimensionless isolated line center optical depths, including negative values.
+
+    The population difference is evaluated directly so an empty lower level
+    and a populated upper level still yield a finite negative optical depth.
+    """
+    peak_m_inv = scipy_voigt_profile(0.0, sigma_m, gamma_m)
+    return np.asarray(
+        centers_vac_m**4 * einstein_a_s * (weight_ratio * lower_m3 - upper_m3)
+        * line_of_sight_m * peak_m_inv / (8.0 * math.pi * float(speed_of_light)),
+        dtype=np.float64,
+    )
 
 
 def compute_uniform_slab_self_absorption(
