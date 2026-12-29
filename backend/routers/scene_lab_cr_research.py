@@ -16,8 +16,6 @@ from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
     list_cr_research_models,
-    load_cr_research_model,
-    run_cr_research_spectrum,
 )
 from backend.cr_research_archive import (
     CRResearchArchiveDeleteResponse,
@@ -33,7 +31,11 @@ from backend.errors import (
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.routers.scene_lab_deps import get_cr_research_archive_service
+from backend.routers.scene_lab_deps import (
+    get_cr_research_archive_service,
+    get_load_cr_research_model,
+    get_run_cr_research_spectrum,
+)
 
 router = APIRouter()
 _cr_research_lock = Lock()
@@ -47,7 +49,7 @@ def _load_research_model_or_http(model_id: str) -> Any:
             status_code=422, detail=f"unknown CR research model id: {model_id}",
         ) from error
     try:
-        return load_cr_research_model(model_id)
+        return get_load_cr_research_model(model_id)
     except CRDatasetMissingError as error:
         raise HTTPException(
             status_code=409, detail=f"dataset missing for {model_id}; restore local assets",
@@ -86,7 +88,7 @@ def coupled_cr_research(request: CRResearchRequest) -> CRResearchResult:
         raise HTTPException(status_code=409, detail="another CR research calculation is running")
     try:
         try:
-            model = load_cr_research_model(request.model_id)
+            model = get_load_cr_research_model(request.model_id)
         except CRDatasetMissingError as error:
             raise HTTPException(
                 status_code=409,
@@ -103,7 +105,7 @@ def coupled_cr_research(request: CRResearchRequest) -> CRResearchResult:
                        "verify the configured CR asset root and dataset digest",
             ) from error
         try:
-            return run_cr_research_spectrum(request, loaded=model)
+            return get_run_cr_research_spectrum(request, loaded=model)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
     finally:
@@ -119,7 +121,7 @@ def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRRes
     try:
         model = _load_research_model_or_http(submitted.model_id)
         try:
-            authoritative = run_cr_research_spectrum(submitted.input, loaded=model)
+            authoritative = get_run_cr_research_spectrum(submitted.input, loaded=model)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
     finally:
@@ -217,7 +219,7 @@ def coupled_cr_research_run_verify(run_id: str) -> CRResearchVerifyResponse:
     try:
         model = _load_research_model_or_http(stored.request.model_id)
         try:
-            recomputed = run_cr_research_spectrum(stored.request, loaded=model)
+            recomputed = get_run_cr_research_spectrum(stored.request, loaded=model)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
     finally:

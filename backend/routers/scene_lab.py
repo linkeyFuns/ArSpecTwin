@@ -2,6 +2,10 @@
 
 from fastapi import APIRouter
 
+from arspectwin.simulate.cr_research import (
+    load_cr_research_model,
+    run_cr_research_spectrum,
+)
 from backend.coupled_cr_workbench import coupled_cr_service
 from backend.cr_research_archive import cr_research_archive_service
 from backend.routers import (
@@ -21,6 +25,8 @@ router.include_router(scene_lab_cr_research.router)
 __all__ = [
     "coupled_cr_service",
     "cr_research_archive_service",
+    "load_cr_research_model",
     "router",
+    "run_cr_research_spectrum",
     "virtual_lab_service",
 ]

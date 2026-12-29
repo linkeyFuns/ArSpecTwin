@@ -1,6 +1,12 @@
 {
   "schema_version": "cr-source-rights/1",
   "purpose": "Declarative provenance and usage-rights metadata for CR model source IDs (data layer orthogonal to quality grade and redistribution rights).",
+  "default_audit_model_ids": [
+    "crv12_306state",
+    "crv13_m10_explicit_560",
+    "crv13_mcelroy45_explicit_560",
+    "crv13_mcelroy250_internal_ar2"
+  ],
   "sources": {
     "openadas-adf04-ssh42": {
       "provider": "OPEN-ADAS",

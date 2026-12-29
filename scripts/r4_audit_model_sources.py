@@ -36,16 +36,21 @@ FIELDS = (
 )
 
 
+def load_source_rights_config(path: Path = DEFAULT_SOURCE_RIGHTS_PATH) -> dict[str, Any]:
+    """Load the full declarative source-rights configuration JSON."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != "cr-source-rights/1":
+        raise ValueError(f"unsupported source rights schema: {payload.get('schema_version')!r}")
+    if not isinstance(payload.get("sources"), dict):
+        raise ValueError("source rights config missing 'sources' mapping")
+    return dict(payload)
+
+
 def load_source_rights(
     path: Path = DEFAULT_SOURCE_RIGHTS_PATH,
 ) -> dict[str, tuple[str, str, str, str]]:
     """Load declarative source-rights metadata from JSON configuration."""
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != "cr-source-rights/1":
-        raise ValueError(f"unsupported source rights schema: {payload.get('schema_version')!r}")
-    sources = payload.get("sources")
-    if not isinstance(sources, dict):
-        raise ValueError("source rights config missing 'sources' mapping")
+    sources = load_source_rights_config(path)["sources"]
     resolved: dict[str, tuple[str, str, str, str]] = {}
     for source_id, entry in sources.items():
         if not isinstance(entry, dict):
@@ -60,11 +65,16 @@ def load_source_rights(
 
 
 def resolve_model_ids(
-    registry: dict[str, Any], requested: list[str] | None = None
+    registry: dict[str, Any],
+    requested: list[str] | None = None,
+    *,
+    configured_defaults: list[str] | None = None,
 ) -> tuple[str, ...]:
-    """Select frozen audit model IDs from the registry, optionally filtered by CLI flags."""
+    """Select frozen audit model IDs from CLI flags, declarative config, or registry."""
     if requested:
         return tuple(requested)
+    if configured_defaults:
+        return tuple(str(mid) for mid in configured_defaults)
     return tuple(
         str(entry["model_id"])
         for entry in registry.get("models", [])
@@ -151,8 +161,10 @@ def audit_model(
     output: Path,
     model: dict[str, Any],
     asset: dict[str, Any],
-    source_rights: dict[str, tuple[str, str, str, str]],
+    source_rights: dict[str, tuple[str, str, str, str]] | None = None,
 ) -> dict[str, Any]:
+    if source_rights is None:
+        source_rights = load_source_rights()
     dataset_path = asset_root / asset["canonical_relpath"]
     provenance_path = dataset_path.with_name("provenance.csv")
     dataset_sha = _member_hash(dataset_path, model["dataset_sha256"])
@@ -290,8 +302,14 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=False)
     data_manifest = load_data_manifest()
     registry = load_registry()
+    rights_config = load_source_rights_config(args.source_rights)
     source_rights = load_source_rights(args.source_rights)
-    model_ids = resolve_model_ids(registry, requested=args.model_ids)
+    configured_defaults = rights_config.get("default_audit_model_ids")
+    model_ids = resolve_model_ids(
+        registry,
+        requested=args.model_ids,
+        configured_defaults=configured_defaults if isinstance(configured_defaults, list) else None,
+    )
     results = []
     for model_id in model_ids:
         model = get_model_entry(registry, model_id)

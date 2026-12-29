@@ -28,4 +28,9 @@ def test_resolve_model_ids_reads_registry_and_allows_subset_override() -> None:
         "crv12_306state",
         "crv13_m10_explicit_560",
     )
+    assert resolve_model_ids(
+        registry,
+        requested=None,
+        configured_defaults=["crv12_306state", "crv13_mcelroy45_explicit_560"],
+    ) == ("crv12_306state", "crv13_mcelroy45_explicit_560")
     assert resolve_model_ids(registry, requested=["crv12_306state"]) == ("crv12_306state",)

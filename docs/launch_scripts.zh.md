@@ -8,7 +8,7 @@
 
 | 脚本 | 目标 | 默认端口 | 环境 |
 |---|---|---|---|
-| `Start-ArSpecTwin-Fullstack.ps1` | `arspectwin.web`：单端口托管 React 工作台 + API，缺 `dist` 时自动构建 | 8000 | `.venv` |
+| `Start-ArSpecTwin-Fullstack.ps1` | `arspectwin.web`：单端口托管 React 工作台 + API，默认仅校验完整 `frontend/dist`（`index.html` + `assets/`），显式 `-Setup` / `-Rebuild` 才安装构建 | 8000 | `.venv` |
 | `Verify-ArSpecTwin-Fullstack.cmd` / `.ps1` | `arspectwin.verify`：ruff + mypy（`src backend`）+ 后端测试 + 前端 lint/build | — | `.venv` |
 | `Start-ArSpecTwin.ps1` | `arspectwin.cli`：CLI 入口包装（子命令见 `arspec --help`） | — | `.venv` |
 

@@ -13,6 +13,21 @@ AssetLayer = Literal[
     "verified",
     "frozen_cr_dataset",
 ]
+DataLayer = Literal["D0", "D1", "D2", "D3"]
+
+# Orthogonal to QualityState, license_status, and redistribution_allowed (ADR-0031).
+ASSET_LAYER_TO_DATA_LAYER: dict[AssetLayer, DataLayer] = {
+    "raw_source": "D0",
+    "theory_raw": "D0",
+    "normalized_candidate": "D1",
+    "verified": "D1",
+    "frozen_cr_dataset": "D2",
+}
+
+
+def data_layer_for_asset_layer(layer: AssetLayer) -> DataLayer:
+    """Map an Atomic Data Hub asset layer onto the canonical D0–D3 data architecture (ADR-0031)."""
+    return ASSET_LAYER_TO_DATA_LAYER[layer]
 QualityState = Literal[
     "discovered",
     "acquired",

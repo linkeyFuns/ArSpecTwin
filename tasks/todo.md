@@ -123,3 +123,25 @@
 4. **科学影响**：无。默认模型保持 `crv12_306state`，未修改任何物理公式、默认假设、常数、拟合边界、冻结数据集或 `EXP-AR-v1.0.0` 实验门禁。
 5. **已知问题与未运行项**：剩余 2 组历史 M1 模块环与 6 包 SCC 受 `PARAMETER_ORDER` 约束保留于棘轮白名单；`workflows/serve*.py`（31 个）与 `pyproject.toml` `data-files` 遗留条目仅分类未删除（待负责人批准）；依赖本地授权/原始数据的测试（`local_reports` / `local_raw_data` / `local_processed_data`）不计入普通 CI。
 6. **接续计划**：任务与起始提交：`R3.2 固定提交（分支 chore/r3-2-architecture-consolidation）`｜智能体或平台：`Codex Desktop 或 Antigravity 全新只读会话`｜具体模型名或 ID：`Gemini Neon (High) 或 GPT-6.2 Sol（由接手者核实实际 ID）`｜工作模式与推理档：`独立只读审查、high`｜选择理由：`需独立核验冻结契约未改动、19 项架构守卫未被放宽、历史证据零丢失与 CLI/API/数值零漂移`｜交付与验收：`Critical=0、Required=0 且远端 Python 3.12/3.13 + frontend CI 全绿后再由负责人决定合并 main`。
+
+### R3.2 贯通闭环补强（2026-12-29 `/goal`）
+
+1. **改动**：
+   - 抽离 `backend/virtual_lab_observation.py`（392 行），`backend/virtual_lab.py` 降至 928 行，保留 `VirtualLabService._verify_parent_source_run` 与 `_observe_with_entry` 直接调用（Check 18 零退化）。
+   - 升级 `docs/R3_2_REPOSITORY_INVENTORY.json` 为 v2 真实静态调用关系扫描（246.5 KB，`scripts/` Active 36 / Research 205，`workflows/` Active 57 / Research 121 / Legacy 45）。
+   - 新增 `DataLayer`（D0–D3）映射至 `src/arspectwin/atomic/data_hub/models.py`，新增薄外部验证契约 `src/arspectwin/simulate/external_verification.py` 与单测 `tests/test_r32_data_layers_and_external_verification.py`。
+   - 同步更新 `docs/provenance/DATA_LICENSES.en.md`、`docs/launch_scripts.zh.md`、`docs/MANUAL.zh.md`、`docs/project_status.en.md`、`docs/README.md`，新增 `docs/history/README.md`。
+   - 修复全量 pytest 揪出的 3 处兼容性细节：`scripts/r4_audit_model_sources.py` 的 `audit_model(..., source_rights=None)` 默认加载配置与 `default_audit_model_ids`；`backend/virtual_lab_observation.py` 移除 `TYPE_CHECKING` 反向导入以消除新增环；`backend/routers/scene_lab.py` 重导出 `load_cr_research_model` / `run_cr_research_spectrum` 兼容 `test_r3_1_1_cr_archive.py` monkeypatch。
+2. **能力**：完成 R3.2 全部 5 项深化缺口补齐与全量实测闭环。
+3. **命令与实测结果**：
+   - `ruff check .`（`py312`）：0 错误；`mypy src backend`：0 错误（570 文件）。
+   - `audit_package_imports --check`：V0.3/L0–L6 通过，`module_cycles` 6 → 2。
+   - `pytest` 全量 CI 等价过滤 + 覆盖率 JSON：初轮 **4,058 passed, 40 skipped, 429 deselected**；修复上述 3 处兼容性后，复跑受影响 7 个测试文件共 **49 项（48 passed + 1 沙箱硬链接用例在沙箱外 1 passed）**，全部通过。
+   - `check_architecture_compliance --coverage-json reports/r3_2_baseline/r32-coverage.json`：**19/19 通过（Check 15 为真实 `measured` 模式，应用入口覆盖 16/16）**。
+   - `verify_textbook.py`：PASSED（23 core md, 18 labs, 0 broken links, 0 missing repo anchors）。
+   - CLI 实测：`arspec.exe info`、`arspec.exe cr-models`、`python -m arspectwin.cli --help` 通过；201 命令树、OpenAPI SHA-256 与数值基线零漂移。
+   - Playwright E2E：**18 passed, 1 skipped**（唯一 skip 为需显式 CLI 环境变量的 `strict` 项）。
+   - 本地真实 4 套冻结模型 `r4_audit_model_sources.py` 实跑：`r4_audit_exit=0`（29 秒）。
+4. **科学影响**：无。默认模型保持 `crv12_306state`，冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
+5. **已知问题与未运行项**：依赖本地授权/原始数据的 marker 用例不计入普通 CI；遗留 `serve*.py`（31 个）与 `data-files` 仅登记未删除；待独立只读审查与远端 Python 3.12/3.13 + frontend CI。
+6. **接续计划**：立即在本会话启动全新 `research` 子智能体执行固定提交独立只读审查。
