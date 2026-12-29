@@ -437,9 +437,18 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
   if (draft.temperature_policy !== (input.temperature_policy ?? 'frozen_default')) return false
   if (draft.density_input_mode !== (input.pressure_Pa != null ? 'pressure' : 'density')) return false
-  if (input.pressure_Pa != null && (!sameNumber(Number(draft.pressure_Pa), input.pressure_Pa)
-    || !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K))) return false
+  if (input.pressure_Pa != null && (
+    !sameNumber(Number(draft.pressure_Pa), input.pressure_Pa)
+    || !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K)
+    || draft.pressure_eos !== (input.pressure_eos ?? 'heavy_ideal_gas')
+  )) return false
   if (draft.line_policy !== (request.forward?.policy ?? 'thin_gaussian_v1')) return false
+  if (draft.line_policy === 'physical_voigt_v1' && (
+    !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K)
+    || draft.include_natural !== (request.forward?.include_natural ?? true)
+    || draft.include_van_der_waals !== (request.forward?.include_van_der_waals ?? true)
+    || draft.include_stark !== (request.forward?.include_stark ?? false)
+  )) return false
   return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
     && draft.forward_mode === (request.forward ? (request.forward.observe ? 'observe' : 'source') : 'legacy')
     && sameNumber(Number(draft.min_nm), request.min_nm)

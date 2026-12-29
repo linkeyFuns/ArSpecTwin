@@ -10,6 +10,7 @@ import {
 import type { CRModelCatalog, CRNormalizedRequest, CRResearchRequest, CRResearchResult } from '../src/types/crResearch.ts'
 import {
   CR_DEFAULT_DRAFT,
+  draftMatchesRequest,
   gridIntervalsFor,
   groupCRModels,
   initialCRModelId,
@@ -388,6 +389,34 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(withPressure.request?.forward?.policy, 'physical_voigt_v1')
     assert.equal(withPressure.request?.forward?.include_van_der_waals, false)
     assert.equal(withPressure.request?.forward?.include_stark, true)
+    assert.equal(draftMatchesRequest({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'heavy_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: true,
+      min_nm: '750',
+      max_nm: '752',
+    }, withPressure.request!), false)
+    assert.equal(draftMatchesRequest({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'two_temperature_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: false,
+      min_nm: '750',
+      max_nm: '752',
+    }, withPressure.request!), false)
   })
 
   it('preserves exact high-precision parameters without display rounding', () => {

@@ -24,6 +24,7 @@ No silent extrapolation is ever performed.
 from __future__ import annotations
 
 import math
+import weakref
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -137,7 +138,9 @@ class _CompiledDataset:
     paired_indices: frozenset[int]
 
 
-_COMPILED_CACHE: OrderedDict[tuple[int, int, str], _CompiledDataset] = OrderedDict()
+_COMPILED_CACHE: OrderedDict[
+    tuple[int, int, str], tuple[weakref.ref[AtomicKineticDataset], _CompiledDataset]
+] = OrderedDict()
 
 
 def _bracket_interp_positive(
@@ -225,8 +228,11 @@ def _compile_dataset(dataset: AtomicKineticDataset) -> _CompiledDataset:
     key = (id(dataset), len(dataset.processes), dataset.snapshot.snapshot_id)
     cached = _COMPILED_CACHE.get(key)
     if cached is not None:
-        _COMPILED_CACHE.move_to_end(key)
-        return cached
+        cached_ref, cached_compiled = cached
+        if cached_ref() is dataset:
+            _COMPILED_CACHE.move_to_end(key)
+            return cached_compiled
+        del _COMPILED_CACHE[key]
 
     levels = {lv.level_id: lv for lv in dataset.snapshot.levels}
     processes = list(dataset.processes)
@@ -370,7 +376,7 @@ def _compile_dataset(dataset: AtomicKineticDataset) -> _CompiledDataset:
         unpaired=unpaired,
         paired_indices=frozenset(paired),
     )
-    _COMPILED_CACHE[key] = compiled
+    _COMPILED_CACHE[key] = (weakref.ref(dataset), compiled)
     while len(_COMPILED_CACHE) > _CACHE_MAX_SIZE:
         _COMPILED_CACHE.popitem(last=False)
     return compiled
@@ -542,6 +548,14 @@ def evaluate_dataset_processes(
                     neutral_statistical_weight=ip.g_n,
                     ion_statistical_weight=ip.g_ion,
                 )
+                log_expected = (
+                    math.log(k_ion) + math.log(ip.g_n) - math.log(2.0) - math.log(ip.g_ion)
+                    + _SAHA_LOG_CONST - 1.5 * math.log(te) + ip.chi_eff / te
+                )
+                if b_tbr > 0.0 and math.isfinite(log_expected):
+                    res = abs(math.log(b_tbr) - log_expected)
+                    if res > max_ion_res:
+                        max_ion_res = res
             lbl = ion_label
         results[ip.ii] = _mk(ip.ii, k_ion, lbl, ip.dlo_i, ip.dhi_i)
         results[ip.it] = _mk(ip.it, b_tbr, lbl, ip.dlo_t, ip.dhi_t)
