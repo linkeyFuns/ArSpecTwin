@@ -17,6 +17,7 @@ import type {
 import {
   CR_MODE_LABELS,
   numberToInput,
+  requestEquals,
   validateCRDraft,
 } from './crResearch.ts'
 
@@ -33,6 +34,10 @@ export function densityMeaningForScope(scope: string): CRDensityMeaning {
 export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSharedConditions {
   return {
     forward: request.forward,
+    gas_temperature_K: request.gas_temperature_K,
+    pressure_Pa: request.pressure_Pa,
+    pressure_eos: request.pressure_eos,
+    temperature_policy: request.temperature_policy,
     mode: request.mode,
     ne_m3: request.ne_m3,
     total_ar_m3: request.total_ar_m3,
@@ -49,19 +54,7 @@ export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSha
 }
 
 export function sharedConditionsMatch(left: CRSharedConditions, right: CRSharedConditions): boolean {
-  return left.mode === right.mode
-    && (left.forward?.observe ?? null) === (right.forward?.observe ?? null)
-    && left.ne_m3 === right.ne_m3
-    && left.total_ar_m3 === right.total_ar_m3
-    && left.los_m === right.los_m
-    && left.min_nm === right.min_nm
-    && left.max_nm === right.max_nm
-    && left.gaussian_sigma_nm === right.gaussian_sigma_nm
-    && left.instrument_fwhm_nm === right.instrument_fwhm_nm
-    && left.exposure_s === right.exposure_s
-    && left.conversion_counts_m2_sr_per_joule === right.conversion_counts_m2_sr_per_joule
-    && left.pixel_count === right.pixel_count
-    && left.include_lines === right.include_lines
+  return requestEquals({ ...left, model_id: '' }, { ...right, model_id: '' })
 }
 
 export function buildScanPlan(

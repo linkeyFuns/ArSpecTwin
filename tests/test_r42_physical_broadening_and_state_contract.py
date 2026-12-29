@@ -6,8 +6,11 @@ from __future__ import annotations
 import math
 from datetime import date
 
+import numpy as np
 import pytest
 from scipy.constants import k as boltzmann_k
+from scipy.integrate import quad
+from scipy.special import voigt_profile
 
 from arspectwin.atomic.kinetic_data import (
     AtomicKineticDataset,
@@ -22,6 +25,7 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from arspectwin.simulate.cr_broadening import voigt_window_fraction
 from arspectwin.simulate.cr_research import (
     CRForwardOptions,
     CRResearchRequest,
@@ -29,6 +33,7 @@ from arspectwin.simulate.cr_research import (
     cr_spectrum_identities,
     run_cr_research_spectrum,
 )
+from backend.cr_research_archive import compare_results
 
 
 def _synthetic_model() -> LoadedCRResearchModel:
@@ -128,6 +133,54 @@ def test_physical_voigt_rejects_oversized_grid() -> None:
             ),
             loaded=loaded,
         )
+
+
+@pytest.mark.parametrize("left,right", [(0, 80), (0.1, 1.1), (200, 201), (-10, 70)])
+def test_voigt_window_matches_independent_integral(left: float, right: float) -> None:
+    sigma = np.array([0.1, 0.1, 1.0])
+    gamma = np.array([0.0, 0.2, 1e-7])
+    got = voigt_window_fraction(left, right, np.zeros(3), sigma, gamma)
+    points = [point for point in (-1.0, 0.0, 1.0) if left < point < right]
+    expected = [quad(voigt_profile, left, right, args=(s, g), points=points, epsabs=1e-15)[0]
+                for s, g in zip(sigma, gamma, strict=True)]
+    np.testing.assert_allclose(got, expected, rtol=1e-8, atol=1e-14)
+
+
+def test_voigt_narrow_detector_conserves_edge_and_outside_wings() -> None:
+    loaded = _synthetic_model()
+    request = CRResearchRequest(
+        model_id="syn_voigt", te_eV=2.0, ne_m3=1e17, gas_temperature_K=600.0,
+        min_nm=751.401, max_nm=752.401, instrument_fwhm_nm=0.01, pixel_count=80,
+        forward=CRForwardOptions(policy="physical_voigt_v1", observe=True, include_natural=False,
+                                 include_van_der_waals=False, extra_lorentz_hwhm_nm=0.1),
+    )
+    result = run_cr_research_spectrum(request, loaded=loaded)
+    assert request.forward is not None
+    theory = run_cr_research_spectrum(request.model_copy(update={
+        "forward": request.forward.model_copy(update={"observe": False}),
+    }), loaded=loaded)
+    assert result.forward and result.forward.broadening_summary and theory.forward
+    assert result.theory_radiance_W_m2_sr_nm == theory.theory_radiance_W_m2_sr_nm
+    assert result.forward.source_identity == theory.forward.source_identity
+    assert result.lines and all(line.vacuum_center_nm is None for line in result.lines)
+    assert result.forward.analytic_window_radiance_W_m2_sr > 0
+    report = result.forward.broadening_summary
+    counted_radiance = sum(result.instrument_expected_counts) / (request.exposure_s * request.conversion_counts_m2_sr_per_joule)
+    assert counted_radiance == pytest.approx(report["observation_window_radiance_W_m2_sr"], rel=2e-4)
+
+
+def test_r41_replay_ignores_only_absent_new_emissivity_fields() -> None:
+    request = CRResearchRequest(model_id="syn_voigt", te_eV=2, ne_m3=1e17, forward=CRForwardOptions())
+    new = run_cr_research_spectrum(request, loaded=_synthetic_model())
+    assert new.forward
+    old_forward = new.forward.model_copy(update={"emissivity_W_m3_sr_nm": None, "species_emissivity_W_m3_sr_nm": None})
+    old = new.model_copy(update={"forward": old_forward})
+    assert compare_results(old, new, replay_archive=True).verified
+    assert not compare_results(old, new).verified
+    changed = new.model_copy(update={"forward": new.forward.model_copy(update={"emissivity_W_m3_sr_nm": [0.0]})})
+    assert not compare_results(new, changed, replay_archive=True).verified
+    changed = new.model_copy(update={"forward": new.forward.model_copy(update={"analytic_window_radiance_W_m2_sr": 0.0})})
+    assert not compare_results(old, changed, replay_archive=True).verified
 
 
 def test_pressure_eos_heavy_and_two_temperature() -> None:

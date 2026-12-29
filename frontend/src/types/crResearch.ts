@@ -88,21 +88,7 @@ export interface CRSavedRun extends CRSavedRunSummary {
   result?: CRResearchResult
 }
 
-export interface CRSharedConditions {
-  forward?: CRResearchRequest['forward']
-  mode: CRResearchMode
-  ne_m3: number | null
-  total_ar_m3: number
-  los_m: number
-  min_nm: number
-  max_nm: number
-  gaussian_sigma_nm: number
-  instrument_fwhm_nm: number
-  exposure_s: number
-  conversion_counts_m2_sr_per_joule: number
-  pixel_count: number
-  include_lines: boolean
-}
+export type CRSharedConditions = Omit<CRNormalizedRequest, 'model_id' | 'te_eV'>
 
 export interface CRComparisonModelPlan {
   model_id: string

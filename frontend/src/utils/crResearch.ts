@@ -419,6 +419,10 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
       ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
     pixel_count: input.pixel_count ?? CR_REQUEST_DEFAULTS.pixel_count,
     include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
+    ...(input.gas_temperature_K != null ? { gas_temperature_K: input.gas_temperature_K } : {}),
+    ...(input.pressure_Pa != null ? { pressure_Pa: input.pressure_Pa } : {}),
+    ...(input.pressure_eos != null ? { pressure_eos: input.pressure_eos } : {}),
+    ...(input.temperature_policy != null ? { temperature_policy: input.temperature_policy } : {}),
     ...(input.forward ? { forward: input.forward } : {}),
   }
 }
@@ -469,6 +473,15 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
   const b = normalizeRequest(right)
   return a.model_id === b.model_id
     && (a.forward?.observe ?? null) === (b.forward?.observe ?? null)
+    && a.forward?.policy === b.forward?.policy
+    && (a.forward?.include_natural ?? null) === (b.forward?.include_natural ?? null)
+    && (a.forward?.include_van_der_waals ?? null) === (b.forward?.include_van_der_waals ?? null)
+    && (a.forward?.include_stark ?? null) === (b.forward?.include_stark ?? null)
+    && sameNumber(a.forward?.extra_lorentz_hwhm_nm, b.forward?.extra_lorentz_hwhm_nm)
+    && sameNumber(a.gas_temperature_K, b.gas_temperature_K)
+    && sameNumber(a.pressure_Pa, b.pressure_Pa)
+    && a.pressure_eos === b.pressure_eos
+    && a.temperature_policy === b.temperature_policy
     && a.mode === b.mode
     && sameNumber(a.te_eV, b.te_eV)
     && sameNumber(a.ne_m3, b.ne_m3)

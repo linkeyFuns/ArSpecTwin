@@ -32,7 +32,6 @@ from arspectwin.kinetics.atomic_dataset_solver import (  # noqa: E402
     require_solution_acceptance,
     solve_cr_condition,
 )
-from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process  # noqa: E402
 from arspectwin.simulate.cr_research import load_cr_research_model  # noqa: E402
 from arspectwin.simulate.external_verification import (  # noqa: E402
     ExternalReferenceSpec,
@@ -44,7 +43,7 @@ ASSET_ROOT = Path("outputs/r4-1-restored")
 COLRADPY_PKG = Path("outputs/colradpy_pkg")
 ADF11_SCD = Path("data/raw/open_adas/scd89_ar.dat")
 ADF11_ACD = Path("data/raw/open_adas/acd89_ar.dat")
-OUT_PATH = Path("reports/r4-2/external-verification.json")
+OUT_PATH = Path("reports/r4-3/external-verification.json")
 TOTAL_AR_M3 = 1e18
 _Z1_RE = re.compile(r"Z1=\s*(\d+)")
 
@@ -97,16 +96,57 @@ def _parse_adf11_blocks(text: str) -> tuple[np.ndarray, np.ndarray, dict[int, np
     return np.asarray(te_vals, dtype=np.float64), np.asarray(ne_vals, dtype=np.float64), blocks
 
 
+def _colradpy_populations(solver: Any, n: int) -> np.ndarray:
+    with warnings.catch_warnings(record=True) as captured:
+        warnings.simplefilter("always")
+        solver.solve_quasi_static()
+    processed = solver.data["processed"]
+    expected = int(np.count_nonzero(~np.isfinite(processed["wave_vac"])))
+    if len(captured) != expected or any(
+        str(w.message) != "divide by zero encountered in scalar divide" for w in captured
+    ):
+        raise ValueError("unexpected warnings from ColRadPy's quasi-static solution")
+    result = np.empty(n)
+    result[processed["excited_levels"]] = processed["pops"][:, 0, 0, 0]
+    result[0] = 1.0 - result[1:].sum()
+    return result
+
+
 def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     colradpy = _load_colradpy()
     raw_path = default_raw_path()
-    _parsed, raw_sha = load_parsed_source(raw_path)
+    _, raw_sha = load_parsed_source(raw_path)
+    raw = colradpy.read_adf04(str(raw_path))
     m250 = load_cr_research_model("crv13_mcelroy250_internal_ar2", asset_root=ASSET_ROOT)
     ds = m250.dataset
-    levels = list(ds.snapshot.levels)
-    ids = [lv.level_id for lv in levels]
-    idx_by_id = {lid: i for i, lid in enumerate(ids)}
+    levels = sorted(ds.snapshot.levels, key=lambda level: level.level_id)
+    ids = [level.level_id for level in levels]
     n = len(levels)
+    if ids != [f"ArII:MC2024:L{i:03d}" for i in range(1, n + 1)] or n != 250:
+        raise ValueError("expected the frozen, closed 250-state McElroy Ar II model")
+    indices = {level_id: i for i, level_id in enumerate(ids)}
+    raw_weights = raw["atomic"]["w"]
+    energies = raw["atomic"]["energy"]
+    np.testing.assert_array_equal(2 * raw_weights + 1, [level.degeneracy for level in levels])
+    pairs = {(indices[p.from_level_id], indices[p.to_level_id])
+             for p in ds.processes if p.kind == "deexcitation"}
+    raw_pairs = raw["rates"]["excit"]["col_transitions"]
+    mask = np.asarray([(upper - 1, lower - 1) in pairs for upper, lower in raw_pairs])
+    if set(map(tuple, raw_pairs[mask] - 1)) != pairs or int(np.sum(mask)) != len(pairs):
+        raise ValueError("ColRadPy ADF04 collision endpoints do not match the registered block")
+    optical_pairs = {
+        (indices[t.upper_level_id], indices[t.lower_level_id]): t.einstein_a_s
+        for t in ds.snapshot.transitions
+    }
+    col_input = {
+        "atomic": {"energy": energies, "w": raw_weights, "ion_pot": np.array([])},
+        "input_file": {"temp_grid": raw["input_file"]["temp_grid"]},
+        "rates": {
+            "excit": {"col_transitions": raw_pairs[mask], "col_excit": raw["rates"]["excit"]["col_excit"][mask]},
+            "a_val": np.asarray([optical_pairs.get((upper - 1, lower - 1), 0.0) for upper, lower in raw_pairs[mask]]),
+            "ioniz": {}, "recomb": {},
+        },
+    }
 
     grid = (
         (1.0, 1e16), (1.0, 1e18),
@@ -121,37 +161,36 @@ def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]
             ds, mode="fixed_ne", te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
         )
         require_solution_acceptance(solved["solution_acceptance"], mode="fixed_ne")
-        p_arspec = np.asarray(solved["population_array_m3"], dtype=np.float64) / TOTAL_AR_M3
-
-        mat_s = np.zeros((n, n), dtype=np.float64)
-        for proc in ds.processes:
-            ev = evaluate_kinetic_process(proc, te)
-            rate = ev.per_second(ne)
-            i, j = idx_by_id[proc.from_level_id], idx_by_id[proc.to_level_id]
-            mat_s[j, i] += rate
-            mat_s[i, i] -= rate
-        for tr in ds.snapshot.transitions:
-            i, j = idx_by_id[tr.upper_level_id], idx_by_id[tr.lower_level_id]
-            mat_s[j, i] += float(tr.einstein_a_s)
-            mat_s[i, i] -= float(tr.einstein_a_s)
-
-        rhs = -mat_s[1:, 0]
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            p_ex = np.linalg.solve(mat_s[1:, 1:], rhs)
-        p_col = np.empty(n, dtype=np.float64)
-        p_col[0] = 1.0
-        p_col[1:] = p_ex
-        p_col /= p_col.sum()
+        positions = {state_id: i for i, state_id in enumerate(solved["state_ids"])}
+        order = [positions[state_id] for state_id in ids]
+        p_arspec = np.asarray(solved["population_array_m3"])[order] / TOTAL_AR_M3
+        solver = colradpy.colradpy(
+            col_input, metas=np.array([0]), temp_grid=np.array([te]),
+            electron_den=np.array([ne * 1e-6]), use_ionization=False,
+            suppliment_with_ecip=False, use_recombination_three_body=False,
+            use_recombination=False, default_pop_norm=True,
+        )
+        solver.make_electron_excitation_rates()
+        solver.populate_cr_matrix()
+        native = _colradpy_populations(solver, n)
+        solver.data["cr_matrix"]["cr"][:, :, 0, 0] = solved["matrix"][np.ix_(order, order)]
+        p_col = _colradpy_populations(solver, n)
+        if not np.all(np.isfinite(p_col)) or np.min(p_col) < -1e-14:
+            raise ValueError("ColRadPy returned invalid populations")
 
         l1_diff = float(np.sum(np.abs(p_col - p_arspec)))
         mask = p_col >= 1e-12
         max_rel = float(np.max(np.abs(p_col[mask] - p_arspec[mask]) / p_col[mask])) if np.any(mask) else 0.0
+        if l1_diff > 1e-10 or max_rel > 1e-6:
+            raise ValueError("ColRadPy same-matrix solver comparison exceeded its acceptance limits")
         rows.append({
             "te_eV": te, "ne_m3": ne,
             "population_l1_fraction": l1_diff,
             "max_population_rel_diff_ge_1e12": max_rel,
             "colradpy_version": ver,
+            "native_upsilon_population_l1_fraction": float(np.sum(np.abs(native - p_arspec))),
+            "same_matrix_solver": "colradpy.colradpy.solve_quasi_static",
+            "colradpy_source_sha256": sha256_file(Path(colradpy.__file__).with_name("colradpy_class.py")),
             "raw_adf04_sha256": raw_sha,
         })
         rep = ExternalVerificationReport(
@@ -172,12 +211,11 @@ def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]
             validates_physical_data_truth=False,
         )
         reports.append(rep.model_dump(mode="json"))
-    assert hasattr(colradpy, "read_adf04")
     return rows, reports
 
 
 def _interp_grid(log_te: np.ndarray, log_ne: np.ndarray, table: np.ndarray, te_eV: float, ne_m3: float) -> float:
-    interp = RegularGridInterpolator((log_te, log_ne), table, bounds_error=False, fill_value=None)
+    interp = RegularGridInterpolator((log_te, log_ne), table, bounds_error=True)
     log_val_cm3_s = float(interp([[math.log10(te_eV), math.log10(ne_m3 * 1e-6)]])[0])
     return (10.0 ** log_val_cm3_s) * 1e-6  # m^3 / s
 
@@ -246,7 +284,7 @@ def main() -> None:
     col_rows, col_reports = _run_colradpy_250_multi()
     adas_rows, adas_reports = _run_adf11_comparison()
     payload = {
-        "schema_version": "r4.2-external-verification/1",
+        "schema_version": "r4.2-external-verification/2",
         "colradpy_250_multi": col_rows,
         "adas_adf11_comparison": adas_rows,
         "external_verification_reports": col_reports + adas_reports,

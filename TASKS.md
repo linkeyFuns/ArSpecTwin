@@ -4,6 +4,9 @@
 
 ## R4.2 氩等离子体物理模型完善与可信正演能力扩展
 
+- PR #85 整改复验。ColRadPy 实际运行六工况，Voigt 入窗和仪器面积已校正，浏览器保留连续温度和气压字段，R4.1 的 48 个历史工况逐项复算通过。两套候选数据集已核对哈希并从独立资产根恢复。合并验收以固定提交 CI 与独立审查为准。
+- R4.3 科研验证。两种插值策略已在六个离网格工况按既有同源截断判据比较。扩展 FAC 组态计算、连续谱和光学厚度离线结果保存在 `reports/r4-3/`，跨价态候选仍需逐态映射和准入验证。
+
 - 基线 `main@53096b6`，任务分支 `feat/r4-2-physics-and-domain`；负责人决策 `1A 2A 3A 4A`。不改动 4 套冻结模型资产、默认 `crv12_306state`、`EXP-AR-v1.0.0` 或 `contract_v2.py`。
 - 已完成：WP1 版本化连续电子温度候选（`continuous_upsilon_logte_v1` / `continuous_upsilon_te_v1`，560 态节点零误差、128,345 对激发详细平衡残差 $2.22\times 10^{-16}$ 、1,178 对电离/TBR 残差 $0.0$ ）；WP2 FAC 1.1.5 C 源码单位证实（ $10^{-16}\,\mathrm{m^3\,s^{-1}}$ ）、7 对等能态 `collisional_mixing` 正式契约与单因素验证、T03/9 态敏感度分析、14 缺失分支 WSL FAC 实跑、205 个新增 Ar II 态贡献排序及 2 个本地候选构建；WP4 `physical_voigt_v1` 物理展宽及连续谱/自吸收可行性审查；WP5 波长分辨体发射系数、气压/ $T_g$ 状态契约、批处理版本绑定与全端（Python/CLI/API/Web）贯通；WP6 ColRadPy 1.1 多工况 + OPEN-ADAS ADF11（`scd89`/`acd89`）独立外部对照。详见 [R4.2 报告](docs/R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md)。
 - 独立只读复审（固定提交 `f1fdcfc`）：`Critical: 0`，`Required: 2`，`Suggestion: 3`。两项 Required（`draftMatchesRequest` 漏判新增字段、`_COMPILED_CACHE` 缺 `weakref` 生命周期绑定）及电离/TBR 实测残差填充已于 `47ce6ae` 修复并通过定向复测。

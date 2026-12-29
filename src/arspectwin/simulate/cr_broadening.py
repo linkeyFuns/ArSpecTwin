@@ -25,6 +25,8 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from scipy.constants import c as speed_of_light
+from scipy.special import ndtr, roots_legendre
+from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.schemas import AtomicLevel, Transition, WavelengthMedium
@@ -53,6 +55,12 @@ def _voigt_fwhm_estimate(sigma_m: float, gamma_m: float) -> float:
     fg = 2.0 * math.sqrt(2.0 * math.log(2.0)) * sigma_m
     fl = 2.0 * gamma_m
     return 0.5346 * fl + math.sqrt(0.2166 * fl * fl + fg * fg)
+
+
+def voigt_fwhm_estimate(sigma_m: FloatArray, gamma_m: FloatArray) -> FloatArray:
+    """Estimated Voigt FWHM in metres for sampling-grid selection."""
+    fl = 2.0 * gamma_m
+    return 0.5346 * fl + np.sqrt(0.2166 * fl * fl + 8.0 * math.log(2.0) * sigma_m**2)
 
 
 @dataclass(frozen=True)
@@ -174,9 +182,44 @@ def compute_cr_physical_broadening(
     )
 
 
-def voigt_support_radius_m(sigma_m: float, gamma_m: float) -> float:
-    """Support half-width capturing Gaussian core and Lorentz wings cleanly."""
-    return max(8.0 * sigma_m, 50.0 * gamma_m)
+_VOIGT_QUADRATURE = tuple(roots_legendre(order) for order in (32, 64))
+
+
+def voigt_window_fraction(
+    low_m: float, high_m: float, centers_m: FloatArray, sigma_m: FloatArray, gamma_m: FloatArray,
+) -> FloatArray:
+    """Integrate unit-area Voigt profiles over a finite vacuum wavelength interval.
+
+    The tangent substitution scales both the core and distant Lorentz wings.
+    Integrate positive and negative offsets separately so the core cannot fall
+    between quadrature nodes of a highly asymmetric window.
+    """
+    low = low_m - centers_m
+    high = high_m - centers_m
+    gaussian = gamma_m == 0
+    result = np.zeros_like(centers_m)
+    a, b = low[gaussian] / sigma_m[gaussian], high[gaussian] / sigma_m[gaussian]
+    result[gaussian] = np.where(a >= 0, ndtr(-a) - ndtr(-b), ndtr(b) - ndtr(a))
+    indices = np.flatnonzero(~gaussian)
+    for start in range(0, indices.size, 512):
+        ids = indices[start:start + 512]
+        sigma, gamma = sigma_m[ids], gamma_m[ids]
+        width = np.maximum(sigma, gamma)
+        a, b = low[ids], high[ids]
+        fractions = np.zeros((2, len(ids)))
+        for left, right in ((np.maximum(a, 0), np.maximum(b, 0)),
+                            (np.maximum(-b, 0), np.maximum(-a, 0))):
+            angle_start = np.arctan2(left, width)
+            half_span = np.arctan2(width * (right - left), width**2 + left * right) / 2
+            for i, (nodes, weights) in enumerate(_VOIGT_QUADRATURE):
+                angle = angle_start[:, None] + half_span[:, None] * (nodes + 1)
+                offset = width[:, None] * np.tan(angle)
+                density = scipy_voigt_profile(offset, sigma[:, None], gamma[:, None])
+                fractions[i] += half_span * ((density * (width[:, None] / np.cos(angle)**2)) @ weights)
+        if np.any(np.abs(fractions[0] - fractions[1]) > 1e-7 * fractions[1] + 1e-13):
+            raise ValueError("Voigt window integration did not converge")
+        result[ids] = fractions[1]
+    return np.clip(result, 0.0, 1.0)
 
 
 def render_voigt_line(

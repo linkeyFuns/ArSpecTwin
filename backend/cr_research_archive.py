@@ -407,7 +407,9 @@ def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchI
     )
 
 
-def compare_results(archived: CRResearchResult, recomputed: CRResearchResult) -> CRResearchVerifyResponse:
+def compare_results(
+    archived: CRResearchResult, recomputed: CRResearchResult, *, replay_archive: bool = False,
+) -> CRResearchVerifyResponse:
     """Compare archived and recomputed results by identity, numerical output, quality and provenance."""
     left = archived.model_dump(mode="json")
     right = recomputed.model_dump(mode="json")
@@ -418,6 +420,14 @@ def compare_results(archived: CRResearchResult, recomputed: CRResearchResult) ->
     for key in keys:
         left_value = left.get(key)
         right_value = right.get(key)
+        if (
+            replay_archive and key == "forward" and archived.input.forward is not None
+            and archived.input.forward.policy == "thin_gaussian_v1"
+            and isinstance(left_value, dict) and isinstance(right_value, dict)
+        ):
+            # Only additive R4.2 derivatives that were absent in an R4.1 result.
+            added = {"emissivity_W_m3_sr_nm", "species_emissivity_W_m3_sr_nm"} - left_value.keys()
+            right_value = {name: value for name, value in right_value.items() if name not in added}
         if _canonical_bytes(left_value) == _canonical_bytes(right_value):
             continue
         if key in _IDENTITY_FIELDS:
@@ -698,7 +708,7 @@ class CrResearchArchiveService:
         return self._read_run(run_id)
 
     def compare(self, run_id: str, archived: CRResearchResult, recomputed: CRResearchResult) -> CRResearchVerifyResponse:
-        response = compare_results(archived, recomputed)
+        response = compare_results(archived, recomputed, replay_archive=True)
         return response.model_copy(update={"run_id": run_id})
 
     def delete(self, run_id: str) -> CRResearchArchiveDeleteResponse:

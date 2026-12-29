@@ -18,6 +18,7 @@ import {
   numberToInput,
   recommendedCRModelId,
   requestEquals,
+  normalizeRequest,
   savedResultKey,
   validateCRDraft,
 } from '../src/utils/crResearch.ts'
@@ -389,6 +390,11 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(withPressure.request?.forward?.policy, 'physical_voigt_v1')
     assert.equal(withPressure.request?.forward?.include_van_der_waals, false)
     assert.equal(withPressure.request?.forward?.include_stark, true)
+    const normalized = normalizeRequest(withPressure.request!)
+    assert.deepEqual(normalized, withPressure.request)
+    assert.equal(requestEquals(normalized, { ...normalized, pressure_Pa: 12 }), false)
+    assert.equal(requestEquals(normalized, { ...normalized, temperature_policy: 'continuous_upsilon_te_v1' }), false)
+    assert.equal(requestEquals(normalized, { ...normalized, forward: { ...normalized.forward, include_stark: false } }), false)
     assert.equal(draftMatchesRequest({
       ...base,
       temperature_policy: 'continuous_upsilon_logte_v1',

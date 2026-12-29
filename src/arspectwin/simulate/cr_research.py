@@ -23,6 +23,7 @@ from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.instrument.general import (
     build_generic_silicon_oes_model,
+    digitize_array_counts,
     simulate_general_spectrometer,
 )
 from arspectwin.kinetics.atomic_dataset_solver import (
@@ -38,7 +39,8 @@ from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.cr_broadening import (
     compute_cr_physical_broadening,
     render_voigt_line,
-    voigt_support_radius_m,
+    voigt_fwhm_estimate,
+    voigt_window_fraction,
 )
 from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
@@ -53,6 +55,7 @@ from arspectwin.simulate.cr_model_registry import (
     resolve_model_asset,
     verify_model_dataset,
 )
+from arspectwin.spectra import integrate_pixels
 from arspectwin.spectra.cr_observables import KEY_LINES, thin_line_radiances
 from arspectwin.spectra.lines import line_centers_for_medium, voigt_profile
 
@@ -657,7 +660,7 @@ def _render_source_voigt(
     electron_density_m3: float,
 ) -> tuple[
     NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]],
-    float, dict[str, float], dict[str, Any],
+    float, dict[str, float], dict[str, Any], tuple[list[float], list[float], int],
 ]:
     assert request.forward is not None and request.gas_temperature_K is not None
     lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
@@ -665,72 +668,110 @@ def _render_source_voigt(
     inc_vdw = True if request.forward.include_van_der_waals is None else request.forward.include_van_der_waals
     inc_stark = False if request.forward.include_stark is None else request.forward.include_stark
     extra_nm = 0.0 if request.forward.extra_lorentz_hwhm_nm is None else request.forward.extra_lorentz_hwhm_nm
-    pad_nm = max(2.0, extra_nm * 50.0)
-    candidates = [t for t in data.snapshot.transitions if (
-        request.min_nm - pad_nm <= t.wavelength_nm <= request.max_nm + pad_nm
-    )]
-    prepared: list[tuple[list[Any], NDArray[np.float64], Any]] = []
-    min_fwhm_nm = float("inf")
-    summaries: list[dict[str, Any]] = []
-    for medium in WavelengthMedium:
-        tr_list = [t for t in candidates if t.wavelength_medium is medium]
-        if not tr_list:
-            continue
-        centers, _ = line_centers_for_medium(tr_list, WavelengthMedium.VACUUM)
-        br = compute_cr_physical_broadening(
-            data, tr_list, centers,
-            gas_temperature_K=request.gas_temperature_K,
-            neutral_ar_density_m3=neutral_ar_density_m3,
-            electron_density_m3=electron_density_m3,
-            electron_temperature_eV=request.te_eV,
-            include_natural=inc_nat,
-            include_van_der_waals=inc_vdw,
-            include_stark=inc_stark,
-            extra_lorentz_hwhm_nm=extra_nm,
-        )
-        if br.summary["min_voigt_fwhm_nm"] > 0.0:
-            min_fwhm_nm = min(min_fwhm_nm, float(br.summary["min_voigt_fwhm_nm"]))
-        summaries.append(br.summary)
-        prepared.append((tr_list, centers, br))
-    if not math.isfinite(min_fwhm_nm) or min_fwhm_nm <= 0.0:
-        intervals = max(2, int(np.ceil((request.max_nm - request.min_nm) / (request.gaussian_sigma_nm / 4))))
-    else:
-        step_nm = min_fwhm_nm / 6.0
-        intervals = max(2, int(np.ceil((request.max_nm - request.min_nm) / step_nm)))
-    if intervals > 300_000:
-        raise ValueError(
-            f"physical_voigt_v1 requires {intervals} grid intervals (>300000 limit) for "
-            f"[{request.min_nm:g}, {request.max_nm:g}] nm at T_g={request.gas_temperature_K:g} K "
-            f"(min FWHM ~{min_fwhm_nm:.4g} nm). Narrow the wavelength window."
-        )
-    wavelength = np.linspace(lo_m, hi_m, intervals + 1)
-    density = np.zeros_like(wavelength)
     species_by_id = {level.level_id: level.species for level in data.snapshot.levels}
-    components = {sp: np.zeros_like(wavelength) for sp in sorted(set(species_by_id.values()))}
-    centers_nm: dict[str, float] = {}
-    window_radiance = 0.0
-    for tr_list, centers, br in prepared:
-        for i, (t, center) in enumerate(zip(tr_list, centers, strict=True)):
-            c_m = float(center)
-            sig_m = float(br.sigma_m[i])
-            gam_m = float(br.gamma_m[i])
-            sup_m = voigt_support_radius_m(sig_m, gam_m)
-            if lo_m <= c_m <= hi_m:
-                centers_nm[t.transition_id] = c_m * 1e9
-                window_radiance += radiance_by_id[t.transition_id]
-            start = int(np.searchsorted(wavelength, c_m - sup_m, side="left"))
-            stop = int(np.searchsorted(wavelength, c_m + sup_m, side="right"))
-            if stop > start:
-                contrib = radiance_by_id[t.transition_id] * render_voigt_line(
-                    wavelength[start:stop], c_m, sig_m, gam_m,
-                )
-                density[start:stop] += contrib
-                components[species_by_id[t.upper_level_id]][start:stop] += contrib
-    combined_summary: dict[str, Any] = dict(summaries[0]) if summaries else {
-        "policy": "physical_voigt_v1", "gas_temperature_K": float(request.gas_temperature_K),
+    transitions = []
+    center_parts = []
+    for medium in WavelengthMedium:
+        group = [t for t in data.snapshot.transitions if t.wavelength_medium is medium]
+        if group:
+            centers, _ = line_centers_for_medium(group, WavelengthMedium.VACUUM)
+            transitions.extend(group)
+            center_parts.append(centers)
+    centers = np.concatenate(center_parts) if center_parts else np.empty(0, dtype=np.float64)
+    broadened = compute_cr_physical_broadening(
+        data, transitions, centers,
+        gas_temperature_K=request.gas_temperature_K,
+        neutral_ar_density_m3=neutral_ar_density_m3,
+        electron_density_m3=electron_density_m3,
+        electron_temperature_eV=request.te_eV,
+        include_natural=inc_nat, include_van_der_waals=inc_vdw,
+        include_stark=inc_stark, extra_lorentz_hwhm_nm=extra_nm,
+    )
+    line_power = np.asarray([radiance_by_id[t.transition_id] for t in transitions])
+    line_species = np.asarray([species_by_id[t.upper_level_id] for t in transitions], dtype=str)
+    prepared = []
+    for species in sorted(set(species_by_id.values())):
+        mask = line_species == species
+        prepared.append((species, centers[mask], broadened.sigma_m[mask], broadened.gamma_m[mask], line_power[mask]))
+    centers_nm = {
+        t.transition_id: float(center) * 1e9
+        for t, center in zip(transitions, centers, strict=True) if lo_m <= center <= hi_m
     }
-    combined_summary["grid_intervals"] = intervals
-    return wavelength, density, components, window_radiance, centers_nm, combined_summary
+    wavelength, density, components, window, omitted = _sample_voigt_band(lo_m, hi_m, prepared)
+    combined_summary = dict(broadened.summary)
+    combined_summary["grid_intervals"] = len(wavelength) - 1
+    combined_summary["window_integration_method"] = "voigt_tangent_quadrature_v1"
+    combined_summary["sampled_omitted_window_radiance_W_m2_sr"] = omitted
+    if request.forward.observe:
+        # The existing virtual detector has a constant, Gaussian ILSF and flat
+        # response. Gaussian convolution adds variances exactly for each Voigt
+        # line, including incident radiation outside the detector window.
+        ilsf_sigma_m = request.instrument_fwhm_nm * 1e-9 / math.sqrt(8 * math.log(2))
+        convolved = [
+            (species, center, np.hypot(sigma, ilsf_sigma_m), gamma, power)
+            for species, center, sigma, gamma, power in prepared
+        ]
+        obs_x, obs_y, _, obs_area, obs_omitted = _sample_voigt_band(lo_m, hi_m, convolved)
+        edges = np.linspace(lo_m, hi_m, request.pixel_count + 1)
+        integrated = integrate_pixels(obs_x, obs_y, edges)
+        expected = integrated * request.exposure_s * request.conversion_counts_m2_sr_per_joule
+        saturated = digitize_array_counts(
+            expected, full_well_counts=2**32 - 1, adc_bits=32, nonlinearity_curvature=0.0,
+        )
+        observation = (
+            ((edges[1:] + edges[:-1]) * 0.5e9).tolist(),
+            expected.tolist(), int(np.count_nonzero(saturated.saturated_mask)),
+        )
+        combined_summary.update(
+            observation_grid_intervals=len(obs_x) - 1,
+            observation_window_radiance_W_m2_sr=obs_area,
+            observation_sampled_omitted_window_radiance_W_m2_sr=obs_omitted,
+            observation_sampled_window_radiance_W_m2_sr=float(np.sum(integrated)),
+        )
+    else:
+        observation = ([], [], 0)
+    return wavelength, density, components, window, centers_nm, combined_summary, observation
+
+
+_VoigtLines = tuple[str, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]
+
+
+def _sample_voigt_band(
+    low: float, high: float, prepared: list[_VoigtLines],
+) -> tuple[NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]], float, float]:
+    """Sample the Voigt sum with an explicit per-species omitted area budget."""
+    intervals = 2
+    budget_fraction = 1e-10
+    band_power = omitted_power = 0.0
+    retained = []
+    for species, centers, sigma, gamma, power in prepared:
+        areas = power * voigt_window_fraction(low, high, centers, sigma, gamma)
+        total = float(np.sum(areas))
+        band_power += total
+        by_area = np.argsort(areas)
+        omitted = int(np.searchsorted(np.cumsum(areas[by_area]), budget_fraction * total, side="right"))
+        omitted_power += float(np.sum(areas[by_area[:omitted]]))
+        keep = by_area[omitted:]
+        if not keep.size:
+            continue
+        center, s, g, strength = centers[keep], sigma[keep], gamma[keep], power[keep]
+        distance = np.maximum(0.0, np.maximum(low - center, center - high))
+        # A remote wing varies on its distance to the window, even if its line
+        # core is far narrower. This avoids refining the grid for remote lines.
+        width = np.maximum(voigt_fwhm_estimate(s, g), distance)
+        intervals = max(intervals, math.ceil(16 * (high - low) / float(np.min(width))))
+        retained.append((species, center, s, g, strength))
+    if intervals > 300_000:
+        raise ValueError(f"physical_voigt_v1 requires {intervals} intervals (>300000 limit). Narrow the wavelength window.")
+    wavelength = np.linspace(low, high, intervals + 1)
+    components = {species: np.zeros_like(wavelength) for species, *_ in prepared}
+    for species, centers, sigma, gamma, power in retained:
+        for center, s, g, strength in zip(centers, sigma, gamma, power, strict=True):
+            components[species] += strength * render_voigt_line(wavelength, float(center), float(s), float(g))
+    density = np.zeros_like(wavelength)
+    for component in components.values():
+        density += component
+    return wavelength, density, components, band_power, omitted_power
 
 
 def _cr_condition_identity(request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool) -> str:
@@ -778,7 +819,7 @@ def _cr_spectrum_identities(
     ]
     if request.forward.policy == "physical_voigt_v1":
         source_key.extend([
-            request.gas_temperature_K,
+            "voigt_tangent_quadrature_v1", request.gas_temperature_K,
             request.forward.include_natural,
             request.forward.include_van_der_waals,
             request.forward.include_stark,
@@ -788,7 +829,8 @@ def _cr_spectrum_identities(
     if not request.forward.observe:
         return source_id, source_id, None
     instrument_key = [
-        "generic_flat_oes_v1", source_id, request.instrument_fwhm_nm, request.pixel_count,
+        ("generic_flat_gaussian_voigt_v1" if request.forward.policy == "physical_voigt_v1"
+         else "generic_flat_oes_v1"), source_id, request.instrument_fwhm_nm, request.pixel_count,
         request.exposure_s, request.conversion_counts_m2_sr_per_joule,
     ]
     instrument_id = sha256(json.dumps(instrument_key, separators=(",", ":")).encode()).hexdigest()
@@ -851,13 +893,15 @@ def run_cr_research_spectrum(
         theory_x, theory_y, pixel_x, expected, saturated = _make_spectrum(data, radiance, request)
     else:
         broadening_summary: dict[str, Any] | None = None
+        pixel_x, expected, saturated = [], [], 0
         if request.forward is not None and request.forward.policy == "physical_voigt_v1":
             n_ar1 = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
-            wavelength, density, components, window, centers_nm, broadening_summary = _render_source_voigt(
+            wavelength, density, components, window, centers_nm, broadening_summary, observation = _render_source_voigt(
                 data, radiance, request,
                 neutral_ar_density_m3=n_ar1,
                 electron_density_m3=float(metrics["ne_m3"]),
             )
+            pixel_x, expected, saturated = observation
         else:
             wavelength, density, components, window, centers_nm = _render_source(
                 data, radiance, request, request.grid_intervals, decompose=True,
@@ -880,8 +924,7 @@ def run_cr_research_spectrum(
             charge_neutrality_relative_error=metrics.get("charge_neutrality_relative_error"),
             broadening_summary=broadening_summary,
         )
-        pixel_x, expected, saturated = [], [], 0
-        if instrument_id is not None:
+        if instrument_id is not None and broadening_summary is None:
             if (
                 request.forward is not None
                 and request.forward.policy == "thin_gaussian_v1"
@@ -903,7 +946,9 @@ def run_cr_research_spectrum(
         ) for t in data.snapshot.transitions
     ]
     warnings = [
-        "Theory only. Optically thin source with user-specified intrinsic Gaussian width.",
+        ("Theory only. Optically thin source with physical intrinsic Voigt broadening."
+         if request.forward and request.forward.policy == "physical_voigt_v1"
+         else "Theory only. Optically thin source with user-specified intrinsic Gaussian width."),
     ]
     pixel_spacing_nm = (request.max_nm - request.min_nm) / request.pixel_count
     if source_id is None or instrument_id is not None:

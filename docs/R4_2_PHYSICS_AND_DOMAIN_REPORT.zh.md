@@ -16,7 +16,8 @@
   - 对应 $T_g$ 的热多普勒高斯展宽。
   - 与全模型辐射寿命一致的总自然展宽 HWHM（标注 `total_radiative_lifetime_hwhm`）。
   - 可选 Ar–Ar 范德瓦尔斯压致展宽与半经验斯塔克展宽（明确标注 `semi_empirical_scaling`）。
-  - Voigt 远翼截断支持 $\max(8\sigma, 50\gamma)$ 与 300,000 网格硬上限保护（防止全宽带室温网格爆炸）。
+  - 对整个模型线表做 Voigt 有限窗积分，纳入中心位于窗外的线翼。采样谱按各价态记录弱线舍弃面积，预算为各价态入窗面积的十亿分之一。使用 300,000 区间上限保护本征分辨率。
+  - 平坦响应、固定高斯线展宽函数的虚拟仪器通过高斯方差相加实现卷积，按卷积后最窄有效结构采样，并用既有像素积分算子输出期望计数。该观测模式含窗外入射线翼，具有独立计算身份。
 - **WP5 波长分辨体发射系数与气体状态契约（Decision 3A）**：
   - 在 `CRForwardSpectrum` 中新增与光程 $L$ 无关的 `emissivity_W_m3_sr_nm` 与 `species_emissivity_W_m3_sr_nm`（ $\mathrm{W\,m^{-3}\,sr^{-1}\,nm^{-1}}$ ）。
   - 在 `CRResearchRequest` 中新增可选 `gas_temperature_K`、`pressure_Pa`、`pressure_eos`（`heavy_ideal_gas` 与 `two_temperature_ideal_gas`，含准中性耦合 `brentq` 求解），并在 `state_conversion` 中明确声明不引入压力相关动力学。
@@ -37,9 +38,9 @@
 
 ## 3. 独立外部验证（WP6）
 
-严格位于独立外部验证层（ADR-0031），ADF11 有效系数**未**注入显式 CR 矩阵。证据文件见本地 `reports/r4-2/external-verification.json`：
+外部验证位于 ADR-0031 独立验证层。更正后的证据文件为本地 `reports/r4-3/external-verification.json`。旧文件中的六工况 NumPy 求解仅属于内部数值对照。
 
-- **ColRadPy 1.1 多工况求解器对照（`solver_verification`）**：在 `crv13_mcelroy250_internal_ar2` 的 6 个 $(T_e, n_e)$ 工况（1.0–4.0 eV，$10^{16}\text{--}10^{18}\,\mathrm{m}^{-3}$ ）下，布居分数 L1 差为 $4.48\times 10^{-16}\text{--}1.17\times 10^{-15}$ 。
+- ColRadPy 1.1 直接读取 ADF04 并调用 `solve_quasi_static`。250 态单价态网络的六工况同矩阵布居分数 L1 差为 $4.80\times 10^{-16}$ 至 $1.50\times 10^{-15}$ 。ColRadPy 用自身速率换算并装配矩阵时，差值为 $1.95\times 10^{-6}$ 至 $4.98\times 10^{-6}$ 。结果对应闭合 Ar II 网络。
 - **OPEN-ADAS ADF11 模型级对照（`model_comparison`，个人研究数据）**：与 `scd89_ar.dat` / `acd89_ar.dat` 比较 18 个工况稳态电离平衡：
   - 在 `strict-fixed`（1.0 eV，$10^{18}\,\mathrm{m}^{-3}$ ）工况下，Ar II/Ar I 比为 0.0327 vs 0.0435（`-0.125 dex`），最大价态分数绝对差仅 **0.0101（1.0 pp）**。
   - 在低密度（1.0 eV，$10^{16}\,\mathrm{m}^{-3}$ ）下差值为 `-1.18 dex`，量化了逐级电离/亚稳态分辨模型差异。

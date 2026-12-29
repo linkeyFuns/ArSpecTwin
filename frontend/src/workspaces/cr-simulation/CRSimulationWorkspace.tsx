@@ -292,7 +292,9 @@ export function CRSimulationWorkspace({
 
                   {selectedModel?.temperature_nodes_eV && (
                     <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-5 text-amber-900">
-                      该模型仅允许冻结 McElroy 温度节点；界面不提供离网格插值。可选节点：{selectedModel.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')} eV。
+                      {cr.draft.temperature_policy === 'frozen_default'
+                        ? `冻结策略可用节点：${selectedModel.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')} eV。`
+                        : '连续温度属于研究候选。请根据结果中的适用域与证据状态判断是否适用于当前工况。'}
                     </p>
                   )}
                   {selectedModel?.temperature_domain_eV && (
