@@ -110,6 +110,8 @@ export function CRResultQuality({ result, model }: { result: CRResearchResult; m
         <MetricCard label="条件身份" value={result.condition_identity.slice(0, 20)} sub={result.condition_identity} />
         <MetricCard label="观测身份" value={result.observation_identity.slice(0, 20)} sub={result.observation_identity} />
         <MetricCard label="适用域依据" value={CR_STATUS_LABELS[result.applicability_status] ?? result.applicability_status} sub={result.applicability_basis} />
+        <MetricCard label="同源截断对照" value={result.truncation_passed === true ? '该工况通过' : result.truncation_passed === false ? '该工况未通过' : '无匹配证据'} sub="仅表示既定模型与判据下的截断比较" />
+        <MetricCard label="实验验证" value="未验证" sub="数值求解通过与模型比较不代表实验验证" />
         <MetricCard label="资产解析 / 快照" value={result.asset_resolution_mode} sub={`${result.snapshot_id} · ${result.dataset_schema_version}`} />
       </div>
       {result.license_access && <p><span className="font-medium">许可与访问：</span>{result.license_access}</p>}

@@ -66,6 +66,14 @@ class ExternalVerificationReport(StrictModel):
 
     @model_validator(mode="after")
     def _enforce_verification_semantics(self) -> ExternalVerificationReport:
+        if self.validates_physical_data_truth and self.category != "experimental_validation":
+            raise ValueError("validates_physical_data_truth requires experimental_validation")
+        if self.reference.same_atomic_dataset:
+            reference_hash = self.reference.dataset_sha256
+            if reference_hash is not None and reference_hash.removeprefix(
+                "sha256:"
+            ) != self.arspectwin_dataset_sha256.removeprefix("sha256:"):
+                raise ValueError("same_atomic_dataset=True requires matching dataset SHA-256")
         if self.category == "solver_verification":
             if not self.reference.same_atomic_dataset:
                 raise ValueError(

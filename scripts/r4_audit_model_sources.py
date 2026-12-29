@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import io
 import json
 import math
@@ -38,7 +39,11 @@ FIELDS = (
 
 def load_source_rights_config(path: Path = DEFAULT_SOURCE_RIGHTS_PATH) -> dict[str, Any]:
     """Load the full declarative source-rights configuration JSON."""
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    return _parse_source_rights_config(path.read_bytes())
+
+
+def _parse_source_rights_config(raw: bytes) -> dict[str, Any]:
+    payload = json.loads(raw)
     if payload.get("schema_version") != "cr-source-rights/1":
         raise ValueError(f"unsupported source rights schema: {payload.get('schema_version')!r}")
     if not isinstance(payload.get("sources"), dict):
@@ -50,7 +55,11 @@ def load_source_rights(
     path: Path = DEFAULT_SOURCE_RIGHTS_PATH,
 ) -> dict[str, tuple[str, str, str, str]]:
     """Load declarative source-rights metadata from JSON configuration."""
-    sources = load_source_rights_config(path)["sources"]
+    return _resolve_source_rights(load_source_rights_config(path))
+
+
+def _resolve_source_rights(config: dict[str, Any]) -> dict[str, tuple[str, str, str, str]]:
+    sources = config["sources"]
     resolved: dict[str, tuple[str, str, str, str]] = {}
     for source_id, entry in sources.items():
         if not isinstance(entry, dict):
@@ -302,8 +311,9 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=False)
     data_manifest = load_data_manifest()
     registry = load_registry()
-    rights_config = load_source_rights_config(args.source_rights)
-    source_rights = load_source_rights(args.source_rights)
+    rights_bytes = args.source_rights.read_bytes()
+    rights_config = _parse_source_rights_config(rights_bytes)
+    source_rights = _resolve_source_rights(rights_config)
     configured_defaults = rights_config.get("default_audit_model_ids")
     model_ids = resolve_model_ids(
         registry,
@@ -322,7 +332,6 @@ def main() -> None:
     evidence_files = (
         "configs/models/cr_model_registry_v1.0.0.json",
         "configs/models/cr_data_manifest_v1.0.0.json",
-        "configs/models/cr_source_rights_v1.0.0.json",
         "data/manifests/open_adas_personal_research_20261224.yaml",
         "data/manifests/mcelroy_ar2_2024.yaml",
     )
@@ -330,7 +339,10 @@ def main() -> None:
         "schema": "r4-frozen-model-source-audit/1",
         "purpose": "audit existing frozen products; no admission or redistribution authorization",
         "tool_sha256": sha256_file(Path(__file__)),
-        "evidence_file_sha256": {p: sha256_file(ROOT / p) for p in evidence_files},
+        "evidence_file_sha256": {
+            **{p: sha256_file(ROOT / p) for p in evidence_files},
+            "source_rights_config": hashlib.sha256(rights_bytes).hexdigest(),
+        },
         "models": results,
     }
     with (args.out / "summary.json").open("x", encoding="utf-8") as stream:
