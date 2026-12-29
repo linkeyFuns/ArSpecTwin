@@ -132,19 +132,23 @@ class FacBackend:
                 [*self._wsl_prefix(), command],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=60,
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             self._env_cache = {"available": False, "reason": f"WSL/FAC environment check failed: {exc}"}
             return self._env_cache
+        stdout_text = (completed.stdout or "").strip()
+        stderr_text = (completed.stderr or "").strip()
         payload: dict[str, Any] = {
             "available": False,
             "returncode": completed.returncode,
-            "stdout": completed.stdout.strip(),
-            "stderr": completed.stderr.strip(),
+            "stdout": stdout_text,
+            "stderr": stderr_text,
         }
-        for line in completed.stdout.splitlines():
+        for line in stdout_text.splitlines():
             if line.startswith("ADH_ENV_JSON="):
                 try:
                     info = json.loads(line.split("=", 1)[1])
@@ -163,10 +167,12 @@ class FacBackend:
             ["wsl", "-e", "wslpath", "-a", "-u", str(path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=30,
             check=True,
         )
-        value = completed.stdout.strip()
+        value = (completed.stdout or "").strip()
         if not value:
             raise RuntimeError(f"wslpath did not resolve {path}")
         return value

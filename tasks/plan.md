@@ -2,6 +2,14 @@
 
 > R2 之前的历史计划已逐字节只读迁入 [plan_pre_r2_20261227.md](../docs/history/plan_pre_r2_20261227.md)（零删改）。
 
+## R4.2 氩等离子体物理模型完善与可信正演能力扩展（2026-12-29）
+
+- 基线 `main @ 53096b6`，任务分支 `feat/r4-2-physics-and-domain`；负责人决策：`1A 2A 3A 4A`。不修改 4 套冻结模型资产、默认 `crv12_306state`、`EXP-AR-v1.0.0` 或 `contract_v2.py`。
+- 阶段 1（P0 底座）：WP1 版本化连续电子温度候选（`continuous_upsilon_logte_v1` / `continuous_upsilon_te_v1`，保留 `frozen_default`）、WP5 波长分辨体发射系数 `emissivity_W_m3_sr_nm`、批处理实现版本绑定、`FacBackend` UTF-8 容错。
+- 阶段 2（P0 数据与外部对照）：WP2 7 对等能态 `collisional_mixing` 零能隙契约、FAC 单位独立核验与 T03/14 分支/9 态补算单因素分析、205 个新增 Ar II 态 Top-K 排序、独立版本化候选模型构建（本地）；WP6 ColRadPy 1.1 多工况对照 + OPEN-ADAS ADF11（`scd89`/`acd89`）外部模型级对照。
+- 阶段 3（P0/P1 光谱物理、状态契约与适用域）：WP4 `physical_voigt_v1`（多普勒 + 总辐射寿命自然线宽 + 可选 vdW/半经验斯塔克）及连续谱/自吸收可行性审查；WP5 `gas_temperature_K`/`pressure_Pa`/`pressure_eos` 全端（Python/CLI/API/Web/Batch）贯通；WP3 六维适用域图谱；WP7 全量回归与独立只读审查。
+- 接手建议：R4.2 固定提交｜全新只读会话（`research` 子智能体或 Codex Desktop 独立只读）｜`Gemini Neon (High)`（备选 `gpt-6.2-sol` high）｜独立只读审查｜核对详细平衡、物理公式、来源许可边界、旧归档与 R4.1 兼容性｜Critical=0、Required=0 后交负责人决定合并。
+
 ## R4.1 氩 CR 光谱正演
 
 - 基线 `2afd859`。修改现有 CR 应用服务、归档身份校验、CLI、工作台与回归测试。回滚时回退本分支提交，并继续经原接口复算旧归档。

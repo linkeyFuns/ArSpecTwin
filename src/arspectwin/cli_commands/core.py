@@ -39,6 +39,14 @@ def cr_research(
     without_lines: bool = False,
     source_only: bool = False,
     observe: bool = False,
+    temperature_policy: str | None = None,
+    line_policy: str = "thin_gaussian_v1",
+    gas_temp_k: float | None = None,
+    pressure_pa: float | None = None,
+    pressure_eos: str | None = None,
+    include_stark: bool = False,
+    no_vdw: bool = False,
+    no_natural: bool = False,
     request_file: Annotated[
         Path | None, typer.Option(help="Use this complete JSON request instead of scalar options."),
     ] = None,
@@ -60,6 +68,16 @@ def cr_research(
                 raise ValueError("set forward.observe in --request-file")
             request = CRResearchRequest.model_validate_json(request_file.read_bytes())
         else:
+            forward_payload = None
+            if source_only or observe or line_policy != "thin_gaussian_v1":
+                is_voigt = line_policy == "physical_voigt_v1"
+                forward_payload = CRForwardOptions.model_validate({
+                    "policy": line_policy,
+                    "observe": observe,
+                    "include_natural": (not no_natural) if is_voigt else None,
+                    "include_van_der_waals": (not no_vdw) if is_voigt else None,
+                    "include_stark": include_stark if is_voigt else None,
+                })
             request = CRResearchRequest.model_validate({
                 "model_id": model_id, "mode": mode, "te_eV": te,
                 "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
@@ -67,7 +85,11 @@ def cr_research(
                 "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
                 "exposure_s": exposure_s, "pixel_count": pixel_count,
                 "include_lines": not without_lines,
-                "forward": CRForwardOptions(observe=observe) if source_only or observe else None,
+                "forward": forward_payload,
+                "temperature_policy": temperature_policy,
+                "gas_temperature_K": gas_temp_k,
+                "pressure_Pa": pressure_pa,
+                "pressure_eos": pressure_eos,
             })
         result = run_cr_research_spectrum(request, asset_root=asset_root)
         payload = result.model_dump_json() + "\n"

@@ -24,6 +24,7 @@ from pydantic import ConfigDict
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
+from arspectwin.kinetics.continuous_temperature import CONTINUOUS_TEMPERATURE_POLICIES
 from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.cr_model_registry import condition_identity, get_model_entry, load_registry
@@ -32,6 +33,7 @@ from arspectwin.simulate.cr_research import (
     CRResearchKeyLine,
     CRResearchRequest,
     CRResearchResult,
+    _cr_condition_identity,
     _license_for_entry,
     cr_spectrum_identities,
     legacy_cr_spectrum_identities,
@@ -271,6 +273,8 @@ def _archive_file(directory: Path, root: Path, name: str) -> Path:
 def _validate_mcelroy_node(request: CRResearchRequest) -> None:
     if request.model_id not in MCELROY_MODEL_IDS:
         return
+    if request.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES:
+        return
     te = float(request.te_eV)
     index = round((te - 1.0) / 0.25)
     node = 1.0 + 0.25 * index
@@ -294,7 +298,10 @@ def _validate_result_identity(result: CRResearchResult) -> None:
     expected_scope = str(entry.get("model_scope", "full_coupled_cr"))
     if result.model_scope != expected_scope:
         raise ValueError("result model scope does not match the current model registry")
-    expected_evaluation = MCELROY_TEMPERATURE_POLICY if result.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+    if result.input.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES:
+        expected_evaluation = str(result.input.temperature_policy)
+    else:
+        expected_evaluation = MCELROY_TEMPERATURE_POLICY if result.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
     if result.temperature_evaluation != expected_evaluation:
         raise ValueError("result temperature evaluation policy does not match the model")
     if result.license_access != _license_for_entry(entry):
@@ -343,14 +350,24 @@ def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: boo
         or result.forward.instrument_identity != instrument_id
     ):
         raise ValueError("forward source or instrument identity does not match the input")
-    expected_condition = condition_identity(
-        model_id=result.model_id,
-        dataset_sha256=result.dataset_sha256,
-        mode=result.input.mode,
-        te_eV=result.input.te_eV,
-        ne_m3=result.input.ne_m3,
-        total_ar_m3=result.input.total_ar_m3,
+    has_state_ext = (
+        result.input.gas_temperature_K is not None
+        or result.input.pressure_Pa is not None
+        or result.input.pressure_eos is not None
     )
+    if result.input.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
+        expected_condition = _cr_condition_identity(
+            result.input, result.dataset_sha256, legacy_rounded=True,
+        )
+    else:
+        expected_condition = condition_identity(
+            model_id=result.model_id,
+            dataset_sha256=result.dataset_sha256,
+            mode=result.input.mode,
+            te_eV=result.input.te_eV,
+            ne_m3=result.input.ne_m3,
+            total_ar_m3=result.input.total_ar_m3,
+        )
     if result.condition_identity != expected_condition:
         raise ValueError("result condition identity does not match its input and model registry")
 

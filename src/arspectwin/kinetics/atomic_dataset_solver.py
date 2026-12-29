@@ -10,10 +10,11 @@ import numpy as np
 from scipy.optimize import brentq
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
-from arspectwin.kinetics.rate_evaluation import (
-    evaluate_kinetic_process,
-    evaluate_radiative_rate,
+from arspectwin.kinetics.continuous_temperature import (
+    TemperatureEvaluationPolicy,
+    evaluate_dataset_processes,
 )
+from arspectwin.kinetics.rate_evaluation import evaluate_radiative_rate
 from arspectwin.kinetics.system import (
     PopulationConstraint,
     RateProcess,
@@ -47,13 +48,30 @@ def require_solution_acceptance(
 
 
 def _dataset_component_matrices(
-    dataset: AtomicKineticDataset, te_eV: float
+    dataset: AtomicKineticDataset,
+    te_eV: float,
+    *,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> tuple[tuple[str, ...], dict[str, np.ndarray]]:
+    state_ids, matrices, _diag, _evals = _dataset_component_matrices_with_diagnostics(
+        dataset, te_eV, temperature_policy=temperature_policy,
+    )
+    return state_ids, matrices
+
+
+def _dataset_component_matrices_with_diagnostics(
+    dataset: AtomicKineticDataset,
+    te_eV: float,
+    *,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
+) -> tuple[tuple[str, ...], dict[str, np.ndarray], dict[str, Any], list[Any]]:
     levels = {level.level_id: level for level in dataset.snapshot.levels}
     state_ids = tuple(levels.keys())
     buckets: dict[str, list[RateProcess]] = {"s-1": [], "m3/s": [], "m6/s": []}
-    for process in dataset.processes:
-        evaluation = evaluate_kinetic_process(process, te_eV)
+    evaluations, eval_diagnostics = evaluate_dataset_processes(
+        dataset, te_eV, policy=temperature_policy,
+    )
+    for process, evaluation in zip(dataset.processes, evaluations, strict=True):
         unit = evaluation.canonical_unit
         if unit not in buckets:
             raise ValueError(f"unsupported canonical kinetic rate unit: {unit}")
@@ -84,7 +102,7 @@ def _dataset_component_matrices(
         unit: assemble_rate_matrix(state_ids, tuple(items)).matrix_s if items else zero.copy()
         for unit, items in buckets.items()
     }
-    return state_ids, matrices
+    return state_ids, matrices, eval_diagnostics, evaluations
 
 
 def _dataset_matrix(components: dict[str, np.ndarray], ne_m3: float) -> np.ndarray:
@@ -272,14 +290,19 @@ def solve_atomic_kinetic_dataset(
     te_eV: float,
     ne_m3: float,
     total_ar_m3: float,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> dict[str, Any]:
     """Solve populations using existing RateProcess/assemble_rate_matrix/solve_population."""
-    state_ids, components = _dataset_component_matrices(dataset, te_eV)
+    state_ids, components, eval_diagnostics, evaluations = _dataset_component_matrices_with_diagnostics(
+        dataset, te_eV, temperature_policy=temperature_policy,
+    )
     matrix = _dataset_matrix(components, ne_m3)
     solved = _solve_condition_matrix(matrix, state_ids, total_ar_m3)
     packaged = _package_solution(
         dataset, state_ids, matrix, solved, te_eV=te_eV, ne_m3=ne_m3, total_ar_m3=total_ar_m3, mode="fixed_ne", charge_neutrality_relative_error=None
     )
+    packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
+    packaged["rate_evaluations"] = evaluations
     return packaged
 
 
@@ -289,9 +312,12 @@ def solve_atomic_kinetic_dataset_quasineutral(
     te_eV: float,
     total_ar_m3: float,
     log_scan_points: int = 240,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> dict[str, Any]:
     """Solve quasi-neutral steady state with extended log scan and constrained-row fallback."""
-    state_ids, components = _dataset_component_matrices(dataset, te_eV)
+    state_ids, components, eval_diagnostics, evaluations = _dataset_component_matrices_with_diagnostics(
+        dataset, te_eV, temperature_policy=temperature_policy,
+    )
 
     def evaluate(ne_m3: float) -> tuple[float, np.ndarray, dict[str, Any]]:
         matrix = _dataset_matrix(components, ne_m3)
@@ -334,7 +360,7 @@ def solve_atomic_kinetic_dataset_quasineutral(
     _value, matrix, solved = evaluate(root)
     charge = _charge_density(dataset, solved["population_array_m3"])
     charge_error = abs(charge - root) / max(root, 1e-300)
-    return _package_solution(
+    packaged = _package_solution(
         dataset,
         state_ids,
         matrix,
@@ -345,6 +371,9 @@ def solve_atomic_kinetic_dataset_quasineutral(
         mode="quasineutral",
         charge_neutrality_relative_error=charge_error,
     )
+    packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
+    packaged["rate_evaluations"] = evaluations
+    return packaged
 
 
 def solve_cr_condition(
@@ -354,12 +383,19 @@ def solve_cr_condition(
     te_eV: float,
     total_ar_m3: float,
     ne_m3: float | None = None,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> dict[str, Any]:
     """Unified research/CLI condition solver: fixed_ne or quasineutral."""
     if mode == "fixed_ne":
         if ne_m3 is None:
             raise ValueError("ne_m3 is required for fixed_ne mode")
-        return solve_atomic_kinetic_dataset(dataset, te_eV=te_eV, ne_m3=ne_m3, total_ar_m3=total_ar_m3)
+        return solve_atomic_kinetic_dataset(
+            dataset, te_eV=te_eV, ne_m3=ne_m3, total_ar_m3=total_ar_m3,
+            temperature_policy=temperature_policy,
+        )
     if mode == "quasineutral":
-        return solve_atomic_kinetic_dataset_quasineutral(dataset, te_eV=te_eV, total_ar_m3=total_ar_m3)
+        return solve_atomic_kinetic_dataset_quasineutral(
+            dataset, te_eV=te_eV, total_ar_m3=total_ar_m3,
+            temperature_policy=temperature_policy,
+        )
     raise ValueError(f"unsupported CR condition mode: {mode}")

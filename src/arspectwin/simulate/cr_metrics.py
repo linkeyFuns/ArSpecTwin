@@ -18,7 +18,10 @@ from arspectwin.atomic.state_roles import (
     validate_state_role_lists,
 )
 from arspectwin.kinetics.atomic_dataset_solver import solve_cr_condition
-from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process
+from arspectwin.kinetics.continuous_temperature import (
+    TemperatureEvaluationPolicy,
+    evaluate_dataset_processes,
+)
 from arspectwin.spectra.cr_observables import (
     band_radiance_sum,
     key_line_radiances_checked,
@@ -46,6 +49,7 @@ def compute_cr_metrics(
     roles: Mapping[str, StateRole],
     *,
     los_m: float = DEFAULT_LOS_M,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> dict[str, Any]:
     """Compute fluxes, tagged cascade survival, populations and line metrics from one converged solution."""
     levels = list(dataset.snapshot.levels)
@@ -72,8 +76,13 @@ def compute_cr_metrics(
     flux: dict[str, float] = defaultdict(float)
     rr_by_state: dict[str, float] = defaultdict(float)
     rr_by_state_parent: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-    for process in dataset.processes:
-        rate_s = evaluate_kinetic_process(process, te).per_second(ne)
+    cached_evals = solved.get("rate_evaluations")
+    if isinstance(cached_evals, list) and len(cached_evals) == len(dataset.processes):
+        evaluations = cached_evals
+    else:
+        evaluations, _eval_diag = evaluate_dataset_processes(dataset, te, policy=temperature_policy)
+    for process, evaluation in zip(dataset.processes, evaluations, strict=True):
+        rate_s = evaluation.per_second(ne)
         f = rate_s * float(populations[idx[process.from_level_id]])
         frm, to = process.from_level_id, process.to_level_id
         if process.kind == "recombination":
@@ -258,10 +267,18 @@ def solve_and_measure(
     total_ar_m3: float,
     ne_m3: float | None = None,
     los_m: float = DEFAULT_LOS_M,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
 ) -> dict[str, Any]:
     role_map = roles if all(isinstance(v, StateRole) for v in roles.values()) else role_map_from_manifest(dataset, roles)
-    solved = solve_cr_condition(dataset, mode=mode, te_eV=te_eV, total_ar_m3=total_ar_m3, ne_m3=ne_m3)
-    return compute_cr_metrics(dataset, solved, role_map, los_m=los_m)
+    solved = solve_cr_condition(
+        dataset, mode=mode, te_eV=te_eV, total_ar_m3=total_ar_m3, ne_m3=ne_m3,
+        temperature_policy=temperature_policy,
+    )
+    metrics = compute_cr_metrics(
+        dataset, solved, role_map, los_m=los_m, temperature_policy=temperature_policy,
+    )
+    metrics["temperature_evaluation_diagnostics"] = solved.get("temperature_evaluation_diagnostics")
+    return metrics
 
 
 DEFAULT_CONVERGENCE_BUDGET: dict[str, float] = {

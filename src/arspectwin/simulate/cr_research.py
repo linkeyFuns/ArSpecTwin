@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 from dataclasses import dataclass
 from hashlib import sha256
@@ -13,6 +14,9 @@ from typing import Annotated, Any, Literal, TypedDict
 import numpy as np
 from numpy.typing import NDArray
 from pydantic import Field, FiniteFloat, model_validator
+from scipy.constants import e as elementary_charge
+from scipy.constants import k as boltzmann_k
+from scipy.optimize import brentq
 from scipy.special import ndtr
 
 from arspectwin.atomic.data_hub.registry import sha256_file
@@ -21,9 +25,21 @@ from arspectwin.instrument.general import (
     build_generic_silicon_oes_model,
     simulate_general_spectrometer,
 )
-from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
+from arspectwin.kinetics.atomic_dataset_solver import (
+    require_solution_acceptance,
+    solve_cr_condition,
+)
+from arspectwin.kinetics.continuous_temperature import (
+    CONTINUOUS_TEMPERATURE_POLICIES,
+    TemperatureEvaluationPolicy,
+)
 from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.cr_broadening import (
+    compute_cr_physical_broadening,
+    render_voigt_line,
+    voigt_support_radius_m,
+)
 from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
@@ -63,8 +79,14 @@ class _Condition(TypedDict):
 class CRForwardOptions(StrictModel):
     """Versioned, instrument-independent source sampling."""
 
-    policy: Literal["thin_gaussian_v1"] = "thin_gaussian_v1"
+    policy: Literal["thin_gaussian_v1", "physical_voigt_v1"] = "thin_gaussian_v1"
     observe: bool = False
+    include_natural: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    include_van_der_waals: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    include_stark: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    extra_lorentz_hwhm_nm: Annotated[float, Field(ge=0.0, le=5.0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class CRResearchRequest(StrictModel):
@@ -75,6 +97,11 @@ class CRResearchRequest(StrictModel):
     te_eV: Positive = 2.0
     ne_m3: Positive | None = None
     total_ar_m3: Positive = 1e18
+    gas_temperature_K: Positive | None = Field(default=None, exclude_if=lambda value: value is None)
+    pressure_Pa: Positive | None = Field(default=None, exclude_if=lambda value: value is None)
+    pressure_eos: Literal["heavy_ideal_gas", "two_temperature_ideal_gas"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     los_m: Positive = DEFAULT_LOS_M
     min_nm: Annotated[float, Field(ge=200, le=1100)] = 300.0
     max_nm: Annotated[float, Field(ge=200, le=1100)] = 900.0
@@ -85,6 +112,9 @@ class CRResearchRequest(StrictModel):
     pixel_count: Annotated[int, Field(ge=2, le=4096, strict=True)] = 2048
     include_lines: bool = True
     forward: CRForwardOptions | None = Field(default=None, exclude_if=lambda value: value is None)
+    temperature_policy: TemperatureEvaluationPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     @model_validator(mode="after")
     def check_conditions(self) -> CRResearchRequest:
@@ -92,10 +122,15 @@ class CRResearchRequest(StrictModel):
             raise ValueError("fixed_ne requires ne_m3; quasineutral derives ne_m3")
         if self.max_nm <= self.min_nm:
             raise ValueError("max_nm must be greater than min_nm")
-        if self.grid_intervals > 300_000:
-            raise ValueError("wavelength grid exceeds 300000 intervals; narrow the band")
-        if self.forward and self.forward.observe and self.instrument_grid_intervals > 300_000:
-            raise ValueError("instrument convolution grid exceeds 300000 intervals; narrow the observation band")
+        if self.pressure_Pa is not None and self.gas_temperature_K is None:
+            raise ValueError("pressure_Pa requires gas_temperature_K for ideal-gas density conversion")
+        if self.forward is not None and self.forward.policy == "physical_voigt_v1" and self.gas_temperature_K is None:
+            raise ValueError("physical_voigt_v1 requires gas_temperature_K for thermal Doppler broadening")
+        if self.forward is None or self.forward.policy == "thin_gaussian_v1":
+            if self.grid_intervals > 300_000:
+                raise ValueError("wavelength grid exceeds 300000 intervals; narrow the band")
+            if self.forward and self.forward.observe and self.instrument_grid_intervals > 300_000:
+                raise ValueError("instrument convolution grid exceeds 300000 intervals; narrow the observation band")
         return self
 
     @property
@@ -349,12 +384,21 @@ class CRForwardSpectrum(StrictModel):
     source_identity: str
     instrument_identity: str | None
     species_radiance_W_m2_sr_nm: dict[str, list[FiniteFloat]]
+    emissivity_W_m3_sr_nm: list[FiniteFloat] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    species_emissivity_W_m3_sr_nm: dict[str, list[FiniteFloat]] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     peak_normalization_W_m2_sr_nm: FiniteFloat
     relative_to_total_peak: list[FiniteFloat] | None
     analytic_window_radiance_W_m2_sr: FiniteFloat
     sampled_window_radiance_W_m2_sr: FiniteFloat
     out_of_window_line_radiance_W_m2_sr: FiniteFloat
     charge_neutrality_relative_error: FiniteFloat | None
+    broadening_summary: dict[str, Any] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class CRResearchResult(StrictModel):
@@ -402,6 +446,9 @@ class CRResearchResult(StrictModel):
     license_access: str = "unspecified"
     timings_s: dict[str, float]
     forward: CRForwardSpectrum | None = Field(default=None, exclude_if=lambda value: value is None)
+    state_conversion: dict[str, Any] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 @dataclass(frozen=True)
@@ -510,18 +557,195 @@ def legacy_cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: st
     return _cr_spectrum_identities(request, dataset_sha256, legacy_rounded=True)
 
 
-def _cr_spectrum_identities(
-    request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool,
-) -> tuple[str, str | None, str | None]:
-    if request.forward is None:
-        legacy = f"cr-research/1:{dataset_sha256}:{request.model_dump_json()}"
-        return sha256(legacy.encode()).hexdigest(), None, None
+def _effective_temperature_policy(request: CRResearchRequest) -> TemperatureEvaluationPolicy:
+    return request.temperature_policy or "frozen_default"
+
+
+def _resolve_total_ar_density(
+    request: CRResearchRequest,
+    data: AtomicKineticDataset,
+    temp_policy: TemperatureEvaluationPolicy,
+) -> tuple[float, dict[str, Any] | None]:
+    """Resolve total_ar_m3 directly or from (pressure_Pa, gas_temperature_K, pressure_eos)."""
+    if request.pressure_Pa is None:
+        return float(request.total_ar_m3), None
+    assert request.gas_temperature_K is not None
+    tg_k = float(request.gas_temperature_K)
+    p_pa = float(request.pressure_Pa)
+    eos = request.pressure_eos or "heavy_ideal_gas"
+    kbt_g = float(boltzmann_k) * tg_k
+    kbt_e = float(request.te_eV) * float(elementary_charge)
+    n_heavy = p_pa / kbt_g
+    if eos == "heavy_ideal_gas":
+        ne_est = float(request.ne_m3) if request.ne_m3 is not None else 0.0
+        return n_heavy, {
+            "pressure_Pa": p_pa,
+            "gas_temperature_K": tg_k,
+            "pressure_eos": eos,
+            "resolved_total_ar_m3": n_heavy,
+            "heavy_pressure_Pa": p_pa,
+            "electron_pressure_Pa": ne_est * kbt_e if request.mode == "fixed_ne" else None,
+            "assumption_note": (
+                "Ideal heavy-gas conversion p = n_Ar_tot * k_B * T_g used only to initialize "
+                "total argon density; does not add pressure-dependent collisional kinetics."
+            ),
+        }
+    if request.mode == "fixed_ne":
+        assert request.ne_m3 is not None
+        p_e = float(request.ne_m3) * kbt_e
+        if p_e >= p_pa:
+            raise ValueError(
+                f"electron pressure ({p_e:.3e} Pa) >= total pressure ({p_pa:.3e} Pa) "
+                "under two_temperature_ideal_gas EOS"
+            )
+        n_tot = (p_pa - p_e) / kbt_g
+        return n_tot, {
+            "pressure_Pa": p_pa,
+            "gas_temperature_K": tg_k,
+            "pressure_eos": eos,
+            "resolved_total_ar_m3": n_tot,
+            "heavy_pressure_Pa": n_tot * kbt_g,
+            "electron_pressure_Pa": p_e,
+            "assumption_note": (
+                "Two-temperature ideal gas p = n_Ar_tot * k_B * T_g + n_e * k_B * T_e; "
+                "does not add pressure-dependent collisional kinetics."
+            ),
+        }
+
+    def residual(log_n: float) -> float:
+        n_try = float(np.exp(log_n))
+        solved = solve_cr_condition(
+            data, mode="quasineutral", te_eV=request.te_eV, total_ar_m3=n_try,
+            temperature_policy=temp_policy,
+        )
+        return n_try * kbt_g + float(solved["ne_m3"]) * kbt_e - p_pa
+
+    lo_log = float(np.log(max(n_heavy * 1e-6, 1e12)))
+    hi_log = float(np.log(n_heavy))
+    if residual(lo_log) > 0.0:
+        raise ValueError("quasineutral two-temperature pressure EOS bracket failed at lower bound")
+    n_sol = float(np.exp(brentq(residual, lo_log, hi_log, xtol=1e-11, rtol=1e-11, maxiter=40)))
+    p_heavy = n_sol * kbt_g
+    p_elec = p_pa - p_heavy
+    return n_sol, {
+        "pressure_Pa": p_pa,
+        "gas_temperature_K": tg_k,
+        "pressure_eos": eos,
+        "resolved_total_ar_m3": n_sol,
+        "heavy_pressure_Pa": p_heavy,
+        "electron_pressure_Pa": p_elec,
+        "assumption_note": (
+            "Coupled quasineutral two-temperature ideal gas p = n_Ar_tot * k_B * T_g + n_e * k_B * T_e; "
+            "does not add pressure-dependent collisional kinetics."
+        ),
+    }
+
+
+def _render_source_voigt(
+    data: AtomicKineticDataset,
+    radiance_by_id: dict[str, float],
+    request: CRResearchRequest,
+    *,
+    neutral_ar_density_m3: float,
+    electron_density_m3: float,
+) -> tuple[
+    NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]],
+    float, dict[str, float], dict[str, Any],
+]:
+    assert request.forward is not None and request.gas_temperature_K is not None
+    lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
+    inc_nat = True if request.forward.include_natural is None else request.forward.include_natural
+    inc_vdw = True if request.forward.include_van_der_waals is None else request.forward.include_van_der_waals
+    inc_stark = False if request.forward.include_stark is None else request.forward.include_stark
+    extra_nm = 0.0 if request.forward.extra_lorentz_hwhm_nm is None else request.forward.extra_lorentz_hwhm_nm
+    pad_nm = max(2.0, extra_nm * 50.0)
+    candidates = [t for t in data.snapshot.transitions if (
+        request.min_nm - pad_nm <= t.wavelength_nm <= request.max_nm + pad_nm
+    )]
+    prepared: list[tuple[list[Any], NDArray[np.float64], Any]] = []
+    min_fwhm_nm = float("inf")
+    summaries: list[dict[str, Any]] = []
+    for medium in WavelengthMedium:
+        tr_list = [t for t in candidates if t.wavelength_medium is medium]
+        if not tr_list:
+            continue
+        centers, _ = line_centers_for_medium(tr_list, WavelengthMedium.VACUUM)
+        br = compute_cr_physical_broadening(
+            data, tr_list, centers,
+            gas_temperature_K=request.gas_temperature_K,
+            neutral_ar_density_m3=neutral_ar_density_m3,
+            electron_density_m3=electron_density_m3,
+            electron_temperature_eV=request.te_eV,
+            include_natural=inc_nat,
+            include_van_der_waals=inc_vdw,
+            include_stark=inc_stark,
+            extra_lorentz_hwhm_nm=extra_nm,
+        )
+        if br.summary["min_voigt_fwhm_nm"] > 0.0:
+            min_fwhm_nm = min(min_fwhm_nm, float(br.summary["min_voigt_fwhm_nm"]))
+        summaries.append(br.summary)
+        prepared.append((tr_list, centers, br))
+    if not math.isfinite(min_fwhm_nm) or min_fwhm_nm <= 0.0:
+        intervals = max(2, int(np.ceil((request.max_nm - request.min_nm) / (request.gaussian_sigma_nm / 4))))
+    else:
+        step_nm = min_fwhm_nm / 6.0
+        intervals = max(2, int(np.ceil((request.max_nm - request.min_nm) / step_nm)))
+    if intervals > 300_000:
+        raise ValueError(
+            f"physical_voigt_v1 requires {intervals} grid intervals (>300000 limit) for "
+            f"[{request.min_nm:g}, {request.max_nm:g}] nm at T_g={request.gas_temperature_K:g} K "
+            f"(min FWHM ~{min_fwhm_nm:.4g} nm). Narrow the wavelength window."
+        )
+    wavelength = np.linspace(lo_m, hi_m, intervals + 1)
+    density = np.zeros_like(wavelength)
+    species_by_id = {level.level_id: level.species for level in data.snapshot.levels}
+    components = {sp: np.zeros_like(wavelength) for sp in sorted(set(species_by_id.values()))}
+    centers_nm: dict[str, float] = {}
+    window_radiance = 0.0
+    for tr_list, centers, br in prepared:
+        for i, (t, center) in enumerate(zip(tr_list, centers, strict=True)):
+            c_m = float(center)
+            sig_m = float(br.sigma_m[i])
+            gam_m = float(br.gamma_m[i])
+            sup_m = voigt_support_radius_m(sig_m, gam_m)
+            if lo_m <= c_m <= hi_m:
+                centers_nm[t.transition_id] = c_m * 1e9
+                window_radiance += radiance_by_id[t.transition_id]
+            start = int(np.searchsorted(wavelength, c_m - sup_m, side="left"))
+            stop = int(np.searchsorted(wavelength, c_m + sup_m, side="right"))
+            if stop > start:
+                contrib = radiance_by_id[t.transition_id] * render_voigt_line(
+                    wavelength[start:stop], c_m, sig_m, gam_m,
+                )
+                density[start:stop] += contrib
+                components[species_by_id[t.upper_level_id]][start:stop] += contrib
+    combined_summary: dict[str, Any] = dict(summaries[0]) if summaries else {
+        "policy": "physical_voigt_v1", "gas_temperature_K": float(request.gas_temperature_K),
+    }
+    combined_summary["grid_intervals"] = intervals
+    return wavelength, density, components, window_radiance, centers_nm, combined_summary
+
+
+def _cr_condition_identity(request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool) -> str:
+    temp_policy = _effective_temperature_policy(request)
+    has_state_ext = (
+        request.gas_temperature_K is not None
+        or request.pressure_Pa is not None
+        or request.pressure_eos is not None
+    )
+    if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
+        exact_state = [
+            request.model_id, dataset_sha256, temp_policy, request.mode,
+            request.te_eV, request.ne_m3, request.total_ar_m3,
+        ]
+        if has_state_ext:
+            exact_state.extend([request.gas_temperature_K, request.pressure_Pa, request.pressure_eos])
+        tag = "continuous-te-state-v1" if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES else "state-ext-v1"
+        return sha256(json.dumps([tag, exact_state], separators=(",", ":")).encode()).hexdigest()
     state_id = condition_identity(
         model_id=request.model_id, dataset_sha256=dataset_sha256, mode=request.mode,
         te_eV=request.te_eV, ne_m3=request.ne_m3, total_ar_m3=request.total_ar_m3,
     )
-    # Preserve existing IDs for exactly represented conditions. Distinguish inputs
-    # that the historical condition identity rounded to the same value.
     rounded_ne = None if request.ne_m3 is None else float(f"{request.ne_m3:.12g}")
     if not legacy_rounded and (
         request.te_eV != round(request.te_eV, 12)
@@ -531,10 +755,28 @@ def _cr_spectrum_identities(
         exact_state = [request.model_id, dataset_sha256, request.mode, request.te_eV,
                        request.ne_m3, request.total_ar_m3]
         state_id = sha256(json.dumps(["exact-state-v1", exact_state], separators=(",", ":")).encode()).hexdigest()
-    source_key = [
+    return state_id
+
+
+def _cr_spectrum_identities(
+    request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool,
+) -> tuple[str, str | None, str | None]:
+    if request.forward is None:
+        legacy = f"cr-research/1:{dataset_sha256}:{request.model_dump_json()}"
+        return sha256(legacy.encode()).hexdigest(), None, None
+    state_id = _cr_condition_identity(request, dataset_sha256, legacy_rounded=legacy_rounded)
+    source_key: list[Any] = [
         request.forward.policy, state_id, "vacuum", request.los_m, request.min_nm, request.max_nm,
         request.gaussian_sigma_nm,
     ]
+    if request.forward.policy == "physical_voigt_v1":
+        source_key.extend([
+            request.gas_temperature_K,
+            request.forward.include_natural,
+            request.forward.include_van_der_waals,
+            request.forward.include_stark,
+            request.forward.extra_lorentz_hwhm_nm,
+        ])
     source_id = sha256(json.dumps(source_key, separators=(",", ":")).encode()).hexdigest()
     if not request.forward.observe:
         return source_id, source_id, None
@@ -571,16 +813,22 @@ def run_cr_research_spectrum(
                 f"electron temperature {float(request.te_eV):g} eV outside hard domain [{lo:g}, {hi:g}] eV "
                 f"for model {request.model_id}"
             )
+    temp_policy = _effective_temperature_policy(request)
+    is_continuous_te = temp_policy in CONTINUOUS_TEMPERATURE_POLICIES
+    resolved_total_ar_m3, state_conversion = _resolve_total_ar_density(request, data, temp_policy)
     identity = _Condition(
         mode=request.mode, te_eV=request.te_eV, ne_m3=request.ne_m3,
-        total_ar_m3=request.total_ar_m3,
+        total_ar_m3=resolved_total_ar_m3,
     )
     match = match_condition(entry, **identity)
     start = time.perf_counter()
     metrics = solve_and_measure(
-        data, roles=model_state_roles(entry, data), los_m=request.los_m, **identity,
+        data, roles=model_state_roles(entry, data), los_m=request.los_m,
+        temperature_policy=temp_policy, **identity,
     )
     solve_s = time.perf_counter() - start
+    eval_diag = metrics.get("temperature_evaluation_diagnostics") or {}
+    on_all_nodes = eval_diag.get("on_all_nodes")
     acceptance = metrics.get("solution_acceptance")
     if not isinstance(acceptance, dict):
         raise ValueError("CR numerical solution failed validation: missing solver acceptance")
@@ -595,25 +843,43 @@ def run_cr_research_spectrum(
     if source_id is None:
         theory_x, theory_y, pixel_x, expected, saturated = _make_spectrum(data, radiance, request)
     else:
-        wavelength, density, components, window, centers_nm = _render_source(
-            data, radiance, request, request.grid_intervals, decompose=True,
-        )
+        broadening_summary: dict[str, Any] | None = None
+        if request.forward is not None and request.forward.policy == "physical_voigt_v1":
+            n_ar1 = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
+            wavelength, density, components, window, centers_nm, broadening_summary = _render_source_voigt(
+                data, radiance, request,
+                neutral_ar_density_m3=n_ar1,
+                electron_density_m3=float(metrics["ne_m3"]),
+            )
+        else:
+            wavelength, density, components, window, centers_nm = _render_source(
+                data, radiance, request, request.grid_intervals, decompose=True,
+            )
         theory_x, theory_y = (wavelength * 1e9).tolist(), (density * 1e-9).tolist()
         peak = float(density.max())
         forward = CRForwardSpectrum(
             source_identity=source_id,
             instrument_identity=instrument_id,
             species_radiance_W_m2_sr_nm={key: (value * 1e-9).tolist() for key, value in components.items()},
+            emissivity_W_m3_sr_nm=(density / request.los_m * 1e-9).tolist(),
+            species_emissivity_W_m3_sr_nm={
+                key: (value / request.los_m * 1e-9).tolist() for key, value in components.items()
+            },
             peak_normalization_W_m2_sr_nm=peak * 1e-9,
             relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
             analytic_window_radiance_W_m2_sr=window,
             sampled_window_radiance_W_m2_sr=float(np.trapezoid(density, wavelength)),
             out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - window),
             charge_neutrality_relative_error=metrics.get("charge_neutrality_relative_error"),
+            broadening_summary=broadening_summary,
         )
         pixel_x, expected, saturated = [], [], 0
         if instrument_id is not None:
-            if request.instrument_grid_intervals != request.grid_intervals:
+            if (
+                request.forward is not None
+                and request.forward.policy == "thin_gaussian_v1"
+                and request.instrument_grid_intervals != request.grid_intervals
+            ):
                 wavelength, density, _, _, _ = _render_source(data, radiance, request, request.instrument_grid_intervals)
             pixel_x, expected, saturated = _observe_source(wavelength, density, request)
         if request.include_lines:
@@ -642,17 +908,48 @@ def run_cr_research_spectrum(
             "Use a narrower wavelength window or more pixels to resolve line shape.",
         )
     warnings.extend(str(item) for item in entry.get("scientific_warnings", []))
-    if request.model_id in MCELROY_MODEL_IDS:
+    if is_continuous_te:
+        warnings.append(
+            f"Continuous electron-temperature research candidate ({temp_policy}): "
+            "rates preserve paired detailed balance; off-grid truncation convergence is unverified."
+        )
+    elif request.model_id in MCELROY_MODEL_IDS:
         warnings.append(MCELROY_NODES_WARNING)
-    if not match["in_primary_applicability_domain"]:
+    if is_continuous_te:
+        applicability_status = (
+            "CONTINUOUS_TE_RESEARCH_CANDIDATE_ONNODE"
+            if on_all_nodes
+            else "CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID"
+        )
+        applicability_basis = f"continuous_temperature_candidate:{temp_policy}"
+        temperature_evaluation_label: str = temp_policy
+    else:
+        applicability_status = match["applicability_status"]
+        applicability_basis = match["applicability_basis"]
+        temperature_evaluation_label = (
+            MCELROY_TEMPERATURE_POLICY if request.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+        )
+    has_state_ext = (
+        request.gas_temperature_K is not None
+        or request.pressure_Pa is not None
+        or request.pressure_eos is not None
+    )
+    resolved_condition_identity = (
+        _cr_condition_identity(request, entry["dataset_sha256"], legacy_rounded=True)
+        if is_continuous_te or has_state_ext
+        else condition_identity(
+            model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
+        )
+    )
+    if not is_continuous_te and not match["in_primary_applicability_domain"]:
         warnings.append(
             "Restricted, exploratory, or unverified condition; no high-confidence diagnosis.",
         )
-    if match["observed_truncation_differences"] is not None:
+    if not is_continuous_te and match["observed_truncation_differences"] is not None:
         warnings.append(
             "Truncation differences are empirical comparisons, not mathematical error bounds.",
         )
-    elif not match["scanned_condition"]:
+    elif not is_continuous_te and not match["scanned_condition"]:
         warnings.append("No model-bound truncation comparison at this condition.")
     model_scope = str(entry.get("model_scope", "full_coupled_cr"))
     if model_scope == "internal_ar2_fixed_density_comparison":
@@ -693,20 +990,16 @@ def run_cr_research_spectrum(
         snapshot_id=data.snapshot.snapshot_id,
         source_versions={s.source_id: s.source_version for s in data.snapshot.sources},
         asset_resolution_mode=model.resolution_mode,
-        condition_identity=condition_identity(
-            model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
-        ),
+        condition_identity=resolved_condition_identity,
         observation_identity=observation_id,
-        input=request, applicability_status=match["applicability_status"],
-        applicability_basis=match["applicability_basis"],
-        temperature_evaluation=(
-            MCELROY_TEMPERATURE_POLICY if request.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
-        ),
-        truncation_passed=match["truncation_passed"],
-        adjacent_update_passed=match["adjacent_update_passed"],
-        observed_truncation_differences=match["observed_truncation_differences"],
-        observed_net_flux_abs_differences_m3_s=match["observed_net_flux_abs_differences_m3_s"],
-        failed_criteria=row.get("failed_criteria", []), warnings=warnings,
+        input=request, applicability_status=applicability_status,
+        applicability_basis=applicability_basis,
+        temperature_evaluation=temperature_evaluation_label,
+        truncation_passed=None if is_continuous_te else match["truncation_passed"],
+        adjacent_update_passed=None if is_continuous_te else match["adjacent_update_passed"],
+        observed_truncation_differences=None if is_continuous_te else match["observed_truncation_differences"],
+        observed_net_flux_abs_differences_m3_s=None if is_continuous_te else match["observed_net_flux_abs_differences_m3_s"],
+        failed_criteria=[] if is_continuous_te else row.get("failed_criteria", []), warnings=warnings,
         ne_m3=metrics["ne_m3"], solver_acceptance=acceptance,
         full_matrix_normalized_residual=metrics["full_matrix_normalized_residual"],
         total_density_relative_error=metrics["total_density_relative_error"],
@@ -721,4 +1014,5 @@ def run_cr_research_spectrum(
         timings_s={"asset_load": model.load_s, "solve_and_metrics": solve_s,
                    "spectrum_and_instrument": time.perf_counter() - start},
         forward=forward,
+        state_conversion=state_conversion,
     )
