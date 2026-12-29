@@ -111,8 +111,9 @@ python -m venv .venv
 ### 2. 启动离线全栈工作台（单端口 `127.0.0.1:8000`，无 CDN）
 
 ```powershell
-.\Start-ArSpecTwin-Fullstack.ps1                             # 缺 node_modules/dist 时自动安装与构建
-.venv\Scripts\python.exe -m arspectwin.web --port 8000       # 等价模块入口
+.\Start-ArSpecTwin-Fullstack.ps1 -Setup                      # 首次初始化依赖并构建前端（npm ci && npm run build）
+.\Start-ArSpecTwin-Fullstack.ps1                             # 常规离线启动：仅校验完整 frontend/dist（index.html + assets/）
+.venv\Scripts\python.exe -m arspectwin.web --port 8000       # 等价模块入口（显式 --setup / --build 才执行安装或构建）
 ```
 
 工作台按 R3.1 科研流程提供五个工作区。
@@ -153,4 +154,4 @@ Ar I / Ar II 全真空谱线批处理可覆盖原工作台波段两端，并导�
 
 ## 许可 / License
 
-根目录 [LICENSE](./LICENSE) 记录 MIT，当前 [打包元数据](./pyproject.toml) 记录专有科研原型，授权与发布元数据待负责人核对。仓库内 `docs/` 引用的第三方数据与图表分别遵循其原始来源条款。
+软件源代码采用 MIT 许可（见根目录 [LICENSE](./LICENSE) 与 [pyproject.toml](./pyproject.toml)）。代码许可与第三方原子/文献/实验数据许可**完全独立**：`OPEN-ADAS`、`LXCat`、作者授权数据及 `docs/` 引用的第三方数据与图表分别遵循其原始来源条款，不随软件源代码 MIT 许可再分发（详见 [DATA_LICENSES.md](./docs/provenance/DATA_LICENSES.md)）。

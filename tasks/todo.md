@@ -110,3 +110,16 @@
 4. 科学影响。27 工况数值验收通过，8 域内、19 受限。独立同矩阵证据限定于 45 态及 250 态 Ar II 内部单工况。四套资产和物理准入保持原登记版本。
 5. 已知问题。OPEN-ADAS 书面系统集成与分发权利待核。间接衍生链路、新跨价态过程、ADF11/15 定量基准尚未验收。
 6. 接续。当前 R4 审计与报告｜Codex Desktop｜gpt-6.2-sol，实际模型由接手者确认｜high、只读审查后由可写科研会话接续｜优先 T03 的态映射和 T22 分支｜门槛为许可、同条件独立复算与版本化证据。
+
+## R3.2 架构治理与代码仓库整理（2026-12-29）
+
+1. **改动**：
+   - Phase 0：在 `chore/r3-2-architecture-consolidation`（起点 `main @ 1c052d0`）冻结本地基线 `reports/r3_2_baseline/`，新增 `docs/R3_2_REPOSITORY_INVENTORY.json`（49.9 KB）、`docs/decisions/ADR-0031-*.md`、`docs/decisions/ADR-0032-*.md`，更新 `docs/R4_DATA_PROVENANCE_WORKFLOW.zh.md` 消除 D3 术语冲突，逐字节归档 4 份核心管理文档 R2 之前历史至 `docs/history/`（体积 ~1,342 KB → ~42 KB，-96.9%）。
+   - Phase 1：保留 `src/arspectwin/cli.py` 为普通文件薄入口（满足 `m2_archive_compatibility.py` 字节校验），201 命令拆入 `src/arspectwin/cli_commands/`；`backend/virtual_lab.py` 保留外观协调器（含 `@property dispatcher/archive_root` 与 Check 18 守卫方法），拆出 `virtual_lab_schemas` / `virtual_lab_cache` / `virtual_lab_synthesis` / `virtual_lab_archive`；`backend/routers/scene_lab.py` 拆出 4 个子路由与 `scene_lab_deps.py`（兼容测试 monkeypatch）。
+   - Phase 2：`frontend/src/hooks/workbenchState.ts` 拆为 `types/workbenchState.ts`、`state/workbenchReducer.ts`、`controllers/workbenchController.ts` 与薄重导出；消除 4 组模块级环（`kinetics.closure <-> reduced`、`m1_width_profile_figures <-> run`、`m1_planned_exposure_atlas <-> figures`、`m1_archive_readers <-> m1_session_archive`），收紧 `audit_package_imports.py::HISTORICAL_CYCLIC_IMPORTS`（`module_cycles` 6 → 2）。
+   - Phase 3：决策 1A（`pyproject.toml` 许可统一为 MIT，代码与第三方数据许可分离）、Ruff `target-version = "py312"`（忽略 `UP040/UP046/UP047` 避免不安全泛型语法变更）、决策 4A（`src/arspectwin/web.py` 与 `Start-ArSpecTwin-Fullstack.ps1` 默认仅校验 `dist/index.html + dist/assets/`，显式 `--setup/--build` 才安装构建）、新增 `configs/models/cr_source_rights_v1.0.0.json` 并去硬编码 `scripts/r4_audit_model_sources.py`。
+2. **能力**：软件外部契约零变更（CLI 201 命令树、OpenAPI SHA-256、代表性正演数值哈希与冻结 `contract_v2.py` blob 全部零漂移），显著降低后续 R4 科研开发与智能体接管成本。
+3. **命令与实测结果**：最终验收运行记录见 [R3.2 报告](../docs/R3_2_CONSOLIDATION_REPORT.zh.md) 与本轮最终汇报（`ruff check .`、`mypy src backend`、`audit_package_imports --check`、`check_architecture_compliance` 19/19、`verify_textbook.py`、前端 `lint / build / test`、定向 pytest）。
+4. **科学影响**：无。默认模型保持 `crv12_306state`，未修改任何物理公式、默认假设、常数、拟合边界、冻结数据集或 `EXP-AR-v1.0.0` 实验门禁。
+5. **已知问题与未运行项**：剩余 2 组历史 M1 模块环与 6 包 SCC 受 `PARAMETER_ORDER` 约束保留于棘轮白名单；`workflows/serve*.py`（31 个）与 `pyproject.toml` `data-files` 遗留条目仅分类未删除（待负责人批准）；依赖本地授权/原始数据的测试（`local_reports` / `local_raw_data` / `local_processed_data`）不计入普通 CI。
+6. **接续计划**：任务与起始提交：`R3.2 固定提交（分支 chore/r3-2-architecture-consolidation）`｜智能体或平台：`Codex Desktop 或 Antigravity 全新只读会话`｜具体模型名或 ID：`Gemini Neon (High) 或 GPT-6.2 Sol（由接手者核实实际 ID）`｜工作模式与推理档：`独立只读审查、high`｜选择理由：`需独立核验冻结契约未改动、19 项架构守卫未被放宽、历史证据零丢失与 CLI/API/数值零漂移`｜交付与验收：`Critical=0、Required=0 且远端 Python 3.12/3.13 + frontend CI 全绿后再由负责人决定合并 main`。

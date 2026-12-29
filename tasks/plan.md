@@ -2,6 +2,13 @@
 
 > R2 之前的历史计划已逐字节只读迁入 [plan_pre_r2_20261227.md](../docs/history/plan_pre_r2_20261227.md)（零删改）。
 
+## R3.2 架构治理与代码仓库整理（2026-12-29）
+
+基线 `main @ 1c052d0`，分支 `chore/r3-2-architecture-consolidation`。纯工程整理里程碑，不改物理公式、默认 `crv12_306state`、冻结数据集、`EXP-AR-v1.0.0` 或 `contract_v2.py`（blob `7a450905fba892d1a7f920458a69256384c46160`）。
+
+- 负责人决策：1A（MIT 与数据许可分离）、2（历史文档逐字节归档 `docs/history/`）、3A（D0–D3 + 独立外部验证层）、4A（Web 启动默认只做完整 `dist/` 离线检查）。
+- 验收条件：CLI 201 命令树零漂移、OpenAPI SHA-256 零漂移、代表性正演数值零漂移、模块环 6 → 2、`ruff check .` / `mypy src backend` / `audit_package_imports --check` / `check_architecture_compliance` 19/19 / `verify_textbook.py` / 前端 `lint+build+test` / 定向 pytest 全通过。详见 [R3.2 报告](../docs/R3_2_CONSOLIDATION_REPORT.zh.md)。
+
 ## R2 架构收口登记（2026-12-27）
 
 - 范围：以 main `c71fc35` 为基础，统一受控模型注册表 → CLI/API/浏览器工作台单一核心入口（移除模型硬编码白名单）、模型目录/资产可用性/许可/温度域/证据状态；统一可重放数据产品构建、bundle 打包/恢复与独立目录复现；McElroy45 通道/谱线/详细平衡/归因证据与同源 C10/E15/E20 截断验收（绑定当前模型哈希、来源敏感性单列）；250 态 Ar II 内部 CR 正式登记、7 对等能/极小 A 审计、205 新态跨价态缺口与既有 45 态缺口诊断；更新 README/ARCHITECTURE/项目状态/任务索引与数据缺口表。

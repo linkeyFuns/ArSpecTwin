@@ -72,14 +72,14 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=536 package_edges=129"
+      "inventory": "modules=568 package_edges=130"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
       "errors": [],
       "historical_scc": [
         "package_cycles=[['arspectwin.datasets', 'arspectwin.identifiability', 'arspectwin.infer', 'arspectwin.learn', 'arspectwin.platform', 'arspectwin.simulate']]",
-        "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.identifiability.m1_width_profile_figures', 'arspectwin.identifiability.m1_width_profile_run'], ['arspectwin.infer.m1_planned_exposure_atlas', 'arspectwin.infer.m1_planned_exposure_atlas_figures'], ['arspectwin.kinetics.closure', 'arspectwin.kinetics.reduced'], ['arspectwin.platform.m1_archive_readers', 'arspectwin.platform.m1_session_archive'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]"
+        "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]"
       ]
     },
     "09_frontend_legacy_entry_boundary": {

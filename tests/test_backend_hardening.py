@@ -44,7 +44,7 @@ def test_half_built_frontend_answers_503_instead_of_crashing(tmp_path: Path) -> 
 
 
 def test_ensure_frontend_prefers_npm_ci(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """M09: a lockfile means the install must be reproducible."""
+    """M09: a lockfile means the install must be reproducible (opt-in setup only)."""
 
     (tmp_path / "package.json").write_text("{}", encoding="utf-8")
     (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
@@ -54,9 +54,12 @@ def test_ensure_frontend_prefers_npm_ci(tmp_path: Path, monkeypatch: pytest.Monk
 
     def record(argv: list[str], **_kwargs: object) -> None:
         calls.append(argv)
+        if argv == ["npm", "run", "build"]:
+            (tmp_path / "dist" / "assets").mkdir(parents=True, exist_ok=True)
+            (tmp_path / "dist" / "index.html").write_text("ok", encoding="utf-8")
 
     monkeypatch.setattr(web.subprocess, "run", record)
-    web.ensure_frontend()
+    web.ensure_frontend(allow_install=True, allow_build=True)
     assert calls[0] == ["npm", "ci"]
     assert calls[1] == ["npm", "run", "build"]
 
@@ -68,8 +71,15 @@ def test_ensure_frontend_falls_back_without_lockfile(
     monkeypatch.setattr(web, "FRONTEND", tmp_path)
     monkeypatch.setattr(web, "_npm", lambda: "npm")
     calls: list[list[str]] = []
-    monkeypatch.setattr(web.subprocess, "run", lambda argv, **_: calls.append(argv))
-    web.ensure_frontend()
+
+    def record(argv: list[str], **_kwargs: object) -> None:
+        calls.append(argv)
+        if argv == ["npm", "run", "build"]:
+            (tmp_path / "dist" / "assets").mkdir(parents=True, exist_ok=True)
+            (tmp_path / "dist" / "index.html").write_text("ok", encoding="utf-8")
+
+    monkeypatch.setattr(web.subprocess, "run", record)
+    web.ensure_frontend(allow_install=True, allow_build=True)
     assert calls[0] == ["npm", "install"]
 
 

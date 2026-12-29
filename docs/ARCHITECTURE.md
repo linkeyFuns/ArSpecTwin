@@ -241,6 +241,16 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 - **能力注册表与层间契约（R2 / R3）**：交付 `simulate/capability_registry.py` 前置 $\Omega _ {\mathrm{valid}}$ 交集门禁；`simulate/scene.py` 抽离无仪器 `SourceSynthesisSpec`；`simulate/layer_contracts.py` 交付 `FivePartRunIdentity` 与五域 `SpectralDomainLedger` 并显式透出光子能量约定。
 - **权威入口、L0–L6 守卫与纯物理归档（R4 / R5 / R6）**：交付 `simulate/authoritative_entries.py`，升级 `scripts/audit_package_imports.py --check` 强制 L0–L6 边界与历史六包环棘轮；支持无仪器纯物理独立落盘与 `POST /api/scene-lab/virtual/runs/{run_id}/replay` 冷重放；前端按科研任务重组为三大分组并切换默认首页。详见 [V0.8-R 准入报告](V08R_REMEDIATION_ADMISSION_REPORT.zh.md)。
 
+### 4.12 R3.2 架构治理与工程整理（2026-12-29）
+
+在 `main @ 1c052d0` 之上完成纯工程整理（零物理模型/默认参数/冻结契约变更），详见 [R3.2 整理报告](R3_2_CONSOLIDATION_REPORT.zh.md)、[ADR-0031](decisions/ADR-0031-autonomous-cr-kernel-data-layers-and-external-verification.md) 与 [ADR-0032](decisions/ADR-0032-legacy-entry-lifecycle-and-retirement-gates.md)：
+
+- **CLI 模块化**：`src/arspectwin/cli.py` 保持为普通文件薄入口（满足 `m2_archive_compatibility.py` 字节校验），201 个命令按域拆入 `src/arspectwin/cli_commands/`（`simulate/` 细分 `m1_core`、`m1_validation`、`m1_jobs_and_portals`、`m1_comparisons_and_ablations`、`m1_fitting_and_learning`、`m2`），外部命令树与 monkeypatch 接口 100% 兼容。
+- **后端模块化**：`backend/virtual_lab.py` 保留 `VirtualLabService` 外观协调器（含 `_verify_parent_source_run` / `_observe_with_entry` 守卫方法），拆出 `virtual_lab_schemas`、`virtual_lab_cache`、`virtual_lab_synthesis`、`virtual_lab_archive`；`backend/routers/scene_lab.py` 拆为 `scene_lab_virtual`、`scene_lab_sweep`、`scene_lab_coupled_cr`、`scene_lab_cr_research`、`scene_lab_deps`，OpenAPI SHA-256 零漂移。
+- **前端状态拆解**：`frontend/src/hooks/workbenchState.ts` 瘦身为薄重导出层，拆出 `types/workbenchState.ts`、`state/workbenchReducer.ts`、`controllers/workbenchController.ts`。
+- **循环依赖收敛**：消除 4 组模块级环（含 L1 内唯一环 `kinetics.closure <-> reduced`），`module_cycles` 从 6 组降至 2 组。
+- **权威文档唯一职责**：`README.md`（入口与安装）、`AGENTS.md`（智能体规约）、`docs/ARCHITECTURE.md`（现行架构）、`TASKS.md`（当前任务板）、`docs/project_status.zh.md`（当前能力边界）、`docs/standards/`（统一标准）、`docs/history/`（R2 之前只读历史分卷）。
+
 ## 5. 契约约定
 
 核心契约优先复用带验证的模型与带单位的数值数据包。

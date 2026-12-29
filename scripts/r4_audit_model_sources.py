@@ -25,40 +25,7 @@ from arspectwin.simulate.cr_model_registry import (
     load_registry,
 )
 
-MODEL_IDS = (
-    "crv12_306state",
-    "crv13_m10_explicit_560",
-    "crv13_mcelroy45_explicit_560",
-    "crv13_mcelroy250_internal_ar2",
-)
-OPEN_ADAS_TERMS = "https://open.adas.ac.uk/terms-and-conditions"
-KNOWN_SOURCES = {
-    "openadas-adf04-ssh42": (
-        "OPEN-ADAS", "ADF04 collision data", OPEN_ADAS_TERMS,
-        "personal_research_recorded_system_use_written_agreement_unverified",
-    ),
-    "openadas-adf07": (
-        "OPEN-ADAS", "ADF07 electron-impact ionization coefficients", OPEN_ADAS_TERMS,
-        "personal_research_recorded_system_use_written_agreement_unverified",
-    ),
-    "mcelroy-2024-ar2-adf04": (
-        "McElroy 2024", "ADF04 Maxwellian effective collision strengths",
-        "https://doi.org/10.1016/j.jqsrt.2024.109080",
-        "author_authorization_with_citation_recorded",
-    ),
-    "nist-radiative": (
-        "NIST ASD", "evaluated radiative reference", "https://physics.nist.gov/asd",
-        "see_source_manifest",
-    ),
-    "fac_akd82_high_rydberg_network": (
-        "FAC AKD-82", "local theoretical calculation",
-        "scripts/run_akd82_high_rydberg_network.py", "recorded_local_restricted",
-    ),
-    "akd82_scenario_reservoir": (
-        "ArSpecTwin AKD-82", "derived inverse rates and reservoir scenarios",
-        "scripts/run_akd82_high_rydberg_network.py", "recorded_local_restricted",
-    ),
-}
+DEFAULT_SOURCE_RIGHTS_PATH = ROOT / "configs/models/cr_source_rights_v1.0.0.json"
 FIELDS = (
     "record_type", "record_id", "kind", "from_level_id", "to_level_id",
     "mechanism", "quantity", "unit", "source_id", "source_version", "source_hash",
@@ -67,6 +34,42 @@ FIELDS = (
     "temperature_min_eV", "temperature_max_eV", "density_min_m3", "density_max_m3",
     "electron_distribution", "metastable_group",
 )
+
+
+def load_source_rights(
+    path: Path = DEFAULT_SOURCE_RIGHTS_PATH,
+) -> dict[str, tuple[str, str, str, str]]:
+    """Load declarative source-rights metadata from JSON configuration."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != "cr-source-rights/1":
+        raise ValueError(f"unsupported source rights schema: {payload.get('schema_version')!r}")
+    sources = payload.get("sources")
+    if not isinstance(sources, dict):
+        raise ValueError("source rights config missing 'sources' mapping")
+    resolved: dict[str, tuple[str, str, str, str]] = {}
+    for source_id, entry in sources.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"invalid source rights entry for {source_id!r}")
+        resolved[str(source_id)] = (
+            str(entry.get("provider", "")),
+            str(entry.get("source_method", "")),
+            str(entry.get("reference", "")),
+            str(entry.get("rights_evidence", "individual_rights_evidence_not_resolved")),
+        )
+    return resolved
+
+
+def resolve_model_ids(
+    registry: dict[str, Any], requested: list[str] | None = None
+) -> tuple[str, ...]:
+    """Select frozen audit model IDs from the registry, optionally filtered by CLI flags."""
+    if requested:
+        return tuple(requested)
+    return tuple(
+        str(entry["model_id"])
+        for entry in registry.get("models", [])
+        if entry.get("model_id") and entry.get("asset_id")
+    )
 
 
 def _indexed(rows: list[dict[str, Any]], field: str) -> dict[str, dict[str, Any]]:
@@ -79,9 +82,11 @@ def _indexed(rows: list[dict[str, Any]], field: str) -> dict[str, dict[str, Any]
     return index
 
 
-def _metadata(source: dict[str, Any]) -> dict[str, Any]:
+def _metadata(
+    source: dict[str, Any], source_rights: dict[str, tuple[str, str, str, str]]
+) -> dict[str, Any]:
     source_id = source["source_id"]
-    provider, method, reference, rights = KNOWN_SOURCES.get(
+    provider, method, reference, rights = source_rights.get(
         source_id, ("", "", "", "individual_rights_evidence_not_resolved")
     )
     return {
@@ -142,7 +147,11 @@ def _node_balance(
 
 
 def audit_model(
-    asset_root: Path, output: Path, model: dict[str, Any], asset: dict[str, Any],
+    asset_root: Path,
+    output: Path,
+    model: dict[str, Any],
+    asset: dict[str, Any],
+    source_rights: dict[str, tuple[str, str, str, str]],
 ) -> dict[str, Any]:
     dataset_path = asset_root / asset["canonical_relpath"]
     provenance_path = dataset_path.with_name("provenance.csv")
@@ -188,7 +197,7 @@ def audit_model(
         writer.writeheader()
         for process_id, item in sorted(processes.items()):
             src = item["source_id"]
-            src_metadata = _metadata(sources[src])
+            src_metadata = _metadata(sources[src], source_rights)
             link = _provenance_link(provenance.get(process_id), src, absent="missing")
             coverage[link["provenance_link"]] += 1
             app = item.get("applicability") or {}
@@ -228,7 +237,7 @@ def audit_model(
             link = _provenance_link(provenance.get(transition_id), src, absent="snapshot_source")
             radiative_coverage[link["provenance_link"]] += 1
             writer.writerow({
-                **_metadata(sources[src]),
+                **_metadata(sources[src], source_rights),
                 "record_type": "radiative", "record_id": transition_id, "kind": "radiative",
                 "from_level_id": item["upper_level_id"], "to_level_id": item["lower_level_id"],
                 "quantity": "einstein_a", "unit": "1/s",
@@ -249,7 +258,7 @@ def audit_model(
             {"source_id": src, "kind": kind, "count": count}
             for (src, kind), count in sorted(usage.items())
         ],
-        "source_versions": [_metadata(sources[key]) for key in sorted(sources)],
+        "source_versions": [_metadata(sources[key], source_rights) for key in sorted(sources)],
         "level_source_counts": dict(sorted(level_sources.items())),
         "openadas_direct_counts": dict(sorted(openadas.items())),
         "provenance_checks": dict(coverage),
@@ -268,16 +277,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--source-rights", type=Path, default=DEFAULT_SOURCE_RIGHTS_PATH)
+    parser.add_argument(
+        "--model-id",
+        action="append",
+        dest="model_ids",
+        default=None,
+        help="Optional model_id to audit (may be passed multiple times; defaults to registry).",
+    )
     args = parser.parse_args()
     asset_root = args.asset_root.resolve(strict=True)
     args.out.mkdir(parents=True, exist_ok=False)
     data_manifest = load_data_manifest()
     registry = load_registry()
+    source_rights = load_source_rights(args.source_rights)
+    model_ids = resolve_model_ids(registry, requested=args.model_ids)
     results = []
-    for model_id in MODEL_IDS:
+    for model_id in model_ids:
         model = get_model_entry(registry, model_id)
         asset = get_asset_entry(data_manifest, model["asset_id"])
-        result = audit_model(asset_root, args.out, model, asset)
+        result = audit_model(asset_root, args.out, model, asset, source_rights)
         results.append(result)
         print(
             model_id, result["kinetic_process_count"], result["openadas_direct_counts"], flush=True
@@ -285,6 +304,7 @@ def main() -> None:
     evidence_files = (
         "configs/models/cr_model_registry_v1.0.0.json",
         "configs/models/cr_data_manifest_v1.0.0.json",
+        "configs/models/cr_source_rights_v1.0.0.json",
         "data/manifests/open_adas_personal_research_20261224.yaml",
         "data/manifests/mcelroy_ar2_2024.yaml",
     )
