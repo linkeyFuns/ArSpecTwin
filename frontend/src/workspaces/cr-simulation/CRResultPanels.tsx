@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { CRModelInfo, CRResearchResult } from '../../types/crResearch.ts'
 import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
 import { MetricCard } from '../../components/shared/StatusBanner.tsx'
@@ -48,6 +49,13 @@ export function CRResultContext({
 
 export function CRResultSummary({ result }: { result: CRResearchResult }) {
   const fractionKeys = result.model_scope === 'internal_ar2_fixed_density_comparison' ? ['ArII'] : ['ArI', 'ArII', 'ArIII']
+  const windowLines = useMemo(() => {
+    if (!result.forward || !result.lines) return null
+    return result.lines.flatMap((line) => line.vacuum_center_nm == null ? [] : [{
+      ...line, wavelength_nm: line.vacuum_center_nm,
+    }]).sort((left, right) => right.radiance_W_m2_sr - left.radiance_W_m2_sr).slice(0, 5)
+  }, [result.forward, result.lines])
+  const mainLines = windowLines ?? (result.main_lines ?? []).slice(0, 5)
   return (
     <div className="space-y-3 text-xs">
       <div className="grid gap-2 sm:grid-cols-3">
@@ -75,11 +83,11 @@ export function CRResultSummary({ result }: { result: CRResearchResult }) {
           <p className="mt-1 text-slate-500">当前模型未定义标准关键线（内部对照或缺失跃迁）。</p>
         )}
       </div>
-      {(result.main_lines ?? []).length > 0 && (
+      {mainLines.length > 0 && (
         <div>
-          <h4 className="font-semibold text-slate-800">主要可见线（结果摘要）</h4>
+          <h4 className="font-semibold text-slate-800">{windowLines ? '当前真空窗口主要谱线' : '300–900 nm 固定波段谱线摘要'}</h4>
           <ul className="mt-1 list-disc pl-5 leading-5">
-            {(result.main_lines ?? []).slice(0, 5).map((line) => (
+            {mainLines.map((line) => (
               <li key={line.transition_id}>
                 {line.transition_id} · {line.wavelength_nm.toFixed(4)} nm · {line.radiance_W_m2_sr.toExponential(4)} W m⁻² sr⁻¹
               </li>

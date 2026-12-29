@@ -84,6 +84,7 @@ test('R4.1 narrow-band optional virtual instrument agrees with Python', async ({
   await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
   await page.getByRole('tab', { name: '虚拟仪器谱' }).click({ timeout: 60_000 })
   await expect(page.getByRole('img', { name: '仪器期望计数', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '当前真空窗口主要谱线' })).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: '下载结果 JSON', exact: true }).click()
   const result = JSON.parse(await readFile((await (await download).path())!, 'utf-8'))

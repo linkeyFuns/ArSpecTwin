@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from test_r1_architecture import _synthetic_dataset
 
+from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.cr_research import (
     CRForwardOptions,
     CRResearchRequest,
@@ -49,6 +50,29 @@ def test_source_only_ignores_detector_grid_and_detector_has_own_id() -> None:
     obs_key, observed_source, obs_detector = cr_spectrum_identities(observed, "abc")
     assert observed_source == source_id and obs_key == obs_detector and obs_key != key
     assert cr_spectrum_identities(wider, "abc")[2] != obs_detector
+
+
+def test_air_catalog_center_is_converted_before_window_radiance() -> None:
+    dataset = _synthetic_dataset(("ArI:T07", "ArI:T15", "ArI:synthetic"))
+    first, *others = dataset.snapshot.transitions
+    air = first.model_copy(
+        update={"wavelength_nm": 500.0, "wavelength_medium": WavelengthMedium.AIR},
+    )
+    snapshot = dataset.snapshot.model_copy(update={"transitions": (air, *others)})
+    test_data = dataset.model_copy(update={"snapshot": snapshot})
+    request = CRResearchRequest(
+        model_id="fixture", ne_m3=1e18, min_nm=500.08, max_nm=500.20,
+        gaussian_sigma_nm=0.01, forward=CRForwardOptions(),
+    )
+    areas = {line.transition_id: 0.0 for line in snapshot.transitions}
+    areas[air.transition_id] = 1.0
+    wave, density, _, integrated, centers = _render_source(
+        test_data, areas, request, request.grid_intervals, decompose=True,
+    )
+    # Standard-air 500 nm lies near 500.1395 nm in vacuum.
+    assert centers[air.transition_id] == pytest.approx(500.1395, abs=0.001)
+    assert (wave[np.argmax(density)] * 1e9) == pytest.approx(500.1395, abs=0.003)
+    assert integrated == pytest.approx(1.0, abs=1e-7)
 
 
 def test_legacy_identity_and_standard_batch_config() -> None:
