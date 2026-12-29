@@ -1,0 +1,2134 @@
+{
+  "schema_version": "r32-repository-inventory/1",
+  "baseline_commit": "1c052d0",
+  "summary": {
+    "src_arspectwin_py_files": 510,
+    "backend_py_files": 26,
+    "frontend_src_files": 57,
+    "scripts_direct_files": 241,
+    "workflows_direct_files": 223,
+    "workflows_serve_entries": 31,
+    "scripts_by_category": {
+      "Research": 214,
+      "Active": 27
+    },
+    "workflows_by_category": {
+      "Research": 190,
+      "Active (packaging test dependency)": 1,
+      "Legacy (wheel data-files bound)": 2,
+      "Legacy (Retirement Candidate pending owner approval)": 30
+    }
+  },
+  "root_launchers": [
+    {
+      "name": "Start-ArSpecTwin-Fullstack.ps1",
+      "category": "Active",
+      "note": "Primary offline fullstack launcher"
+    },
+    {
+      "name": "Start-ArSpecTwin.ps1",
+      "category": "Legacy",
+      "note": "Historical launcher; kept pending owner approval"
+    },
+    {
+      "name": "Verify-ArSpecTwin-Fullstack.cmd",
+      "category": "Active",
+      "note": "Windows cmd verification wrapper"
+    },
+    {
+      "name": "Verify-ArSpecTwin-Fullstack.ps1",
+      "category": "Active",
+      "note": "PowerShell verification wrapper"
+    }
+  ],
+  "packaging_bound_legacy_files": [
+    "workflows/planned_exposure_jobs.py",
+    "workflows/serve_exposure_browser.py",
+    "src/arspectwin/simulate/m1_exposure_job_bundle.py"
+  ],
+  "serve_workflows_inventory": [
+    {
+      "path": "workflows/serve_analysis_browser.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_analysis_queue_browser.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_analysis_usability.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_demo_hub.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_exposure_browser.py",
+      "category": "Legacy (wheel data-files bound)",
+      "retirement_candidate": false,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_factorial_overview.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_frozen_predictions.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_comparison_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_configured.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_configured_integrated.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_history_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_inversion_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_mechanism_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_mixing_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_node_comparison.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_node_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_parallel_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_pixel_residuals.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_retrieval_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_m2_window_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_migrated_workspace.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_native_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_native_recovery.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_native_status_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_observation_workbench.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_recovery_platform.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_recovery_results.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_research_overview.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    },
+    {
+      "path": "workflows/serve_scenario_browser.py",
+      "category": "Legacy",
+      "retirement_candidate": true,
+      "requires_owner_approval": true
+    }
+  ],
+  "large_source_files": [
+    {
+      "path": "src/arspectwin/cli.py",
+      "lines": 4866,
+      "priority": "P0"
+    },
+    {
+      "path": "backend/virtual_lab.py",
+      "lines": 3164,
+      "priority": "P0"
+    },
+    {
+      "path": "frontend/src/hooks/workbenchState.ts",
+      "lines": 1651,
+      "priority": "P1"
+    },
+    {
+      "path": "frontend/src/workspaces/simulation/ModelSpecForm.tsx",
+      "lines": 1178,
+      "priority": "P1"
+    },
+    {
+      "path": "backend/coupled_cr_workbench.py",
+      "lines": 1123,
+      "priority": "P1"
+    },
+    {
+      "path": "backend/diagnostics_engine.py",
+      "lines": 928,
+      "priority": "P2"
+    },
+    {
+      "path": "backend/routers/scene_lab.py",
+      "lines": 638,
+      "priority": "P1"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "akd31_radiative_integration.py",
+      "category": "Research"
+    },
+    {
+      "name": "akd_common.py",
+      "category": "Active"
+    },
+    {
+      "name": "akd_open_adas_research.py",
+      "category": "Research"
+    },
+    {
+      "name": "ar1_4s_classification.py",
+      "category": "Research"
+    },
+    {
+      "name": "ar_cr_rate_conversion.py",
+      "category": "Research"
+    },
+    {
+      "name": "ar_i_ii_cr_model.py",
+      "category": "Research"
+    },
+    {
+      "name": "atm08_13_common.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_ar_ii_lines.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_p0_ar_ii_nist_mapping.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_p1_ar_i_lxcat_rates.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_package_imports.py",
+      "category": "Active"
+    },
+    {
+      "name": "audit_r1_inventory.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_v08_r0_baseline.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_v09_inventory.py",
+      "category": "Active"
+    },
+    {
+      "name": "benchmark_spectral_grid.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_atm13_paper_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_mcelroy_ar2_data_product.py",
+      "category": "Active"
+    },
+    {
+      "name": "build_paper01_evidence_index.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_paper01_figures.py",
+      "category": "Research"
+    },
+    {
+      "name": "check_architecture_compliance.py",
+      "category": "Active"
+    },
+    {
+      "name": "check_forward_replay.py",
+      "category": "Active"
+    },
+    {
+      "name": "check_spectra_exchange.py",
+      "category": "Research"
+    },
+    {
+      "name": "crv1_run.py",
+      "category": "Active"
+    },
+    {
+      "name": "generate_openapi_types.py",
+      "category": "Active"
+    },
+    {
+      "name": "paper01_common.py",
+      "category": "Research"
+    },
+    {
+      "name": "physics_diagnostic_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "r2_1_gap_inventory.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_1_research_examples.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_1_temperature_study.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_equal_priority_audit.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_evidence_index.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_fac_inventory.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_fac_t03_audit.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_offgrid_scan.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_parameter_scan.py",
+      "category": "Active"
+    },
+    {
+      "name": "r2_2_temperature_validation.py",
+      "category": "Active"
+    },
+    {
+      "name": "r3_ar_cr_study.py",
+      "category": "Active"
+    },
+    {
+      "name": "r4_audit_model_sources.py",
+      "category": "Active"
+    },
+    {
+      "name": "render_crv13_m10_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m2_m3_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m4_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m5_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m6_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m7_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m8_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_m9_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_crv13_report.py",
+      "category": "Active"
+    },
+    {
+      "name": "render_mcelroy_ar2_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_r2_report.py",
+      "category": "Research"
+    },
+    {
+      "name": "replay_akd24_30_research.py",
+      "category": "Research"
+    },
+    {
+      "name": "replay_atm08_atm13.py",
+      "category": "Research"
+    },
+    {
+      "name": "replay_paper01_evidence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh01_08_atomic_data_hub.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh09_ar1_4s4p_fac_followup.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh10_book_resource_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh11_nifs_data_retrieval.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh12_ionization_source_scenarios.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh13_dataset_binding.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh13_literature_backfill.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh14_fac_traceability.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_adh15_quality_gate.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd01_03_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd04_07_validation.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd04_fac_summary.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd06_ar_ii_wavelength_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd08_key_data_curation.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd09_open_adas_record.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd100_metastable_resonance_unification.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd101_factor_controlled_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd102_transient_pulse_numerics.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd103_scientific_acceptance_table.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd104_replayable_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd10_open_adas_format_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd11_adf07_reaction_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd12_local_data_intake_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd17_target_state_mapping.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd18_fac_autonomous.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd19_23_cr_full_research.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd31_38_science_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd39_ar1_ar2_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd40_recombination_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd41_rr_dr_decomposition.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd42_ar1_ar2_crosschecks.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd43_ar2_4d4f_487p99.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd44_ar2_4p2d5p.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd45_46_convergence_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd47_56_unified_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd57_rr_graded_config.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd58_fac_dr_feasibility.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd59_cascade_effective_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd60_ground_ionization_arbitration.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd61_ar1_4s4p_ionization.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd62_ar2_4d4f_ionization.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd63_key_levels_radiative_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd64_traceable_datasets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd65_multicondition_cr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd66_acceptance_matrix.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd66_repo_checks.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd67_rr_rydberg_tail.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd68_dense_ci_grid.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd69_rr_definition_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd70_rr_high_nl.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd71_state_resolved_rr_cr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd72_low_energy_dr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd73_literature_ocr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd74_ground_ionization_arbitration.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd75_dense_ionization_dataset.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd76_77_network_gaps.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd78_unified_datasets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd79_multicondition_cr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd80_acceptance.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd81_rr_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd82_high_rydberg_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd83_qssa_effective.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd84_threshold_calibration.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd85_dr_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd86_ground_ionization_decomposition.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd87_ar2_key_level_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd88_network_gap_repair.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd89_unified_datasets_v2.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd90_multicondition_transient.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd91_metrics_uncertainty.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd92_third_round_acceptance.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd93_arnold_dr_source.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd94_dr_per_parent_capture.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd95_fac_fs_dr_benchmark.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd96_dr_total_flux_constraint.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd97_rr_high_l_n.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd98_high_rydberg_superlevel.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_akd99_ar2_key_state_verification.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_discharge.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_ii_external_population.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_ii_prescribed_state.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_ii_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_line_catalog.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_ar_scientific_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm01_coupled_theory.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm02_eedf_time_resolved.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm02r_model_fusion.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm03_blind_robustness.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm03_inversion_study.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm03_pilot_dataset.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm03r_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm04_robust_inversion.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm05_identifiability.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm06_instrument_limits.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm07_mismatch_uncertainty.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm08_physics_baseline.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm09_observation_statistics.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm10_reliability_methods.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm11_observation_design.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_atm12_independent_benchmark.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_allfg_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_allfg_explicit_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_fg_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_fg_explicit_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_p1_failure_attribution.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_p2_superlevel_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv11_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv12_convergence.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_crv12_release.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_crv13_analysis.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_crv13_m10_acceptance.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m10_ar2_3d_gap.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m10_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m10_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m10_spd_cross_fullband.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m10_tail_variants.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m1_controls.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_crv13_m2_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m2_channel_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m2_hh_screening.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m2_m3_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m2_mixing_evidence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m3_cutoff_regression.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m3_exact_reduction_study.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m3_ionization_tbr_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m3_onefactor.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m3_radiative_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_control_sixgroup.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_detailed_balance.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_dr_low_energy_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_highhigh_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_missing_channel_priority.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_reduction_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m4_regression.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_corrected_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_detailed_balance_m4.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_dr_audit_m4.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_fair_cutoff.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m5_level_identity.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m6_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m6_deviation_repair.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m6_missing_priority.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m6_regression.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m6_unified_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_ar2_tail_preparation.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_highprec_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_line_blocking.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_model_control.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_near_degenerate_sensitivity.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_reduction_validation.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_regression.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m7_unified_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m8_ar2_ionization.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m8_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m8_dr_terminal_constraints.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m8_rr_tail.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_acceptance.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_assets.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_dr_sensitivity.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_ionization_branch_tbr.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_spd_internal_priority.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_m9_tail_recombination.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv13_spd_assembly.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_crv1_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv1_convergence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_crv1_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_mcelroy_ar2_250_state_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_mcelroy_ar2_mapping_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_mcelroy_ar2_release.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_mcelroy_ar2_single_factor.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_mcelroy_ar2_source_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_baseline_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_diagnostic_methods.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_identifiability.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_instrument_information.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_instrument_validation_coverage.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_reliability_statistics.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_p1_single_factor_inversion.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_r11_architecture_closure.py",
+      "category": "Active"
+    },
+    {
+      "name": "run_r2_250_internal_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_r2_mcelroy_evidence.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_r2_mcelroy_truncation.py",
+      "category": "Research"
+    },
+    {
+      "name": "verify_crv13_m10_readiness.py",
+      "category": "Research"
+    },
+    {
+      "name": "verify_r2_integration.py",
+      "category": "Research"
+    },
+    {
+      "name": "virtual_sweep_reference.py",
+      "category": "Research"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "README.md",
+      "category": "Research"
+    },
+    {
+      "name": "analyze_m2_excited_balance.py",
+      "category": "Research"
+    },
+    {
+      "name": "analyze_m2_excited_lines.py",
+      "category": "Research"
+    },
+    {
+      "name": "analyze_m2_mixing_perturbation.py",
+      "category": "Research"
+    },
+    {
+      "name": "attribute_m2_window_local_gap.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_m2_radiative_coverage.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_shared_expansion.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_standalone_workspace.py",
+      "category": "Research"
+    },
+    {
+      "name": "audit_workspace_migration.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_local_code_wheel.py",
+      "category": "Active (packaging test dependency)"
+    },
+    {
+      "name": "build_m12_calibration_workbook.mjs",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_4s_mixing.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_751_covered_rate.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_751_donor_budget.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_adjacent_exposure_scan.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_adjacent_pixel_preview.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_adjacent_temperature_confusion.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_balance_changes.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_continuous_refinement.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_density_exposure_design.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_donor_budget.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_electron_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_escape_scan.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_excited_return.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_feature_window_attribution.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_fixed_beta_control.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_full_pixel_library.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_ground_ionization.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_heldout_retrieval.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_history_registry.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_joint_condition.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_joint_exposure.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_local_nodes.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_maxwellian_network.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_mixing_perturbation.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_multiexposure_retrieval.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_multiline_confusion.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_multipatch.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_neutral_ion_assembly.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_ngfsrdw_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_one_factor_controls.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_parameter_profiles.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_reference_spectra.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_reference_spectra_checked.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_residual_attribution.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_resonance_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_return_self_describing.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_single_pair_intervention.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_stepwise_input_audit.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_stepwise_input_audit_units.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_te2p5_forward.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_te2p5_holdout.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_temperature_demo_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_temperature_populations.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_temperature_rates.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_upper_state_budgets.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_wall_boundary.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_wall_case_page.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_wall_results_page.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_weak_radiative_branch.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m2_window_library.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_m9_physical_input_review.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_planned_exposure_atlas.py",
+      "category": "Research"
+    },
+    {
+      "name": "build_scenario_recipe.py",
+      "category": "Research"
+    },
+    {
+      "name": "check_factorial_overview_delivery.py",
+      "category": "Research"
+    },
+    {
+      "name": "check_pixel_sampling_delivery.py",
+      "category": "Research"
+    },
+    {
+      "name": "check_research_overview_delivery.py",
+      "category": "Research"
+    },
+    {
+      "name": "check_saved_batch_platform.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_aligned_bands.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_edge_boundary.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_edge_boundary_v2.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_edge_boundary_v3.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_edge_boundary_v4.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_onset_controls.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_phase_line_bands.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_pixel_line_shapes.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_pixel_phase.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_window_holdout.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_window_line_additions.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_window_local_holdouts.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_window_nine_line.py",
+      "category": "Research"
+    },
+    {
+      "name": "compare_m2_window_sampling.py",
+      "category": "Research"
+    },
+    {
+      "name": "copy_project_workspace.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_joint_diagnostics.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_10pct_pixels.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_described_pixels.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_example_gallery.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_instrument_window.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_known_wall_pixels.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_pixel_residuals.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_m2_wall_pixels.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_native_local_lines.py",
+      "category": "Research"
+    },
+    {
+      "name": "export_saved_analysis.py",
+      "category": "Research"
+    },
+    {
+      "name": "finish_workspace_migration.py",
+      "category": "Research"
+    },
+    {
+      "name": "generate_spectral_v2_golden.py",
+      "category": "Research"
+    },
+    {
+      "name": "launch_analysis.py",
+      "category": "Research"
+    },
+    {
+      "name": "localize_workspace.py",
+      "category": "Research"
+    },
+    {
+      "name": "m2_archive_compatibility.py",
+      "category": "Research"
+    },
+    {
+      "name": "m2_local_nodes_output.py",
+      "category": "Research"
+    },
+    {
+      "name": "m2_local_nodes_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "m2_wall_results_page.template.html",
+      "category": "Research"
+    },
+    {
+      "name": "m2_window_holdout_view.py",
+      "category": "Research"
+    },
+    {
+      "name": "plan_saved_exposures.py",
+      "category": "Research"
+    },
+    {
+      "name": "planned_exposure_jobs.py",
+      "category": "Legacy (wheel data-files bound)"
+    },
+    {
+      "name": "plot_m1_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m2_10pct_spectrum.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m2_10pct_spectrum_v2.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m2_instrument_window.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m6_m1_debug.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m7_known_width_ablation.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m7_m1_count_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "plot_m7_m1_local_fisher.py",
+      "category": "Research"
+    },
+    {
+      "name": "predict_native_jobs.py",
+      "category": "Research"
+    },
+    {
+      "name": "recover_native_job.py",
+      "category": "Research"
+    },
+    {
+      "name": "relocate_local_runtime.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_native_batch_analysis.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_observation_sensitivity_figures.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_project_progress_overview.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_response_center_sweep.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_response_constraint_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_response_factorial_completion.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_response_precision_sweep.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_saved_mean_robustness.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_scenario_batch.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_source_point_diagnostics.py",
+      "category": "Research"
+    },
+    {
+      "name": "render_stage_report_diagrams.py",
+      "category": "Research"
+    },
+    {
+      "name": "replay_common_band_baseline.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_common_band_features.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_instrument_dataset_browser.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_instrument_profile_smoke.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_instrument_scans.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_m2_detector_band.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_m2_gap_intervals.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_m2_sampled_gap_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_m2_stepwise_gaps.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_native_batch_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_native_local_lines.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_observation_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_observation_sensitivity.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_shared_expansion.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_shared_instrument_design.py",
+      "category": "Research"
+    },
+    {
+      "name": "report_weak_direction_paths.py",
+      "category": "Research"
+    },
+    {
+      "name": "retrieve_m2_instrument_window.py",
+      "category": "Research"
+    },
+    {
+      "name": "retrieve_m2_simulation_demo.py",
+      "category": "Research"
+    },
+    {
+      "name": "retrieve_m2_window_mean_control.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_analysis_pipeline.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_analysis_queue.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_code_ready.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_common_band_baseline.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_dual_width_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_feature_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_intake_ridge.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_learning_intake.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m1_reference.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m2_noninteger_node.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m2_return_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m2_return_to_csv.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m2_simulation_demo.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m2_window_retrieval.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m6_m1_debug.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m6_tiny_contract.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m7_m1_count_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m7_m1_known_width_ablation.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m7_m1_line_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m7_m1_local_fisher.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_m8_m1_identifiability_map.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_native_batch_analysis.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_native_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_observation_task.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_pixel_sampling_scan.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_planned_exposure_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_prepared_native_tasks.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_response_center_sweep.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_response_constraint_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_response_factorial_completion.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_response_precision_sweep.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_saved_mean_robustness.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_scenario_batch.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_scenario_pipeline.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_simulation_batch.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_source_point_diagnostics.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_validation_followup.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_closure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_exposure.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_instrument_scan.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_instrument_scan_v2.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_noise.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_velocity_width_comparison.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_width_law_recovery.py",
+      "category": "Research"
+    },
+    {
+      "name": "run_width_profile.py",
+      "category": "Research"
+    },
+    {
+      "name": "serve_analysis_browser.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_analysis_queue_browser.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_analysis_usability.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_demo_hub.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_exposure_browser.py",
+      "category": "Legacy (wheel data-files bound)"
+    },
+    {
+      "name": "serve_factorial_overview.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_frozen_predictions.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_comparison_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_configured.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_configured_integrated.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_history_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_inversion_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_mechanism_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_mixing_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_node_comparison.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_node_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_parallel_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_pixel_residuals.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_retrieval_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_m2_window_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_migrated_workspace.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_native_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_native_recovery.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_native_status_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_observation_workbench.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_recovery_platform.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_recovery_results.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_research_overview.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "serve_scenario_browser.py",
+      "category": "Legacy (Retirement Candidate pending owner approval)"
+    },
+    {
+      "name": "session_archive.py",
+      "category": "Research"
+    },
+    {
+      "name": "simulate_m2_instrument_window.py",
+      "category": "Research"
+    }
+  ]
+}
