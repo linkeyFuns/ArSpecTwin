@@ -33,6 +33,7 @@ from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
     _license_for_entry,
+    cr_spectrum_identities,
 )
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -321,11 +322,18 @@ def _validate_bound_identity(result: CRResearchResult) -> None:
     if result.input.mode == "fixed_ne" and result.ne_m3 != result.input.ne_m3:
         raise ValueError("fixed electron density differs from the archived input")
     require_solution_acceptance(result.solver_acceptance, mode=result.input.mode)
-    expected_observation = sha256(
-        f"cr-research/1:{result.dataset_sha256}:{result.input.model_dump_json()}".encode(),
-    ).hexdigest()
+    expected_observation, source_id, instrument_id = cr_spectrum_identities(result.input, result.dataset_sha256)
     if result.observation_identity != expected_observation:
         raise ValueError("result observation identity does not match its input and dataset hash")
+    if source_id is None:
+        if result.forward is not None:
+            raise ValueError("legacy input cannot have an independent source identity")
+    elif (
+        result.forward is None
+        or result.forward.source_identity != source_id
+        or result.forward.instrument_identity != instrument_id
+    ):
+        raise ValueError("forward source or instrument identity does not match the input")
     expected_condition = condition_identity(
         model_id=result.model_id,
         dataset_sha256=result.dataset_sha256,

@@ -13,6 +13,7 @@ import type {
 import type { SpectrumPeakMarker } from '../components/spectrum/SpectrumChart.tsx'
 
 export const CR_DEFAULT_DRAFT: CRDraft = {
+  forward_mode: 'source',
   model_id: '',
   mode: 'fixed_ne',
   te_eV: '1.5',
@@ -55,7 +56,7 @@ export const CR_ROLE_LABELS: Record<string, string> = {
 
 export const CR_STATUS_LABELS: Record<string, string> = {
   PRIMARY_APPLICABILITY_DOMAIN_CONVERGED: '有限适用域内',
-  SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限/探索性（带误差界）',
+  SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限/探索性（带经验截断差异）',
   OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED: '域外探索',
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '无模型专属适用域证据',
   HISTORICAL_MODEL_UPDATE_ONLY: '历史模型（仅更新记录）',
@@ -161,6 +162,7 @@ export function adjustDraftForModel(draft: CRDraft, model: CRModelInfo | null): 
 
 export function draftFromRequest(input: CRResearchRequest): CRDraft {
   return {
+    forward_mode: input.forward ? (input.forward.observe ? 'observe' : 'source') : 'legacy',
     model_id: input.model_id,
     mode: input.mode ?? CR_REQUEST_DEFAULTS.mode,
     te_eV: numberToInput(input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV),
@@ -287,20 +289,29 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
     issues.push({ field: 'max_nm', message: '波段上限必须大于下限。' })
   }
   const los = parseNumber(draft, 'los_m', '光程', issues, { exclusiveMin: true, min: 0 })
-  const pixels = parseNumber(draft, 'pixel_count', '仪器像素数', issues, { min: 2, max: 4096, integer: true })
-  const fwhm = parseNumber(draft, 'instrument_fwhm_nm', '仪器线宽 FWHM', issues, { min: 0.01, max: 10 })
+  const sourceOnly = draft.forward_mode === 'source'
+  const pixels = sourceOnly ? CR_REQUEST_DEFAULTS.pixel_count
+    : parseNumber(draft, 'pixel_count', '仪器像素数', issues, { min: 2, max: 4096, integer: true })
+  const fwhm = sourceOnly ? CR_REQUEST_DEFAULTS.instrument_fwhm_nm
+    : parseNumber(draft, 'instrument_fwhm_nm', '仪器线宽 FWHM', issues, { min: 0.01, max: 10 })
   const sigma = parseNumber(draft, 'gaussian_sigma_nm', '理论高斯宽度', issues, { min: 0.01, max: 2 })
-  const exposure = parseNumber(draft, 'exposure_s', '曝光时间', issues, { exclusiveMin: true, min: 0 })
-  const conversion = parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
+  const exposure = sourceOnly ? CR_REQUEST_DEFAULTS.exposure_s
+    : parseNumber(draft, 'exposure_s', '曝光时间', issues, { exclusiveMin: true, min: 0 })
+  const conversion = sourceOnly ? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule
+    : parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
 
   let gridIntervals: number | null = null
   if (minNm !== null && maxNm !== null && maxNm > minNm && sigma !== null && fwhm !== null) {
-    gridIntervals = gridIntervalsFor(sigma, fwhm, minNm, maxNm)
+    const observationIntervals = gridIntervalsFor(sigma, fwhm, minNm, maxNm)
+    gridIntervals = draft.forward_mode === 'legacy'
+      ? observationIntervals : Math.max(2, Math.ceil((maxNm - minNm) / (sigma / 4)))
     if (gridIntervals > 300_000) {
       issues.push({
         field: 'grid',
-        message: `理论光谱网格区间数 ${gridIntervals.toLocaleString()} 超过后端上限 300,000；请增大高斯宽度/仪器线宽或缩小波段。`,
+        message: `理论网格区间数 ${gridIntervals.toLocaleString()} 超过 300,000，请缩小波段或调整高斯宽度。`,
       })
+    } else if (draft.forward_mode === 'observe' && observationIntervals > 300_000) {
+      issues.push({ field: 'grid', message: '仪器卷积网格超过 300,000 区间，请缩小波段或调整仪器线宽。' })
     }
   }
   if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
@@ -330,6 +341,9 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       conversion_counts_m2_sr_per_joule: conversion,
       pixel_count: pixels,
       include_lines: draft.include_lines,
+      ...(draft.forward_mode === 'legacy' ? {} : {
+        forward: { policy: 'thin_gaussian_v1', observe: draft.forward_mode === 'observe' },
+      }),
     },
     grid_intervals: gridIntervals,
     grid_points: gridIntervals === null ? null : gridIntervals + 1,
@@ -354,6 +368,7 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
       ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
     pixel_count: input.pixel_count ?? CR_REQUEST_DEFAULTS.pixel_count,
     include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
+    ...(input.forward ? { forward: input.forward } : {}),
   }
 }
 
@@ -370,14 +385,17 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   if (!sameNumber(Number(draft.te_eV), request.te_eV)) return false
   if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
   return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
+    && draft.forward_mode === (request.forward ? (request.forward.observe ? 'observe' : 'source') : 'legacy')
     && sameNumber(Number(draft.min_nm), request.min_nm)
     && sameNumber(Number(draft.max_nm), request.max_nm)
     && sameNumber(Number(draft.los_m), request.los_m)
-    && sameNumber(Number(draft.pixel_count), request.pixel_count)
-    && sameNumber(Number(draft.instrument_fwhm_nm), request.instrument_fwhm_nm)
     && sameNumber(Number(draft.gaussian_sigma_nm), request.gaussian_sigma_nm)
-    && sameNumber(Number(draft.exposure_s), request.exposure_s)
-    && sameNumber(Number(draft.conversion_counts_m2_sr_per_joule), request.conversion_counts_m2_sr_per_joule)
+    && (draft.forward_mode === 'source' || (
+      sameNumber(Number(draft.pixel_count), request.pixel_count)
+      && sameNumber(Number(draft.instrument_fwhm_nm), request.instrument_fwhm_nm)
+      && sameNumber(Number(draft.exposure_s), request.exposure_s)
+      && sameNumber(Number(draft.conversion_counts_m2_sr_per_joule), request.conversion_counts_m2_sr_per_joule)
+    ))
     && draft.include_lines === request.include_lines
 }
 
@@ -385,6 +403,7 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
   const a = normalizeRequest(left)
   const b = normalizeRequest(right)
   return a.model_id === b.model_id
+    && (a.forward?.observe ?? null) === (b.forward?.observe ?? null)
     && a.mode === b.mode
     && sameNumber(a.te_eV, b.te_eV)
     && sameNumber(a.ne_m3, b.ne_m3)

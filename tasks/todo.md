@@ -154,3 +154,12 @@
 - 已核验冻结不变量：`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`pyproject.toml` `version="0.9.3"` 与 `data-files` 完整、`workflows/serve*.py` 零删除、`scripts/check_architecture_compliance.py` 未放宽、`scripts/audit_package_imports.py` 棘轮仅收缩（`module_cycles` 6 → 2）、19/19 架构守卫通过（Check 15 `measured`）。
 - 3 项非阻塞建议留待后续迭代：`models.py` 增一空行；`external_verification.py` 可考虑让 `model_comparison` 也禁止 `validates_physical_data_truth=True`；`docs/history/README.md` 可补充基准提交 SHA `1c052d0`。
 - 接续建议：`R3.2（本地待合并）`｜由项目负责人决定是否推送分支、开启 PR 并跑远端 Python 3.12/3.13 + frontend CI，通过后合并至 `main`；合并后即可在干净主线上独立推进 R4 科研模型闭环。
+
+## R4.1 氩 CR 光谱正演
+
+1. 改动。给现行 CR 请求增加显式源谱策略，沿同一算子生成源谱及可选仪器结果。归档仍支持旧请求和观测身份。加入标准批量配置和摘要校验式断点续跑。
+2. 能力。工作台默认理论源谱，支持固定电子密度、准中性、棒谱、源谱、价态分谱、峰值归一化、同网格叠加和完整导出。波长为真空坐标，谱线目录保留原始介质。
+3. 命令与结果。`cr-restore` 从独立资产目录恢复并核对四套模型。 `scripts.r4_forward_batch` 计算 48 个工况并完成哈希验收式恢复；27 个既有工况在单线程环境与 R4.0 布居、源谱和判据逐项一致。真实标准工况与测试证据在本地 `reports/r4-1/`。
+4. 科学影响。48 工况通过数值门禁，有限适用域 8、受限 19、域外 21。准中性和固定密度各有一个有限域标准工况，第三个受限案例保留既有 8 项未通过判据。粒子密度相对误差最大约 1.54×10⁻¹⁵，矩阵归一化残差最大约 9.95×10⁻²⁰。
+5. 已知问题。复核历史 FAC 原始资产，14 个分支仍缺，9 个缺口态仍需独立数据验证，T03 的 5 个终态候选需核验映射和单位。等能碰撞与 205 个 Ar II 新态的跨价态连接仍待独立候选。ColRadPy 证据绑定于历史 45、250 态内部单工况。此次正演验收限于光学薄、均匀稳态线发射。
+6. 接续。R4.1 固定候选提交｜Codex Desktop｜GPT-6.2 Sol（实际 ID `gpt-6.2-sol`）｜high、全新独立只读审查｜核对旧归档与科学身份、真实四端输出与失败记录｜通过后由负责人决定是否进入下一阶段。数据核验可交给 Antigravity Gemini Neon（High，账号可用性待核，备选 Codex Desktop GPT-6.2 Sol high），用可写的离线科研会话提交 T03/T22 映射、单位与单因素验证证据。

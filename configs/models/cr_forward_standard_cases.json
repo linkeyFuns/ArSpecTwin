@@ -1,0 +1,74 @@
+[
+  {
+    "case_id": "strict-fixed",
+    "label": "有限适用域 · 固定电子密度",
+    "request": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "mode": "fixed_ne",
+      "te_eV": 1.0,
+      "ne_m3": 1e+18,
+      "total_ar_m3": 1e+18,
+      "los_m": 0.05,
+      "min_nm": 200.0,
+      "max_nm": 1100.0,
+      "gaussian_sigma_nm": 0.05,
+      "instrument_fwhm_nm": 0.2,
+      "exposure_s": 0.01,
+      "conversion_counts_m2_sr_per_joule": 1000.0,
+      "pixel_count": 2048,
+      "include_lines": true,
+      "forward": {
+        "policy": "thin_gaussian_v1",
+        "observe": false
+      }
+    }
+  },
+  {
+    "case_id": "strict-quasineutral",
+    "label": "有限适用域 · 准中性",
+    "request": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "mode": "quasineutral",
+      "te_eV": 1.0,
+      "ne_m3": null,
+      "total_ar_m3": 1e+18,
+      "los_m": 0.05,
+      "min_nm": 200.0,
+      "max_nm": 1100.0,
+      "gaussian_sigma_nm": 0.05,
+      "instrument_fwhm_nm": 0.2,
+      "exposure_s": 0.01,
+      "conversion_counts_m2_sr_per_joule": 1000.0,
+      "pixel_count": 2048,
+      "include_lines": true,
+      "forward": {
+        "policy": "thin_gaussian_v1",
+        "observe": false
+      }
+    }
+  },
+  {
+    "case_id": "restricted-fixed",
+    "label": "受限探索 · 固定电子密度",
+    "request": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "los_m": 0.05,
+      "min_nm": 200.0,
+      "max_nm": 1100.0,
+      "gaussian_sigma_nm": 0.05,
+      "instrument_fwhm_nm": 0.2,
+      "exposure_s": 0.01,
+      "conversion_counts_m2_sr_per_joule": 1000.0,
+      "pixel_count": 2048,
+      "include_lines": true,
+      "forward": {
+        "policy": "thin_gaussian_v1",
+        "observe": false
+      }
+    }
+  }
+]

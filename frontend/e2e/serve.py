@@ -1,5 +1,6 @@
 """Run the production app with a temporary workbench store for browser tests."""
 
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -24,7 +25,7 @@ def main() -> None:
         archive_service = CrResearchArchiveService(Path(temporary) / "cr_research")
         scene_lab.cr_research_archive_service = archive_service
         run.cr_research_archive_service = archive_service
-        uvicorn.run(app, host="127.0.0.1", port=18893)
+        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("ARSPECTWIN_E2E_PORT", "18893")))
 
 
 if __name__ == "__main__":

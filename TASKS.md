@@ -2,9 +2,16 @@
 
 # 当前任务
 
+## R4.1 氩 CR 光谱正演
+
+- VERIFYING。基线 `main@2afd859`，任务分支 `codex/r4-1-ar-forward`。
+- 已验证独立源谱、可选观测、同路径跨入口计算、旧身份复算、三个真实标准工况、48 工况批量与恢复。以 R4.0 相同的单线程设置复算后，既有 27 工况的布居、源谱与适用域逐项一致。
+- 复核 9 个电离态、14 个缺失分支与 T03 候选终态，按三个标准工况的当前通量和谱线贡献排序。候选数据准入等待终态身份、单位验证及负责人批准。
+- 全量回归仍有验收项待闭合。步骤和使用方法见 [操作说明](docs/MANUAL.zh.md#r41-氩-cr-光谱正演)。
+
 ## R3.2 架构治理与代码仓库整理
 
-- 状态：**DONE（本地待合并）**（分支 `chore/r3-2-architecture-consolidation`，起点 `main @ 1c052d0`，固定提交 `3fb7d17` 经全新独立只读审查 **APPROVE**，Critical=0 / Required=0；待负责人授权推送/开 PR 与远端 CI）。
+- 状态为 DONE，已通过 PR #82 合并为 `a19a8b6`。固定提交 `3fb7d17` 的独立只读审查为 APPROVE，Critical=0 / Required=0。
 - 已落实：负责人决策 1A（MIT 源码许可与数据许可分离）、2（R2 之前 4 份历史文档逐字节归档至 `docs/history/`，体积 -96.9%）、3A（D0–D3 + 独立外部验证层 ADR-0031）、4A（Web 启动分离安装/构建并校验 `index.html + assets/`）；CLI/后端/前端三大文件模块化；消除 4 组模块环（6 → 2）；`r4_audit_model_sources.py` 去硬编码；全库分类清单与 ADR-0032。详见 [R3.2 报告](docs/R3_2_CONSOLIDATION_REPORT.zh.md)。
 
 ## R4.0 氩 CR 首批科研复算与数据来源

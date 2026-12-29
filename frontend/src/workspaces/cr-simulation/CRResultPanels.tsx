@@ -27,15 +27,20 @@ export function CRResultContext({
         <span>ne={result.ne_m3.toExponential(6)} m⁻³（求解返回）</span>
         <span>{densityLabel}={numberToInput(input.total_ar_m3 ?? 1e18)} m⁻³</span>
         <span>波段 {input.min_nm ?? 300}–{input.max_nm ?? 900} nm</span>
-        <span>FWHM {input.instrument_fwhm_nm ?? 0.2} nm · σ {input.gaussian_sigma_nm ?? 0.05} nm</span>
-        <span>LOS {input.los_m ?? 0.05} m · 像素 {input.pixel_count ?? 2048}</span>
+        <span>源谱 σ {input.gaussian_sigma_nm ?? 0.05} nm · 光程 {input.los_m ?? 0.05} m</span>
+        {result.instrument_pixel_nm.length > 0 && (
+          <span>仪器 FWHM {input.instrument_fwhm_nm ?? 0.2} nm · 像素 {input.pixel_count ?? 2048}</span>
+        )}
         <span>{input.include_lines ? '含完整模型跃迁表' : '未请求完整模型跃迁表'}</span>
       </div>
       {resultModelMissing && (
         <p className="mt-1 text-amber-900">结果引用的模型 {result.model_id} 不在当前注册表目录中；未使用当前选中模型替代其质量状态。</p>
       )}
       <p className="mt-1 break-all font-mono text-[10px] text-slate-500">
-        条件身份 {result.condition_identity} · 观测身份 {result.observation_identity} · 数据 SHA {result.dataset_sha256}
+        条件身份 {result.condition_identity}
+        {result.forward && <> · 源谱身份 {result.forward.source_identity}</>}
+        {result.instrument_pixel_nm.length > 0 && <> · 观测身份 {result.observation_identity}</>}
+        {' · 数据 SHA '}{result.dataset_sha256}
       </p>
     </div>
   )
@@ -141,7 +146,9 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
       <div className="grid gap-2 sm:grid-cols-3">
         <MetricCard label="稳态矩阵归一化残差" value={result.full_matrix_normalized_residual.toExponential(3)} />
         <MetricCard label="总密度相对误差" value={result.total_density_relative_error.toExponential(3)} />
-        <MetricCard label="饱和像素数" value={String(result.instrument_saturated_pixels)} />
+        {result.instrument_pixel_nm.length > 0
+          ? <MetricCard label="饱和像素数" value={String(result.instrument_saturated_pixels)} />
+          : <MetricCard label="仪器观测" value="未运行" />}
       </div>
       <div className="rounded border border-slate-200">
         <table className="w-full text-left text-xs">
@@ -157,7 +164,11 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
         </table>
       </div>
       <p>温度求值策略：{result.temperature_evaluation === 'mcelroy-tabulated-nodes/1' ? 'McElroy 表节点（无离网格插值）' : '按现有速率表规则求值'}</p>
-      <p>波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 像素数 {result.input.pixel_count ?? result.instrument_pixel_nm.length} · 光程 {result.input.los_m ?? '—'} m</p>
+      <p>真空波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 光程 {result.input.los_m ?? '—'} m</p>
+      {result.forward && (
+        <p>窗口积分辐亮度 {result.forward.analytic_window_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹ ·
+          窗口外 {result.forward.out_of_window_line_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹</p>
+      )}
       {result.timings_s && Object.keys(result.timings_s).length > 0 && (
         <details className="rounded border border-slate-200 bg-slate-50 p-2">
           <summary className="cursor-pointer font-medium">计算耗时明细</summary>
