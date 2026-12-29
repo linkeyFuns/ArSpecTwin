@@ -12,7 +12,7 @@ type ChartMode = 'source' | 'instrument'
 export function CRAnalysisPanel() {
   const { state, controller } = useWorkbench()
   const { crResearch, analysis } = state
-  const [chartMode, setChartMode] = useState<ChartMode>('source')
+  const [selectedChartMode, setChartMode] = useState<ChartMode>('source')
   const result = crResearch.result
   const model = result ? modelById(crResearch.catalog, result.model_id) : null
 
@@ -28,6 +28,7 @@ export function CRAnalysisPanel() {
   }
 
   const peaks = peaksFromResult(result)
+  const chartMode = result.instrument_pixel_nm.length ? selectedChartMode : 'source'
   const sourceKey = `${result.observation_identity}:${chartMode}`
   const lineId = analysis.crLineId
   const lineIdMatches = lineId.source_key === sourceKey && lineId.result !== null
@@ -44,7 +45,8 @@ export function CRAnalysisPanel() {
             </p>
           </div>
           <div className="flex flex-wrap gap-1" role="tablist" aria-label="CR 分析光谱视图">
-            {([['source', '理论源谱'], ['instrument', '虚拟仪器谱']] as Array<[ChartMode, string]>).map(([mode, label]) => (
+            {([['source', '理论源谱'], ['instrument', '虚拟仪器谱']] as Array<[ChartMode, string]>)
+              .filter(([mode]) => mode === 'source' || result.instrument_pixel_nm.length > 0).map(([mode, label]) => (
               <button key={mode} type="button" role="tab" aria-selected={chartMode === mode} className="workbench-task text-xs" onClick={() => setChartMode(mode)}>
                 {label}
               </button>

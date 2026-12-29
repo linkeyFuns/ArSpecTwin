@@ -18,7 +18,14 @@ from arspectwin.simulate.cr_model_registry import (
     get_model_entry,
     load_registry,
 )
-from arspectwin.simulate.cr_research import CRResearchRequest, CRResearchResult, _license_for_entry
+from arspectwin.simulate.cr_research import (
+    CRForwardOptions,
+    CRResearchRequest,
+    CRResearchResult,
+    _license_for_entry,
+    cr_spectrum_identities,
+    legacy_cr_spectrum_identities,
+)
 from backend import cr_research_archive
 from backend.cr_research_archive import (
     ARCHIVE_SCHEMA_VERSION,
@@ -537,3 +544,26 @@ def test_compare_results_identifies_model_input_and_provenance_mismatch() -> Non
     assert "input" in mismatch.identity_mismatches
     assert "condition_identity" in mismatch.identity_mismatches
     assert mismatch.numerical_matched is True
+
+
+def test_old_rounded_forward_archive_remains_readable(tmp_path: Path) -> None:
+    from arspectwin.simulate.cr_research import CRForwardSpectrum
+
+    base = _fixture_result()
+    request = base.input.model_copy(update={"te_eV": 1.5000000000001, "forward": CRForwardOptions(observe=True)})
+    old, source, instrument = legacy_cr_spectrum_identities(request, base.dataset_sha256)
+    assert old != cr_spectrum_identities(request, base.dataset_sha256)[0]
+    assert source is not None
+    forward = CRForwardSpectrum(
+        source_identity=source, instrument_identity=instrument, species_radiance_W_m2_sr_nm={},
+        peak_normalization_W_m2_sr_nm=0, relative_to_total_peak=None,
+        analytic_window_radiance_W_m2_sr=0, sampled_window_radiance_W_m2_sr=0,
+        out_of_window_line_radiance_W_m2_sr=0, charge_neutrality_relative_error=None,
+    )
+    archived = base.model_copy(update={"input": request, "observation_identity": old, "forward": forward})
+    cr_research_archive._validate_bound_identity(archived, allow_legacy_read=True)
+    with pytest.raises(ValueError, match="identity"):
+        CrResearchArchiveService(tmp_path / "runs").save(archived)
+    forged = archived.model_copy(update={"forward": forward.model_copy(update={"source_identity": "wrong"})})
+    with pytest.raises(ValueError, match="identity"):
+        cr_research_archive._validate_bound_identity(forged, allow_legacy_read=True)

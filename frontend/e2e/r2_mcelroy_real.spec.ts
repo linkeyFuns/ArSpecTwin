@@ -9,6 +9,90 @@ const INTERNAL_MODEL_ID = 'crv13_mcelroy250_internal_ar2'
 const INTERNAL_SHA = '79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179'
 const cliResultPath = process.env.ARSPECTWIN_R2_CLI_RESULT
 
+test('R4.1 explicit assets, standard source spectrum and exports', async ({ page, request }, testInfo) => {
+  const path = process.env.ARSPECTWIN_R41_CLI_RESULT
+  test.skip(!path, 'requires a real R4.1 source-only result from independently restored assets')
+  test.setTimeout(240_000)
+  const cli = JSON.parse(await readFile(path!, 'utf-8'))
+  await page.goto('/')
+  await page.locator('select[name="standard_case"]').selectOption('strict-fixed')
+  const solved = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === `${virtual}/coupled-cr/research` && response.request().method() === 'POST')
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  const response = await solved
+  expect(response.ok()).toBe(true)
+  expect(response.request().postDataJSON()).toEqual(cli.input)
+  const api = await request.post(`${virtual}/coupled-cr/research`, { data: cli.input })
+  expect(api.ok()).toBe(true)
+  expect(mismatchedScientificFields(await api.json(), cli)).toEqual([])
+  await expect(page.getByRole('img', { name: '理论源谱', exact: true })).toBeVisible()
+  await expect(page.getByRole('tab', { name: '虚拟仪器谱' })).toHaveCount(0)
+  await page.getByRole('tab', { name: '价态分谱' }).click()
+  await expect(page.getByRole('img', { name: '价态分谱' })).toBeVisible()
+  await page.getByRole('tab', { name: '棒谱' }).click()
+  await expect(page.getByRole('img', { name: '棒谱' })).toBeVisible()
+  await page.getByRole('tab', { name: '相对强度' }).click()
+  await expect(page.getByRole('img', { name: '相对强度源谱' })).toBeVisible()
+  await page.getByRole('tab', { name: '理论源谱' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载结果 JSON', exact: true }).click()
+  const downloaded = JSON.parse(await readFile((await (await download).path())!, 'utf-8'))
+  expect(downloaded.asset_resolution_mode).toBe('explicit_asset_root')
+  expect(downloaded.applicability_status).toBe('PRIMARY_APPLICABILITY_DOMAIN_CONVERGED')
+  expect(mismatchedScientificFields(downloaded, cli)).toEqual([])
+  await page.getByRole('button', { name: '保存到结果', exact: true }).click()
+  await expect(page.getByText(/已完整归档到受控本地运行目录/)).toBeVisible({ timeout: 75_000 })
+  await page.screenshot({ path: testInfo.outputPath('r41-source-workbench.png'), fullPage: true })
+
+  for (const [caseId, status] of [
+    ['strict-quasineutral', 'PRIMARY_APPLICABILITY_DOMAIN_CONVERGED'],
+    ['restricted-fixed', 'SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS'],
+  ]) {
+    await page.locator('select[name="standard_case"]').selectOption(caseId)
+    const responsePromise = page.waitForResponse((next) =>
+      new URL(next.url()).pathname === `${virtual}/coupled-cr/research` && next.request().method() === 'POST')
+    await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+    expect((await responsePromise).ok()).toBe(true)
+    await expect(page.getByRole('button', { name: '计算理论光谱', exact: true })).toBeEnabled()
+    const nextDownload = page.waitForEvent('download')
+    await page.getByRole('button', { name: '下载结果 JSON', exact: true }).click()
+    const nextResult = JSON.parse(await readFile((await (await nextDownload).path())!, 'utf-8'))
+    expect(nextResult.applicability_status).toBe(status)
+    expect(nextResult.asset_resolution_mode).toBe('explicit_asset_root')
+    if (caseId === 'strict-quasineutral') {
+      expect(nextResult.forward.charge_neutrality_relative_error).toBeLessThan(1e-6)
+    } else {
+      expect(nextResult.failed_criteria).toHaveLength(8)
+    }
+    await page.screenshot({ path: testInfo.outputPath(`r41-${caseId}.png`), fullPage: true })
+  }
+})
+
+test('R4.1 narrow-band optional virtual instrument agrees with Python', async ({ page }, testInfo) => {
+  const path = process.env.ARSPECTWIN_R41_NARROW_RESULT
+  test.skip(!path, 'requires the independently restored R4.1 narrow observation')
+  const python = JSON.parse(await readFile(path!, 'utf-8'))
+  await page.goto('/')
+  await page.locator('select[name="standard_case"]').selectOption('strict-fixed')
+  await page.locator('input[name="min"]').fill('690')
+  await page.locator('input[name="max"]').fill('711')
+  await page.locator('input[name="gaussian_sigma_nm"]').fill('0.025')
+  await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await page.locator('select[name="forward_mode"]').selectOption('observe')
+  await page.locator('input[name="pixels"]').fill('768')
+  await page.locator('input[name="fwhm"]').fill('0.035')
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  await page.getByRole('tab', { name: '虚拟仪器谱' }).click({ timeout: 60_000 })
+  await expect(page.getByRole('img', { name: '仪器期望计数', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '当前真空窗口主要谱线' })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载结果 JSON', exact: true }).click()
+  const result = JSON.parse(await readFile((await (await download).path())!, 'utf-8'))
+  expect(result.instrument_expected_counts).toHaveLength(768)
+  expect(mismatchedScientificFields(result, python)).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('r41-virtual-instrument.png'), fullPage: true })
+})
+
 function mismatchedScientificFields(left: Record<string, unknown>, right: Record<string, unknown>) {
   return [...new Set([...Object.keys(left), ...Object.keys(right)])].filter(
     (key) => key !== 'timings_s' && !isDeepStrictEqual(left[key], right[key]),
@@ -43,6 +127,8 @@ test('real McElroy45 catalog selection, workbench spectrum and API consistency',
   await teSelect.selectOption('1.5')
   await page.locator('input[name="ne"]').fill('1e17')
   await page.locator('input[name="total"]').fill('1e18')
+  await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await page.locator('select[name="forward_mode"]').selectOption('legacy')
 
   const responsePromise = page.waitForResponse(
     (response) => new URL(response.url()).pathname === `${virtual}/coupled-cr/research`
@@ -138,6 +224,8 @@ test('strict McElroy45 workbench exports a resolved narrow window', async ({ pag
   await page.locator('select[name="te"]').selectOption('1')
   await page.locator('input[name="min"]').fill('690')
   await page.locator('input[name="max"]').fill('711')
+  await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await page.locator('select[name="forward_mode"]').selectOption('legacy')
   await page.locator('input[name="pixels"]').fill('768')
   await page.locator('input[name="los"]').fill('0.075')
   const response = page.waitForResponse(value =>

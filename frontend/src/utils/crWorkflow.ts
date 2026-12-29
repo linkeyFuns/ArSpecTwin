@@ -32,6 +32,7 @@ export function densityMeaningForScope(scope: string): CRDensityMeaning {
 
 export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSharedConditions {
   return {
+    forward: request.forward,
     mode: request.mode,
     ne_m3: request.ne_m3,
     total_ar_m3: request.total_ar_m3,
@@ -49,6 +50,7 @@ export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSha
 
 export function sharedConditionsMatch(left: CRSharedConditions, right: CRSharedConditions): boolean {
   return left.mode === right.mode
+    && (left.forward?.observe ?? null) === (right.forward?.observe ?? null)
     && left.ne_m3 === right.ne_m3
     && left.total_ar_m3 === right.total_ar_m3
     && left.los_m === right.los_m
@@ -200,7 +202,8 @@ function requestMatchesExactly(left: CRResearchRequest, right: CRResearchRequest
   ]
   const normalizedLeft = normalizeForExactCompare(left)
   const normalizedRight = normalizeForExactCompare(right)
-  return keys.every((key) => Object.is(normalizedLeft[key], normalizedRight[key]))
+  return (left.forward?.observe ?? null) === (right.forward?.observe ?? null)
+    && keys.every((key) => Object.is(normalizedLeft[key], normalizedRight[key]))
 }
 
 function normalizeForExactCompare(request: CRResearchRequest): CRNormalizedRequest {

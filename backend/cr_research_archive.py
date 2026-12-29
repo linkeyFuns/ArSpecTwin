@@ -33,6 +33,8 @@ from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
     _license_for_entry,
+    cr_spectrum_identities,
+    legacy_cr_spectrum_identities,
 )
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -314,18 +316,33 @@ def _validate_result_identity(result: CRResearchResult) -> None:
     _validate_bound_identity(result)
 
 
-def _validate_bound_identity(result: CRResearchResult) -> None:
+def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: bool = False) -> None:
     """Verify identity using archived inputs so a newer registry cannot invalidate old runs."""
     if result.input.model_id != result.model_id:
         raise ValueError("result input model id does not match result model id")
     if result.input.mode == "fixed_ne" and result.ne_m3 != result.input.ne_m3:
         raise ValueError("fixed electron density differs from the archived input")
     require_solution_acceptance(result.solver_acceptance, mode=result.input.mode)
-    expected_observation = sha256(
-        f"cr-research/1:{result.dataset_sha256}:{result.input.model_dump_json()}".encode(),
-    ).hexdigest()
+    expected_observation, source_id, instrument_id = cr_spectrum_identities(result.input, result.dataset_sha256)
+    if allow_legacy_read and result.observation_identity != expected_observation and result.forward is not None:
+        legacy_observation, legacy_source, legacy_instrument = legacy_cr_spectrum_identities(result.input, result.dataset_sha256)
+        if (
+            result.observation_identity == legacy_observation
+            and result.forward.source_identity == legacy_source
+            and result.forward.instrument_identity == legacy_instrument
+        ):
+            expected_observation, source_id, instrument_id = legacy_observation, legacy_source, legacy_instrument
     if result.observation_identity != expected_observation:
         raise ValueError("result observation identity does not match its input and dataset hash")
+    if source_id is None:
+        if result.forward is not None:
+            raise ValueError("legacy input cannot have an independent source identity")
+    elif (
+        result.forward is None
+        or result.forward.source_identity != source_id
+        or result.forward.instrument_identity != instrument_id
+    ):
+        raise ValueError("forward source or instrument identity does not match the input")
     expected_condition = condition_identity(
         model_id=result.model_id,
         dataset_sha256=result.dataset_sha256,
@@ -566,7 +583,7 @@ class CrResearchArchiveService:
                 raise ValueError("result content hash mismatch")
             request = CRResearchRequest.model_validate(request_payload)
             result = CRResearchResult.model_validate(result_payload)
-            _validate_bound_identity(result)
+            _validate_bound_identity(result, allow_legacy_read=True)
             if _canonical_bytes(result.input.model_dump(mode="json")) != _canonical_bytes(request_payload):
                 raise ValueError("request/result mismatch")
             expected = self._manifest_for(run_id, manifest["archived_at"], result, result_payload, members)

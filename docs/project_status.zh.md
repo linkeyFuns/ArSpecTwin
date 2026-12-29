@@ -2,7 +2,11 @@
 
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-28（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-29（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## R4.1 氩 CR 光谱正演
+
+从 `main@2afd859` 接续已合并的 R3.2。现有 CR 核心与注册表提供独立理论源谱、可选仪器模拟和分价态发射输出，工作台提供三个标准工况。适用范围为均匀稳态、光学薄线发射。数值验收与模型截断证据随结果分别展示。[操作说明](MANUAL.zh.md#r41-氩-cr-光谱正演) · [当前验收状态](../TASKS.md)
 
 ## 2026-12-28 R3.1.1 CR 科研工作台可靠性与产品可用性收敛
 

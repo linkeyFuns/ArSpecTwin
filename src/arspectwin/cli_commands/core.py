@@ -37,21 +37,38 @@ def cr_research(
     pixel_count: int = 2048,
     exposure_s: float = 0.01,
     without_lines: bool = False,
+    source_only: bool = False,
+    observe: bool = False,
+    request_file: Annotated[
+        Path | None, typer.Option(help="Use this complete JSON request instead of scalar options."),
+    ] = None,
 ) -> None:
     """Export a registered CR theory spectrum and an uncalibrated virtual observation."""
-    from arspectwin.simulate.cr_research import CRResearchRequest, run_cr_research_spectrum
+    from arspectwin.simulate.cr_research import (
+        CRForwardOptions,
+        CRResearchRequest,
+        run_cr_research_spectrum,
+    )
 
     try:
         if out.exists():
             raise FileExistsError(f"refusing to overwrite: {out}")
-        request = CRResearchRequest.model_validate({
-            "model_id": model_id, "mode": mode, "te_eV": te,
-            "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
-            "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
-            "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
-            "exposure_s": exposure_s, "pixel_count": pixel_count,
-            "include_lines": not without_lines,
-        })
+        if source_only and observe:
+            raise ValueError("--source-only and --observe are mutually exclusive")
+        if request_file is not None:
+            if source_only or observe:
+                raise ValueError("set forward.observe in --request-file")
+            request = CRResearchRequest.model_validate_json(request_file.read_bytes())
+        else:
+            request = CRResearchRequest.model_validate({
+                "model_id": model_id, "mode": mode, "te_eV": te,
+                "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
+                "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
+                "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
+                "exposure_s": exposure_s, "pixel_count": pixel_count,
+                "include_lines": not without_lines,
+                "forward": CRForwardOptions(observe=observe) if source_only or observe else None,
+            })
         result = run_cr_research_spectrum(request, asset_root=asset_root)
         payload = result.model_dump_json() + "\n"
         out.parent.mkdir(parents=True, exist_ok=True)

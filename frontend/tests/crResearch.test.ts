@@ -17,6 +17,7 @@ import {
   numberToInput,
   recommendedCRModelId,
   requestEquals,
+  savedResultKey,
   validateCRDraft,
 } from '../src/utils/crResearch.ts'
 import {
@@ -606,19 +607,29 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
 
   it('treats exposure, conversion and include_lines changes as comparison draft staleness', () => {
     const model = catalogFixture().models.find((item) => item.model_id === 'crv12_306state')!
-    const base = validateCRDraft({ ...CR_DEFAULT_DRAFT, model_id: model.model_id }, model).request!
+    const draft = { ...CR_DEFAULT_DRAFT, model_id: model.model_id, forward_mode: 'observe' as const }
+    const base = validateCRDraft(draft, model).request!
     const reference = sharedConditionsFromRequest(base)
     assert.equal(sharedConditionsMatch(reference, sharedConditionsFromRequest(base)), true)
-    for (const patch of [{ exposure_s: 0.02 }, { conversion_counts_m2_sr_per_joule: 2000 }, { include_lines: false }]) {
+    for (const patch of [{ exposure_s: '0.02' }, { conversion_counts_m2_sr_per_joule: '2000' }, { include_lines: false }]) {
       const changed = sharedConditionsFromRequest(validateCRDraft(
-        { ...CR_DEFAULT_DRAFT, model_id: model.model_id, ...Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, String(value)])) }, model,
+        { ...draft, ...patch }, model,
       ).request!)
       assert.equal(sharedConditionsMatch(reference, changed), false)
     }
-    const includeChanged = sharedConditionsFromRequest(validateCRDraft(
-      { ...CR_DEFAULT_DRAFT, model_id: model.model_id, include_lines: false }, model,
-    ).request!)
-    assert.equal(sharedConditionsMatch(reference, includeChanged), false)
+    const source = { ...draft, forward_mode: 'source' as const }
+    assert.deepEqual(validateCRDraft(source, model).request,
+      validateCRDraft({ ...source, exposure_s: '', instrument_fwhm_nm: '' }, model).request)
+  })
+
+  it('distinguishes archive payloads that share a physical source identity', () => {
+    const source = {
+      dataset_sha256: 'dataset', observation_identity: 'source',
+      input: { model_id: MC45, forward: { observe: false }, include_lines: true },
+    } as CRResearchResult
+    const compact = { ...source, input: { ...source.input, include_lines: false } }
+    assert.notEqual(savedResultKey(source), savedResultKey(compact))
+    assert.equal(savedResultKey(source), savedResultKey(structuredClone(source)))
   })
 
   it('forbids mixing full coupled and fixed-Ar-II internal scopes in same-condition comparison and keeps independent identities', async () => {

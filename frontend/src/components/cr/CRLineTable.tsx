@@ -140,7 +140,7 @@ export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: C
             className="workbench-input mt-1 block w-full py-1.5 text-xs"
           >
             <option value="radiance">辐射亮度由强到弱</option>
-            <option value="wavelength">真空波长由短到长</option>
+            <option value="wavelength">目录波长由短到长</option>
             <option value="transition">跃迁 ID</option>
           </select>
         </label>
@@ -151,9 +151,10 @@ export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: C
             <tr>
               <th className="px-2 py-1.5">跃迁 ID</th>
               <th className="px-2 py-1.5">上态 / 下态</th>
-              <th className="px-2 py-1.5">真空波长 (nm)</th>
+              <th className="px-2 py-1.5">目录波长 (nm) / 介质</th>
               <th className="px-2 py-1.5">A (s⁻¹)</th>
               <th className="px-2 py-1.5">辐射亮度 (W m⁻² sr⁻¹)</th>
+              {result.forward && <th className="px-2 py-1.5">体发射系数 (W m⁻³ sr⁻¹)</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-mono">
@@ -161,9 +162,10 @@ export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: C
               <tr key={line.transition_id} className="hover:bg-slate-50">
                 <td className="px-2 py-1.5">{line.transition_id}</td>
                 <td className="px-2 py-1.5 text-[10px]">{line.upper_level_id} → {line.lower_level_id}</td>
-                <td className="px-2 py-1.5">{line.wavelength_nm.toFixed(4)}</td>
+                <td className="px-2 py-1.5">{line.wavelength_nm.toFixed(4)} / {line.wavelength_medium === 'vacuum' ? '真空' : '空气'}</td>
                 <td className="px-2 py-1.5">{line.einstein_a_s.toExponential(3)}</td>
                 <td className="px-2 py-1.5">{line.radiance_W_m2_sr.toExponential(4)}</td>
+                {result.forward && <td className="px-2 py-1.5">{line.emission_W_m3_sr?.toExponential(4) ?? '—'}</td>}
               </tr>
             ))}
           </tbody>

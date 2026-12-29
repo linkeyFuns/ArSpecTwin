@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
-const appUrl = 'http://127.0.0.1:18893'
+const appUrl = `http://127.0.0.1:${process.env.ARSPECTWIN_E2E_PORT ?? '18893'}`
 
 export default defineConfig({
   testDir: './e2e',

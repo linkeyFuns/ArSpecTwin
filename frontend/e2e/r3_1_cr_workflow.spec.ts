@@ -54,6 +54,9 @@ async function configureCondition(
   await page.locator('input[name="total"]').fill('1e18')
   await page.locator('input[name="min"]').fill(options.min)
   await page.locator('input[name="max"]').fill(options.max)
+  const mode = page.locator('select[name="forward_mode"]')
+  if (!(await mode.isVisible())) await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await mode.selectOption('legacy')
   await page.locator('input[name="pixels"]').fill(options.pixels)
 }
 

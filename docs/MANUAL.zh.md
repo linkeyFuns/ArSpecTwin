@@ -141,6 +141,33 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev,web]"
 ```
 
+### R4.1 氩 CR 光谱正演
+
+在“氩 CR 模拟”中选择模型和标准工况，或输入电子温度、固定电子密度（准中性模式由求解器推得）、总氩数密度、光程、真空波段和本征高斯宽度。选择“计算理论光谱”后，可查看绝对源谱、相对源谱、各价态分量和棒谱。相对强度以当前波段内采样总谱的峰值为基准。仪器模拟可在“仪器模拟与输出选项”中开启，并设置线宽、像素数、曝光和换算系数。源谱可保留并与下一次同网格结果叠加。
+
+当前按均匀稳态、光学薄线发射计算。输出包括数密度、价态分数、逐线积分体发射系数（W m⁻³ sr⁻¹）、逐线积分辐亮度（W m⁻² sr⁻¹）与真空波长谱密度（W m⁻² sr⁻¹ nm⁻¹）。源谱沿用登记的光子能量约定和高斯线型。目录波长随原始介质报告，棒谱使用当前真空窗口内换算后的线心。窗口积分给出解析高斯积分和采样积分，窗口外辐亮度按目录全线积分扣减。当前范围覆盖光学薄线发射，连续谱、自吸收、其余本征展宽机制和绝对仪器标定仍待单独验收。
+
+输出分别记录模型与物理条件、源谱采样和可选仪器身份。对仅含源谱的 R4.1 结果，原有 `observation_identity` 字段用于兼容归档索引，值等于 `forward.source_identity`，`forward.instrument_identity` 为空。省略 `forward` 的历史请求复用旧网格和旧身份算法。工作台可保存完整运行、下载 JSON/CSV，并在“数据与结果”恢复或复算。
+
+```powershell
+$assets = 'D:/path/to/verified-cr-assets'
+.venv/Scripts/arspec.exe cr-research --source-only --model-id crv13_mcelroy45_explicit_560 --asset-root $assets --te 1 --ne 1e18 --min-nm 200 --max-nm 1100 --out source.json
+.venv/Scripts/python.exe -m scripts.r4_forward_batch --config configs/models/cr_forward_standard_cases.json --asset-root $assets --out reports/r41-standard
+.venv/Scripts/arspec-web.exe
+```
+
+再次执行批量命令会复用请求、模型与文件哈希匹配的结果。每个目录由一个批处理进程写入。失败工况保留错误记录，可在恢复数据后重试。也可把批量配置中任一 `request` 对象存为 JSON，使用 `cr-research --request-file` 或提交至 `POST /api/scene-lab/virtual/coupled-cr/research`。Web 服务通过 `ARSPECTWIN_CR_ASSET_ROOT` 指定资产根。
+
+```python
+from pathlib import Path
+
+from arspectwin.simulate.cr_research import run_cr_research_spectrum, standard_cr_cases
+
+case = next(case for case in standard_cr_cases() if case.case_id == "strict-fixed")
+result = run_cr_research_spectrum(case.request, asset_root=Path("D:/path/to/verified-cr-assets"))
+Path("source.json").write_text(result.model_dump_json(), encoding="utf-8")
+```
+
 ### 7.2 启动离线全栈工作台（推荐日常入口）
 
 ```powershell

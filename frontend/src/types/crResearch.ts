@@ -27,6 +27,7 @@ export type CRScanAxis = 'te_eV' | 'ne_m3'
 export type CRDensityMeaning = 'total_ar' | 'fixed_ar2_density'
 
 export interface CRDraft {
+  forward_mode: 'source' | 'observe' | 'legacy'
   model_id: string
   mode: CRResearchMode
   te_eV: string
@@ -79,6 +80,7 @@ export interface CRSavedRun extends CRSavedRunSummary {
 }
 
 export interface CRSharedConditions {
+  forward?: CRResearchRequest['forward']
   mode: CRResearchMode
   ne_m3: number | null
   total_ar_m3: number

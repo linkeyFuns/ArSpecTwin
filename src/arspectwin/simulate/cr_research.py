@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
 
 import numpy as np
+from numpy.typing import NDArray
 from pydantic import Field, FiniteFloat, model_validator
+from scipy.special import ndtr
 
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
@@ -58,6 +60,13 @@ class _Condition(TypedDict):
     total_ar_m3: float
 
 
+class CRForwardOptions(StrictModel):
+    """Versioned, instrument-independent source sampling."""
+
+    policy: Literal["thin_gaussian_v1"] = "thin_gaussian_v1"
+    observe: bool = False
+
+
 class CRResearchRequest(StrictModel):
     """Electron conditions in eV and m⁻³, wavelength parameters in vacuum nm."""
 
@@ -75,6 +84,7 @@ class CRResearchRequest(StrictModel):
     conversion_counts_m2_sr_per_joule: Positive = 1e3
     pixel_count: Annotated[int, Field(ge=2, le=4096, strict=True)] = 2048
     include_lines: bool = True
+    forward: CRForwardOptions | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def check_conditions(self) -> CRResearchRequest:
@@ -84,12 +94,44 @@ class CRResearchRequest(StrictModel):
             raise ValueError("max_nm must be greater than min_nm")
         if self.grid_intervals > 300_000:
             raise ValueError("wavelength grid exceeds 300000 intervals; narrow the band")
+        if self.forward and self.forward.observe and self.instrument_grid_intervals > 300_000:
+            raise ValueError("instrument convolution grid exceeds 300000 intervals; narrow the observation band")
         return self
 
     @property
     def grid_intervals(self) -> int:
+        if self.forward is not None:
+            return max(2, int(np.ceil((self.max_nm - self.min_nm) / (self.gaussian_sigma_nm / 4))))
+        return self.instrument_grid_intervals
+
+    @property
+    def instrument_grid_intervals(self) -> int:
         step = min(self.gaussian_sigma_nm / 4, self.instrument_fwhm_nm / 8)
         return max(2, int(np.ceil((self.max_nm - self.min_nm) / step)))
+
+
+class CRStandardCase(StrictModel):
+    case_id: str
+    label: str
+    request: CRResearchRequest
+
+
+def standard_cr_cases() -> list[CRStandardCase]:
+    """R4.0 conditions with the full vacuum source band and no detector."""
+    return [
+        CRStandardCase(
+            case_id=case_id, label=label,
+            request=CRResearchRequest(
+                model_id=MCELROY45_MODEL_ID, mode="quasineutral" if ne is None else "fixed_ne",
+                te_eV=te, ne_m3=ne, min_nm=200.0, max_nm=1100.0, forward=CRForwardOptions(),
+            ),
+        )
+        for case_id, label, te, ne in (
+            ("strict-fixed", "有限适用域 · 固定电子密度", 1.0, 1e18),
+            ("strict-quasineutral", "有限适用域 · 准中性", 1.0, None),
+            ("restricted-fixed", "受限探索 · 固定电子密度", 1.5, 1e17),
+        )
+    ]
 
 
 class CRResearchLine(StrictModel):
@@ -100,6 +142,9 @@ class CRResearchLine(StrictModel):
     wavelength_medium: WavelengthMedium
     einstein_a_s: float
     radiance_W_m2_sr: FiniteFloat
+    emission_W_m3_sr: FiniteFloat | None = Field(default=None, exclude_if=lambda value: value is None)
+    vacuum_center_nm: FiniteFloat | None = Field(default=None, exclude_if=lambda value: value is None)
+    species: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 
@@ -154,6 +199,7 @@ class CRResearchModelCatalog(StrictModel):
     models: list[CRResearchModelInfo]
     research_only: Literal[True] = True
     production_admission: Literal[False] = False
+    standard_cases: list[CRStandardCase] = Field(default_factory=list)
 
 
 def default_research_model_id(registry_path: Path | None = None) -> str:
@@ -294,7 +340,22 @@ def list_cr_research_models(
             model_scope=str(entry.get("model_scope", "full_coupled_cr")),
             derived_from_model_id=entry.get("derived_from_model_id"),
         ))
-    return CRResearchModelCatalog(default_model_id=default_research_model_id(registry_path), models=models)
+    return CRResearchModelCatalog(
+        default_model_id=default_research_model_id(registry_path), models=models,
+        standard_cases=standard_cr_cases(),
+    )
+
+class CRForwardSpectrum(StrictModel):
+    source_identity: str
+    instrument_identity: str | None
+    species_radiance_W_m2_sr_nm: dict[str, list[FiniteFloat]]
+    peak_normalization_W_m2_sr_nm: FiniteFloat
+    relative_to_total_peak: list[FiniteFloat] | None
+    analytic_window_radiance_W_m2_sr: FiniteFloat
+    sampled_window_radiance_W_m2_sr: FiniteFloat
+    out_of_window_line_radiance_W_m2_sr: FiniteFloat
+    charge_neutrality_relative_error: FiniteFloat | None
+
 
 class CRResearchResult(StrictModel):
     model_id: str
@@ -340,6 +401,7 @@ class CRResearchResult(StrictModel):
     model_scope: str = "full_coupled_cr"
     license_access: str = "unspecified"
     timings_s: dict[str, float]
+    forward: CRForwardSpectrum | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 @dataclass(frozen=True)
@@ -366,11 +428,28 @@ def load_cr_research_model(
 def _make_spectrum(
     data: AtomicKineticDataset, radiance_by_id: dict[str, float], request: CRResearchRequest,
 ) -> tuple[list[float], list[float], list[float], list[float], int]:
+    wavelength, density, _, _, _ = _render_source(data, radiance_by_id, request, request.grid_intervals)
+    pixels, expected, saturated = _observe_source(wavelength, density, request)
+    return (wavelength * 1e9).tolist(), (density * 1e-9).tolist(), pixels, expected, saturated
+
+
+def _render_source(
+    data: AtomicKineticDataset,
+    radiance_by_id: dict[str, float],
+    request: CRResearchRequest,
+    intervals: int,
+    *,
+    decompose: bool = False,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]], float, dict[str, float]]:
     lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
-    wavelength = np.linspace(lo_m, hi_m, request.grid_intervals + 1)
+    wavelength = np.linspace(lo_m, hi_m, intervals + 1)
     sigma_m = request.gaussian_sigma_nm * 1e-9
     support_m = 8 * sigma_m
     density = np.zeros_like(wavelength)
+    species_by_id = {level.level_id: level.species for level in data.snapshot.levels} if decompose else {}
+    components = {species: np.zeros_like(wavelength) for species in sorted(set(species_by_id.values()))}
+    centers_nm: dict[str, float] = {}
+    window_radiance = 0.0
     # The source is Gaussian. ±8σ omits less than 1.3e-15 of each analytic profile.
     # Pre-filter only distant lines; source coordinates remain available in the line list.
     candidates = [t for t in data.snapshot.transitions if (
@@ -382,29 +461,89 @@ def _make_spectrum(
         if not transitions:
             continue
         centers, _ = line_centers_for_medium(transitions, WavelengthMedium.VACUUM)
+        if decompose:
+            areas = ndtr((hi_m - centers) / sigma_m) - ndtr((lo_m - centers) / sigma_m)
+            window_radiance += float(np.dot(areas, [radiance_by_id[t.transition_id] for t in transitions]))
         left = np.searchsorted(wavelength, centers - support_m, side="left")
         right = np.searchsorted(wavelength, centers + support_m, side="right")
         for t, center, start, stop in zip(transitions, centers, left, right, strict=True):
+            if decompose and lo_m <= center <= hi_m:
+                centers_nm[t.transition_id] = float(center * 1e9)
             if stop > start:
-                density[start:stop] += radiance_by_id[t.transition_id] * voigt_profile(
+                contribution = radiance_by_id[t.transition_id] * voigt_profile(
                     wavelength[start:stop], float(center), sigma_m, 0.0,
                 )
+                density[start:stop] += contribution
+                if decompose:
+                    components[species_by_id[t.upper_level_id]][start:stop] += contribution
+    return wavelength, density, components, window_radiance, centers_nm
+
+
+def _observe_source(
+    wavelength: NDArray[np.float64], density: NDArray[np.float64], request: CRResearchRequest,
+) -> tuple[list[float], list[float], int]:
     instrument = build_generic_silicon_oes_model(
         exposure_s=request.exposure_s,
         conversion_counts_m2_sr_per_joule=request.conversion_counts_m2_sr_per_joule,
         ilsf_fwhm_m=request.instrument_fwhm_nm * 1e-9,
         dark_rate_counts_s=0.0, read_noise_std_counts=0.0, full_well_counts=2**32 - 1,
-        wavelength_min_m=lo_m, wavelength_max_m=hi_m, pixel_count=request.pixel_count,
+        wavelength_min_m=request.min_nm * 1e-9, wavelength_max_m=request.max_nm * 1e-9,
+        pixel_count=request.pixel_count,
         adc_bits=32, wavelength_medium=WavelengthMedium.VACUUM,
     )
     obs = simulate_general_spectrometer(
         wavelength, density, instrument, wavelength_medium=WavelengthMedium.VACUUM,
     )
     return (
-        (wavelength * 1e9).tolist(), (density * 1e-9).tolist(),
         (obs.pixel_centers_m * 1e9).tolist(), obs.expected_linear_counts.tolist(),
         int(np.count_nonzero(obs.saturated_mask)),
     )
+
+
+def cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: str) -> tuple[str, str | None, str | None]:
+    """Return result/observation key, source ID and optional instrument configuration ID."""
+    return _cr_spectrum_identities(request, dataset_sha256, legacy_rounded=False)
+
+
+def legacy_cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: str) -> tuple[str, str | None, str | None]:
+    """Read-only compatibility for archives written before exact-state IDs."""
+    return _cr_spectrum_identities(request, dataset_sha256, legacy_rounded=True)
+
+
+def _cr_spectrum_identities(
+    request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool,
+) -> tuple[str, str | None, str | None]:
+    if request.forward is None:
+        legacy = f"cr-research/1:{dataset_sha256}:{request.model_dump_json()}"
+        return sha256(legacy.encode()).hexdigest(), None, None
+    state_id = condition_identity(
+        model_id=request.model_id, dataset_sha256=dataset_sha256, mode=request.mode,
+        te_eV=request.te_eV, ne_m3=request.ne_m3, total_ar_m3=request.total_ar_m3,
+    )
+    # Preserve existing IDs for exactly represented conditions. Distinguish inputs
+    # that the historical condition identity rounded to the same value.
+    rounded_ne = None if request.ne_m3 is None else float(f"{request.ne_m3:.12g}")
+    if not legacy_rounded and (
+        request.te_eV != round(request.te_eV, 12)
+        or request.ne_m3 != rounded_ne
+        or request.total_ar_m3 != float(f"{request.total_ar_m3:.12g}")
+    ):
+        exact_state = [request.model_id, dataset_sha256, request.mode, request.te_eV,
+                       request.ne_m3, request.total_ar_m3]
+        state_id = sha256(json.dumps(["exact-state-v1", exact_state], separators=(",", ":")).encode()).hexdigest()
+    source_key = [
+        request.forward.policy, state_id, "vacuum", request.los_m, request.min_nm, request.max_nm,
+        request.gaussian_sigma_nm,
+    ]
+    source_id = sha256(json.dumps(source_key, separators=(",", ":")).encode()).hexdigest()
+    if not request.forward.observe:
+        return source_id, source_id, None
+    instrument_key = [
+        "generic_flat_oes_v1", source_id, request.instrument_fwhm_nm, request.pixel_count,
+        request.exposure_s, request.conversion_counts_m2_sr_per_joule,
+    ]
+    instrument_id = sha256(json.dumps(instrument_key, separators=(",", ":")).encode()).hexdigest()
+    return instrument_id, source_id, instrument_id
 
 
 def run_cr_research_spectrum(
@@ -448,21 +587,55 @@ def run_cr_research_spectrum(
     require_solution_acceptance(acceptance, mode=request.mode)
     start = time.perf_counter()
     radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
-    theory_x, theory_y, pixel_x, expected, saturated = _make_spectrum(data, radiance, request)
+    observation_id, source_id, instrument_id = cr_spectrum_identities(request, entry["dataset_sha256"])
+    forward = None
+    centers_nm: dict[str, float] = {}
+    emission: dict[str, float] = {}
+    species: dict[str, str] = {}
+    if source_id is None:
+        theory_x, theory_y, pixel_x, expected, saturated = _make_spectrum(data, radiance, request)
+    else:
+        wavelength, density, components, window, centers_nm = _render_source(
+            data, radiance, request, request.grid_intervals, decompose=True,
+        )
+        theory_x, theory_y = (wavelength * 1e9).tolist(), (density * 1e-9).tolist()
+        peak = float(density.max())
+        forward = CRForwardSpectrum(
+            source_identity=source_id,
+            instrument_identity=instrument_id,
+            species_radiance_W_m2_sr_nm={key: (value * 1e-9).tolist() for key, value in components.items()},
+            peak_normalization_W_m2_sr_nm=peak * 1e-9,
+            relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
+            analytic_window_radiance_W_m2_sr=window,
+            sampled_window_radiance_W_m2_sr=float(np.trapezoid(density, wavelength)),
+            out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - window),
+            charge_neutrality_relative_error=metrics.get("charge_neutrality_relative_error"),
+        )
+        pixel_x, expected, saturated = [], [], 0
+        if instrument_id is not None:
+            if request.instrument_grid_intervals != request.grid_intervals:
+                wavelength, density, _, _, _ = _render_source(data, radiance, request, request.instrument_grid_intervals)
+            pixel_x, expected, saturated = _observe_source(wavelength, density, request)
+        if request.include_lines:
+            emission = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=1.0)
+            species = {level.level_id: level.species for level in data.snapshot.levels}
     lines = None if not request.include_lines else [
         CRResearchLine(
             transition_id=t.transition_id, upper_level_id=t.upper_level_id,
             lower_level_id=t.lower_level_id, wavelength_nm=t.wavelength_nm,
             wavelength_medium=t.wavelength_medium, einstein_a_s=t.einstein_a_s,
             radiance_W_m2_sr=radiance[t.transition_id],
+            emission_W_m3_sr=emission.get(t.transition_id), vacuum_center_nm=centers_nm.get(t.transition_id),
+            species=species.get(t.upper_level_id),
         ) for t in data.snapshot.transitions
     ]
     warnings = [
         "Theory only. Optically thin source with user-specified intrinsic Gaussian width.",
-        "Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.",
     ]
     pixel_spacing_nm = (request.max_nm - request.min_nm) / request.pixel_count
-    if request.instrument_fwhm_nm < 2 * pixel_spacing_nm:
+    if source_id is None or instrument_id is not None:
+        warnings.append("Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.")
+    if (source_id is None or instrument_id is not None) and request.instrument_fwhm_nm < 2 * pixel_spacing_nm:
         warnings.append(
             f"Instrument FWHM covers fewer than two pixels "
             f"({request.instrument_fwhm_nm / pixel_spacing_nm:.2f} pixels). "
@@ -523,9 +696,7 @@ def run_cr_research_spectrum(
         condition_identity=condition_identity(
             model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
         ),
-        observation_identity=sha256(
-            f"cr-research/1:{entry['dataset_sha256']}:{request.model_dump_json()}".encode(),
-        ).hexdigest(),
+        observation_identity=observation_id,
         input=request, applicability_status=match["applicability_status"],
         applicability_basis=match["applicability_basis"],
         temperature_evaluation=(
@@ -549,4 +720,5 @@ def run_cr_research_spectrum(
         license_access=_license_for_entry(entry),
         timings_s={"asset_load": model.load_s, "solve_and_metrics": solve_s,
                    "spectrum_and_instrument": time.perf_counter() - start},
+        forward=forward,
     )

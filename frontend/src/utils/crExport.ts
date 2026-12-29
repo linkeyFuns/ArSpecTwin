@@ -54,7 +54,8 @@ export function downloadCRLinesCsv(result: CRResearchResult): void {
   saveCsvForResult(
     result,
     'lines',
-    ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium', 'einstein_a_s', 'radiance_W_m2_sr'],
+    ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium',
+      'einstein_a_s', 'radiance_W_m2_sr', 'emission_W_m3_sr', 'vacuum_center_in_window_nm', 'species'],
     (result.lines ?? []).map((line) => [
       line.transition_id,
       line.upper_level_id,
@@ -63,16 +64,24 @@ export function downloadCRLinesCsv(result: CRResearchResult): void {
       line.wavelength_medium,
       line.einstein_a_s,
       line.radiance_W_m2_sr,
+      line.emission_W_m3_sr,
+      line.vacuum_center_nm,
+      line.species,
     ]),
   )
 }
 
 export function downloadCRSourceCsv(result: CRResearchResult): void {
+  const components = Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
   saveCsvForResult(
     result,
     'source',
-    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm'],
-    result.theory_wavelength_nm.map((nm, index) => [nm, result.theory_radiance_W_m2_sr_nm[index]]),
+    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm', 'relative_to_total_peak',
+      ...components.map(([species]) => `${species}_W_m2_sr_nm`)],
+    result.theory_wavelength_nm.map((nm, index) => [
+      nm, result.theory_radiance_W_m2_sr_nm[index], result.forward?.relative_to_total_peak?.[index],
+      ...components.map(([, values]) => values[index]),
+    ]),
   )
 }
 

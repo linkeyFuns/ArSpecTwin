@@ -6,11 +6,12 @@ import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import { CRLineTable } from '../../components/cr/CRLineTable.tsx'
 import { CRPopulationTable } from '../../components/cr/CRPopulationTable.tsx'
 import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
-import type { CRDraft } from '../../types/crResearch.ts'
+import type { CRDraft, CRResearchResult } from '../../types/crResearch.ts'
 import {
   CR_AVAILABILITY_LABELS,
   CR_MODE_LABELS,
   CR_ROLE_LABELS,
+  draftFromRequest,
   groupCRModels,
   isResultStale,
   modelById,
@@ -34,10 +35,13 @@ import {
 } from './CRResultPanels.tsx'
 
 type ResultTab = 'lines' | 'populations' | 'fractions' | 'quality' | 'diagnostics'
-type ChartMode = 'source' | 'instrument'
+type ChartMode = 'source' | 'relative' | 'species' | 'sticks' | 'instrument'
 
 const CHART_TAB_LABELS: Record<ChartMode, string> = {
   source: '理论源谱',
+  relative: '相对强度',
+  species: '价态分谱',
+  sticks: '棒谱',
   instrument: '虚拟仪器谱',
 }
 
@@ -53,6 +57,7 @@ export function CRSimulationWorkspace({
   const { state, controller } = useWorkbench()
   const cr = state.crResearch
   const [chartMode, setChartMode] = useState<ChartMode>('source')
+  const [comparison, setComparison] = useState<CRResearchResult | null>(null)
   const [resultTab, setResultTab] = useState<ResultTab>('fractions')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
@@ -66,8 +71,27 @@ export function CRSimulationWorkspace({
   const recommendedModel = modelById(cr.catalog, recommendedId)
   const pending = cr.status === 'pending' && cr.pending_request !== null
   const stale = result !== null && (cr.result_stale || isResultStale(result, cr.draft))
-  const peaks = useMemo(() => peaksFromResult(result), [result])
+  const peaks = useMemo(() => result?.forward
+    ? (result.key_lines ?? []).flatMap((line) => line.wavelength_nm != null && line.radiance_W_m2_sr != null
+      ? [{ x: line.wavelength_nm, label: line.name.replace('ArII_', 'Ar II ').replace('ArI_', 'Ar I ').replace('p', '.') }]
+      : [])
+    : peaksFromResult(result), [result])
   const saving = cr.save_status.status === 'saving'
+  const chartModes: ChartMode[] = ['source']
+  if (result?.forward?.relative_to_total_peak) chartModes.push('relative')
+  if (result?.forward) chartModes.push('species')
+  if (result?.lines?.some((line) => line.vacuum_center_nm != null)) chartModes.push('sticks')
+  if (result?.instrument_pixel_nm.length) chartModes.push('instrument')
+  const activeChart = chartModes.includes(chartMode) ? chartMode : 'source'
+  const sticks = useMemo(() => {
+    if (activeChart !== 'sticks' || !result?.lines) return []
+    return result.lines.flatMap((line) => line.vacuum_center_nm == null ? [] : [{
+      x: line.vacuum_center_nm, y: line.radiance_W_m2_sr,
+    }]).sort((a, b) => a.x - b.x)
+  }, [activeChart, result])
+  const canOverlay = result && comparison && comparison !== result
+    && comparison.theory_wavelength_nm.length === result.theory_wavelength_nm.length
+    && comparison.theory_wavelength_nm.every((value, index) => result.theory_wavelength_nm[index] === value)
 
   const patch = (field: keyof CRDraft, value: string | boolean) => {
     controller.editCRDraft({ [field]: value } as Partial<CRDraft>)
@@ -168,6 +192,22 @@ export function CRSimulationWorkspace({
                   )}
 
                   {selectedModel && <CRModelDetails model={selectedModel} />}
+                  {!!cr.catalog?.standard_cases?.length && (
+                    <Field label="标准工况">
+                      <select name="standard_case" value="" className="workbench-input block w-full"
+                        onChange={(event) => {
+                          const selected = cr.catalog?.standard_cases?.find((item) => item.case_id === event.target.value)
+                          if (!selected) return
+                          controller.selectCRModel(selected.request.model_id)
+                          controller.editCRDraft(draftFromRequest(selected.request))
+                          setChartMode('source')
+                        }}>
+                        <option value="">选择并载入参数</option>
+                        {cr.catalog.standard_cases.map((item) =>
+                          <option key={item.case_id} value={item.case_id}>{item.label}</option>)}
+                      </select>
+                    </Field>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2">
                     <Field label="电子密度模式">
@@ -235,41 +275,51 @@ export function CRSimulationWorkspace({
                       <input name="max" type="number" step="any" min="200" max="1100" value={cr.draft.max_nm}
                         onChange={(event) => patch('max_nm', event.target.value)} className="workbench-input block w-full" />
                     </Field>
-                    <Field label="仪器线宽 FWHM（nm）">
-                      <input name="fwhm" type="number" step="any" min="0.01" max="10" value={cr.draft.instrument_fwhm_nm}
-                        onChange={(event) => patch('instrument_fwhm_nm', event.target.value)} className="workbench-input block w-full" />
-                    </Field>
                     <Field label="光程（m）">
                       <input name="los" type="number" step="any" min="0" value={cr.draft.los_m}
                         onChange={(event) => patch('los_m', event.target.value)} className="workbench-input block w-full" />
                     </Field>
-                    <Field label="仪器像素数">
-                      <input name="pixels" type="number" step="1" min="2" max="4096" value={cr.draft.pixel_count}
-                        onChange={(event) => patch('pixel_count', event.target.value)} className="workbench-input block w-full" />
+                    <Field label="源谱高斯 σ（nm）">
+                      <input name="gaussian_sigma_nm" type="number" step="any" min="0.01" max="2" value={cr.draft.gaussian_sigma_nm}
+                        onChange={(event) => patch('gaussian_sigma_nm', event.target.value)} className="workbench-input block w-full" />
                     </Field>
                   </div>
 
                   <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
-                    <summary className="cursor-pointer text-xs font-medium text-slate-700">高级观测与转换参数</summary>
+                    <summary className="cursor-pointer text-xs font-medium text-slate-700">仪器模拟与输出选项</summary>
+                    <Field label="计算模式">
+                      <select name="forward_mode" value={cr.draft.forward_mode} className="workbench-input block w-full"
+                        onChange={(event) => patch('forward_mode', event.target.value)}>
+                        <option value="source">仅理论源谱</option>
+                        <option value="observe">理论源谱及虚拟仪器</option>
+                        <option value="legacy">旧版观测与归档复算</option>
+                      </select>
+                    </Field>
+                    {cr.draft.forward_mode !== 'source' && (
                     <div className="mt-2 grid grid-cols-2 gap-2">
-                      <Field label="理论高斯宽度（nm）">
-                        <input name="gaussian_sigma_nm" type="number" step="any" min="0.01" max="2" value={cr.draft.gaussian_sigma_nm}
-                          onChange={(event) => patch('gaussian_sigma_nm', event.target.value)} className="workbench-input block w-full" />
+                      <Field label="仪器线宽 FWHM（nm）">
+                        <input name="fwhm" type="number" step="any" min="0.01" max="10" value={cr.draft.instrument_fwhm_nm}
+                          onChange={(event) => patch('instrument_fwhm_nm', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                      <Field label="仪器像素数">
+                        <input name="pixels" type="number" step="1" min="2" max="4096" value={cr.draft.pixel_count}
+                          onChange={(event) => patch('pixel_count', event.target.value)} className="workbench-input block w-full" />
                       </Field>
                       <Field label="曝光时间（s）">
                         <input name="exposure_s" type="number" step="any" min="0" value={cr.draft.exposure_s}
                           onChange={(event) => patch('exposure_s', event.target.value)} className="workbench-input block w-full" />
                       </Field>
-                      <Field label="计数转换系数（counts m⁻² sr / J）">
+                      <Field label="计数转换系数（counts m² sr / J）">
                         <input name="conversion" type="number" step="any" min="0" value={cr.draft.conversion_counts_m2_sr_per_joule}
                           onChange={(event) => patch('conversion_counts_m2_sr_per_joule', event.target.value)} className="workbench-input block w-full" />
                       </Field>
-                      <label className="flex items-end gap-2 pb-1 text-xs text-slate-700">
+                    </div>
+                    )}
+                      <label className="mt-2 flex items-end gap-2 pb-1 text-xs text-slate-700">
                         <input type="checkbox" checked={cr.draft.include_lines}
                           onChange={(event) => patch('include_lines', event.target.checked)} />
                         返回完整谱线表
                       </label>
-                    </div>
                   </details>
                 </div>
 
@@ -358,8 +408,8 @@ export function CRSimulationWorkspace({
                     {cr.last_outcome.kind === 'failed' && result && <InfoBadge tone="neutral">上次请求失败，以下为最近成功结果</InfoBadge>}
                   </div>
                   <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="光谱视图">
-                    {(Object.keys(CHART_TAB_LABELS) as ChartMode[]).map((mode) => (
-                      <button key={mode} type="button" role="tab" aria-selected={chartMode === mode} className="workbench-task text-xs" onClick={() => setChartMode(mode)}>
+                    {chartModes.map((mode) => (
+                      <button key={mode} type="button" role="tab" aria-selected={activeChart === mode} className="workbench-task text-xs" onClick={() => setChartMode(mode)}>
                         {CHART_TAB_LABELS[mode]}
                       </button>
                     ))}
@@ -367,10 +417,19 @@ export function CRSimulationWorkspace({
                 </div>
                 <CRResultStatusStrip result={result} model={resultModel} />
                 <CRResultContext result={result} model={resultModel} resultModelMissing={resultModelMissing} />
-                {chartMode === 'source' ? (
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <button type="button" className="workbench-secondary" onClick={() => setComparison(result)}>保留当前源谱用于叠加</button>
+                  {comparison && <button type="button" className="workbench-secondary" onClick={() => setComparison(null)}>清除叠加</button>}
+                  {comparison && comparison !== result && !canOverlay && <span>叠加需要相同的真空波长网格。</span>}
+                </div>
+                {activeChart === 'source' ? (
                   <SpectrumChart
                     x={result.theory_wavelength_nm}
-                    series={[{ name: '理论源谱（真空）', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' }]}
+                    series={[
+                      { name: '理论源谱（真空）', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' },
+                      ...(canOverlay && comparison ? [{ name: `已保留 · ${comparison.model_id}`,
+                        data: comparison.theory_radiance_W_m2_sr_nm, color: '#a14511', dash: '5 3' }] : []),
+                    ]}
                     xLabel="真空波长 / nm"
                     yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹"
                     physicalXAxis
@@ -378,6 +437,20 @@ export function CRSimulationWorkspace({
                     peaks={peaks}
                     ariaLabel="理论源谱"
                   />
+                ) : activeChart === 'relative' ? (
+                  <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
+                    series={[{ name: '总谱相对强度', data: result.forward?.relative_to_total_peak ?? [], color: '#184b54' }]}
+                    yLabel="辐亮度 / 本窗口总谱峰值" ariaLabel="相对强度源谱" />
+                ) : activeChart === 'species' ? (
+                  <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
+                    series={Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {}).map(([name, data], index) => ({
+                      name, data, color: ['#184b54', '#a14511', '#5639a8'][index % 3],
+                    }))}
+                    yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹" ariaLabel="价态分谱" />
+                ) : activeChart === 'sticks' ? (
+                  <SpectrumChart x={[result.theory_wavelength_nm[0], ...sticks.map((line) => line.x), result.theory_wavelength_nm.at(-1)!]}
+                    series={[{ name: '积分线辐亮度', data: [0, ...sticks.map((line) => line.y), 0], color: '#184b54' }]}
+                    sticks physicalXAxis height={390} yLabel="线辐亮度 / W·m⁻²·sr⁻¹" ariaLabel="棒谱" />
                 ) : (
                   <SpectrumChart
                     x={result.instrument_pixel_nm}
@@ -400,7 +473,7 @@ export function CRSimulationWorkspace({
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRPopulationsCsv(result)}>下载布居 CSV</button>
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRLinesCsv(result)}>下载谱线 CSV</button>
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRSourceCsv(result)}>下载源谱 CSV</button>
-                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRInstrumentCsv(result)}>下载仪器谱 CSV</button>
+                    {!!result.instrument_pixel_nm.length && <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRInstrumentCsv(result)}>下载仪器谱 CSV</button>}
                   </div>
                 </div>
 

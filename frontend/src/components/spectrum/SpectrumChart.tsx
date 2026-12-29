@@ -35,6 +35,7 @@ interface SpectrumChartProps {
   peaks?: SpectrumPeakMarker[]
   emptyMessage?: string
   ariaLabel?: string
+  sticks?: boolean
 }
 
 const PAD = { l: 66, r: 20, t: 20, b: 48 }
@@ -69,6 +70,7 @@ export function SpectrumChart({
   height = 340,
   peaks = [],
   emptyMessage = '无可绘制光谱数据点。',
+  sticks = false,
   ariaLabel = '光谱曲线图',
 }: SpectrumChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -139,6 +141,18 @@ export function SpectrumChart({
     if (hiddenSet.has(item.name)) {
       return { item, hidden: true, segments: [] as string[], pointCount: 0 }
     }
+    if (sticks) {
+      const commands: string[] = []
+      x.forEach((wavelength, index) => {
+        const value = item.data[index]
+        if (wavelength < view.min || wavelength > view.max || value == null || value <= 0) return
+        const y = valueToPixel(value)
+        if (y === null) return
+        const px = xToPixel(wavelength).toFixed(2)
+        commands.push(`M${px} ${(PAD.t + plotH).toFixed(2)}V${y.toFixed(2)}`)
+      })
+      return { item, hidden: false, segments: commands, pointCount: commands.length }
+    }
     const paths = buildSpectrumPaths({
       x,
       values: item.data,
@@ -155,7 +169,7 @@ export function SpectrumChart({
       segments: paths.segments.map((segment) => segment.points.map(([xPx, yPx]) => `${xPx.toFixed(2)},${yPx.toFixed(2)}`).join(' ')),
       pointCount: paths.renderedPointCount,
     }
-  }), [series, hiddenSet, x, view.min, view.max, plotW, xToPixel, valueToPixel, monotonic])
+  }), [series, hiddenSet, x, view.min, view.max, plotW, xToPixel, valueToPixel, monotonic, sticks, plotH])
 
   const zoomAround = (factor: number, anchorX: number) => {
     const nextSpan = Math.max(viewSpan * factor, (fullDomain.max - fullDomain.min) / 500)
@@ -441,6 +455,9 @@ export function SpectrumChart({
             })}
             {renderedSeries.map(({ item, segments, hidden }) => {
               if (hidden) return null
+              if (sticks) {
+                return <path key={item.name} fill="none" stroke={item.color} strokeWidth="1" d={segments.join('')} />
+              }
               return segments.map((points, index) => (
                 <polyline
                   key={`${item.name}-${index}`}
