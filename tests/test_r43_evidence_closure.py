@@ -59,7 +59,7 @@ def test_external_requires_exact_model_condition_and_source():
             kind="ADF11",
             version="1",
             same_atomic_dataset=False,
-            dataset_sha256="b" * 64,
+            asset_sha256_by_role={"scd": "b" * 64, "acd": "sha256:" + "c" * 64},
         ),
         discrepancy=ExternalVerificationDiscrepancy(),
         applicability_scope="one condition",
@@ -67,7 +67,7 @@ def test_external_requires_exact_model_condition_and_source():
     result = SimpleNamespace(
         model_id="model", dataset_sha256="a" * 64, condition_identity="condition"
     )
-    hashes = {"b" * 64}
+    hashes = {"b" * 64, "c" * 64}
     assert matched_external(result, [report], hashes) == ["model_comparison"]
     assert matched_external(result, [report], {"c" * 64}) == []
     result.model_id = "other"
@@ -77,7 +77,13 @@ def test_external_requires_exact_model_condition_and_source():
     assert matched_external(result, [report], hashes) == []
     result.condition_identity = "condition"
     missing = report.model_copy(
-        update={"reference": report.reference.model_copy(update={"dataset_sha256": None})}
+        update={
+            "reference": report.reference.model_copy(
+                update={
+                    "asset_sha256_by_role": {"scd": "b" * 64},
+                }
+            )
+        }
     )
     assert matched_external(result, [missing], hashes) == []
     with pytest.raises(ValidationError, match="experimental_validation"):

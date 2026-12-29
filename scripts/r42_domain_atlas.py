@@ -19,7 +19,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "BLIS
 
 from arspectwin.atomic.data_hub.registry import sha256_file  # noqa: E402
 from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance  # noqa: E402
-from arspectwin.simulate.cr_model_registry import ROOT, condition_identity, match_condition  # noqa: E402
+from arspectwin.simulate.cr_model_registry import ROOT, match_condition  # noqa: E402
 from arspectwin.simulate.cr_research import (  # noqa: E402
     CRForwardOptions,
     CRResearchRequest,
@@ -29,7 +29,7 @@ from arspectwin.simulate.cr_research import (  # noqa: E402
     run_cr_research_spectrum,
 )
 from arspectwin.simulate.external_verification import ExternalVerificationReport  # noqa: E402
-from backend.cr_research_archive import compare_results  # noqa: E402
+from backend.cr_research_archive import _validate_bound_identity, compare_results  # noqa: E402
 
 MODEL45 = "crv13_mcelroy45_explicit_560"
 MISMATCH_FIELDS = (
@@ -60,18 +60,7 @@ def checked_archive(root: Path, row: dict[str, Any]) -> CRResearchResult:
         or result.model_id != result.input.model_id
     ):
         raise ValueError("archive/index identity mismatch")
-    req = result.input
-    expected = condition_identity(
-        model_id=req.model_id,
-        dataset_sha256=result.dataset_sha256,
-        mode=req.mode,
-        te_eV=req.te_eV,
-        ne_m3=req.ne_m3,
-        total_ar_m3=req.total_ar_m3,
-    )
-    if expected != result.condition_identity:
-        raise ValueError("archive condition identity mismatch")
-    require_solution_acceptance(result.solver_acceptance, mode=req.mode)
+    _validate_bound_identity(result, allow_legacy_read=True)
     if not all(math.isfinite(v) and v >= 0 for v in result.fractions.values()):
         raise ValueError("invalid archived fractions")
     if not math.isclose(sum(result.fractions.values()), 1.0, abs_tol=1e-8):
@@ -108,11 +97,21 @@ def matched_external(
             if report.arspectwin_model_id == result.model_id
             and report.arspectwin_dataset_sha256.removeprefix("sha256:") == result.dataset_sha256
             and report.run_condition_identity == result.condition_identity
-            and report.reference.dataset_sha256 is not None
-            and report.reference.dataset_sha256.removeprefix("sha256:") in source_hashes
+            and external_source_matches(report, source_hashes)
             and not report.validates_physical_data_truth
         }
     )
+
+
+def external_source_matches(report: ExternalVerificationReport, source_hashes: set[str]) -> bool:
+    reference = report.reference
+    members = reference.asset_sha256_by_role
+    if reference.kind == "ADF11" and not {"scd", "acd"} <= members.keys():
+        return False
+    required = {value.removeprefix("sha256:") for value in members.values()}
+    if reference.dataset_sha256 is not None:
+        required.add(reference.dataset_sha256.removeprefix("sha256:"))
+    return bool(required and required <= source_hashes)
 
 
 def source_sensitivity(result: CRResearchResult, entry: dict[str, Any]) -> dict[str, Any] | None:
@@ -264,6 +263,7 @@ def build_atlas(
                 "condition_identity": report.run_condition_identity,
                 "reference_name": report.reference.name,
                 "reference_sha256": report.reference.dataset_sha256,
+                "reference_asset_sha256_by_role": report.reference.asset_sha256_by_role,
             }
             for report in external
         ],
@@ -319,9 +319,11 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=Path("reports/r4-2/applicability-atlas.json"))
     args = parser.parse_args()
-    external = [
-        ExternalVerificationReport.model_validate_json(p.read_bytes()) for p in args.external_report
-    ]
+    external = []
+    for path in args.external_report:
+        raw = json.loads(path.read_bytes())
+        reports = raw.get("external_verification_reports", [raw])
+        external.extend(ExternalVerificationReport.model_validate(item) for item in reports)
     source_hashes = {sha256_file(path) for path in args.external_source}
     payload = build_atlas(args.matrix, args.replay, args.asset_root, external, source_hashes)
     if args.scan:

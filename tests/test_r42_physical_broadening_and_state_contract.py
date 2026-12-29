@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 from datetime import date
 
@@ -35,6 +36,29 @@ from arspectwin.simulate.cr_research import (
     run_cr_research_spectrum,
 )
 from backend.cr_research_archive import compare_results
+from scripts.r42_domain_atlas import checked_archive
+
+
+def test_atlas_archive_checks_expanded_state_identity(tmp_path) -> None:
+    request = CRResearchRequest(
+        model_id="syn_voigt", te_eV=1.5, ne_m3=1e17, gas_temperature_K=600.0,
+        temperature_policy="continuous_upsilon_logte_v1", forward=CRForwardOptions(),
+    )
+    result = run_cr_research_spectrum(request, loaded=_synthetic_model())
+    raw = result.model_dump_json().encode()
+    (tmp_path / "result.json").write_bytes(raw)
+    row = {
+        "result": "result.json", "result_sha256": hashlib.sha256(raw).hexdigest(),
+        "request": request.model_dump(mode="json"), "dataset_sha256": result.dataset_sha256,
+        "condition_identity": result.condition_identity, "observation_identity": result.observation_identity,
+    }
+    assert checked_archive(tmp_path, row) == result
+    wrong = result.model_copy(update={"condition_identity": "f" * 64})
+    raw = wrong.model_dump_json().encode()
+    (tmp_path / "result.json").write_bytes(raw)
+    row.update(condition_identity=wrong.condition_identity, result_sha256=hashlib.sha256(raw).hexdigest())
+    with pytest.raises(ValueError, match="condition identity"):
+        checked_archive(tmp_path, row)
 
 
 def _synthetic_model() -> LoadedCRResearchModel:
