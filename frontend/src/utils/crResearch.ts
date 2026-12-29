@@ -426,7 +426,7 @@ export function isResultStale(result: CRResearchResult | null, draft: CRDraft): 
 
 export function savedResultKey(result: CRResearchResult | null): string | null {
   if (!result) return null
-  return `${result.model_id}:${result.dataset_sha256}:${result.condition_identity}:${result.observation_identity}`
+  return `${result.dataset_sha256}:${result.observation_identity}:${JSON.stringify(normalizeRequest(result.input))}`
 }
 
 export function archiveSummaryToSavedRun(summary: CRArchiveSummary): CRSavedRunSummary {

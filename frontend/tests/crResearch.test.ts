@@ -17,6 +17,7 @@ import {
   numberToInput,
   recommendedCRModelId,
   requestEquals,
+  savedResultKey,
   validateCRDraft,
 } from '../src/utils/crResearch.ts'
 import {
@@ -619,6 +620,16 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     const source = { ...draft, forward_mode: 'source' as const }
     assert.deepEqual(validateCRDraft(source, model).request,
       validateCRDraft({ ...source, exposure_s: '', instrument_fwhm_nm: '' }, model).request)
+  })
+
+  it('distinguishes archive payloads that share a physical source identity', () => {
+    const source = {
+      dataset_sha256: 'dataset', observation_identity: 'source',
+      input: { model_id: MC45, forward: { observe: false }, include_lines: true },
+    } as CRResearchResult
+    const compact = { ...source, input: { ...source.input, include_lines: false } }
+    assert.notEqual(savedResultKey(source), savedResultKey(compact))
+    assert.equal(savedResultKey(source), savedResultKey(structuredClone(source)))
   })
 
   it('forbids mixing full coupled and fixed-Ar-II internal scopes in same-condition comparison and keeps independent identities', async () => {
