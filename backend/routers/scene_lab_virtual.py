@@ -1,0 +1,278 @@
+"""Virtual lab synthesis, observation, optics, config, and run replay routes."""
+
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Response
+from fastapi.responses import FileResponse
+
+from arspectwin.instrument.virtual_twin import (
+    DerivedGratingOptics,
+    GratingOpticsSpec,
+    VirtualInstrumentConfig,
+)
+from arspectwin.schemas import StrictModel
+from arspectwin.simulate.capability_registry import DomainIntersectionResult
+from arspectwin.simulate.scientific_spec import (
+    NoBoolFloat,
+    PresetTemplateId,
+    ScientificModelSpec,
+    ScientificSynthesisRequest,
+    ion_density_ratio_from_ionization_fraction,
+    ionization_fraction_from_ion_density_ratio,
+)
+from backend.errors import (
+    SimulatorInvalidRequestError,
+    SimulatorNotFoundError,
+    SimulatorUnavailableError,
+)
+from backend.routers.scene_lab_deps import get_virtual_lab_service
+from backend.virtual_lab import (
+    AdaptInstrumentWindowRequest,
+    ArchivedWorkbenchConfiguration,
+    GratingOpticsWindowRequest,
+    SaveInstrumentConfigRequest,
+    SaveInstrumentConfigResponse,
+    ScientificCompatibilityRequest,
+    ScientificObservationRequest,
+    SourceDerivedGratingOptics,
+    VirtualCapabilitiesResponse,
+    VirtualCompatibilityCheckRequest,
+    VirtualLabPresetsResponse,
+    VirtualObserveRequest,
+    VirtualObserveResponse,
+    VirtualPhysicsRequest,
+    VirtualReplayVerificationResponse,
+    VirtualSynthesizeResponse,
+)
+from backend.workbench_operations import (
+    OBSERVE,
+    REPLAY,
+    SPEC_OBSERVE,
+    SPEC_SYNTHESIZE,
+    SYNTHESIZE,
+)
+
+router = APIRouter()
+
+_SUNSET_PHASE_LEGACY_FLAT = "V1.0.0"
+
+
+def _mark_deprecated_flat_route(response: Response, *, successor: str) -> None:
+    """Attach standard deprecation metadata headers to legacy flat virtual-lab routes (C08)."""
+    response.headers["Deprecation"] = "true"
+    response.headers["X-ArSpecTwin-Deprecated-Endpoint"] = "true"
+    response.headers["X-ArSpecTwin-Successor-Endpoint"] = successor
+    response.headers["X-ArSpecTwin-Sunset-Phase"] = _SUNSET_PHASE_LEGACY_FLAT
+
+
+class ArIIAbundance(StrictModel):
+    kind: Literal["density_ratio", "ionization_fraction"]
+    value: NoBoolFloat
+
+
+@router.post("/virtual/convert-ar-ii-abundance", response_model=ArIIAbundance)
+def convert_ar_ii_abundance(request: ArIIAbundance) -> ArIIAbundance:
+    """Convert the entered dimensionless abundance to its other representation."""
+    try:
+        if request.kind == "density_ratio":
+            return ArIIAbundance(
+                kind="ionization_fraction",
+                value=ionization_fraction_from_ion_density_ratio(request.value),
+            )
+        return ArIIAbundance(
+            kind="density_ratio",
+            value=ion_density_ratio_from_ionization_fraction(request.value),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("/virtual/presets", response_model=VirtualLabPresetsResponse)
+def virtual_presets() -> VirtualLabPresetsResponse:
+    return get_virtual_lab_service().presets()
+
+
+@router.get("/virtual/preset-spec/{template_id}", response_model=ScientificModelSpec)
+def virtual_preset_spec(template_id: PresetTemplateId) -> ScientificModelSpec:
+    """Return an initial ScientificModelSpec constructed from a named preset template."""
+    try:
+        return get_virtual_lab_service().build_preset_spec(template_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("/virtual/capabilities", response_model=VirtualCapabilitiesResponse)
+def virtual_capabilities() -> VirtualCapabilitiesResponse:
+    return get_virtual_lab_service().capabilities()
+
+
+@router.post("/virtual/spec/check-compatibility", response_model=DomainIntersectionResult)
+def virtual_spec_check_compatibility(
+    request: ScientificCompatibilityRequest,
+) -> DomainIntersectionResult:
+    """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
+    return get_virtual_lab_service().check_spec_compatibility(request)
+
+
+@router.post("/virtual/spec/synthesize", response_model=VirtualSynthesizeResponse)
+def virtual_spec_synthesize(
+    request: ScientificSynthesisRequest,
+) -> VirtualSynthesizeResponse:
+    """Authoritative V0.9.1 source synthesis directly from ScientificModelSpec."""
+    try:
+        return SPEC_SYNTHESIZE(get_virtual_lab_service(), request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/spec/observe", response_model=VirtualObserveResponse)
+def virtual_spec_observe(
+    request: ScientificObservationRequest,
+) -> VirtualObserveResponse:
+    """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
+    try:
+        return SPEC_OBSERVE(get_virtual_lab_service(), request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post(
+    "/virtual/check-compatibility",
+    response_model=DomainIntersectionResult,
+    deprecated=True,
+)
+def virtual_check_compatibility(
+    request: VirtualCompatibilityCheckRequest,
+    response: Response,
+) -> DomainIntersectionResult:
+    _mark_deprecated_flat_route(
+        response, successor="/api/scene-lab/virtual/spec/check-compatibility",
+    )
+    return get_virtual_lab_service().check_compatibility(request)
+
+
+@router.post("/virtual/adapt-instrument-window", response_model=VirtualInstrumentConfig)
+def virtual_adapt_window(request: AdaptInstrumentWindowRequest) -> VirtualInstrumentConfig:
+    try:
+        return request.resolve()
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post(
+    "/virtual/synthesize",
+    response_model=VirtualSynthesizeResponse,
+    deprecated=True,
+)
+def virtual_synthesize(
+    request: VirtualPhysicsRequest,
+    response: Response,
+) -> VirtualSynthesizeResponse:
+    _mark_deprecated_flat_route(response, successor="/api/scene-lab/virtual/spec/synthesize")
+    try:
+        return SYNTHESIZE(get_virtual_lab_service(), request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post(
+    "/virtual/observe",
+    response_model=VirtualObserveResponse,
+    deprecated=True,
+)
+def virtual_observe(
+    request: VirtualObserveRequest,
+    response: Response,
+) -> VirtualObserveResponse:
+    _mark_deprecated_flat_route(response, successor="/api/scene-lab/virtual/spec/observe")
+    try:
+        return OBSERVE(get_virtual_lab_service(), request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/derive-optics", response_model=DerivedGratingOptics)
+def virtual_derive_optics(request: GratingOpticsSpec) -> DerivedGratingOptics:
+    try:
+        return get_virtual_lab_service().derive_optics(request)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/derive-optics-for-source", response_model=SourceDerivedGratingOptics)
+def virtual_derive_source_optics(request: GratingOpticsWindowRequest) -> SourceDerivedGratingOptics:
+    try:
+        geometry = request.resolve()
+        result = get_virtual_lab_service().derive_optics(geometry)
+        return SourceDerivedGratingOptics(**result.model_dump(), evaluated_geometry=geometry)
+    except (SimulatorInvalidRequestError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("/virtual/runs/{run_id}/artifacts/{name}")
+def virtual_artifact(run_id: str, name: str) -> FileResponse:
+    try:
+        path = get_virtual_lab_service().artifact(run_id, name)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return FileResponse(path, filename=path.name)
+
+
+@router.get("/virtual/runs/{run_id}/configuration", response_model=ArchivedWorkbenchConfiguration)
+def virtual_archived_configuration(run_id: str) -> ArchivedWorkbenchConfiguration:
+    try:
+        return get_virtual_lab_service().archived_configuration(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.post("/virtual/runs/{run_id}/replay", response_model=VirtualReplayVerificationResponse)
+def virtual_replay_run(run_id: str) -> VirtualReplayVerificationResponse:
+    try:
+        return REPLAY(get_virtual_lab_service(), run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.post("/virtual/configs", response_model=SaveInstrumentConfigResponse)
+def virtual_save_config(request: SaveInstrumentConfigRequest) -> SaveInstrumentConfigResponse:
+    try:
+        return get_virtual_lab_service().save_config(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("/virtual/configs/{config_id}", response_model=SaveInstrumentConfigResponse)
+def virtual_load_config(config_id: str) -> SaveInstrumentConfigResponse:
+    try:
+        return get_virtual_lab_service().load_config(config_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
