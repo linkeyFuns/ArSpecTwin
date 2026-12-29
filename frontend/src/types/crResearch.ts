@@ -33,6 +33,15 @@ export interface CRDraft {
   te_eV: string
   ne_m3: string
   total_ar_m3: string
+  density_input_mode: 'density' | 'pressure'
+  gas_temperature_K: string
+  pressure_Pa: string
+  pressure_eos: 'heavy_ideal_gas' | 'two_temperature_ideal_gas'
+  temperature_policy: 'frozen_default' | 'continuous_upsilon_logte_v1' | 'continuous_upsilon_te_v1'
+  line_policy: 'thin_gaussian_v1' | 'physical_voigt_v1'
+  include_natural: boolean
+  include_van_der_waals: boolean
+  include_stark: boolean
   min_nm: string
   max_nm: string
   los_m: string

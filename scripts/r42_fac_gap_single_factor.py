@@ -16,7 +16,7 @@ from typing import Any
 for _var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "BLIS_NUM_THREADS"):
     os.environ[_var] = "1"
 
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset, KineticProcess  # noqa: E402
+from arspectwin.atomic.kinetic_data import AtomicKineticDataset  # noqa: E402
 from arspectwin.kinetics.atomic_dataset_solver import (  # noqa: E402
     require_solution_acceptance,
     solve_cr_condition,

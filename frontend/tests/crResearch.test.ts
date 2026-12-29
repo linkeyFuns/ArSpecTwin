@@ -355,6 +355,41 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.ok(gridIntervalsFor(0.012, 0.024, 200, 1100) <= 300_000)
   })
 
+  it('validates R4.2 continuous Te, pressure EOS, and physical_voigt_v1 options', async () => {
+    const h = makeHarness()
+    await h.controller.loadCRCatalog()
+    const mc45 = modelById(h.getState().crResearch.catalog, MC45)!
+    const base = { ...CR_DEFAULT_DRAFT, model_id: MC45, te_eV: '1.35', ne_m3: '1e17' }
+    assert.equal(validateCRDraft(base, mc45).valid, false)
+    const cont = validateCRDraft({ ...base, temperature_policy: 'continuous_upsilon_logte_v1' }, mc45)
+    assert.equal(cont.valid, true)
+    assert.equal(cont.request?.temperature_policy, 'continuous_upsilon_logte_v1')
+
+    const noGasT = validateCRDraft({ ...base, temperature_policy: 'continuous_upsilon_logte_v1', density_input_mode: 'pressure', gas_temperature_K: '' }, mc45)
+    assert.equal(noGasT.valid, false)
+    const withPressure = validateCRDraft({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'two_temperature_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: true,
+      min_nm: '750',
+      max_nm: '752',
+    }, mc45)
+    assert.equal(withPressure.valid, true)
+    assert.equal(withPressure.request?.pressure_Pa, 10)
+    assert.equal(withPressure.request?.gas_temperature_K, 600)
+    assert.equal(withPressure.request?.pressure_eos, 'two_temperature_ideal_gas')
+    assert.equal(withPressure.request?.forward?.policy, 'physical_voigt_v1')
+    assert.equal(withPressure.request?.forward?.include_van_der_waals, false)
+    assert.equal(withPressure.request?.forward?.include_stark, true)
+  })
+
   it('preserves exact high-precision parameters without display rounding', () => {
     const values = [1.2345678901234567, 0.30000000000000004, 1e-7, 1e18, 123456789.12345679]
     for (const value of values) {

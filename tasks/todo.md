@@ -174,3 +174,12 @@
 4. 科学影响。未改求解器、物理公式、冻结模型、默认模型或科学门槛。真实资产 CLI、API、浏览器导出对照通过。
 5. 已知问题。142 个失败或错误与上轮完全一致。124 条文件不存在记录，兼容清单无法从缺失的历史诊断产物重建；四份旧 NGFSRDW 原始字节未找到匹配哈希。单线程 CR v1 差异仍保留原容差。全量验收受阻。日志在本地 `reports/r4-1-review/`。
 6. 接续计划。由负责人决定是否推送 `fd062dd`。如需未过滤全绿，先提供原始历史归档及匹配哈希的数据。建议 Codex Desktop GPT-6.2 Sol（`gpt-6.2-sol`，实际可用性由接手者核实）high 可写模式恢复后复跑；再由全新只读会话核对固定提交与证据。不得覆盖冻结数据。
+
+## R4.2 氩等离子体物理模型完善与可信正演能力扩展
+
+1. 改动。基线 `main@53096b6`，分支 `feat/r4-2-physics-and-domain`（负责人决策 `1A 2A 3A 4A`）。新增 L1 `continuous_temperature.py`（版本化连续 $T_e$ 求值）、L6 `cr_broadening.py`（`physical_voigt_v1` 本征展宽）、L0 `collisional_mixing` 零能隙契约、`cr_research.py` 波长分辨体发射系数与气压/ $T_g$ 状态契约、`r4_forward_batch.py` 实现版本绑定、`FacBackend` UTF-8 容错、OpenAPI 生成类型及前端统一“氩 CR 模拟”工作区同步。不改 4 套冻结模型资产、默认 `crv12_306state`、`EXP-AR-v1.0.0` 或 `contract_v2.py`。
+2. 能力。支持冻结节点与连续 $T_e$ 研究候选（`continuous_upsilon_logte_v1` / `continuous_upsilon_te_v1`）、独立体发射系数 $\varepsilon_\lambda$ （ $\mathrm{W\,m^{-3}\,sr^{-1}\,nm^{-1}}$ ）、`physical_voigt_v1` 窄窗物理展宽、重粒子/双温理想气体气压换算、批处理缓存版本防错，以及 ColRadPy 1.1 / OPEN-ADAS ADF11 外部验证记录。
+3. 命令与结果。`scripts.r42_audit_continuous_te`（560 态节点误差 `0.0`，128,345 对激发详细平衡残差 $2.22\times 10^{-16}$ ，1,178 对电离/TBR 残差 `0.0`，12 个离网格准中性/固定 $n_e$ 求解通过）；`scripts.r42_fac_missing_branches_run`（WSL FAC 1.1.5 实跑 8.34 s，208/240 非零 CI 块，C 源码证实打印单位 $10^{-16}\,\mathrm{m^3\,s^{-1}}$ ）；`scripts.r42_single_factor_zero_gap`（最大布居 L1 差 $1.60\times 10^{-10}$ ）；`scripts.r42_rank_205_ar2_states`（205 态发射占比 6.25%–32.66%）；`scripts.r42_external_verification`（ColRadPy 1.1 250 态 6 工况 L1 差 $4.48\times 10^{-16}\text{--}1.17\times 10^{-15}$ ；OPEN-ADAS ADF11 `strict-fixed` Ar II/Ar I 差 `-0.125 dex`）；`scripts.r42_check_continuum_and_tau`（745–820 nm 最大 $\tau_0 \le 3.14\times 10^{-3}$ ，检出 3 条弱反转线）；`scripts.r42_domain_atlas` 完成。`ruff check .`、`mypy src backend`（572 文件）、`audit_package_imports --check`、前端 `lint`/`build`/`test`（44 项）与 `verify_textbook.py` 通过。
+4. 科学影响。冻结模型与历史结果保持零漂移。连续 $T_e$ 候选绑定独立身份且不继承冻结节点有限适用域；7 对等能态与 T03（单位已证实、待 0.44 eV 能量排序人工复核）以独立本地候选保存于 `outputs/r4-2-candidates/`；半经验斯塔克项默认关闭。
+5. 已知问题与未运行项。未过滤全量测试中的 142 项历史 M1/M2 本地资产阻塞未动；14 条缺失 FAC 分支需多组态 CI/自电离计算；205 个新增 Ar II 态尚未装配 765 态跨价态模型；本轮未推送或开 PR。
+6. 接续计划。R4.2 最终固定提交｜全新只读会话（`research` 子智能体或 Codex Desktop 独立只读）｜`Gemini Neon (High)`（备选 `gpt-6.2-sol` high）｜独立只读审查｜核对详细平衡、物理展宽、气压 EOS、来源许可边界及 R4.1 兼容性｜Critical=0、Required=0 后交负责人决定合并与候选准入。

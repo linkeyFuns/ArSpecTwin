@@ -73,14 +73,19 @@ export function downloadCRLinesCsv(result: CRResearchResult): void {
 
 export function downloadCRSourceCsv(result: CRResearchResult): void {
   const components = Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
+  const emComponents = Object.entries(result.forward?.species_emissivity_W_m3_sr_nm ?? {})
   saveCsvForResult(
     result,
     'source',
-    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm', 'relative_to_total_peak',
-      ...components.map(([species]) => `${species}_W_m2_sr_nm`)],
+    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm', 'emissivity_W_m3_sr_nm', 'relative_to_total_peak',
+      ...components.map(([species]) => `${species}_W_m2_sr_nm`),
+      ...emComponents.map(([species]) => `${species}_W_m3_sr_nm`)],
     result.theory_wavelength_nm.map((nm, index) => [
-      nm, result.theory_radiance_W_m2_sr_nm[index], result.forward?.relative_to_total_peak?.[index],
+      nm, result.theory_radiance_W_m2_sr_nm[index],
+      result.forward?.emissivity_W_m3_sr_nm?.[index],
+      result.forward?.relative_to_total_peak?.[index],
       ...components.map(([, values]) => values[index]),
+      ...emComponents.map(([, values]) => values[index]),
     ]),
   )
 }

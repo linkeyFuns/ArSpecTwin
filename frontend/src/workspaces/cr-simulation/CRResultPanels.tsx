@@ -171,7 +171,26 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
           </tbody>
         </table>
       </div>
-      <p>温度求值策略：{result.temperature_evaluation === 'mcelroy-tabulated-nodes/1' ? 'McElroy 表节点（无离网格插值）' : '按现有速率表规则求值'}</p>
+      <p>温度求值策略：{
+        result.temperature_evaluation === 'mcelroy-tabulated-nodes/1'
+          ? 'McElroy 表节点（无离网格插值）'
+          : result.temperature_evaluation
+      }</p>
+      {result.state_conversion && (
+        <p className="rounded border border-slate-200 bg-slate-50 p-2 text-[11px]">
+          <span className="font-medium">气压换算（{String(result.state_conversion.pressure_eos)}）：</span>
+          p={String(result.state_conversion.pressure_Pa)} Pa，Tg={String(result.state_conversion.gas_temperature_K)} K →
+          n_Ar={Number(result.state_conversion.resolved_total_ar_m3).toExponential(4)} m⁻³
+        </p>
+      )}
+      {result.forward?.broadening_summary && (
+        <p className="rounded border border-slate-200 bg-slate-50 p-2 text-[11px]">
+          <span className="font-medium">本征线型（physical_voigt_v1）：</span>
+          Tg={String(result.forward.broadening_summary.gas_temperature_K)} K ·
+          自然线宽={String(result.forward.broadening_summary.natural_width_model)} ·
+          斯塔克={String(result.forward.broadening_summary.stark_model_tag)}
+        </p>
+      )}
       <p>真空波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 光程 {result.input.los_m ?? '—'} m</p>
       {result.forward && (
         <p>窗口积分辐亮度 {result.forward.analytic_window_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹ ·

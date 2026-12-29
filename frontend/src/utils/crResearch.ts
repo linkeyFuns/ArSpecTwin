@@ -19,6 +19,15 @@ export const CR_DEFAULT_DRAFT: CRDraft = {
   te_eV: '1.5',
   ne_m3: '1e18',
   total_ar_m3: '1e18',
+  density_input_mode: 'density',
+  gas_temperature_K: '600',
+  pressure_Pa: '10',
+  pressure_eos: 'heavy_ideal_gas',
+  temperature_policy: 'frozen_default',
+  line_policy: 'thin_gaussian_v1',
+  include_natural: true,
+  include_van_der_waals: true,
+  include_stark: false,
   min_nm: '300',
   max_nm: '900',
   los_m: '0.05',
@@ -58,6 +67,8 @@ export const CR_STATUS_LABELS: Record<string, string> = {
   PRIMARY_APPLICABILITY_DOMAIN_CONVERGED: '有限适用域内',
   SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS: '受限/探索性（带经验截断差异）',
   OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED: '域外探索',
+  CONTINUOUS_TE_RESEARCH_CANDIDATE_ONNODE: '连续温度研究候选（节点）',
+  CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID: '连续温度研究候选（离网格）',
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '无模型专属适用域证据',
   HISTORICAL_MODEL_UPDATE_ONLY: '历史模型（仅更新记录）',
 }
@@ -168,6 +179,15 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     te_eV: numberToInput(input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV),
     ne_m3: numberToInput(input.ne_m3 ?? 1e18),
     total_ar_m3: numberToInput(input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3),
+    density_input_mode: input.pressure_Pa != null ? 'pressure' : 'density',
+    gas_temperature_K: numberToInput(input.gas_temperature_K ?? 600),
+    pressure_Pa: numberToInput(input.pressure_Pa ?? 10),
+    pressure_eos: input.pressure_eos ?? 'heavy_ideal_gas',
+    temperature_policy: input.temperature_policy ?? 'frozen_default',
+    line_policy: input.forward?.policy ?? 'thin_gaussian_v1',
+    include_natural: input.forward?.include_natural ?? true,
+    include_van_der_waals: input.forward?.include_van_der_waals ?? true,
+    include_stark: input.forward?.include_stark ?? false,
     min_nm: numberToInput(input.min_nm ?? CR_REQUEST_DEFAULTS.min_nm),
     max_nm: numberToInput(input.max_nm ?? CR_REQUEST_DEFAULTS.max_nm),
     los_m: numberToInput(input.los_m ?? CR_REQUEST_DEFAULTS.los_m),
@@ -254,8 +274,9 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
     issues.push({ field: 'mode', message: `模型 ${model.model_id} 不支持 ${CR_MODE_LABELS[draft.mode]}。` })
   }
   const te = parseNumber(draft, 'te_eV', '电子温度 Te', issues, { exclusiveMin: true, min: 0 })
+  const isContinuousTe = draft.temperature_policy !== 'frozen_default'
   if (te !== null) {
-    if (model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
+    if (!isContinuousTe && model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
       const node = model.temperature_nodes_eV.find((value) => Math.abs(value - te) <= 1e-9)
       if (node === undefined) {
         issues.push({
@@ -268,6 +289,9 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       if (te < lo || te > hi) {
         issues.push({ field: 'te_eV', message: `电子温度必须在模型硬温度界 ${lo}–${hi} eV 内。` })
       }
+    }
+    if (isContinuousTe) {
+      warnings.push(`当前使用连续温度研究候选（${draft.temperature_policy}）；保持详细平衡，离网格截断收敛性未验证。`)
     }
     if (model.temperature_domain_eV && (te < model.temperature_domain_eV[0] || te > model.temperature_domain_eV[1])) {
       warnings.push(`电子温度 ${te} eV 超出已扫描证据域 ${model.temperature_domain_eV[0]}–${model.temperature_domain_eV[1]} eV，运行将标记为受限/探索性。`)
@@ -300,8 +324,16 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   const conversion = sourceOnly ? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule
     : parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
 
+  const isVoigt = draft.forward_mode !== 'legacy' && draft.line_policy === 'physical_voigt_v1'
+  const needsGasTemp = draft.density_input_mode === 'pressure' || isVoigt
+  const gasTemp = needsGasTemp
+    ? parseNumber(draft, 'gas_temperature_K', '气体温度 Tg', issues, { exclusiveMin: true, min: 0 })
+    : null
+  const pressurePa = draft.density_input_mode === 'pressure'
+    ? parseNumber(draft, 'pressure_Pa', '气压 p', issues, { exclusiveMin: true, min: 0 })
+    : null
   let gridIntervals: number | null = null
-  if (minNm !== null && maxNm !== null && maxNm > minNm && sigma !== null && fwhm !== null) {
+  if (minNm !== null && maxNm !== null && maxNm > minNm && sigma !== null && fwhm !== null && !isVoigt) {
     const observationIntervals = gridIntervalsFor(sigma, fwhm, minNm, maxNm)
     gridIntervals = draft.forward_mode === 'legacy'
       ? observationIntervals : Math.max(2, Math.ceil((maxNm - minNm) / (sigma / 4)))
@@ -314,9 +346,14 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       issues.push({ field: 'grid', message: '仪器卷积网格超过 300,000 区间，请缩小波段或调整仪器线宽。' })
     }
   }
+  if (isVoigt) {
+    warnings.push('物理展宽（physical_voigt_v1）需窄波长窗口；若网格超过 300,000 区间，后端会明确拒绝。')
+  }
   if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
     || pixels === null || fwhm === null || sigma === null || exposure === null || conversion === null
-    || (draft.mode === 'fixed_ne' && ne === null)) {
+    || (draft.mode === 'fixed_ne' && ne === null)
+    || (needsGasTemp && gasTemp === null)
+    || (draft.density_input_mode === 'pressure' && pressurePa === null)) {
     return {
       valid: false, issues, warnings, request: null,
       grid_intervals: gridIntervals, grid_points: gridIntervals === null ? null : gridIntervals + 1,
@@ -332,6 +369,12 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       te_eV: te,
       ne_m3: draft.mode === 'fixed_ne' ? ne : null,
       total_ar_m3: total,
+      ...(needsGasTemp && gasTemp !== null ? { gas_temperature_K: gasTemp } : {}),
+      ...(draft.density_input_mode === 'pressure' && pressurePa !== null ? {
+        pressure_Pa: pressurePa,
+        pressure_eos: draft.pressure_eos,
+      } : {}),
+      ...(isContinuousTe ? { temperature_policy: draft.temperature_policy } : {}),
       los_m: los,
       min_nm: minNm,
       max_nm: maxNm,
@@ -342,7 +385,15 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       pixel_count: pixels,
       include_lines: draft.include_lines,
       ...(draft.forward_mode === 'legacy' ? {} : {
-        forward: { policy: 'thin_gaussian_v1', observe: draft.forward_mode === 'observe' },
+        forward: isVoigt
+          ? {
+              policy: 'physical_voigt_v1',
+              observe: draft.forward_mode === 'observe',
+              include_natural: draft.include_natural,
+              include_van_der_waals: draft.include_van_der_waals,
+              include_stark: draft.include_stark,
+            }
+          : { policy: 'thin_gaussian_v1', observe: draft.forward_mode === 'observe' },
       }),
     },
     grid_intervals: gridIntervals,
@@ -384,6 +435,11 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   if (draft.model_id !== request.model_id || draft.mode !== request.mode) return false
   if (!sameNumber(Number(draft.te_eV), request.te_eV)) return false
   if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
+  if (draft.temperature_policy !== (input.temperature_policy ?? 'frozen_default')) return false
+  if (draft.density_input_mode !== (input.pressure_Pa != null ? 'pressure' : 'density')) return false
+  if (input.pressure_Pa != null && (!sameNumber(Number(draft.pressure_Pa), input.pressure_Pa)
+    || !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K))) return false
+  if (draft.line_policy !== (request.forward?.policy ?? 'thin_gaussian_v1')) return false
   return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
     && draft.forward_mode === (request.forward ? (request.forward.observe ? 'observe' : 'source') : 'legacy')
     && sameNumber(Number(draft.min_nm), request.min_nm)

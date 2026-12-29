@@ -4,6 +4,10 @@
 
 更新：2026-12-29（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## R4.2 氩等离子体物理模型完善与可信正演能力扩展
+
+从 `main@53096b6` 在分支 `feat/r4-2-physics-and-domain` 推进（决策 `1A 2A 3A 4A`）。新增版本化连续电子温度求值候选（保留冻结 15 节点策略）、7 对等能态 `collisional_mixing` 契约、FAC 1.1.5 单位源码证明与缺失分支实跑、205 态光谱贡献排序、`physical_voigt_v1` 本征展宽、波长分辨体发射系数、气压/$T_g$ 理想气体与双温状态契约、批处理实现版本绑定、前端统一工作区同步，以及 ColRadPy 1.1 / OPEN-ADAS ADF11 独立外部对照。冻结模型、默认 `crv12_306state` 与历史归档保持零改动。[R4.2 报告](R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md) · [连续谱与自吸收审查](R4_2_CONTINUUM_AND_SELF_ABSORPTION_REVIEW.zh.md)
+
 ## R4.1 氩 CR 光谱正演
 
 从 `main@2afd859` 接续已合并的 R3.2。现有 CR 核心与注册表提供独立理论源谱、可选仪器模拟和分价态发射输出，工作台提供三个标准工况。适用范围为均匀稳态、光学薄线发射。数值验收与模型截断证据随结果分别展示。[操作说明](MANUAL.zh.md#r41-氩-cr-光谱正演) · [当前验收状态](../TASKS.md)
