@@ -15,6 +15,9 @@ import {
   withPreviousEvidence,
   WORKBENCH_OPTICS_SOURCE,
 } from '../utils/instrumentEvidence.ts'
+import type { CRResearchState } from '../types/crResearch.ts'
+import { createInitialCRResearchState, crResearchReducer, type CRAction } from '../state/crResearchState.ts'
+import { createCRResearchController, type CRResearchController } from '../controllers/crResearch.ts'
 import type {
   DomainIntersectionResult,
   ModelCapability,
@@ -136,6 +139,13 @@ export interface AnalysisState {
   statusError: string | null
   lineIdResult: LineIdentificationResponse | null
   lineIdSpectrum: DisplayedSpectrum | null
+  crLineId: {
+    result: LineIdentificationResponse | null
+    source_key: string | null
+    mode: 'source' | 'instrument' | null
+    pending: boolean
+    error: string | null
+  }
   lineFit: DiagnosticRun<LineFitRequest, LineFitResponse>
   study: {
     scope: StudyScope
@@ -167,6 +177,7 @@ export interface WorkbenchState {
   observation: ObservationState
   analysis: AnalysisState
   runs: RunState
+  crResearch: CRResearchState
 }
 
 export function createInitialWorkbenchState(): WorkbenchState {
@@ -238,6 +249,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       statusError: null,
       lineIdResult: null,
       lineIdSpectrum: null,
+      crLineId: { result: null, source_key: null, mode: null, pending: false, error: null },
       lineFit: {
         draft: { line_center_nm: 751.465, line_sigma_pm: 25.0, noise_scale: 0.02 },
         request: null, result: null, status: 'idle', error: null,
@@ -265,6 +277,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       pending: false,
       error: null,
     },
+    crResearch: createInitialCRResearchState(),
   }
 }
 
@@ -299,6 +312,7 @@ export type WorkbenchAction =
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse | null; error?: string }
   | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse | null; spectrum: DisplayedSpectrum | null }
+  | { type: 'SET_CR_LINE_ID'; run: AnalysisState['crLineId'] }
   | { type: 'SET_LINE_FIT'; run: AnalysisState['lineFit'] }
   | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
   | { type: 'SET_MOLECULAR_STUDY'; run: AnalysisState['molecularStudy'] }
@@ -309,6 +323,7 @@ export type WorkbenchAction =
   | { type: 'SET_REPLAY_RESULT'; result: ReplayVerificationResult | SweepReplayResult | null }
   | { type: 'SET_RESTORATION'; restoration: RunState['restoration'] }
   | { type: 'SET_EXPERIMENT_STATUS'; status: ExperimentInterfaceStatus }
+  | CRAction
 
 function invalidateSweep(observation: ObservationState): Pick<
   ObservationState, 'sweepResult' | 'sweepRun'
@@ -338,6 +353,9 @@ function invalidateOptics(instrument: InstrumentConfigurationState): Pick<
 
 /** Pure 5-layer reducer enforcing source cache invalidation and instrument decoupling. */
 export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction): WorkbenchState {
+  if (action.type.startsWith('CR_')) {
+    return { ...state, crResearch: crResearchReducer(state.crResearch, action as CRAction) }
+  }
   switch (action.type) {
     case 'BOOTSTRAP_SIMULATION':
       return {
@@ -742,6 +760,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           pending: false, error: null,
         },
       }
+    case 'SET_CR_LINE_ID':
+      return {
+        ...state,
+        analysis: { ...state.analysis, crLineId: action.run },
+      }
     case 'SET_LINE_FIT':
       return {
         ...state,
@@ -797,13 +820,14 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         runs: { ...state.runs, experimentStatus: action.status },
       }
   }
+  return state
 }
 
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
-export interface WorkbenchController {
+export interface WorkbenchController extends CRResearchController {
   getState: () => WorkbenchState
   bootstrap: () => Promise<void>
   loadPresetTemplate: (templateId: PresetTemplateId) => Promise<ScientificModelSpec | null>
@@ -832,6 +856,7 @@ export interface WorkbenchController {
   identifyStudyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
   ) => Promise<LineIdentificationResponse>
+  identifyCRSpectrum: (mode: 'source' | 'instrument') => Promise<LineIdentificationResponse | null>
   editLineFit: (patch: Partial<LineFitRequest>) => void
   fitSingleLine: (body?: LineFitRequest) => Promise<LineFitResponse | null>
   runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
@@ -864,11 +889,13 @@ export function createWorkbenchController(
   let sweepReqSeq = 0
   let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
+  let crLineIdReqSeq = 0
   let syntheticStudyReqSeq = 0
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
   let restoreReqSeq = 0
+  const crController = createCRResearchController(() => getState().crResearch, dispatch, opts)
   const savingInstrumentIds = new Set<string>()
 
   const editDiagnostic = <Request, Result>(
@@ -1474,6 +1501,40 @@ export function createWorkbenchController(
         return null
       }
     },
+    async identifyCRSpectrum(mode) {
+      const crResult = getState().crResearch.result
+      if (!crResult) return null
+      const reqId = ++crLineIdReqSeq
+      const sourceKey = `${crResult.observation_identity}:${mode}`
+      const started = {
+        result: null,
+        source_key: sourceKey,
+        mode,
+        pending: true,
+        error: null,
+      }
+      dispatch({ type: 'SET_CR_LINE_ID', run: started })
+      const wavelength = mode === 'source' ? crResult.theory_wavelength_nm : crResult.instrument_pixel_nm
+      const intensity = mode === 'source' ? crResult.theory_radiance_W_m2_sr_nm : crResult.instrument_expected_counts
+      try {
+        const response = await diagnosticsApi.identifyLines({
+          wavelength_nm: wavelength,
+          intensity,
+          wavelength_medium: 'vacuum',
+          relative_prominence_fraction: 0.05,
+          match_tolerance_policy: 'fixed',
+          match_tolerance_nm: mode === 'source' ? 0.08 : 0.15,
+          instrument_fwhm_nm: crResult.input.instrument_fwhm_nm ?? null,
+        }, opts)
+        if (reqId !== crLineIdReqSeq) return null
+        dispatch({ type: 'SET_CR_LINE_ID', run: { ...started, result: response, pending: false } })
+        return response
+      } catch (err) {
+        if (reqId !== crLineIdReqSeq) return null
+        dispatch({ type: 'SET_CR_LINE_ID', run: { ...started, pending: false, error: errorMessage(err) } })
+        return null
+      }
+    },
     identifyStudyLines(body) {
       return diagnosticsApi.identifyLines(body, opts)
     },
@@ -1585,5 +1646,6 @@ export function createWorkbenchController(
         return null
       }
     },
+    ...crController,
   }
 }

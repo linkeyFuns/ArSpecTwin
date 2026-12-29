@@ -1,0 +1,2 @@
+# NumPy 2.6.0 typing stubs fail the current mypy check; keep the verified quality baseline.
+numpy==2.5.5

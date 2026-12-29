@@ -5,8 +5,9 @@ import { Field } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import type { ApiResponse } from '../../api/generated/api.generated.ts'
 import { shortDigest } from '../../utils/format.ts'
+import { CRSavedRunsPanel } from './CRSavedRunsPanel.tsx'
 
-type ResultsTab = 'runs' | 'history' | 'intake'
+type ResultsTab = 'cr-runs' | 'runs' | 'history' | 'intake'
 
 const RUN_LABELS: Record<string, string> = {
   source: '物理源谱',
@@ -14,6 +15,7 @@ const RUN_LABELS: Record<string, string> = {
   analysis: '光谱分析',
   broadband: '宽波段辐射',
   sweep: '参数扫描',
+  cr_research: 'CR 研究归档',
 }
 
 const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
@@ -25,10 +27,16 @@ const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
   other_report: '其他本地研究归档',
 }
 
-export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () => void }) {
-  const [tab, setTab] = useState<ResultsTab>('runs')
+export function ResultsWorkspace({
+  onOpenSimulation,
+  onOpenCRSimulation,
+}: {
+  onOpenSimulation: () => void
+  onOpenCRSimulation: () => void
+}) {
+  const [tab, setTab] = useState<ResultsTab>('cr-runs')
   const { state, controller } = useWorkbench()
-  const { scientificModel, observation, runs } = state
+  const { scientificModel, observation, runs, crResearch } = state
 
   const [replayRunId, setReplayRunId] = useState('')
   const [replayKind, setReplayKind] = useState<'spectrum' | 'sweep'>('spectrum')
@@ -69,6 +77,7 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
     <div className="space-y-5">
       <nav aria-label="数据与结果任务" className="flex flex-wrap gap-2">
         {[
+          { id: 'cr-runs' as const, label: `CR 研究运行（${crResearch.saved_runs.length}）` },
           { id: 'runs' as const, label: '运行归档与确定性重放' },
           { id: 'history' as const, label: '历史科研归档（只读）' },
           { id: 'intake' as const, label: '实验数据接入核查' },
@@ -86,6 +95,8 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
       </nav>
 
       <ErrorAlert message={runs.error} />
+
+      {tab === 'cr-runs' && <CRSavedRunsPanel onOpenCRSimulation={onOpenCRSimulation} />}
 
       {tab === 'runs' && (
         <div className="space-y-5">

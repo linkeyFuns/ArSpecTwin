@@ -3,7 +3,6 @@ import type { ApiRequest, ApiResponse } from '../../api/generated/api.generated.
 import { coupledCrApi } from '../../api/services/coupledCr.ts'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import { Field } from '../../components/forms/Field.tsx'
-import { CRResearchPanel } from './CRResearchPanel.tsx'
 
 type SimulateRequest = ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/simulate'>
 type SimulateResponse = ApiResponse<'POST /api/scene-lab/virtual/coupled-cr/simulate'>
@@ -298,7 +297,6 @@ export function CoupledCRWorkbench() {
 
   return (
     <div className="space-y-4">
-      <CRResearchPanel />
       <div className="workbench-card flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <InfoBadge tone="ok">仅合成 E3</InfoBadge>

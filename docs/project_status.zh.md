@@ -1,6 +1,14 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-27（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-28（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-28 R3.1.1 CR 科研工作台可靠性与产品可用性收敛
+
+在 `codex/r3-1-frontend-cr-workbench` 分支、PR #80 基线 `862c298` 上完成 R3.1.1：修复大数组展开风险（循环/归约极值 + 二分可见范围/悬停 + 逐像素 min/max 包络采样，保留峰值弱线且渲染点数像素化有界；覆盖 48k–300k 点与三模型叠加）；修复保存复算原子性（保存端点先权威重算核对身份/数值/质量后归档，manifest 与结果逐字段交叉校验，仅全部核验通过后更新保存记录，异常独立记录且不覆盖原归档，保存并发与归档加载竞争保护已补测）；补齐固定 ne Te/ne 与准中性 Te 扫描并明确拒绝准中性固定 ne；建立同工况模型独立比较条件记录，禁止全耦合与固定 Ar II 内部模型混比，仅同网格叠加；默认模型严格服从注册表默认，精确 round-trip 参数不再格式化截断；状态分离 draft/pending/result/stale/error 并保留上次结果；新增受控本地 `runs/cr_research` 完整归档（request/result/manifest 哈希绑定，支持列表/详情/保存/拒绝篡改/复算验证/删除/下载并接入统一运行索引与清单），前端刷新后可直接恢复完整结果；拆分 CR state/controller/planner/utils 与视图组件，新增 Te/ne 真实扫描关系图、图例显示隐藏、模型跃迁表 vs NIST 峰位识别区分、谱线表未请求提示与筛选按结果重置、三档桌面视口无溢出与 15 张工作区截图。验证：前端 lint/build 通过、单测 43 passed；Chromium E2E 默认 18 passed / 1 skipped（19 项），显式本地资产根真实 McElroy45 CLI/API/Web 对照 2 passed；Python 归档/R2 定向 22 passed、Ruff/mypy 536/19 项架构守卫/verify/教材通过；真实资产 CLI/API/权威重算归档/复算验证一致。科学边界不变：默认 `crv12_306state`、冻结数据/证据、McElroy 节点策略与 2/12 截断结论未改。详见 [R3.1.1 报告](R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md)。
+
+## 2026-12-28 R3.1 前端架构收敛与 CR 科研工作台整合
+
+在 `codex/r3-1-frontend-cr-workbench` 分支以 main `21e0bbf` 为基础完成 R3.1 前端收敛：默认工作区改为“氩 CR 模拟”，一级导航统一为氩 CR 模拟/参数扫描与模型对照/光谱分析/数据与结果/系统与高级功能；移除重复的旧 `CRResearchPanel` 折叠入口，将系统状态、高级源谱合成、旧虚拟实验与合成 CR 测试夹具归入“系统与高级功能”。新增共享 `crResearch` 状态层，跨工作区保留模型/草稿/结果/保存运行，参数编辑仅标记过期而不清空结果；浏览器仅持久化运行摘要，复算调用真实接口并核验模型/数据集哈希/条件与观测身份。模型选择按注册表科学角色分组；后端目录新增 `temperature_nodes_eV`，McElroy 模型仅提供冻结节点；运行前后分别展示数据可用性、数值验收、物理适用性/证据状态与折叠的完整 SHA/来源/许可/警告。`SpectrumChart` 升级为定量可交互光谱图（悬停读数、缩放/拖拽/重置、线性/对数、多曲线叠加与峰值标记），并用于默认 CR 主区、共享光谱分析、模型对照与扫描点。`数据与结果` 可保存/导出/复算/载入 CR 运行。验证：前端 lint 0 warning、build 通过、单测 28 passed；Chromium E2E 默认 13 passed / 1 skipped（strict 需 CLI 环境变量），配置显式资产根与既有 R3 CLI 结果后 strict 项及真实 McElroy45 CLI/API 对照项通过；后端目录测试 2 passed、19 项架构守卫 failed: 0。所有 CR 结果仍为理论科研候选，不改默认 `crv12_306state`、冻结物理证据或生产准入边界；本地整改前后截图见 `reports/r3_1_frontend_redesign/`。详见 [R3.1 报告](R3_1_FRONTEND_CONVERGENCE.zh.md)。
 
 ## 2026-12-27 R2 架构收口（McElroy45 优先研究系统）
 

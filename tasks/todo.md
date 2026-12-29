@@ -4854,3 +4854,39 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. 科学影响。真实固定密度、准中性和受限案例通过数值验收。McElroy45 复算保留 12/12 数值通过与 2/12 同源截断通过，历史来源替换 0/12 单列。离网格 1.4 eV 明确标记为探索。
 5. 已知问题与未运行项。实验验证暂缓，连续温度正式策略待批准，T03 与其他候选尚待物理数据准入，R3 远端 CI 未触发。基线 7741d07 常规 CI 通过。
 6. 接续。R3 固定提交｜Codex Desktop｜gpt-6.2-sol（可用性由接手者核实）｜high、全新独立只读｜固定复核真实资产与数值、前端和导出证据｜确认 CI、科学边界与发生变更的接口。
+
+## R3.1 前端架构收敛与 CR 科研工作台整合
+
+1. 改动。重构五区导航（默认“氩 CR 模拟”），移除旧 `CRResearchPanel` 重复入口并归档高级/夹具入口；将 CR 模型、草稿、结果、保存运行、复算、对照与扫描纳入 `workbenchState.ts` 共享 `crResearch` 切片；升级 `SpectrumChart`、新增 CR 主工作区/对照扫描/系统高级工作区及共享组件；后端模型目录补充权威 `temperature_nodes_eV` 并同步 OpenAPI 类型；更新前后端测试与文档。
+2. 能力。打开即进行 Ar I/Ar II CR 理论计算；模型按科学角色分组，McElroy 仅允许冻结节点，内部模型明确固定 Ar II 密度；结果在参数编辑时标记过期但保留，可保存摘要、刷新后复算核验、导出 JSON/CSV、送入共享光谱分析；同工况模型对照与 Te/ne 扫描逐点调用真实研究接口并显式拒绝不兼容条件；定量光谱图支持悬停读数、缩放/拖拽/重置、线性/对数、多曲线与峰值标记。
+3. 命令与结果。`npm --prefix frontend run lint` 0 warning/0 error；`npm --prefix frontend run build` 通过；`npm --prefix frontend test` 28 passed；`npm --prefix frontend run test:e2e` 默认 13 passed / 1 skipped（strict 需 CLI 结果环境变量），配置本地显式资产根与 R3 CLI 结果后 strict 项和真实 McElroy45 CLI/API 对照项通过；`.venv/Scripts/python.exe -m pytest tests/test_r2_architecture.py -k catalog` 2 passed；19 项架构守卫 failed: 0；`docs/textbook/verify_textbook.py` 0 broken links / 0 missing anchors；`mypy src backend` 535 files 0 issues；`python -m arspectwin.verify` 通过（后端专项 43 passed、Ruff/mypy/前端 lint/build）。
+4. 科学影响。前端不重算科学量，不硬编码模型白名单或冻结节点；运行前后分离数据可用性、数值验收、物理适用性/证据状态，完整 SHA/来源/许可/长警告折叠；未通过判据和警告透明显示；不改变求解物理、默认模型、冻结证据或实验验证边界。
+5. 已知问题与未运行项。默认 CI 环境缺少 strict CLI 结果时 strict E2E 仍按设计跳过；本轮未自动合并 PR，未修改连续温度正式策略、T03/205 态等未闭合物理数据；本地 `localStorage` 仅保存摘要，完整结果跨刷新需复算重建。
+6. 接续计划。R3.1 提交｜Codex Desktop｜推荐 gpt-6.3-astra（可用性由接手者核实）｜high、全新独立只读｜核对共享状态、真实 CR 计算/保存复算/对照扫描与科学边界｜确认无重复入口、默认模型未变、真实资产 E2E 与截图证据后决定是否合并。
+
+## R3.1.1 CR 科研工作台可靠性与产品可用性收敛
+
+1. 改动。循环/归约与二分/像素包络采样重构 `SpectrumChart`；新增后端 `runs/cr_research` 完整归档与统一运行清单接入；拆分 CR state/controller/planner/views；实现精确参数、独立比较计划、准中性 Te 扫描、扫描关系图、模型跃迁表与 NIST 峰位识别分离、谱线表状态重置与说明、桌面截图布局。
+2. 能力。300,001 点与三模型 144,003 点叠加稳定渲染且保留峰值/弱线；完整结果可保存、刷新恢复、独立复算并区分身份/数值/质量/来源，不覆盖原归档；固定 ne Te/ne 与准中性 Te 扫描全部可用；全耦合与内部模型禁止错误同工况比较；NIST 峰位识别仅识别不宣称反演。
+3. 命令与结果。`npm run lint` 0/0；`npm run build` 通过；`npm test` 43 passed；Chromium 默认 18 passed / 1 skipped（19 项），显式资产根真实 McElroy45 对照 2 passed；`pytest tests/test_r3_1_1_cr_archive.py tests/test_r2_architecture.py` 22 passed（归档 6 项）；Ruff/mypy 536/19 项守卫/`arspectwin.verify`/教材通过；真实 CLI/API 无不一致字段且归档 verify=true。
+4. 科学影响。不改物理公式、冻结数据集/默认模型/McElroy 节点策略/2-12 截断结论；前端不重算科学量；结果质量按结果自身模型身份展示；比较/扫描导出保留独立身份与差异，不以软件通过替代物理适用域或实验验证。
+5. 已知问题与未运行项。保存端点会权威重算一次；复算验证状态为会话内且不写回归档；对照/扫描批量归档仅 JSON 导出；严格域真实资产 E2E 依赖本地显式资产根与 CLI 结果环境；独立审查/远端 CI 待固定提交后执行。
+6. 接续计划。R3.1.1 固定提交｜Codex Desktop｜推荐 gpt-6.3-astra（可用性由接手者核实）｜high、全新独立只读｜核对归档完整性/复算语义/扫描与比较边界/绘图性能及真实资产证据｜确认 Critical/Required 清零与 CI 后决定是否合并。
+
+## R3.1.2 氩 CR 工程终审与 R4.0 复算准备
+
+1. 改动。扩展峰位识别请求到原始 300,001 点。加强归档读取与下载的身份核验、保存与删除的整目录切换，统一清单列出已验证文件的字节 SHA-256。
+2. 能力。轻量摘要分页和按清单筛选幂等保存，完整下载有独立校验。旧 1.0.0 归档可读。
+3. 命令与实测。真实默认谱、最大网格、窄谱和仪器期望计数由诊断 API 验证。100 份工程归档测试见 [终审说明](../docs/R3_1_2_CR_ENGINEERING_CLOSURE.zh.md)。Ruff、mypy、19 项架构守卫和项目验证入口已通过。
+4. 科学影响。现有峰检阈值和适用域照常生效。候选归属以线表为依据。R4.0 冻结节点复算和诊断方法已登记，物理策略尚未调整。
+5. 验证边界。完整本地套件与最终固定提交的远端 CI 分开记录。工程测试归档及原始科研结果留在本地。负责人决定合并。
+6. 接续。R3.1.2 固定提交｜Codex Desktop｜gpt-6.2-sol，实际模型由接手者核实｜全新只读，high｜核对峰位原始数组和归档完整性｜关闭阻塞项与最终 CI。合并后依 [R4.0 方案](../docs/R4_AR_CR_RESEARCH_PLAN.zh.md) 由 Codex Desktop、gpt-6.2-sol、high 可写模式执行，验收三模型公共条件及可辨识性证据。
+
+## PR #80 NumPy 类型检查整改
+
+1. 改动。quality 安装为 NumPy 2.5.5 增加独立 CI 约束。
+2. 能力。固定通过版类型声明，保留现有 mypy、覆盖率与架构检查命令。
+3. 实测。fd5025a 的同环境仅切换 NumPy 后，2.5.5 类型检查通过，2.6.0 复现 GitHub 同类错误。详细日志位于本地 reports/r3_1_2_closure/numpy-mypy-fd5025a。
+4. 科学影响。软件安装范围和物理计算代码未修改。未过滤测试继续使用项目正常解析的 NumPy。
+5. 待验收。固定整改提交的 Python 3.12/3.13、前端及未过滤 CI，均记录最终通过和跳过情况。
+6. 接续。PR #80 固定提交｜Codex Desktop｜gpt-6.2-sol，实际模型由接手者核实｜全新只读，high｜复核约束范围和验收证据｜负责人批准后才合并。

@@ -331,7 +331,7 @@ V0.8 确立理论与实验分离的参数化虚拟仪器孪生层：`instrument/
 
 ## 10. 当前工作台的配置与运行身份
 
-五个科研工作区共享 `frontend/src/hooks/workbenchState.ts`。源谱、观测、扫描和光学推导分别记录实际请求及其运行状态。物理配置变化使相关源谱、观测和扫描结果过期。仪器与噪声配置变化使关联的虚拟实验结果过期，原物理源谱仍可用于兼容的观测。光学几何变化会使派生带宽失效。异步响应写回前核对请求序号和相关配置。
+五个科研工作区（`氩 CR 模拟`、`参数扫描与模型对照`、`光谱分析`、`数据与结果`、`系统与高级功能`）共享 `frontend/src/hooks/workbenchState.ts`，其中 R3.1 新增 `crResearch` 共享状态层保存模型目录、草稿、结果、保存运行、对照与扫描。源谱、观测、扫描和光学推导分别记录实际请求及其运行状态。物理配置变化使相关源谱、观测和扫描结果过期。仪器与噪声配置变化使关联的虚拟实验结果过期，原物理源谱仍可用于兼容的观测。光学几何变化会使派生带宽失效。异步响应写回前核对请求序号和相关配置。
 
 L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6 应用层将 `ScientificModelSpec` 与当前数值选项合成为预检和执行共用的有效配置。扫描轴由模型绑定、物理量字典和对应字段校验器生成；整组工况经规格校验及消费门禁后才开始计算。仪器的 `TrackedParameter` 将现行数值、来源、适用域和审核状态与可选的上一份证据分开落盘。
 
@@ -339,7 +339,7 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 
 ## 11. 合成耦合 CR 工作台与科研工作流边界（2026-12-21）
 
-合成耦合 CR 三能级/双谱线能力唯一登记于 `simulate/capability_registry.py::SYNTHETIC_COUPLED_CR_CAPABILITY`，参数消费由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成；`coupled_cr_synthetic.py` 仅作为测试预设夹具构建器并重导出能力定义。`CoupledCRExperimentIdentity` 携带五段式身份（状态空间、动力学态、辐射模型、数值表示、仪器观测与模块代码字节哈希）。工作台 `CoupledCRWorkbenchService` 仍是 REST、CLI 与前端「虚拟实验 / 合成耦合 CR」子页的唯一权威服务，归档清单 1.1.0 只读兼容 1.0.0 旧版；联合诊断归档由 `coupled_cr_joint.py::write_joint_diagnosis_archive` / `validate_joint_diagnosis_archive` 写入与校验。
+合成耦合 CR 三能级/双谱线能力唯一登记于 `simulate/capability_registry.py::SYNTHETIC_COUPLED_CR_CAPABILITY`，参数消费由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成；`coupled_cr_synthetic.py` 仅作为测试预设夹具构建器并重导出能力定义。`CoupledCRExperimentIdentity` 携带五段式身份（状态空间、动力学态、辐射模型、数值表示、仪器观测与模块代码字节哈希）。工作台 `CoupledCRWorkbenchService` 仍是 REST、CLI 与前端「系统与高级功能 / 合成 CR 测试夹具」的唯一权威服务，归档清单 1.1.0 只读兼容 1.0.0 旧版；联合诊断归档由 `coupled_cr_joint.py::write_joint_diagnosis_archive` / `validate_joint_diagnosis_archive` 写入与校验。
 
 科研工作流编排位于 `simulate/research_workflow.py`：原始只读光谱 → 元数据与哈希校验 → 仪器标定/标准化（复用 `research_preparation.py`）→ 理论/观测严格同网格同介质比较 → 可选权威诊断回调 → 证据归档。三软件职责常量为 `SOFTWARE_RESPONSIBILITIES`：spectro-acq 负责采集、spectra-platform 负责标准化与后处理、ArSpecTwin 负责模拟/仪器孪生/参数诊断；ArSpecTwin 不建设采集系统。详细偏差矩阵与加固说明见 [V0.13-R1/R2](V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md)，工作流说明见 [V0.14-A](V014A_RESEARCH_WORKFLOW.zh.md)。
 
@@ -399,3 +399,12 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 ## 25. R2 架构收口：统一模型入口、数据产品与 McElroy 科学证据（2026-12-27）
 
 `arspectwin.simulate.cr_research` 新增注册表驱动的 `list_cr_research_models` 模型目录（角色、可用性、许可/DOI、hash、温度域/硬边界、求解模式、证据状态、警告）和统一的 `CRResearchResult` 扩展字段（关键线、主要可见线、model_scope、license_access）；`run_cr_research_spectrum` 校验模型支持的求解模式与硬温度域，所有模型警告来自注册表而非硬编码 ID。`backend/routers/scene_lab.py` 新增 `GET /api/scene-lab/virtual/coupled-cr/models` 并移除 research 模型白名单；CLI 新增 `cr-models`、`cr-restore`、`cr-package`，`cr-research` 与 API/前端工作台共用同一核心服务；`frontend/src/workspaces/virtual-experiments/CRResearchPanel.tsx` 动态读取模型目录并最小展示价态分数、关键线、源谱/仪器观测、适用域警告与完整 JSON 导出。`arspectwin.simulate.cr_model_registry` 增加本地-only hash-locked bundle `package_model_bundle` / `restore_model_bundle` 与恢复校验；`arspectwin.atomic.mcelroy_product` 及 `scripts/build_mcelroy_ar2_data_product.py` 构成 source→身份映射核验→Υ→SI 转换→数据集装配→校验→注册表/清单→bundle 的正式重放构建入口（历史 `scripts/run_mcelroy_ar2_*.py` 保留为审计证据，不是运行时依赖）。`scripts/run_r2_mcelroy_truncation.py` 绑定当前模型哈希重算同源 C10/E15/E20 12 工况截断验收；`scripts/run_r2_mcelroy_evidence.py` 完成 981/9 通道归因、关键线/详细平衡/插值审计与光谱/物种/上能级通量归因；`scripts/run_r2_250_internal_audit.py` 登记 250 态内部对照并审计等能对/极小 A/205 新态跨价态缺口与既有 45 态缺口；`scripts/verify_r2_integration.py` 验证 bundle 恢复、CLI/API/浏览器一致性与显式拒绝。默认保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（`crv12_306state`），`crv13_mcelroy45_explicit_560` 为优先显式研究候选，`crv13_mcelroy250_internal_ar2` 为 `internal_comparison_only`；详见 [R2 架构收口报告](R2_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
+
+
+## 26. R3.1 前端架构收敛与 CR 科研工作台整合（2026-12-28）
+
+`frontend/src/app/navigation/workspaces.ts` 将五个一级工作区收敛为 `氩 CR 模拟`（默认）、`参数扫描与模型对照`、`光谱分析`、`数据与结果`、`系统与高级功能`；原 CR 理论光谱折叠面板 `frontend/src/workspaces/virtual-experiments/CRResearchPanel.tsx` 删除，不再保留重复功能入口。`frontend/src/hooks/workbenchState.ts` 的 `crResearch` 切片统一管理目录、选中模型、草稿、结果、保存运行、复算、同工况对照与参数扫描；参数编辑只标记 `stale` 并保留上次结果；浏览器持久化仅保存运行摘要（不含完整谱线），复算重新调用真实研究接口并核对模型、数据集哈希、条件身份与观测身份。`frontend/src/utils/crResearch.ts` 只做展示分组、表单约束与请求预检，不重算科学量；`arspectwin.simulate.cr_research.CRResearchModelInfo` 暴露 `temperature_nodes_eV` 作为冻结温度节点的唯一权威来源，并同步生成 TypeScript 类型。新增 `frontend/src/workspaces/cr-simulation/CRSimulationWorkspace.tsx`、`scan-compare/ScanCompareWorkspace.tsx`、`system-advanced/SystemAdvancedWorkspace.tsx` 与 `components/cr/*`；`components/spectrum/SpectrumChart.tsx` 升级为可悬停读数、缩放/拖拽/重置、线性/对数纵轴、多曲线叠加与峰值标记的定量光谱图。`光谱分析` 增加共享 CR 光谱与峰值/谱线查询页签，`数据与结果` 增加 CR 保存运行复算/导出/载入页签，`系统与高级功能` 保留系统状态、旧源谱合成、旧虚拟实验与合成 CR 测试夹具。详见 [R3.1 前端收敛报告](R3_1_FRONTEND_CONVERGENCE.zh.md)。
+
+## 27. R3.1.1 CR 工作台可靠性、完整归档与科学对照语义（2026-12-28）
+
+`frontend/src/utils/spectrumData.ts` 以循环/归约计算轴域与纵轴范围，单调轴使用二分查找可视范围与悬停索引，绘图路径按像素列 min/max 包络采样并保留峰值/弱线/断点；`SpectrumChart.tsx` 缓存路径并在悬停时只更新参考线与读数，线性/对数轴对零值、负值、`NaN`/`Infinity` 有显式行为，图例支持曲线显示隐藏。`backend/cr_research_archive.py` 在受控 `runs/cr_research/<12hex>` 保存完整 `request.json`、`result.json` 和哈希绑定 `manifest.json`（清单摘要/质量字段与结果逐字段交叉校验），保存端点先重算权威结果并核对身份/数值/质量后才归档，提供保存/列表/详情/验证/删除/受控下载并接入统一 `cr_research` 运行索引与 `UnifiedRunManifest`（复用归档完整性校验）；验证端点重跑真实模型并分别比较身份、数值输出、质量/证据与来源/解析模式，前端仅在全部要求通过后更新保存元数据，异常记录独立保存且不覆盖原归档；保存按结果身份键控、归档加载使用独立序号并可被新计算/结果中止，迟到响应不覆盖新状态。`frontend/src/state/crResearchState.ts`、`frontend/src/controllers/crResearch.ts`、`frontend/src/utils/crWorkflow.ts` 分别承接状态 reducer、请求/归档/验证控制器和扫描/对照计划及导出记录；扫描计划共享契约支持固定密度 Te/ne 与准中性 Te（使用后端返回 ne），明确拒绝准中性固定 ne；对照计划强制 model_scope/密度含义一致并保存逐模型独立 `condition_identity`/`observation_identity`，仅同网格叠加。默认模型严格服从 `default_model_id`，精确数值经 round-trip 字符串传递。详见 [R3.1.1 报告](R3_1_1_CR_WORKBENCH_RELIABILITY.zh.md)。

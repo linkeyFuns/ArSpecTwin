@@ -1,0 +1,86 @@
+import type { CRResearchResult, CRSavedRun } from '../types/crResearch.ts'
+
+export function saveFile(name: string, content: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = name
+  anchor.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function saveCsvForResult(
+  result: CRResearchResult,
+  table: string,
+  columns: string[],
+  rows: Array<Array<string | number | null | undefined>>,
+): void {
+  const csv = [columns, ...rows].map((row) => row.map((value) => {
+    if (value === null || value === undefined) return ''
+    if (typeof value === 'number') return String(value)
+    const text = /^[=+\-@\t\r\n]/.test(value) ? "'" + value : value
+    return '"' + text.replaceAll('"', '""') + '"'
+  }).join(',')).join('\r\n')
+  saveFile(`${result.model_id}-${result.observation_identity.slice(0, 12)}-${table}.csv`, csv, 'text/csv;charset=utf-8')
+}
+
+export function downloadCRJson(result: CRResearchResult): void {
+  saveFile(
+    `${result.model_id}-${result.observation_identity.slice(0, 12)}.json`,
+    JSON.stringify(result, null, 2),
+    'application/json',
+  )
+}
+
+export function downloadSavedCRSummary(run: CRSavedRun): void {
+  const { result: _result, ...summary } = run
+  saveFile(
+    `${run.model_id}-${run.id}-summary.json`,
+    JSON.stringify(summary, null, 2),
+    'application/json',
+  )
+}
+
+export function downloadCRPopulationsCsv(result: CRResearchResult): void {
+  saveCsvForResult(
+    result,
+    'populations',
+    ['level_id', 'population_m3'],
+    Object.entries(result.populations_m3),
+  )
+}
+
+export function downloadCRLinesCsv(result: CRResearchResult): void {
+  saveCsvForResult(
+    result,
+    'lines',
+    ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium', 'einstein_a_s', 'radiance_W_m2_sr'],
+    (result.lines ?? []).map((line) => [
+      line.transition_id,
+      line.upper_level_id,
+      line.lower_level_id,
+      line.wavelength_nm,
+      line.wavelength_medium,
+      line.einstein_a_s,
+      line.radiance_W_m2_sr,
+    ]),
+  )
+}
+
+export function downloadCRSourceCsv(result: CRResearchResult): void {
+  saveCsvForResult(
+    result,
+    'source',
+    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm'],
+    result.theory_wavelength_nm.map((nm, index) => [nm, result.theory_radiance_W_m2_sr_nm[index]]),
+  )
+}
+
+export function downloadCRInstrumentCsv(result: CRResearchResult): void {
+  saveCsvForResult(
+    result,
+    'instrument',
+    ['vacuum_pixel_center_nm', 'expected_uncalibrated_count'],
+    result.instrument_pixel_nm.map((nm, index) => [nm, result.instrument_expected_counts[index]]),
+  )
+}

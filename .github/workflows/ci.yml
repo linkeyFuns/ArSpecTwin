@@ -40,6 +40,8 @@ jobs:
         python-version: ${{ matrix.python-version }}
         cache: pip
     - run: python -m pip install -e ".[dev,web]"
+      env:
+        PIP_CONSTRAINT: .github/constraints-quality.txt
     - run: python -m ruff check .
     - run: python -m mypy src backend
     - run: python -m scripts.audit_package_imports --check

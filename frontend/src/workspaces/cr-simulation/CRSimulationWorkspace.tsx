@@ -1,0 +1,459 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { useWorkbench } from '../../hooks/useWorkbench.ts'
+import { Field } from '../../components/forms/Field.tsx'
+import { ErrorAlert, InfoBadge } from '../../components/shared/StatusBanner.tsx'
+import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
+import { CRLineTable } from '../../components/cr/CRLineTable.tsx'
+import { CRPopulationTable } from '../../components/cr/CRPopulationTable.tsx'
+import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
+import type { CRDraft } from '../../types/crResearch.ts'
+import {
+  CR_AVAILABILITY_LABELS,
+  CR_MODE_LABELS,
+  CR_ROLE_LABELS,
+  groupCRModels,
+  isResultStale,
+  modelById,
+  peaksFromResult,
+  recommendedCRModelId,
+  validateCRDraft,
+} from '../../utils/crResearch.ts'
+import {
+  downloadCRInstrumentCsv,
+  downloadCRJson,
+  downloadCRLinesCsv,
+  downloadCRPopulationsCsv,
+  downloadCRSourceCsv,
+} from '../../utils/crExport.ts'
+import { CRModelDetails } from './CRModelDetails.tsx'
+import {
+  CRResultContext,
+  CRResultDiagnostics,
+  CRResultQuality,
+  CRResultSummary,
+} from './CRResultPanels.tsx'
+
+type ResultTab = 'lines' | 'populations' | 'fractions' | 'quality' | 'diagnostics'
+type ChartMode = 'source' | 'instrument'
+
+const CHART_TAB_LABELS: Record<ChartMode, string> = {
+  source: '理论源谱',
+  instrument: '虚拟仪器谱',
+}
+
+export function CRSimulationWorkspace({
+  onOpenAnalysis,
+  onOpenCompare,
+  onOpenResults,
+}: {
+  onOpenAnalysis: () => void
+  onOpenCompare: () => void
+  onOpenResults: () => void
+}) {
+  const { state, controller } = useWorkbench()
+  const cr = state.crResearch
+  const [chartMode, setChartMode] = useState<ChartMode>('source')
+  const [resultTab, setResultTab] = useState<ResultTab>('fractions')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+
+  const selectedModel = modelById(cr.catalog, cr.selected_model_id)
+  const result = cr.result
+  const resultModel = result ? modelById(cr.catalog, result.model_id) : null
+  const resultModelMissing = result !== null && resultModel === null
+  const groups = useMemo(() => groupCRModels(cr.catalog?.models ?? []), [cr.catalog])
+  const validation = useMemo(() => validateCRDraft(cr.draft, selectedModel), [cr.draft, selectedModel])
+  const recommendedId = useMemo(() => recommendedCRModelId(cr.catalog), [cr.catalog])
+  const recommendedModel = modelById(cr.catalog, recommendedId)
+  const pending = cr.status === 'pending' && cr.pending_request !== null
+  const stale = result !== null && (cr.result_stale || isResultStale(result, cr.draft))
+  const peaks = useMemo(() => peaksFromResult(result), [result])
+  const saving = cr.save_status.status === 'saving'
+
+  const patch = (field: keyof CRDraft, value: string | boolean) => {
+    controller.editCRDraft({ [field]: value } as Partial<CRDraft>)
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!validation.valid || pending) return
+    await controller.runCRResearch()
+  }
+
+  const saveRun = async () => {
+    await controller.saveCurrentCRRun()
+  }
+
+  if (cr.catalog_status === 'loading' && !cr.catalog) {
+    return <div className="workbench-card text-sm text-slate-600" role="status">正在读取受控 CR 模型注册表与资产可用性…</div>
+  }
+
+  if (cr.catalog_status === 'failed' && !cr.catalog) {
+    return (
+      <div className="workbench-card space-y-3">
+        <ErrorAlert message={cr.catalog_error ?? 'CR 模型注册表读取失败。'} />
+        <button type="button" className="workbench-secondary text-xs" onClick={() => void controller.loadCRCatalog(true)}>
+          重试读取模型注册表
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <InfoBadge tone="neutral">理论研究候选 · 显式核验资产</InfoBadge>
+          <span>默认模型服从注册表；当前：{selectedModel?.version_label ?? '未选择'}</span>
+          {selectedModel && (
+            <span className="font-mono text-[10px] text-slate-500">
+              {CR_ROLE_LABELS[selectedModel.role] ?? selectedModel.role} · {selectedModel.level_count ?? '—'} 态
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={onOpenCompare}>转到参数扫描与模型对照</button>
+          <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={onOpenResults}>已归档结果</button>
+        </div>
+      </div>
+
+      <div className={`grid gap-3 ${sidebarCollapsed ? 'lg:grid-cols-[42px_minmax(0,1fr)]' : 'lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]'}`}>
+        <aside className="min-w-0">
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              className="workbench-secondary sticky top-3 flex h-10 w-full items-center justify-center text-xs lg:w-10"
+              onClick={() => setSidebarCollapsed(false)}
+              aria-label="展开参数面板"
+              title="展开参数面板"
+            >
+              <span className="lg:rotate-90">参数面板</span>
+            </button>
+          ) : (
+            <div className="workbench-card sticky top-3 max-h-[calc(100vh-1.5rem)] space-y-3 overflow-y-auto p-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-900">模型与工况参数</h2>
+                <button type="button" className="workbench-secondary px-2 py-0.5 text-[11px]" onClick={() => setSidebarCollapsed(true)}>收起</button>
+              </div>
+
+              <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
+                <div className="space-y-3">
+                  <Field label="科研模型（按科学角色分组）">
+                    <select
+                      name="model"
+                      value={cr.selected_model_id}
+                      onChange={(event) => controller.selectCRModel(event.target.value)}
+                      className="workbench-input block w-full"
+                    >
+                      {groups.map((group) => (
+                        <optgroup key={group.id} label={group.label}>
+                          {group.models.map((model) => (
+                            <option key={model.model_id} value={model.model_id}>
+                              {model.version_label}{model.availability === 'available' ? '' : `（${CR_AVAILABILITY_LABELS[model.availability] ?? model.availability}）`}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </Field>
+                  {cr.catalog && cr.selected_model_id === cr.catalog.default_model_id && (
+                    <p className="text-[11px] leading-5 text-slate-500">当前为后端注册表默认模型 {cr.catalog.default_model_id}。</p>
+                  )}
+                  {recommendedModel && recommendedId && recommendedId !== cr.selected_model_id && recommendedModel.availability === 'available' && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#b9d6d8] bg-[#eef7f7] px-2 py-1.5 text-[11px] text-[#184b54]">
+                      <span>注册表推荐的显式研究候选：{recommendedModel.version_label}（不会自动替换默认模型）</span>
+                      <button type="button" className="workbench-secondary px-2 py-0.5 text-[10px]" onClick={() => controller.selectCRModel(recommendedId)}>
+                        选择推荐候选
+                      </button>
+                    </div>
+                  )}
+
+                  {selectedModel && <CRModelDetails model={selectedModel} />}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Field label="电子密度模式">
+                      <select name="mode" value={cr.draft.mode} onChange={(event) => patch('mode', event.target.value)} className="workbench-input block w-full">
+                        {(Object.keys(CR_MODE_LABELS) as Array<keyof typeof CR_MODE_LABELS>).map((mode) => (
+                          <option key={mode} value={mode} disabled={selectedModel ? !selectedModel.supported_modes.includes(mode) : false}>
+                            {CR_MODE_LABELS[mode]}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+
+                    <Field label="电子温度 Te（eV）">
+                      {selectedModel?.temperature_nodes_eV && selectedModel.temperature_nodes_eV.length > 0 ? (
+                        <select name="te" value={cr.draft.te_eV} onChange={(event) => patch('te_eV', event.target.value)} className="workbench-input block w-full">
+                          {selectedModel.temperature_nodes_eV.map((node) => (
+                            <option key={node} value={String(node)}>{node.toFixed(2)} eV（冻结节点）</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          name="te"
+                          type="number"
+                          step="any"
+                          min={selectedModel?.temperature_bounds_eV?.[0] ?? 0.01}
+                          max={selectedModel?.temperature_bounds_eV?.[1]}
+                          value={cr.draft.te_eV}
+                          onChange={(event) => patch('te_eV', event.target.value)}
+                          className="workbench-input block w-full"
+                        />
+                      )}
+                    </Field>
+
+                    {cr.draft.mode === 'fixed_ne' && (
+                      <Field label="电子密度 ne（m⁻³）">
+                        <input name="ne" type="number" step="any" min="1" value={cr.draft.ne_m3}
+                          onChange={(event) => patch('ne_m3', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                    )}
+
+                    <Field label={selectedModel?.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度（m⁻³）' : '总氩密度（m⁻³）'}>
+                      <input name="total" type="number" step="any" min="1" value={cr.draft.total_ar_m3}
+                        onChange={(event) => patch('total_ar_m3', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                  </div>
+
+                  {selectedModel?.temperature_nodes_eV && (
+                    <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-5 text-amber-900">
+                      该模型仅允许冻结 McElroy 温度节点；界面不提供离网格插值。可选节点：{selectedModel.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')} eV。
+                    </p>
+                  )}
+                  {selectedModel?.temperature_domain_eV && (
+                    <p className="text-[11px] leading-5 text-slate-600">
+                      已扫描证据域：{selectedModel.temperature_domain_eV[0]}–{selectedModel.temperature_domain_eV[1]} eV
+                      {selectedModel.temperature_bounds_eV ? ` · 硬温度界：${selectedModel.temperature_bounds_eV[0]}–${selectedModel.temperature_bounds_eV[1]} eV` : ''}
+                    </p>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Field label="真空波段下限（nm）">
+                      <input name="min" type="number" step="any" min="200" max="1100" value={cr.draft.min_nm}
+                        onChange={(event) => patch('min_nm', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                    <Field label="真空波段上限（nm）">
+                      <input name="max" type="number" step="any" min="200" max="1100" value={cr.draft.max_nm}
+                        onChange={(event) => patch('max_nm', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                    <Field label="仪器线宽 FWHM（nm）">
+                      <input name="fwhm" type="number" step="any" min="0.01" max="10" value={cr.draft.instrument_fwhm_nm}
+                        onChange={(event) => patch('instrument_fwhm_nm', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                    <Field label="光程（m）">
+                      <input name="los" type="number" step="any" min="0" value={cr.draft.los_m}
+                        onChange={(event) => patch('los_m', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                    <Field label="仪器像素数">
+                      <input name="pixels" type="number" step="1" min="2" max="4096" value={cr.draft.pixel_count}
+                        onChange={(event) => patch('pixel_count', event.target.value)} className="workbench-input block w-full" />
+                    </Field>
+                  </div>
+
+                  <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
+                    <summary className="cursor-pointer text-xs font-medium text-slate-700">高级观测与转换参数</summary>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <Field label="理论高斯宽度（nm）">
+                        <input name="gaussian_sigma_nm" type="number" step="any" min="0.01" max="2" value={cr.draft.gaussian_sigma_nm}
+                          onChange={(event) => patch('gaussian_sigma_nm', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                      <Field label="曝光时间（s）">
+                        <input name="exposure_s" type="number" step="any" min="0" value={cr.draft.exposure_s}
+                          onChange={(event) => patch('exposure_s', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                      <Field label="计数转换系数（counts m⁻² sr / J）">
+                        <input name="conversion" type="number" step="any" min="0" value={cr.draft.conversion_counts_m2_sr_per_joule}
+                          onChange={(event) => patch('conversion_counts_m2_sr_per_joule', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                      <label className="flex items-end gap-2 pb-1 text-xs text-slate-700">
+                        <input type="checkbox" checked={cr.draft.include_lines}
+                          onChange={(event) => patch('include_lines', event.target.checked)} />
+                        返回完整谱线表
+                      </label>
+                    </div>
+                  </details>
+                </div>
+
+                <div className="space-y-1.5 text-[11px]">
+                  {validation.issues.length > 0 ? (
+                    <ul className="list-disc space-y-0.5 rounded border border-red-200 bg-red-50 p-2 pl-5 text-red-800" aria-label="参数预检错误">
+                      {validation.issues.map((issue) => <li key={`${issue.field}-${issue.message}`}>{issue.message}</li>)}
+                    </ul>
+                  ) : (
+                    <p className="text-emerald-800">
+                      参数预检通过，可提交后端受控求解。
+                      {validation.grid_points !== null && ` 理论网格约 ${validation.grid_points.toLocaleString()} 点。`}
+                    </p>
+                  )}
+                  {validation.warnings.length > 0 && (
+                    <ul className="list-disc space-y-0.5 rounded border border-amber-200 bg-amber-50 p-2 pl-5 text-amber-900" aria-label="参数预检警告">
+                      {validation.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap gap-2 border-t border-slate-200 bg-white/95 px-1 pb-1 pt-2">
+                  <button type="submit" disabled={pending || !validation.valid} className="workbench-primary flex-1">
+                    {pending ? '计算中…' : '计算理论光谱'}
+                  </button>
+                  {pending && (
+                    <button
+                      type="button"
+                      className="workbench-secondary"
+                      aria-label="停止浏览器等待（不宣称服务器已取消）"
+                      onClick={() => controller.cancelCRResearch()}
+                    >
+                      停止等待
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              {result && (
+                <div className="space-y-2 border-t border-slate-200 pt-3 text-xs">
+                  {stale && (
+                    <p className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] leading-5 text-amber-900" role="status">
+                      参数已修改：当前结果已标记为“已过期”，但仍保留显示以便对照；重新计算后更新。结果条件见右侧“结果对应条件”。
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className="workbench-secondary text-xs" onClick={() => void saveRun()} disabled={saving}>
+                      {saving ? '正在归档到本地运行目录…' : '保存到结果'}
+                    </button>
+                    <button type="button" className="workbench-secondary text-xs" onClick={onOpenAnalysis}>在光谱分析中查看</button>
+                  </div>
+                  {cr.save_status.status === 'saved' && cr.save_status.run_id && (
+                    <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-[11px] leading-5 text-emerald-800" role="status">
+                      已完整归档到受控本地运行目录：{cr.save_status.run_id}（含输入、光谱、布居、模型跃迁表、诊断与质量证据）。
+                    </p>
+                  )}
+                  {cr.save_status.status === 'failed' && <ErrorAlert message={cr.save_status.error ?? '完整结果归档失败。'} />}
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
+
+        <div className="min-w-0 space-y-3">
+          <ErrorAlert message={cr.error} />
+
+          {pending && cr.pending_request && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#b9d6d8] bg-[#eef7f7] px-3 py-2 text-xs text-[#184b54]" role="status">
+              <span>
+                正在计算新条件（{cr.pending_request.model_id} · Te={cr.pending_request.te_eV} eV · {CR_MODE_LABELS[cr.pending_request.mode ?? 'fixed_ne']}）。
+                {result ? ' 下方仍显示上次成功结果，计算失败或停止等待不会清空它。' : ' 完成后将显示结果。'}
+              </span>
+              <button type="button" className="workbench-secondary px-2 py-0.5 text-[11px]" onClick={() => controller.cancelCRResearch()}>
+                停止浏览器等待
+              </button>
+            </div>
+          )}
+
+          {result ? (
+            <>
+              <section className="workbench-card space-y-2.5 p-3" aria-label="CR 理论光谱">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold text-slate-900">氩 CR 理论光谱</h2>
+                    {stale && <InfoBadge tone="warn">结果条件与当前草稿不同（保留显示）</InfoBadge>}
+                    {cr.last_outcome.kind === 'failed' && result && <InfoBadge tone="neutral">上次请求失败，以下为最近成功结果</InfoBadge>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="光谱视图">
+                    {(Object.keys(CHART_TAB_LABELS) as ChartMode[]).map((mode) => (
+                      <button key={mode} type="button" role="tab" aria-selected={chartMode === mode} className="workbench-task text-xs" onClick={() => setChartMode(mode)}>
+                        {CHART_TAB_LABELS[mode]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <CRResultStatusStrip result={result} model={resultModel} />
+                <CRResultContext result={result} model={resultModel} resultModelMissing={resultModelMissing} />
+                {chartMode === 'source' ? (
+                  <SpectrumChart
+                    x={result.theory_wavelength_nm}
+                    series={[{ name: '理论源谱（真空）', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' }]}
+                    xLabel="真空波长 / nm"
+                    yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹"
+                    physicalXAxis
+                    height={390}
+                    peaks={peaks}
+                    ariaLabel="理论源谱"
+                  />
+                ) : (
+                  <SpectrumChart
+                    x={result.instrument_pixel_nm}
+                    series={[{ name: '虚拟仪器期望计数（未标定）', data: result.instrument_expected_counts, color: '#c2410c' }]}
+                    xLabel="真空像素中心 / nm"
+                    yLabel="期望计数（未标定）"
+                    physicalXAxis
+                    height={390}
+                    peaks={peaks}
+                    ariaLabel="仪器期望计数"
+                  />
+                )}
+              </section>
+
+              <section className="workbench-card space-y-2.5 p-3" aria-label="CR 结果与导出">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-slate-900">结果数据与质量记录</h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRJson(result)}>下载结果 JSON</button>
+                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRPopulationsCsv(result)}>下载布居 CSV</button>
+                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRLinesCsv(result)}>下载谱线 CSV</button>
+                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRSourceCsv(result)}>下载源谱 CSV</button>
+                    <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRInstrumentCsv(result)}>下载仪器谱 CSV</button>
+                  </div>
+                </div>
+
+                <nav className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2" aria-label="CR 结果视图">
+                  {([
+                    ['lines', '模型跃迁表'],
+                    ['populations', '能级布居'],
+                    ['fractions', '粒子分数与关键线'],
+                    ['quality', '质量、来源与适用域'],
+                    ['diagnostics', '求解与仪器诊断'],
+                  ] as Array<[ResultTab, string]>).map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={resultTab === id} className="workbench-task text-xs" onClick={() => setResultTab(id)}>
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+
+                {resultTab === 'lines' && <CRLineTable result={result} title="CR 模型跃迁表（后端返回）" />}
+                {resultTab === 'populations' && <CRPopulationTable result={result} />}
+                {resultTab === 'fractions' && <CRResultSummary result={result} />}
+                {resultTab === 'quality' && <CRResultQuality result={result} model={resultModel} />}
+                {resultTab === 'diagnostics' && <CRResultDiagnostics result={result} />}
+              </section>
+            </>
+          ) : (
+            <section className="workbench-card flex min-h-[520px] flex-col justify-center gap-4 p-6" aria-label="CR 理论光谱">
+              {pending ? (
+                <div className="space-y-2" role="status">
+                  <h2 className="text-sm font-semibold text-slate-900">正在求解 Ar I / Ar II 耦合 CR 理论光谱…</h2>
+                  <p className="text-xs text-slate-600">后端按受控模型资产与当前工况执行稳态求解、谱线辐射与虚拟仪器投影。</p>
+                </div>
+              ) : (
+                <div className="mx-auto max-w-2xl space-y-4">
+                  <div className="space-y-1.5 text-center">
+                    <h2 className="text-base font-semibold text-slate-900">尚未生成理论光谱</h2>
+                    <p className="text-xs leading-5 text-slate-600">
+                      从左侧确认模型与工况后点击“计算理论光谱”。当前模型{selectedModel ? `（${selectedModel.version_label}，${selectedModel.level_count ?? '—'} 态）` : ''}将使用受控资产求解；结果可完整归档到受控本地运行目录，并用于共享分析、同工况对照与参数扫描。
+                    </p>
+                  </div>
+                  <ol className="grid gap-2 text-[11px] leading-5 text-slate-600 sm:grid-cols-3">
+                    <li className="rounded-md border border-slate-200 bg-slate-50 p-2.5"><span className="font-semibold text-slate-800">1. 确认条件</span><br />模型、模式、温度/密度、波段与观测参数；预检会显示实际网格点数和约束原因。</li>
+                    <li className="rounded-md border border-slate-200 bg-slate-50 p-2.5"><span className="font-semibold text-slate-800">2. 求解查看</span><br />结果保留模型/条件身份、数值验收、物理适用域、截断差异和完整警告。</li>
+                    <li className="rounded-md border border-slate-200 bg-slate-50 p-2.5"><span className="font-semibold text-slate-800">3. 保存流转</span><br />保存到受控本地归档，可刷新后直接恢复，或送入共享光谱分析、模型对照与扫描。</li>
+                  </ol>
+                  {validation.warnings.length > 0 && (
+                    <p className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">{validation.warnings.join(' ')}</p>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -8,13 +8,14 @@ import { formatFixed, formatSci } from '../../utils/format.ts'
 import { DiagnosticsForm } from './DiagnosticsForm.tsx'
 import { DiagnosticsResults } from './DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from './useDiagnosticsStudy.ts'
+import { CRAnalysisPanel } from './CRAnalysisPanel.tsx'
 
-type AnalysisTab = 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
+type AnalysisTab = 'cr-spectrum' | 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
 
 export function AnalysisWorkspace() {
-  const [tab, setTab] = useState<AnalysisTab>('atomic-diagnostics')
   const { state, controller } = useWorkbench()
-  const { scientificModel, observation, analysis } = state
+  const { scientificModel, observation, analysis, crResearch } = state
+  const [tab, setTab] = useState<AnalysisTab>(() => (crResearch.result ? 'cr-spectrum' : 'atomic-diagnostics'))
   const study = useDiagnosticsStudy('analysis')
   const sharedIdentification = analysis.lineIdSpectrum &&
     (analysis.lineIdSpectrum === scientificModel.sourceResult ||
@@ -51,9 +52,10 @@ export function AnalysisWorkspace() {
   const { draft: molecularDraft, result: molecularStudyResult } = molecularStudy
 
   const tabs: Array<{ id: AnalysisTab; label: string }> = [
-    { id: 'atomic-diagnostics', label: '谱线识别与原子反演' },
-    { id: 'line-fit', label: '单线轮廓拟合' },
-    { id: 'molecular-trot', label: 'N₂ 分子转动温度诊断' },
+    { id: 'cr-spectrum', label: 'CR 理论光谱与模型跃迁表' },
+    { id: 'atomic-diagnostics', label: '合成谱线识别与反演（E3）' },
+    { id: 'line-fit', label: '合成单线轮廓拟合' },
+    { id: 'molecular-trot', label: 'N₂ 分子转动温度诊断（仅 N₂）' },
   ]
 
   return (
@@ -73,6 +75,8 @@ export function AnalysisWorkspace() {
       </nav>
 
       <ErrorAlert message={analysis.error} />
+
+      {tab === 'cr-spectrum' && <CRAnalysisPanel />}
 
       {tab === 'atomic-diagnostics' && (
         <div className="space-y-5">
@@ -154,9 +158,12 @@ export function AnalysisWorkspace() {
         <div className="space-y-5">
           <div className="workbench-card space-y-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">合成单谱线有界最小二乘拟合</h2>
+              <h2 className="text-sm font-semibold text-slate-900">合成单谱线有界最小二乘拟合（不用于 CR 理论谱）</h2>
               <p className="mt-0.5 text-xs text-slate-600">
-                调用统一诊断接口 /api/diagnostics/fit-line 评估孤立谱线中心波长与高斯展宽参数的反演收敛性。
+                调用统一诊断接口 /api/diagnostics/fit-line 评估孤立合成谱线中心波长与高斯展宽参数的反演收敛性。
+              </p>
+              <p className="mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-5 text-amber-900">
+                仅用于合成单线算法验证；不接入 CR 理论光谱或仪器观测谱作为参数反演可靠性验收，不宣称已具备科研级真实参数反演能力。
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">

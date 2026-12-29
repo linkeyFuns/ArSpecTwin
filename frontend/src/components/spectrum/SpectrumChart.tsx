@@ -1,18 +1,60 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  buildLinearTicks,
+  buildLogTicks,
+  buildSpectrumPaths,
+  computeYExtent,
+  finiteXDomain,
+  isMonotonicAscending,
+  nearestXIndex,
+} from '../../utils/spectrumData.ts'
+
 export interface SpectrumSeries {
   name: string
-  data: Array<number | null>
+  data: ReadonlyArray<number | null>
   color: string
   dash?: string
 }
 
+export interface SpectrumPeakMarker {
+  x: number
+  label?: string
+  color?: string
+}
+
 interface SpectrumChartProps {
-  x: number[]
+  x: ReadonlyArray<number>
   series: SpectrumSeries[]
   xLabel?: string
   yLabel?: string
   physicalXAxis?: boolean
   allowNegativeY?: boolean
   showLegend?: boolean
+  allowSeriesToggle?: boolean
+  height?: number
+  peaks?: SpectrumPeakMarker[]
+  emptyMessage?: string
+  ariaLabel?: string
+}
+
+const PAD = { l: 66, r: 20, t: 20, b: 48 }
+const CHART_WIDTH = 920
+const EMPTY_HIDDEN: ReadonlySet<string> = new Set()
+
+function formatTick(value: number, span: number): string {
+  if (value === 0) return '0'
+  const abs = Math.abs(value)
+  if (abs >= 1e4 || abs < 1e-3) return value.toExponential(1).replace('e+', 'e')
+  const digits = span < 0.5 ? 4 : span < 5 ? 3 : span < 50 ? 2 : span < 500 ? 1 : 0
+  return value.toFixed(digits)
+}
+
+function formatReadout(value: number, span: number): string {
+  if (!Number.isFinite(value)) return '—'
+  if (value !== 0 && (Math.abs(value) >= 1e5 || Math.abs(value) < 1e-3)) {
+    return value.toExponential(4)
+  }
+  return value.toFixed(span < 0.5 ? 4 : 3)
 }
 
 export function SpectrumChart({
@@ -23,128 +65,470 @@ export function SpectrumChart({
   physicalXAxis = false,
   allowNegativeY = false,
   showLegend = true,
+  allowSeriesToggle = true,
+  height = 340,
+  peaks = [],
+  emptyMessage = '无可绘制光谱数据点。',
+  ariaLabel = '光谱曲线图',
 }: SpectrumChartProps) {
-  if (x.length < 2) {
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const clipId = `spectrum-plot-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const [logY, setLogY] = useState(false)
+  const [viewStore, setViewStore] = useState<{ key: string; range: { min: number; max: number } | null } | null>(null)
+  const [hoverStore, setHoverStore] = useState<{ key: string; index: number | null } | null>(null)
+  const [hiddenStore, setHiddenStore] = useState<{ key: string; names: ReadonlySet<string> } | null>(null)
+  const [drag, setDrag] = useState<{ pointerId: number; startX: number; startMin: number; startMax: number } | null>(null)
+
+  const resetKey = `${x.length}:${x[0] ?? ''}:${x[x.length - 1] ?? ''}`
+  const seriesKey = series.map((item) => item.name).join('\u0001')
+  const hiddenKey = `${resetKey}:${seriesKey}`
+  const viewRange = viewStore?.key === resetKey ? viewStore.range : null
+  const setViewRange = (range: { min: number; max: number } | null) => setViewStore({ key: resetKey, range })
+  const hoverIndex = hoverStore?.key === resetKey ? hoverStore.index : null
+  const setHoverIndex = (index: number | null) => setHoverStore({ key: resetKey, index })
+  const hiddenNames = hiddenStore?.key === hiddenKey ? hiddenStore.names : EMPTY_HIDDEN
+  const toggleSeries = (name: string) => {
+    const next = new Set(hiddenNames)
+    if (next.has(name)) next.delete(name)
+    else next.add(name)
+    setHiddenStore({ key: hiddenKey, names: next })
+  }
+
+  const monotonic = useMemo(() => isMonotonicAscending(x), [x])
+  const fullDomain = useMemo(() => finiteXDomain(x), [x])
+  const view = viewRange ?? { min: fullDomain.min, max: fullDomain.max }
+  const viewSpan = Math.max(view.max - view.min, 1e-12)
+  const plotW = CHART_WIDTH - PAD.l - PAD.r
+  const plotH = height - PAD.t - PAD.b
+
+  const rawExtent = useMemo(
+    () => computeYExtent(x, series, view.min, view.max, logY, allowNegativeY, hiddenNames, monotonic),
+    [x, series, view.min, view.max, logY, allowNegativeY, hiddenNames, monotonic],
+  )
+  const activeLog = logY && rawExtent.hasPositive
+  const linearFallbackExtent = useMemo(
+    () => (logY && !rawExtent.hasPositive
+      ? computeYExtent(x, series, view.min, view.max, false, allowNegativeY, hiddenNames, monotonic)
+      : rawExtent),
+    [logY, rawExtent, allowNegativeY, hiddenNames, monotonic, series, view.max, view.min, x],
+  )
+  const yExtent = activeLog ? rawExtent : linearFallbackExtent
+  const yMin = yExtent.min
+  const yMax = yExtent.max
+  const ySpan = Math.max(yMax - yMin, 1e-30)
+  const hiddenSet = hiddenNames
+
+  const xToPixel = useCallback(
+    (xv: number) => PAD.l + ((xv - view.min) / viewSpan) * plotW,
+    [view.min, viewSpan, plotW],
+  )
+  const pixelToX = useCallback(
+    (px: number) => view.min + ((px - PAD.l) / plotW) * viewSpan,
+    [view.min, viewSpan, plotW],
+  )
+  const valueToPixel = useCallback((value: number): number | null => {
+    if (!Number.isFinite(value)) return null
+    if (activeLog) {
+      if (value <= 0) return null
+      return PAD.t + ((yMax - Math.log10(value)) / Math.max(yMax - yMin, 1e-30)) * plotH
+    }
+    return PAD.t + ((yMax - value) / ySpan) * plotH
+  }, [activeLog, yMax, yMin, ySpan, plotH])
+
+  const renderedSeries = useMemo(() => series.map((item) => {
+    if (hiddenSet.has(item.name)) {
+      return { item, hidden: true, segments: [] as string[], pointCount: 0 }
+    }
+    const paths = buildSpectrumPaths({
+      x,
+      values: item.data,
+      viewMin: view.min,
+      viewMax: view.max,
+      plotWidth: plotW,
+      xToPixel,
+      valueToPixel,
+      monotonic,
+    })
+    return {
+      item,
+      hidden: false,
+      segments: paths.segments.map((segment) => segment.points.map(([xPx, yPx]) => `${xPx.toFixed(2)},${yPx.toFixed(2)}`).join(' ')),
+      pointCount: paths.renderedPointCount,
+    }
+  }), [series, hiddenSet, x, view.min, view.max, plotW, xToPixel, valueToPixel, monotonic])
+
+  const zoomAround = (factor: number, anchorX: number) => {
+    const nextSpan = Math.max(viewSpan * factor, (fullDomain.max - fullDomain.min) / 500)
+    const ratio = (anchorX - view.min) / viewSpan
+    let nextMin = anchorX - ratio * nextSpan
+    let nextMax = nextMin + nextSpan
+    if (nextMin < fullDomain.min) {
+      nextMin = fullDomain.min
+      nextMax = nextMin + nextSpan
+    }
+    if (nextMax > fullDomain.max) {
+      nextMax = fullDomain.max
+      nextMin = Math.max(fullDomain.min, nextMax - nextSpan)
+    }
+    if (nextMax - nextMin < fullDomain.max - fullDomain.min) setViewRange({ min: nextMin, max: nextMax })
+    else setViewRange(null)
+  }
+
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg) return undefined
+    const listener = (event: WheelEvent) => {
+      const rect = svg.getBoundingClientRect()
+      const svgX = ((event.clientX - rect.left) / rect.width) * CHART_WIDTH
+      if (svgX < PAD.l || svgX > CHART_WIDTH - PAD.r) return
+      event.preventDefault()
+      const anchorX = view.min + ((svgX - PAD.l) / plotW) * viewSpan
+      const factor = event.deltaY > 0 ? 1.2 : 1 / 1.2
+      const nextSpan = Math.min(
+        Math.max(viewSpan * factor, (fullDomain.max - fullDomain.min) / 500),
+        fullDomain.max - fullDomain.min,
+      )
+      const ratio = (anchorX - view.min) / viewSpan
+      let nextMin = anchorX - ratio * nextSpan
+      let nextMax = nextMin + nextSpan
+      if (nextMin < fullDomain.min) {
+        nextMin = fullDomain.min
+        nextMax = nextMin + nextSpan
+      }
+      if (nextMax > fullDomain.max) {
+        nextMax = fullDomain.max
+        nextMin = Math.max(fullDomain.min, nextMax - nextSpan)
+      }
+      if (nextMax - nextMin >= fullDomain.max - fullDomain.min - 1e-12) setViewStore({ key: resetKey, range: null })
+      else setViewStore({ key: resetKey, range: { min: nextMin, max: nextMax } })
+    }
+    svg.addEventListener('wheel', listener, { passive: false })
+    return () => svg.removeEventListener('wheel', listener)
+  }, [fullDomain.max, fullDomain.min, plotW, resetKey, view.max, view.min, viewSpan])
+
+  const updateHover = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const svgX = ((event.clientX - rect.left) / rect.width) * CHART_WIDTH
+    if (svgX < PAD.l || svgX > CHART_WIDTH - PAD.r) {
+      setHoverIndex(null)
+      return
+    }
+    const target = pixelToX(svgX)
+    if (target < fullDomain.min - 1e-12 || target > fullDomain.max + 1e-12) {
+      setHoverIndex(null)
+      return
+    }
+    setHoverIndex(nearestXIndex(x, target, monotonic))
+  }
+
+  const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDrag({ pointerId: event.pointerId, startX: event.clientX, startMin: view.min, startMax: view.max })
+  }
+
+  const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (drag && drag.pointerId === event.pointerId) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const deltaSvg = ((event.clientX - drag.startX) / rect.width) * CHART_WIDTH
+      const shift = -(deltaSvg / plotW) * (drag.startMax - drag.startMin)
+      let nextMin = drag.startMin + shift
+      let nextMax = drag.startMax + shift
+      if (nextMin < fullDomain.min) {
+        nextMin = fullDomain.min
+        nextMax = nextMin + (drag.startMax - drag.startMin)
+      }
+      if (nextMax > fullDomain.max) {
+        nextMax = fullDomain.max
+        nextMin = Math.max(fullDomain.min, nextMax - (drag.startMax - drag.startMin))
+      }
+      if (drag.startMax - drag.startMin < fullDomain.max - fullDomain.min) setViewRange({ min: nextMin, max: nextMax })
+      return
+    }
+    updateHover(event)
+  }
+
+  const handlePointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (drag && drag.pointerId === event.pointerId) {
+      setDrag(null)
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  if (x.length < 2 || series.length === 0) {
     return (
-      <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-        无可绘制光谱数据点。
+      <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500" data-testid="spectrum-chart">
+        {emptyMessage}
       </div>
     )
   }
-  const width = 760
-  const height = 340
-  const pad = { l: 60, r: 18, t: 18, b: 44 }
-  const n = x.length
-  const span = x[n - 1] - x[0]
-  const px = (i: number) => {
-    const pos = physicalXAxis && span > 0 ? (x[i] - x[0]) / span : i / Math.max(1, n - 1)
-    return pad.l + pos * (width - pad.l - pad.r)
-  }
-  const decimals = physicalXAxis && span < 1 ? 3 : 1
-  const finite = series.flatMap((s) =>
-    s.data.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)),
-  )
-  let yMin = 0
-  let yMax = Math.max(...finite, 1e-30)
-  if (allowNegativeY) {
-    const maxAbs = Math.max(...finite.map((v) => Math.abs(v)), 1e-12)
-    yMin = -maxAbs
-    yMax = maxAbs
-  }
-  const ySpan = Math.max(yMax - yMin, 1e-30)
-  const py = (v: number) => pad.t + ((yMax - v) / ySpan) * (height - pad.t - pad.b)
 
-  const toSegments = (arr: Array<number | null>) => {
-    const segments: string[] = []
-    let current: string[] = []
-    arr.forEach((value, index) => {
-      if (typeof value === 'number' && Number.isFinite(value)) {
-        current.push(`${px(index)},${py(value)}`)
-        return
-      }
-      if (current.length > 0) {
-        segments.push(current.join(' '))
-        current = []
-      }
-    })
-    if (current.length > 0) segments.push(current.join(' '))
-    return segments
-  }
-
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  const xTicks = buildLinearTicks(view.min, view.max, 5)
+  const yTicks = activeLog ? buildLogTicks(yMin, yMax) : buildLinearTicks(yMin, yMax, 5)
+  const hoverX = hoverIndex !== null ? x[hoverIndex] : null
+  const hoverXV = typeof hoverX === 'number' && Number.isFinite(hoverX) ? hoverX : null
+  const zoomed = view.min > fullDomain.min + 1e-12 || view.max < fullDomain.max - 1e-12
+  const totalRendered = renderedSeries.reduce((sum, entry) => sum + entry.pointCount, 0)
 
   return (
-    <div className="space-y-2">
-      {showLegend && series.length > 0 && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
-          {series.map((s) => (
-            <li key={s.name} className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="w-5 border-t-2"
-                style={{ borderColor: s.color, borderTopStyle: s.dash ? 'dashed' : 'solid' }}
-              />
-              {s.name}
-            </li>
-          ))}
+    <div
+      className="spectrum-chart space-y-2"
+      data-testid="spectrum-chart"
+      data-physical-x={physicalXAxis ? 'true' : 'false'}
+      data-rendered-points={totalRendered}
+    >
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-0.5">
+          <button
+            type="button"
+            className="spectrum-tool-button"
+            onClick={() => zoomAround(0.75, (view.min + view.max) / 2)}
+            aria-label="放大光谱横轴"
+          >
+            放大
+          </button>
+          <button
+            type="button"
+            className="spectrum-tool-button"
+            onClick={() => zoomAround(1 / 0.75, (view.min + view.max) / 2)}
+            aria-label="缩小光谱横轴"
+          >
+            缩小
+          </button>
+          <button
+            type="button"
+            className="spectrum-tool-button"
+            onClick={() => setViewRange(null)}
+            disabled={!zoomed}
+            aria-label="重置光谱视图"
+          >
+            重置视图
+          </button>
+        </div>
+        <button
+          type="button"
+          className={`spectrum-tool-button border ${activeLog ? 'border-[#276c72] bg-[#e8f2f2] text-[#184b54]' : 'border-slate-200 bg-white text-slate-700'}`}
+          onClick={() => setLogY((value) => !value)}
+          disabled={!rawExtent.hasPositive && !logY}
+          aria-label={activeLog ? '切换为线性纵轴' : '切换为对数纵轴'}
+          aria-pressed={activeLog}
+        >
+          {activeLog ? '纵轴：对数' : '纵轴：线性'}
+        </button>
+        <span className="text-[11px] text-slate-500">
+          横轴范围 {formatTick(view.min, viewSpan)}–{formatTick(view.max, viewSpan)} nm
+          <span className="ml-2 hidden sm:inline">滚轮缩放 · 拖拽平移 · 双击重置</span>
+        </span>
+        {activeLog && rawExtent.hasNonPositive && (
+          <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">
+            对数轴仅显示正强度点，非正值已跳过
+          </span>
+        )}
+        {!activeLog && logY && (
+          <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">
+            当前可见范围无正强度点，临时按线性纵轴显示
+          </span>
+        )}
+      </div>
+
+      {showLegend && (
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-700" aria-label="光谱图例">
+          {series.map((item) => {
+            const hidden = hiddenNames.has(item.name)
+            return (
+              <li key={item.name}>
+                {allowSeriesToggle ? (
+                  <button
+                    type="button"
+                    aria-pressed={!hidden}
+                    aria-label={`${hidden ? '显示' : '隐藏'}曲线 ${item.name}`}
+                    onClick={() => toggleSeries(item.name)}
+                    className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-left ${hidden ? 'border-slate-200 bg-slate-50 text-slate-400 line-through' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}
+                    title={hidden ? '点击显示该曲线' : '点击隐藏该曲线'}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-5 border-t-2"
+                      style={{ borderColor: hidden ? '#cbd5e1' : item.color, borderTopStyle: item.dash ? 'dashed' : 'solid' }}
+                    />
+                    {item.name}
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="w-5 border-t-2"
+                      style={{ borderColor: item.color, borderTopStyle: item.dash ? 'dashed' : 'solid' }}
+                    />
+                    {item.name}
+                  </span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded border border-slate-200 bg-white">
-        <line x1={pad.l} y1={pad.t} x2={pad.l} y2={height - pad.b} stroke="#cbd5e1" />
-        <line x1={pad.l} y1={height - pad.b} x2={width - pad.r} y2={height - pad.b} stroke="#cbd5e1" />
-        {allowNegativeY && (
-          <line x1={pad.l} y1={py(0)} x2={width - pad.r} y2={py(0)} stroke="#94a3b8" strokeDasharray="4 3" />
-        )}
-        {series.map((s) =>
-          toSegments(s.data).map((pts, idx) => (
-            <polyline
-              key={`${s.name}-${idx}`}
-              fill="none"
-              stroke={s.color}
-              strokeWidth="1.6"
-              strokeDasharray={s.dash}
-              points={pts}
-            />
-          )),
-        )}
-        {ticks.map((t) => {
-          const i = Math.round(t * (n - 1))
-          const label = physicalXAxis ? (x[0] + t * span).toFixed(decimals) : x[i].toFixed(decimals)
-          const tx = pad.l + t * (width - pad.l - pad.r)
-          return (
-            <g key={`xt-${t}`}>
-              <line x1={tx} y1={height - pad.b} x2={tx} y2={height - pad.b + 4} stroke="#94a3b8" />
-              <text x={tx} y={height - pad.b + 16} fontSize="10" textAnchor="middle" fill="#475569">
-                {label}
-              </text>
-            </g>
-          )
-        })}
-        {[0, 0.5, 1].map((t) => {
-          const v = yMin + t * (yMax - yMin)
-          const ty = py(v)
-          return (
-            <text key={`yt-${t}`} x={pad.l - 6} y={ty + 3} fontSize="9.5" textAnchor="end" fill="#475569">
-              {v === 0 ? '0' : v.toExponential(1)}
-            </text>
-          )
-        })}
-        <text x={(pad.l + width - pad.r) / 2} y={height - 8} fontSize="11" textAnchor="middle" fill="#334155">
-          {xLabel}
-        </text>
-        {yLabel && (
-          <text
-            x={14}
-            y={(pad.t + height - pad.b) / 2}
-            fontSize="10"
-            textAnchor="middle"
-            fill="#475569"
-            transform={`rotate(-90 14 ${(pad.t + height - pad.b) / 2})`}
-          >
-            {yLabel}
+
+      <div className="relative">
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${CHART_WIDTH} ${height}`}
+          className="w-full touch-none select-none rounded-lg border border-slate-200 bg-white"
+          role="img"
+          aria-label={ariaLabel}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={() => { if (!drag) setHoverIndex(null) }}
+          onDoubleClick={() => setViewRange(null)}
+        >
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={PAD.l} y={PAD.t} width={plotW} height={plotH} />
+            </clipPath>
+          </defs>
+
+          {yTicks.map((value) => {
+            const yPx = valueToPixel(value)
+            if (yPx === null) return null
+            return (
+              <g key={`grid-y-${value}`}>
+                <line x1={PAD.l} y1={yPx} x2={CHART_WIDTH - PAD.r} y2={yPx} stroke="#e2e8f0" strokeWidth="0.7" />
+                <line x1={PAD.l - 4} y1={yPx} x2={PAD.l} y2={yPx} stroke="#94a3b8" />
+                <text x={PAD.l - 8} y={yPx + 3} fontSize="10" textAnchor="end" fill="#475569">
+                  {formatTick(value, activeLog ? yMax - yMin : yMax - yMin)}
+                </text>
+              </g>
+            )
+          })}
+          {activeLog && (
+            <line x1={PAD.l} y1={valueToPixel(1) ?? 0} x2={CHART_WIDTH - PAD.r} y2={valueToPixel(1) ?? 0} stroke="#cbd5e1" strokeDasharray="3 3" />
+          )}
+
+          {xTicks.map((value, index) => {
+            const xPx = xToPixel(value)
+            return (
+              <g key={`xt-${index}-${value}`}>
+                <line x1={xPx} y1={PAD.t} x2={xPx} y2={PAD.t + plotH} stroke="#f1f5f9" strokeWidth="0.7" />
+                <line x1={xPx} y1={PAD.t + plotH} x2={xPx} y2={PAD.t + plotH + 4} stroke="#94a3b8" />
+                <text x={xPx} y={PAD.t + plotH + 17} fontSize="10" textAnchor="middle" fill="#475569">
+                  {formatTick(value, viewSpan)}
+                </text>
+              </g>
+            )
+          })}
+
+          {!activeLog && allowNegativeY && (
+            <line x1={PAD.l} y1={valueToPixel(0) ?? 0} x2={CHART_WIDTH - PAD.r} y2={valueToPixel(yMin < 0 ? 0 : yMin) ?? 0} stroke="#94a3b8" strokeDasharray="4 3" />
+          )}
+
+          <g clipPath={`url(#${clipId})`}>
+            {peaks.map((peak, index) => {
+              if (!Number.isFinite(peak.x) || peak.x < view.min || peak.x > view.max) return null
+              const xPx = xToPixel(peak.x)
+              const color = peak.color ?? '#c2410c'
+              return (
+                <g key={`peak-${peak.label ?? index}-${peak.x}`}>
+                  <line x1={xPx} y1={PAD.t} x2={xPx} y2={PAD.t + plotH} stroke={color} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.65" />
+                  {index < 8 && (
+                    <text x={xPx + 2} y={PAD.t + 10 + (index % 3) * 11} fontSize="9" fill={color}>
+                      {(peak.label ?? '').slice(0, 18)}
+                    </text>
+                  )}
+                </g>
+              )
+            })}
+            {renderedSeries.map(({ item, segments, hidden }) => {
+              if (hidden) return null
+              return segments.map((points, index) => (
+                <polyline
+                  key={`${item.name}-${index}`}
+                  fill="none"
+                  stroke={item.color}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                  strokeDasharray={item.dash}
+                  points={points}
+                />
+              ))
+            })}
+            {hoverIndex !== null && hoverXV !== null && (
+              <line
+                x1={xToPixel(hoverXV)}
+                y1={PAD.t}
+                x2={xToPixel(hoverXV)}
+                y2={PAD.t + plotH}
+                stroke="#475569"
+                strokeWidth="0.9"
+                strokeDasharray="2 2"
+              />
+            )}
+            {hoverIndex !== null && hoverXV !== null && series.map((item) => {
+              if (hiddenNames.has(item.name)) return null
+              const value = item.data[hoverIndex]
+              if (typeof value !== 'number') return null
+              const yPx = valueToPixel(value)
+              if (yPx === null) return null
+              return (
+                <circle
+                  key={`hover-${item.name}`}
+                  cx={xToPixel(hoverXV)}
+                  cy={yPx}
+                  r="2.8"
+                  fill={item.color}
+                  stroke="white"
+                  strokeWidth="1"
+                />
+              )
+            })}
+          </g>
+
+          <line x1={PAD.l} y1={PAD.t} x2={PAD.l} y2={PAD.t + plotH} stroke="#94a3b8" />
+          <line x1={PAD.l} y1={PAD.t + plotH} x2={CHART_WIDTH - PAD.r} y2={PAD.t + plotH} stroke="#94a3b8" />
+
+          <text x={PAD.l + plotW / 2} y={height - 8} fontSize="11" textAnchor="middle" fill="#334155">
+            {xLabel}
           </text>
+          {yLabel && (
+            <text
+              x={16}
+              y={PAD.t + plotH / 2}
+              fontSize="10.5"
+              textAnchor="middle"
+              fill="#475569"
+              transform={`rotate(-90 16 ${PAD.t + plotH / 2})`}
+            >
+              {activeLog ? `${yLabel}（对数）` : yLabel}
+            </text>
+          )}
+        </svg>
+      </div>
+
+      <div
+        className="min-h-7 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700"
+        aria-live="polite"
+        data-testid="spectrum-hover-readout"
+      >
+        {hoverIndex !== null && hoverXV !== null ? (
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-medium">λ = {formatReadout(hoverXV, viewSpan)} nm</span>
+            {series.map((item) => {
+              if (hiddenNames.has(item.name)) return null
+              const value = item.data[hoverIndex]
+              return (
+                <span key={item.name} className="font-mono">
+                  <span style={{ color: item.color }}>■</span> {item.name}：{typeof value === 'number' && Number.isFinite(value)
+                    ? formatReadout(value, yMax - yMin)
+                    : '无数据'}
+                </span>
+              )
+            })}
+          </span>
+        ) : (
+          <span className="text-slate-500">将指针移入图内读取波长与各曲线强度；滚轮缩放、拖拽平移、双击重置。</span>
         )}
-      </svg>
+      </div>
     </div>
   )
 }

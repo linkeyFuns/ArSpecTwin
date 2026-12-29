@@ -52,4 +52,31 @@ export const coupledCrApi = {
       ...options,
       params: { run_id: runId },
     }),
+
+  listResearchRuns: (options?: RequestOptions) =>
+    requestJson('GET /api/scene-lab/virtual/coupled-cr/research/runs', options),
+
+  saveResearchRun: (
+    body: ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/research/runs'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/scene-lab/virtual/coupled-cr/research/runs', { ...options, body }),
+
+  getResearchRun: (runId: string, options?: RequestOptions) =>
+    requestJson('GET /api/scene-lab/virtual/coupled-cr/research/runs/{run_id}', {
+      ...options,
+      params: { run_id: runId },
+    }),
+
+  verifyResearchRun: (runId: string, options?: RequestOptions) =>
+    requestJson('POST /api/scene-lab/virtual/coupled-cr/research/runs/{run_id}/verify', {
+      ...options,
+      params: { run_id: runId },
+    }),
+
+  deleteResearchRun: (runId: string, options?: RequestOptions) =>
+    requestJson('DELETE /api/scene-lab/virtual/coupled-cr/research/runs/{run_id}', {
+      ...options,
+      params: { run_id: runId },
+    }),
 }

@@ -11,6 +11,7 @@ from typing import Literal
 
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.schemas import StrictModel
+from backend.cr_research_archive import CrResearchArchiveService
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -28,7 +29,7 @@ _LEGACY_BROADBAND_ARTIFACTS: tuple[str, ...] = (
     "request.json",
 )
 
-RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
+RunKind = Literal["source", "observation", "analysis", "broadband", "sweep", "cr_research"]
 ExecutionStatus = Literal["completed", "failed", "blocked"]
 INDEX_LIMIT = 50
 
@@ -52,7 +53,7 @@ class WorkbenchRunIndex(StrictModel):
 
 @dataclass(frozen=True)
 class RunStoreView:
-    kind: Literal["observation", "analysis", "broadband", "sweep"]
+    kind: Literal["observation", "analysis", "broadband", "sweep", "cr_research"]
     root: Path
     artifact: Callable[[str, str], Path]
 
@@ -62,6 +63,7 @@ _PREFIX = {
     "analysis": "/api/diagnostics/runs",
     "broadband": "/api/run/manifests/broadband",
     "sweep": SWEEP_ARTIFACT_PATH,
+    "cr_research": "/api/scene-lab/virtual/coupled-cr/research/runs",
 }
 
 
@@ -105,16 +107,20 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
     manifest_name = "broadband-ar-i.manifest.json" if store.kind == "broadband" else "manifest.json"
     try:
         path = store.artifact(run_id, manifest_name)
-        document = json.loads(path.read_bytes())
-        timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+        if store.kind == "cr_research":
+            document, _ = CrResearchArchiveService(store.root).manifest_summary(run_id)
+            timestamp = datetime.fromisoformat(document["archived_at"])
+        else:
+            document = json.loads(path.read_bytes())
+            timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
         # The sweep store validates its run ID in the digest-bound definition.
         if not isinstance(document, dict) or (
             store.kind != "sweep" and document.get("run_id") != run_id
         ):
             return None
     except (
-        OSError, ValueError, SimulatorInvalidRequestError, SimulatorNotFoundError,
-        SimulatorUnavailableError,
+        KeyError, TypeError, OSError, ValueError, SimulatorInvalidRequestError,
+        SimulatorNotFoundError, SimulatorUnavailableError,
     ):
         return None
 
@@ -125,6 +131,8 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
         artifacts = SWEEP_ARTIFACTS
     elif store.kind == "analysis":
         artifacts = ("result.json", manifest_name)
+    elif store.kind == "cr_research":
+        artifacts = ("manifest.json", "request.json", "result.json")
     else:
         if document.get("run_mode") == "pure_physical_source":
             kind = "source"

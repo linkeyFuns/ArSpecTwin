@@ -3,18 +3,24 @@ import { experimentApi } from '../api/services/experiment.ts'
 import { WORKSPACES, type WorkspaceId } from './navigation/workspaces.ts'
 import { WorkbenchProvider } from './providers/WorkbenchProvider.tsx'
 import { AnalysisWorkspace } from '../workspaces/analysis/AnalysisWorkspace.tsx'
+import { CRSimulationWorkspace } from '../workspaces/cr-simulation/CRSimulationWorkspace.tsx'
 import { ResultsWorkspace } from '../workspaces/results/ResultsWorkspace.tsx'
-import { SimulationWorkspace } from '../workspaces/simulation/SimulationWorkspace.tsx'
-import { SystemWorkspace } from '../workspaces/system/SystemWorkspace.tsx'
-import { VirtualExperimentsWorkspace } from '../workspaces/virtual-experiments/VirtualExperimentsWorkspace.tsx'
+import { ScanCompareWorkspace } from '../workspaces/scan-compare/ScanCompareWorkspace.tsx'
+import { SystemAdvancedWorkspace, type AdvancedTab } from '../workspaces/system-advanced/SystemAdvancedWorkspace.tsx'
 
 const HEALTH_LABELS = { checking: '正在连接后端', ok: '后端已连接', down: '后端未连接' }
 const HEALTH_DOTS = { checking: 'bg-slate-400', ok: 'bg-emerald-600', down: 'bg-red-600' }
 
 function WorkbenchShell() {
   const [health, setHealth] = useState<keyof typeof HEALTH_LABELS>('checking')
-  const [workspaceId, setWorkspaceId] = useState<WorkspaceId>('simulation')
+  const [workspaceId, setWorkspaceId] = useState<WorkspaceId>('cr-simulation')
+  const [advancedTab, setAdvancedTab] = useState<AdvancedTab>('system-status')
   const current = WORKSPACES.find((w) => w.id === workspaceId) ?? WORKSPACES[0]
+
+  const openAdvanced = (tab: AdvancedTab) => {
+    setAdvancedTab(tab)
+    setWorkspaceId('system')
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,7 +50,7 @@ function WorkbenchShell() {
               <div className="text-sm font-semibold leading-5 tracking-tight text-slate-900">
                 ArSpecTwin
               </div>
-              <div className="text-xs text-slate-500">等离子体光学发射光谱模拟与诊断平台</div>
+              <div className="text-xs text-slate-500">Ar I / Ar II 耦合 CR 科研工作台 · 等离子体光学发射光谱模拟与诊断</div>
             </div>
           </div>
           <span
@@ -71,22 +77,38 @@ function WorkbenchShell() {
         </nav>
       </header>
 
-      <main className="workbench-shell space-y-5 py-6">
-        <div className="border-b border-slate-200 pb-3">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">{current.label}</h1>
-          <p className="mt-1 text-xs text-slate-600">{current.summary}</p>
+      <main className="workbench-shell space-y-4 py-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900">{current.label}</h1>
+            <p className="mt-0.5 text-xs text-slate-600">{current.summary}</p>
+          </div>
         </div>
 
         <section aria-label={current.label}>
-          {workspaceId === 'simulation' && (
-            <SimulationWorkspace onOpenVirtualExperiments={() => setWorkspaceId('virtual-experiments')} />
+          {workspaceId === 'cr-simulation' && (
+            <CRSimulationWorkspace
+              onOpenAnalysis={() => setWorkspaceId('analysis')}
+              onOpenCompare={() => setWorkspaceId('scan-compare')}
+              onOpenResults={() => setWorkspaceId('results')}
+            />
+          )}
+          {workspaceId === 'scan-compare' && (
+            <ScanCompareWorkspace
+              onOpenCRSimulation={() => setWorkspaceId('cr-simulation')}
+              onOpenAnalysis={() => setWorkspaceId('analysis')}
+            />
           )}
           {workspaceId === 'analysis' && <AnalysisWorkspace />}
-          {workspaceId === 'virtual-experiments' && (
-            <VirtualExperimentsWorkspace onOpenSimulation={() => setWorkspaceId('simulation')} />
+          {workspaceId === 'results' && (
+            <ResultsWorkspace
+              onOpenSimulation={() => openAdvanced('source-synthesis')}
+              onOpenCRSimulation={() => setWorkspaceId('cr-simulation')}
+            />
           )}
-          {workspaceId === 'results' && <ResultsWorkspace onOpenSimulation={() => setWorkspaceId('simulation')} />}
-          {workspaceId === 'system' && <SystemWorkspace />}
+          {workspaceId === 'system' && (
+            <SystemAdvancedWorkspace tab={advancedTab} onTabChange={setAdvancedTab} />
+          )}
         </section>
       </main>
     </div>

@@ -1,0 +1,171 @@
+import type { CRModelInfo, CRResearchResult } from '../../types/crResearch.ts'
+import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
+import { MetricCard } from '../../components/shared/StatusBanner.tsx'
+import { CR_CHECK_LABELS, CR_MODE_LABELS, CR_STATUS_LABELS, numberToInput } from '../../utils/crResearch.ts'
+
+export function CRResultContext({
+  result,
+  model,
+  resultModelMissing,
+}: {
+  result: CRResearchResult
+  model: CRModelInfo | null
+  resultModelMissing: boolean
+}) {
+  const input = result.input
+  const densityLabel = result.model_scope === 'internal_ar2_fixed_density_comparison'
+    ? '固定 Ar II 密度'
+    : '总氩密度'
+  return (
+    <div className="rounded-md border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-[11px] leading-5 text-slate-700" data-testid="cr-result-context">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-medium text-slate-900">结果对应条件</span>
+        <span>{model?.version_label ?? result.model_version}</span>
+        <span className="font-mono">{result.model_id}</span>
+        <span>{CR_MODE_LABELS[input.mode ?? 'fixed_ne']}</span>
+        <span>Te={numberToInput(input.te_eV ?? 2)} eV</span>
+        <span>ne={result.ne_m3.toExponential(6)} m⁻³（求解返回）</span>
+        <span>{densityLabel}={numberToInput(input.total_ar_m3 ?? 1e18)} m⁻³</span>
+        <span>波段 {input.min_nm ?? 300}–{input.max_nm ?? 900} nm</span>
+        <span>FWHM {input.instrument_fwhm_nm ?? 0.2} nm · σ {input.gaussian_sigma_nm ?? 0.05} nm</span>
+        <span>LOS {input.los_m ?? 0.05} m · 像素 {input.pixel_count ?? 2048}</span>
+        <span>{input.include_lines ? '含完整模型跃迁表' : '未请求完整模型跃迁表'}</span>
+      </div>
+      {resultModelMissing && (
+        <p className="mt-1 text-amber-900">结果引用的模型 {result.model_id} 不在当前注册表目录中；未使用当前选中模型替代其质量状态。</p>
+      )}
+      <p className="mt-1 break-all font-mono text-[10px] text-slate-500">
+        条件身份 {result.condition_identity} · 观测身份 {result.observation_identity} · 数据 SHA {result.dataset_sha256}
+      </p>
+    </div>
+  )
+}
+
+export function CRResultSummary({ result }: { result: CRResearchResult }) {
+  const fractionKeys = result.model_scope === 'internal_ar2_fixed_density_comparison' ? ['ArII'] : ['ArI', 'ArII', 'ArIII']
+  return (
+    <div className="space-y-3 text-xs">
+      <div className="grid gap-2 sm:grid-cols-3">
+        {fractionKeys.map((species) => (
+          <div key={species} className="rounded-md border border-slate-200 bg-slate-50/70 p-2.5">
+            <span className="font-medium text-slate-800">{species} 分数：</span>
+            <span className="font-mono">{result.fractions[species]?.toExponential(4) ?? '未提供'}</span>
+          </div>
+        ))}
+      </div>
+      <div>
+        <h4 className="font-semibold text-slate-800">关键谱线</h4>
+        {(result.key_lines ?? []).length > 0 ? (
+          <ul className="mt-1 divide-y divide-slate-100 rounded-md border border-slate-200">
+            {(result.key_lines ?? []).map((line) => (
+              <li key={line.name} className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
+                <span>{line.name} · {line.wavelength_nm?.toFixed(4) ?? '—'} nm · {line.status}</span>
+                <span className="font-mono">
+                  {line.radiance_W_m2_sr === null ? '未定义' : `${line.radiance_W_m2_sr.toExponential(4)} W m⁻² sr⁻¹`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-slate-500">当前模型未定义标准关键线（内部对照或缺失跃迁）。</p>
+        )}
+      </div>
+      {(result.main_lines ?? []).length > 0 && (
+        <div>
+          <h4 className="font-semibold text-slate-800">主要可见线（结果摘要）</h4>
+          <ul className="mt-1 list-disc pl-5 leading-5">
+            {(result.main_lines ?? []).slice(0, 5).map((line) => (
+              <li key={line.transition_id}>
+                {line.transition_id} · {line.wavelength_nm.toFixed(4)} nm · {line.radiance_W_m2_sr.toExponential(4)} W m⁻² sr⁻¹
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function CRResultQuality({ result, model }: { result: CRResearchResult; model: CRModelInfo | null }) {
+  return (
+    <div className="space-y-3 text-xs">
+      <CRResultStatusStrip result={result} model={model} />
+      <CRResultContext result={result} model={model} resultModelMissing={model === null} />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <MetricCard label="模型标识 / 版本" value={result.model_id} sub={result.model_version} />
+        <MetricCard label="数据集 SHA-256" value={`${result.dataset_sha256.slice(0, 20)}…`} sub={`完整值：${result.dataset_sha256}`} />
+        <MetricCard label="条件身份" value={result.condition_identity.slice(0, 20)} sub={result.condition_identity} />
+        <MetricCard label="观测身份" value={result.observation_identity.slice(0, 20)} sub={result.observation_identity} />
+        <MetricCard label="适用域依据" value={CR_STATUS_LABELS[result.applicability_status] ?? result.applicability_status} sub={result.applicability_basis} />
+        <MetricCard label="资产解析 / 快照" value={result.asset_resolution_mode} sub={`${result.snapshot_id} · ${result.dataset_schema_version}`} />
+      </div>
+      {result.license_access && <p><span className="font-medium">许可与访问：</span>{result.license_access}</p>}
+      {result.failed_criteria.length > 0 && (
+        <p className="rounded border border-amber-200 bg-amber-50 p-2 text-amber-900">未通过判据：{result.failed_criteria.join('、')}</p>
+      )}
+      {result.observed_truncation_differences && (
+        <p>
+          <span className="font-medium">模型计算的截断差异：</span>
+          {Object.entries(result.observed_truncation_differences).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}
+        </p>
+      )}
+      {result.observed_net_flux_abs_differences_m3_s && (
+        <p>
+          <span className="font-medium">净通量绝对差（m⁻³ s⁻¹）：</span>
+          {Object.entries(result.observed_net_flux_abs_differences_m3_s).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}
+        </p>
+      )}
+      {result.source_versions && Object.keys(result.source_versions).length > 0 && (
+        <details className="rounded border border-slate-200 bg-slate-50 p-2">
+          <summary className="cursor-pointer font-medium">源数据版本清单</summary>
+          <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+            {Object.entries(result.source_versions).map(([key, value]) => <li key={key}>{key}: {value}</li>)}
+          </ul>
+        </details>
+      )}
+      {result.warnings.length > 0 && (
+        <div>
+          <h4 className="font-semibold text-amber-900">运行警告与科学边界</h4>
+          <ul className="mt-1 list-disc space-y-1 pl-5 leading-5 text-amber-900">
+            {result.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
+  return (
+    <div className="space-y-3 text-xs">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <MetricCard label="稳态矩阵归一化残差" value={result.full_matrix_normalized_residual.toExponential(3)} />
+        <MetricCard label="总密度相对误差" value={result.total_density_relative_error.toExponential(3)} />
+        <MetricCard label="饱和像素数" value={String(result.instrument_saturated_pixels)} />
+      </div>
+      <div className="rounded border border-slate-200">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-50 text-slate-500"><tr><th className="px-2 py-1.5">求解验收项</th><th className="px-2 py-1.5">状态</th></tr></thead>
+          <tbody className="divide-y divide-slate-100">
+            {Object.entries(result.solver_acceptance).map(([key, value]) => (
+              <tr key={key}>
+                <td className="px-2 py-1.5">{CR_CHECK_LABELS[key] ?? key}</td>
+                <td className="px-2 py-1.5">{value === null ? '不适用' : value ? '通过' : '失败'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>温度求值策略：{result.temperature_evaluation === 'mcelroy-tabulated-nodes/1' ? 'McElroy 表节点（无离网格插值）' : '按现有速率表规则求值'}</p>
+      <p>波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 像素数 {result.input.pixel_count ?? result.instrument_pixel_nm.length} · 光程 {result.input.los_m ?? '—'} m</p>
+      {result.timings_s && Object.keys(result.timings_s).length > 0 && (
+        <details className="rounded border border-slate-200 bg-slate-50 p-2">
+          <summary className="cursor-pointer font-medium">计算耗时明细</summary>
+          <ul className="mt-1 font-mono text-[11px]">
+            {Object.entries(result.timings_s).map(([key, value]) => <li key={key}>{key}: {value.toFixed(4)} s</li>)}
+          </ul>
+        </details>
+      )}
+    </div>
+  )
+}

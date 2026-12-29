@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from arspectwin.common.filesystem import reject_linked_path
+from backend.cr_research_archive import cr_research_archive_service
 from backend.diagnostics_engine import service as diagnostics
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -59,6 +60,11 @@ def _active_stores() -> tuple[RunStoreView, ...]:
             sweep_archive_root(virtual_lab_service),
             partial(workbench_sweep_artifact, virtual_lab_service),
         ),
+        RunStoreView(
+            "cr_research",
+            cr_research_archive_service.runs_root,
+            cr_research_archive_service.artifact,
+        ),
     )
 
 
@@ -74,6 +80,12 @@ def _store_for_kind(kind: RunKind) -> RunStoreView:
             "sweep",
             sweep_archive_root(virtual_lab_service),
             partial(workbench_sweep_artifact, virtual_lab_service),
+        )
+    if kind == "cr_research":
+        return RunStoreView(
+            "cr_research",
+            cr_research_archive_service.runs_root,
+            cr_research_archive_service.artifact,
         )
     return RunStoreView("broadband", RUNS_ROOT / "broadband_ar_i", _legacy_broadband_artifact)
 

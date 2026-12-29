@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 from arspectwin.schemas import StrictModel
 from backend.code_identity import UNIFIED_RUN_MANIFEST_SCHEMA
+from backend.cr_research_archive import CrResearchArchiveService
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -123,6 +125,8 @@ def _extract_artifacts(
         names = SWEEP_ARTIFACTS
     elif store.kind == "analysis":
         names = ("result.json", manifest_name)
+    elif store.kind == "cr_research":
+        names = ("manifest.json", "request.json", "result.json")
     else:
         base = ("result.json", manifest_name, "receipt.json", "request.json")
         names = (
@@ -160,8 +164,19 @@ def read_unified_run_manifest(
     manifest_name = "broadband-ar-i.manifest.json" if store.kind == "broadband" else "manifest.json"
     path: Path = store.artifact(run_id, manifest_name)
     try:
-        document = json.loads(path.read_bytes())
-        archived_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+        if store.kind == "cr_research":
+            verified = CrResearchArchiveService(store.root).read_for_verify(run_id)
+            archived_at = datetime.fromisoformat(verified.manifest["archived_at"])
+            document = {
+                **verified.manifest,
+                "artifacts": [
+                    {"name": name, "sha256": sha256(data).hexdigest(), "bytes": len(data)}
+                    for name, data in verified.raw_files.items()
+                ],
+            }
+        else:
+            document = json.loads(path.read_bytes())
+            archived_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
     except FileNotFoundError as err:
         raise SimulatorNotFoundError(f"未找到运行清单：{run_id}") from err
     except (OSError, ValueError) as err:

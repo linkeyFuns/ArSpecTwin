@@ -141,6 +141,7 @@ class CRResearchModelInfo(StrictModel):
     evidence_status: str
     temperature_domain_eV: list[float] | None
     temperature_bounds_eV: list[float] | None
+    temperature_nodes_eV: list[float] | None
     supported_modes: list[str]
     scientific_warnings: list[str]
     applicability_basis: str | None
@@ -285,6 +286,7 @@ def list_cr_research_models(
             evidence_status=_evidence_status(entry),
             temperature_domain_eV=_evidence_temperature_domain(entry),
             temperature_bounds_eV=[float(bounds[0]), float(bounds[1])] if isinstance(bounds, (list, tuple)) and len(bounds) == 2 else None,
+            temperature_nodes_eV=([round(1.0 + 0.25 * index, 2) for index in range(15)] if model_id in MCELROY_MODEL_IDS else None),
             supported_modes=supported_modes,
             scientific_warnings=[str(item) for item in entry.get("scientific_warnings", [])]
             + ([MCELROY_NODES_WARNING] if model_id in MCELROY_MODEL_IDS else []),

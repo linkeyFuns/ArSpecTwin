@@ -59,6 +59,7 @@ def test_catalog_is_registry_driven_and_includes_mcelroy_models(tmp_path: Path) 
     assert mc45.model_scope == "full_coupled_cr"
     assert "10.1016/j.jqsrt.2024.109080" in mc45.license_access
     assert mc45.temperature_bounds_eV == [1.0, 4.5]
+    assert mc45.temperature_nodes_eV == [round(1.0 + 0.25 * index, 2) for index in range(15)]
     assert mc45.scientific_warnings
     mc250 = by_id[MC250]
     assert mc250.role == "internal_comparison_only"
@@ -66,6 +67,8 @@ def test_catalog_is_registry_driven_and_includes_mcelroy_models(tmp_path: Path) 
     assert mc250.supported_modes == ["fixed_ne"]
     assert mc250.evidence_status == "internal_comparison_no_cross_charge_closure"
     assert mc250.temperature_domain_eV == [1.0, 2.0]
+    assert mc250.temperature_nodes_eV == mc45.temperature_nodes_eV
+    assert by_id["crv12_306state"].temperature_nodes_eV is None
 
 
 def test_api_catalog_lists_models_and_research_rejects_explicitly(
@@ -77,8 +80,9 @@ def test_api_catalog_lists_models_and_research_rejects_explicitly(
     assert catalog.status_code == 200
     payload = catalog.json()
     assert payload["default_model_id"] == "crv12_306state"
-    assert any(item["model_id"] == MC45 and item["availability"] == "missing" for item in payload["models"])
-    assert any(item["model_id"] == MC250 and item["role"] == "internal_comparison_only" for item in payload["models"])
+    assert any(item["model_id"] == MC45 and item["availability"] == "missing" and len(item["temperature_nodes_eV"] or []) == 15 for item in payload["models"])
+    expected_nodes = [round(1.0 + 0.25 * index, 2) for index in range(15)]
+    assert any(item["model_id"] == MC250 and item["role"] == "internal_comparison_only" and item["temperature_nodes_eV"] == expected_nodes for item in payload["models"])
     unknown = client.post(
         "/api/scene-lab/virtual/coupled-cr/research",
         json={"model_id": "not_registered_model", "mode": "fixed_ne", "te_eV": 2.0, "ne_m3": 1e18},
