@@ -185,7 +185,9 @@ def test_r41_replay_ignores_only_absent_new_emissivity_fields() -> None:
     assert not compare_results(old, changed, replay_archive=True).verified
 
 
-@pytest.mark.parametrize("edge_nm", [751.4173519728721, 751.4260279593082, 751.4347039457443])
+@pytest.mark.parametrize("edge_nm", [751.4, 751.408675986436, 751.413013979654,
+                                     751.4169181735502, 751.4173519728721, 751.4260279593082,
+                                     751.4347039457443])
 def test_voigt_gaussian_only_detector_far_tail(edge_nm: float) -> None:
     request = CRResearchRequest(
         model_id="syn_voigt", te_eV=2, ne_m3=1e17, gas_temperature_K=600,
