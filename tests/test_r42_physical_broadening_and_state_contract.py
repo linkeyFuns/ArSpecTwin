@@ -185,6 +185,22 @@ def test_r41_replay_ignores_only_absent_new_emissivity_fields() -> None:
     assert not compare_results(old, changed, replay_archive=True).verified
 
 
+@pytest.mark.parametrize("edge_nm", [751.4173519728721, 751.4260279593082, 751.4347039457443])
+def test_voigt_gaussian_only_detector_far_tail(edge_nm: float) -> None:
+    request = CRResearchRequest(
+        model_id="syn_voigt", te_eV=2, ne_m3=1e17, gas_temperature_K=600,
+        min_nm=edge_nm, max_nm=edge_nm + 0.08676, instrument_fwhm_nm=0.01, pixel_count=200,
+        forward=CRForwardOptions(policy="physical_voigt_v1", observe=True,
+                                 include_natural=False, include_van_der_waals=False),
+    )
+    result = run_cr_research_spectrum(request, loaded=_synthetic_model())
+    assert result.forward and result.forward.broadening_summary
+    report = result.forward.broadening_summary
+    assert report["observation_window_radiance_W_m2_sr"] > 0
+    counted_radiance = sum(result.instrument_expected_counts) / (request.exposure_s * request.conversion_counts_m2_sr_per_joule)
+    assert counted_radiance == pytest.approx(report["observation_window_radiance_W_m2_sr"], rel=2e-4, abs=0)
+
+
 def test_pressure_eos_heavy_and_two_temperature() -> None:
     loaded = _synthetic_model()
     p_pa = 10.0

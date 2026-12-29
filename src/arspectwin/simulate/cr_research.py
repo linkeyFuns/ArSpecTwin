@@ -756,9 +756,13 @@ def _sample_voigt_band(
             continue
         center, s, g, strength = centers[keep], sigma[keep], gamma[keep], power[keep]
         distance = np.maximum(0.0, np.maximum(low - center, center - high))
-        # A remote wing varies on its distance to the window, even if its line
-        # core is far narrower. This avoids refining the grid for remote lines.
+        # Remote Lorentz wings vary on their distance to the window. A Gaussian
+        # tail instead decays on the shorter local scale sigma**2 / distance.
         width = np.maximum(voigt_fwhm_estimate(s, g), distance)
+        gaussian_tail = (distance > 4 * s) & ((g == 0) | ((g <= s) & (distance <= 12 * s)))
+        width[gaussian_tail] = np.minimum(
+            width[gaussian_tail], 0.5 * s[gaussian_tail]**2 / distance[gaussian_tail],
+        )
         intervals = max(intervals, math.ceil(16 * (high - low) / float(np.min(width))))
         retained.append((species, center, s, g, strength))
     if intervals > 300_000:
