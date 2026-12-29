@@ -54,6 +54,7 @@ jobs:
       if: always()
       with:
         name: architecture-compliance-py${{ matrix.python-version }}
+        retention-days: 14
         path: |
           docs/reports/v091-architecture-compliance.*
           docs/reports/architecture-compliance.*
