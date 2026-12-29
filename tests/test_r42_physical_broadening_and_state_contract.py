@@ -30,6 +30,7 @@ from arspectwin.simulate.cr_research import (
     CRForwardOptions,
     CRResearchRequest,
     LoadedCRResearchModel,
+    _sample_voigt_band,
     cr_spectrum_identities,
     run_cr_research_spectrum,
 )
@@ -201,6 +202,14 @@ def test_voigt_gaussian_only_detector_far_tail(edge_nm: float) -> None:
     assert report["observation_window_radiance_W_m2_sr"] > 0
     counted_radiance = sum(result.instrument_expected_counts) / (request.exposure_s * request.conversion_counts_m2_sr_per_joule)
     assert counted_radiance == pytest.approx(report["observation_window_radiance_W_m2_sr"], rel=2e-4, abs=0)
+
+
+def test_remote_lorentz_wing_sampling_matches_window_integral() -> None:
+    x, y, _, area, omitted = _sample_voigt_band(
+        20e-9, 40e-9, [("ArI", np.array([0.0]), np.array([1e-9]), np.array([1e-10]), np.array([1.0]))],
+    )
+    assert omitted == 0 and area > 0
+    assert np.trapezoid(y, x) == pytest.approx(area, rel=2e-4)
 
 
 def test_pressure_eos_heavy_and_two_temperature() -> None:

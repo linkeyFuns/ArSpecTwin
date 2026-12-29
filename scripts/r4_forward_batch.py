@@ -19,7 +19,7 @@ from arspectwin.simulate.cr_research import (
     run_cr_research_spectrum,
 )
 
-BATCH_IMPLEMENTATION_VERSION = f"r4.2-forward-batch/2:{ARSPECTWIN_VERSION}"
+BATCH_IMPLEMENTATION_VERSION = f"r4.2-forward-batch/3:{ARSPECTWIN_VERSION}"
 
 
 def write_atomic(path: Path, payload: bytes) -> None:

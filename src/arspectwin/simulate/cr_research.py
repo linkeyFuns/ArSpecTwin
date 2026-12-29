@@ -700,7 +700,7 @@ def _render_source_voigt(
     wavelength, density, components, window, omitted = _sample_voigt_band(lo_m, hi_m, prepared)
     combined_summary = dict(broadened.summary)
     combined_summary["grid_intervals"] = len(wavelength) - 1
-    combined_summary["window_integration_method"] = "voigt_tangent_quadrature_v1"
+    combined_summary["window_integration_method"] = "voigt_window_area_v1"
     combined_summary["sampled_omitted_window_radiance_W_m2_sr"] = omitted
     if request.forward.observe:
         # The existing virtual detector has a constant, Gaussian ILSF and flat
@@ -742,7 +742,9 @@ def _sample_voigt_band(
     """Sample the Voigt sum with an explicit per-species omitted area budget."""
     intervals = 2
     budget_fraction = 1e-10
+    sampling_tolerance = 2e-4
     band_power = omitted_power = 0.0
+    retained_area: dict[str, float] = {}
     retained = []
     for species, centers, sigma, gamma, power in prepared:
         areas = power * voigt_window_fraction(low, high, centers, sigma, gamma)
@@ -750,7 +752,9 @@ def _sample_voigt_band(
         band_power += total
         by_area = np.argsort(areas)
         omitted = int(np.searchsorted(np.cumsum(areas[by_area]), budget_fraction * total, side="right"))
-        omitted_power += float(np.sum(areas[by_area[:omitted]]))
+        discarded_area = float(np.sum(areas[by_area[:omitted]]))
+        omitted_power += discarded_area
+        retained_area[species] = retained_area.get(species, 0.0) + total - discarded_area
         keep = by_area[omitted:]
         if not keep.size:
             continue
@@ -760,6 +764,8 @@ def _sample_voigt_band(
         # tail instead decays on the shorter local scale sigma**2 / distance.
         fwhm = voigt_fwhm_estimate(s, g)
         width = np.maximum(fwhm, distance)
+        remote = distance > fwhm
+        width[remote] = 0.25 * (fwhm + distance)[remote]
         edge_distance = np.minimum(np.abs(low - center), np.abs(high - center))
         gaussian_tail = ((g == 0) & (distance > 0)) | ((g <= s) & (edge_distance <= 12 * s))
         width[gaussian_tail] = np.minimum(
@@ -771,13 +777,21 @@ def _sample_voigt_band(
         )
         intervals = max(intervals, math.ceil(16 * (high - low) / float(np.min(width))))
         retained.append((species, center, s, g, strength))
-    if intervals > 300_000:
-        raise ValueError(f"physical_voigt_v1 requires {intervals} intervals (>300000 limit). Narrow the wavelength window.")
-    wavelength = np.linspace(low, high, intervals + 1)
-    components = {species: np.zeros_like(wavelength) for species, *_ in prepared}
-    for species, centers, sigma, gamma, power in retained:
-        for center, s, g, strength in zip(centers, sigma, gamma, power, strict=True):
-            components[species] += strength * render_voigt_line(wavelength, float(center), float(s), float(g))
+    while True:
+        if intervals > 300_000:
+            raise ValueError(f"physical_voigt_v1 requires {intervals} intervals (>300000 limit). Narrow the wavelength window.")
+        wavelength = np.linspace(low, high, intervals + 1)
+        components = {species: np.zeros_like(wavelength) for species, *_ in prepared}
+        for species, centers, sigma, gamma, power in retained:
+            for center, s, g, strength in zip(centers, sigma, gamma, power, strict=True):
+                components[species] += strength * render_voigt_line(wavelength, float(center), float(s), float(g))
+        if all(
+            abs(float(np.trapezoid(components[species], wavelength)) - area)
+            <= sampling_tolerance * max(area, np.finfo(np.float64).tiny)
+            for species, area in retained_area.items()
+        ):
+            break
+        intervals *= 2
     density = np.zeros_like(wavelength)
     for component in components.values():
         density += component
@@ -829,7 +843,7 @@ def _cr_spectrum_identities(
     ]
     if request.forward.policy == "physical_voigt_v1":
         source_key.extend([
-            "voigt_tangent_quadrature_v1", request.gas_temperature_K,
+            "voigt_window_area_v1", request.gas_temperature_K,
             request.forward.include_natural,
             request.forward.include_van_der_waals,
             request.forward.include_stark,
