@@ -472,8 +472,8 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
   const a = normalizeRequest(left)
   const b = normalizeRequest(right)
   return a.model_id === b.model_id
-    && (a.forward?.observe ?? null) === (b.forward?.observe ?? null)
-    && a.forward?.policy === b.forward?.policy
+    && (a.forward ? a.forward.observe ?? false : null) === (b.forward ? b.forward.observe ?? false : null)
+    && (a.forward?.policy ?? 'thin_gaussian_v1') === (b.forward?.policy ?? 'thin_gaussian_v1')
     && (a.forward?.include_natural ?? null) === (b.forward?.include_natural ?? null)
     && (a.forward?.include_van_der_waals ?? null) === (b.forward?.include_van_der_waals ?? null)
     && (a.forward?.include_stark ?? null) === (b.forward?.include_stark ?? null)

@@ -174,7 +174,9 @@ def test_r41_replay_ignores_only_absent_new_emissivity_fields() -> None:
     new = run_cr_research_spectrum(request, loaded=_synthetic_model())
     assert new.forward
     old_forward = new.forward.model_copy(update={"emissivity_W_m3_sr_nm": None, "species_emissivity_W_m3_sr_nm": None})
-    old = new.model_copy(update={"forward": old_forward})
+    explicit_null = new.model_copy(update={"forward": old_forward})
+    assert not compare_results(explicit_null, new, replay_archive=True).verified
+    old = type(new).model_validate_json(explicit_null.model_dump_json())
     assert compare_results(old, new, replay_archive=True).verified
     assert not compare_results(old, new).verified
     changed = new.model_copy(update={"forward": new.forward.model_copy(update={"emissivity_W_m3_sr_nm": [0.0]})})

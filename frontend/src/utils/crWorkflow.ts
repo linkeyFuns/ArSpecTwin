@@ -178,45 +178,13 @@ export function resultPlanIssues(
   if (result.model_id !== request.model_id) {
     issues.push(`结果模型 ${result.model_id} 与请求模型 ${request.model_id} 不一致`)
   }
-  if (!requestMatchesExactly(request, result.input)) {
+  if (!requestEquals(request, result.input)) {
     issues.push('结果返回的输入参数与请求参数不一致')
   }
   if (model && result.dataset_sha256 !== model.dataset_sha256) {
     issues.push('结果数据集 SHA-256 与当前模型注册表不一致')
   }
   return issues
-}
-
-function requestMatchesExactly(left: CRResearchRequest, right: CRResearchRequest): boolean {
-  const keys: Array<keyof CRNormalizedRequest> = [
-    'model_id', 'mode', 'te_eV', 'ne_m3', 'total_ar_m3', 'los_m', 'min_nm', 'max_nm',
-    'gaussian_sigma_nm', 'instrument_fwhm_nm', 'exposure_s',
-    'conversion_counts_m2_sr_per_joule', 'pixel_count', 'include_lines',
-  ]
-  const normalizedLeft = normalizeForExactCompare(left)
-  const normalizedRight = normalizeForExactCompare(right)
-  return (left.forward?.observe ?? null) === (right.forward?.observe ?? null)
-    && keys.every((key) => Object.is(normalizedLeft[key], normalizedRight[key]))
-}
-
-function normalizeForExactCompare(request: CRResearchRequest): CRNormalizedRequest {
-  const mode = request.mode ?? 'fixed_ne'
-  return {
-    model_id: request.model_id,
-    mode,
-    te_eV: request.te_eV ?? 2,
-    ne_m3: mode === 'fixed_ne' ? (request.ne_m3 ?? null) : null,
-    total_ar_m3: request.total_ar_m3 ?? 1e18,
-    los_m: request.los_m ?? 0.05,
-    min_nm: request.min_nm ?? 300,
-    max_nm: request.max_nm ?? 900,
-    gaussian_sigma_nm: request.gaussian_sigma_nm ?? 0.05,
-    instrument_fwhm_nm: request.instrument_fwhm_nm ?? 0.2,
-    exposure_s: request.exposure_s ?? 0.01,
-    conversion_counts_m2_sr_per_joule: request.conversion_counts_m2_sr_per_joule ?? 1000,
-    pixel_count: request.pixel_count ?? 2048,
-    include_lines: request.include_lines ?? true,
-  }
 }
 
 export function buildComparisonRecord(

@@ -65,6 +65,7 @@ _QUALITY_FIELDS = (
     "wavelength_medium",
 )
 _EXCLUDED_FIELDS = {"timings_s"}
+_R42_EMISSIVITY_FIELDS = {"emissivity_W_m3_sr_nm", "species_emissivity_W_m3_sr_nm"}
 _MANIFEST_RESULT_FIELDS = (
     "model_id", "model_version", "dataset_sha256", "dataset_schema_version",
     "snapshot_id", "source_versions", "asset_resolution_mode", "condition_identity",
@@ -423,11 +424,13 @@ def compare_results(
         if (
             replay_archive and key == "forward" and archived.input.forward is not None
             and archived.input.forward.policy == "thin_gaussian_v1"
+            and archived.forward is not None
+            and _R42_EMISSIVITY_FIELDS.isdisjoint(archived.forward.model_fields_set)
             and isinstance(left_value, dict) and isinstance(right_value, dict)
         ):
-            # Only additive R4.2 derivatives that were absent in an R4.1 result.
-            added = {"emissivity_W_m3_sr_nm", "species_emissivity_W_m3_sr_nm"} - left_value.keys()
-            right_value = {name: value for name, value in right_value.items() if name not in added}
+            # R4.1 stored neither derivative. An explicit null or a partially
+            # written pair in a newer archive must still fail exact replication.
+            right_value = {name: value for name, value in right_value.items() if name not in _R42_EMISSIVITY_FIELDS}
         if _canonical_bytes(left_value) == _canonical_bytes(right_value):
             continue
         if key in _IDENTITY_FIELDS:

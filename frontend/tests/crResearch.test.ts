@@ -26,6 +26,7 @@ import {
   buildComparisonPlan,
   buildComparisonRecord,
   buildScanRecord,
+  resultPlanIssues,
   sharedConditionsFromRequest,
   sharedConditionsMatch,
 } from '../src/utils/crWorkflow.ts'
@@ -395,6 +396,15 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(requestEquals(normalized, { ...normalized, pressure_Pa: 12 }), false)
     assert.equal(requestEquals(normalized, { ...normalized, temperature_policy: 'continuous_upsilon_te_v1' }), false)
     assert.equal(requestEquals(normalized, { ...normalized, forward: { ...normalized.forward, include_stark: false } }), false)
+    const result = { model_id: MC45, input: normalized } as CRResearchResult
+    assert.deepEqual(resultPlanIssues(normalized, result), [])
+    for (const changed of [
+      { ...normalized, pressure_Pa: 12 },
+      { ...normalized, temperature_policy: 'continuous_upsilon_te_v1' as const },
+      { ...normalized, forward: { ...normalized.forward, extra_lorentz_hwhm_nm: 0.05 } },
+    ]) {
+      assert.equal(resultPlanIssues(normalized, { ...result, input: changed }).length, 1)
+    }
     assert.equal(draftMatchesRequest({
       ...base,
       temperature_policy: 'continuous_upsilon_logte_v1',
