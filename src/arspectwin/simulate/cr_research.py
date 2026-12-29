@@ -502,6 +502,17 @@ def _observe_source(
 
 def cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: str) -> tuple[str, str | None, str | None]:
     """Return result/observation key, source ID and optional instrument configuration ID."""
+    return _cr_spectrum_identities(request, dataset_sha256, legacy_rounded=False)
+
+
+def legacy_cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: str) -> tuple[str, str | None, str | None]:
+    """Read-only compatibility for archives written before exact-state IDs."""
+    return _cr_spectrum_identities(request, dataset_sha256, legacy_rounded=True)
+
+
+def _cr_spectrum_identities(
+    request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool,
+) -> tuple[str, str | None, str | None]:
     if request.forward is None:
         legacy = f"cr-research/1:{dataset_sha256}:{request.model_dump_json()}"
         return sha256(legacy.encode()).hexdigest(), None, None
@@ -509,6 +520,17 @@ def cr_spectrum_identities(request: CRResearchRequest, dataset_sha256: str) -> t
         model_id=request.model_id, dataset_sha256=dataset_sha256, mode=request.mode,
         te_eV=request.te_eV, ne_m3=request.ne_m3, total_ar_m3=request.total_ar_m3,
     )
+    # Preserve existing IDs for exactly represented conditions. Distinguish inputs
+    # that the historical condition identity rounded to the same value.
+    rounded_ne = None if request.ne_m3 is None else float(f"{request.ne_m3:.12g}")
+    if not legacy_rounded and (
+        request.te_eV != round(request.te_eV, 12)
+        or request.ne_m3 != rounded_ne
+        or request.total_ar_m3 != float(f"{request.total_ar_m3:.12g}")
+    ):
+        exact_state = [request.model_id, dataset_sha256, request.mode, request.te_eV,
+                       request.ne_m3, request.total_ar_m3]
+        state_id = sha256(json.dumps(["exact-state-v1", exact_state], separators=(",", ":")).encode()).hexdigest()
     source_key = [
         request.forward.policy, state_id, "vacuum", request.los_m, request.min_nm, request.max_nm,
         request.gaussian_sigma_nm,

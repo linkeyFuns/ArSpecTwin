@@ -15,6 +15,7 @@ from arspectwin.simulate.cr_research import (
     CRStandardCase,
     _render_source,
     cr_spectrum_identities,
+    legacy_cr_spectrum_identities,
     standard_cr_cases,
 )
 
@@ -84,3 +85,16 @@ def test_legacy_identity_and_standard_batch_config() -> None:
     config = Path("configs/models/cr_forward_standard_cases.json")
     cases = [CRStandardCase.model_validate(row) for row in json.loads(config.read_bytes())]
     assert cases == standard_cr_cases()
+
+
+@pytest.mark.parametrize("field,value", [("te_eV", 1.0000000000001), ("ne_m3", 1.0000000000001e18),
+                                       ("total_ar_m3", 1.0000000000001e18)])
+def test_source_identity_preserves_exact_condition_precision(field: str, value: float) -> None:
+    base = CRResearchRequest(
+        model_id="model", te_eV=1.0, ne_m3=1e18, forward=CRForwardOptions(observe=True),
+    )
+    changed = CRResearchRequest.model_validate({**base.model_dump(), field: value})
+    assert legacy_cr_spectrum_identities(base, "abc") == legacy_cr_spectrum_identities(
+        changed, "abc",
+    )
+    assert cr_spectrum_identities(base, "abc") != cr_spectrum_identities(changed, "abc")
