@@ -183,3 +183,12 @@
 4. 科学影响。冻结模型与历史结果保持零漂移。连续 $T_e$ 候选绑定独立身份且不继承冻结节点有限适用域；7 对等能态与 T03（单位已证实、待 0.44 eV 能量排序人工复核）以独立本地候选保存于 `outputs/r4-2-candidates/`；半经验斯塔克项默认关闭。
 5. 已知问题与未运行项。未过滤全量测试中的 142 项历史 M1/M2 本地资产阻塞未动；14 条缺失 FAC 分支需多组态 CI/自电离计算；205 个新增 Ar II 态尚未装配 765 态跨价态模型；本轮未推送或开 PR。
 6. 接续计划。R4.2 最终固定提交｜全新只读会话（`research` 子智能体或 Codex Desktop 独立只读）｜`Gemini Neon (High)`（备选 `gpt-6.2-sol` high）｜独立只读审查｜核对详细平衡、物理展宽、气压 EOS、来源许可边界及 R4.1 兼容性｜Critical=0、Required=0 后交负责人决定合并与候选准入。
+
+## R4.2 候选模型登记与 PR 授权（2026-12-29）
+
+1. 改动。按负责人决策 `1 登记 2 批准 3 授权`，在 `configs/models/cr_model_registry_v1.0.0.json` 与 `configs/models/cr_data_manifest_v1.0.0.json` 登记 `crv13_mcelroy250_r42_zero_gap_candidate`（250 态、62250 过程）与 `crv13_mcelroy45_r42_t03_candidate`（560 态、260089 过程），在 `src/arspectwin/simulate/cr_research.py` 将两者加入 `MCELROY_MODEL_IDS`，补充注册表回归测试并更新 R4.2 报告与 `TASKS.md`。
+2. 能力。两套 R4.2 经批准本地研究候选可通过 `list_cr_research_models()` 与 `arspec cr-models` 发现，暴露 15 个冻结温度节点与显式 SHA-256 哈希校验，且不继承父模型主适用域。
+3. 命令与结果。待本轮 `ruff`、`mypy`、`audit_package_imports`、`verify_textbook`、定向 `pytest`、`arspec cr-models` 与前端检查完成后核对输出。
+4. 科学影响。4 套冻结模型资产、默认 `crv12_306state`、`EXP-AR-v1.0.0` 与 `contract_v2.py` 保持零改动；新候选 `evidence_summary` 为 `null`，`production_admission` 为 `false`，T03 约 0.44 eV 能量排序偏移已在注册表披露。
+5. 已知问题与未运行项。未过滤全量测试中的 142 项历史 M1/M2 阻塞维持独立登记；新候选仍为本地资产（`local_only: true`），远端 CI 无法加载本地数据文件，须以本地实测与注册表测试共同佐证。
+6. 接续计划。`feat/r4-2-physics-and-domain` PR 审阅与远端 CI｜Codex Desktop 或 Antigravity｜`gpt-6.2-sol`（备选 `Gemini Neon (High)`）｜独立只读审查（high）｜核对 R4.2 PR diff、CI 绿灯与候选登记边界｜待负责人确认后手动合并，不自动合并。

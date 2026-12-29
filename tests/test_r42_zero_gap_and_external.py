@@ -58,3 +58,31 @@ def test_zero_gap_collisional_mixing_contract_and_detailed_balance() -> None:
 
     with pytest.raises(ValueError, match="equal-energy levels"):
         _zero_gap_dataset(energy_offset=0.1)
+
+
+def test_r42_candidates_registered_without_inheriting_primary_domain() -> None:
+    from arspectwin.simulate.cr_research import (
+        DEFAULT_CR_MODEL_ID,
+        MCELROY45_R42_T03_MODEL_ID,
+        MCELROY250_R42_ZERO_GAP_MODEL_ID,
+        list_cr_research_models,
+    )
+
+    catalog = list_cr_research_models()
+    assert catalog.default_model_id == DEFAULT_CR_MODEL_ID == "crv12_306state"
+    by_id = {entry.model_id: entry for entry in catalog.models}
+
+    for model_id, expected_levels, expected_processes, expected_modes in (
+        (MCELROY250_R42_ZERO_GAP_MODEL_ID, 250, 62250, ["fixed_ne"]),
+        (MCELROY45_R42_T03_MODEL_ID, 560, 260089, ["fixed_ne", "quasineutral"]),
+    ):
+        assert model_id in by_id
+        entry = by_id[model_id]
+        assert entry.level_count == expected_levels
+        assert entry.process_count == expected_processes
+        assert entry.supported_modes == expected_modes
+        assert entry.temperature_nodes_eV is not None
+        assert len(entry.temperature_nodes_eV) == 15
+        assert entry.evidence_summary is None
+        assert entry.production_admission is False
+

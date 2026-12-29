@@ -59,8 +59,15 @@ from arspectwin.spectra.lines import line_centers_for_medium, voigt_profile
 DEFAULT_CR_MODEL_ID = "crv12_306state"
 M10_MODEL_ID = "crv13_m10_explicit_560"
 MCELROY45_MODEL_ID = "crv13_mcelroy45_explicit_560"
+MCELROY45_R42_T03_MODEL_ID = "crv13_mcelroy45_r42_t03_candidate"
 MCELROY250_INTERNAL_MODEL_ID = "crv13_mcelroy250_internal_ar2"
-MCELROY_MODEL_IDS = (MCELROY45_MODEL_ID, MCELROY250_INTERNAL_MODEL_ID)
+MCELROY250_R42_ZERO_GAP_MODEL_ID = "crv13_mcelroy250_r42_zero_gap_candidate"
+MCELROY_MODEL_IDS = (
+    MCELROY45_MODEL_ID,
+    MCELROY45_R42_T03_MODEL_ID,
+    MCELROY250_INTERNAL_MODEL_ID,
+    MCELROY250_R42_ZERO_GAP_MODEL_ID,
+)
 MCELROY_NODES_WARNING = (
     "McElroy 碰撞速率仅接受 1–4.5 eV、间隔 0.25 eV 的表节点。"
     "其余过程沿用各自的速率表求值规则。"

@@ -1100,6 +1100,82 @@
         "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
         "raw_sha256_local_only": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100"
       }
+    },
+    {
+      "asset_id": "crv13_mcelroy250_r42_zero_gap_candidate",
+      "model_id": "crv13_mcelroy250_r42_zero_gap_candidate",
+      "role": "internal_comparison_only",
+      "canonical_relpath": "crv13_mcelroy250_r42_zero_gap_candidate/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/r4-2-candidates/crv13_mcelroy250_r42_zero_gap_candidate/dataset.json",
+        "sha256": "641c44504e244a4125fe15389425649110ca7d056ee99952bc5d24b6a9cc6d5a",
+        "bytes": 89069389
+      },
+      "candidate_manifest": {
+        "local_source_path": "outputs/r4-2-candidates/crv13_mcelroy250_r42_zero_gap_candidate/manifest.json",
+        "sha256": "674c28c9d8481133bd69bb20a6eefad28a366c8818d8ce2581f69338778f9b25",
+        "bytes": 852
+      },
+      "level_count": 250,
+      "ar1_level_count": 0,
+      "research_state": "r42_zero_gap_single_factor_verified_owner_approved",
+      "license_access": "Derived local-only research model from author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and M10/NIST local-only sources; owner approved on 2026-12-29.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "source_summary": "docs/R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md",
+      "source_version": "CR v1.3 McElroy 2024 250-state Ar II + 7 zero-gap collisional_mixing pairs (R4.2 candidate)",
+      "rebuild_commands": [
+        "python -m scripts.r42_build_candidate_model"
+      ],
+      "derived_from": "crv13_mcelroy250_internal_ar2 + 7 zero-gap collisional_mixing pairs",
+      "mcelroy_authorization": {
+        "doi": "10.1016/j.jqsrt.2024.109080",
+        "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required by author authorization)",
+        "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+        "authorization_date": "2026-12-27",
+        "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
+        "raw_sha256_local_only": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100"
+      }
+    },
+    {
+      "asset_id": "crv13_mcelroy45_r42_t03_candidate",
+      "model_id": "crv13_mcelroy45_r42_t03_candidate",
+      "role": "explicit_research_candidate",
+      "canonical_relpath": "crv13_mcelroy45_r42_t03_candidate/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/r4-2-candidates/crv13_mcelroy45_r42_t03_candidate/dataset.json",
+        "sha256": "432661a635ec264328ee3bb9a60f7935bb075b3d20d0283ca7dcadf1e349f9bb",
+        "bytes": 325847725
+      },
+      "candidate_manifest": {
+        "local_source_path": "outputs/r4-2-candidates/crv13_mcelroy45_r42_t03_candidate/manifest.json",
+        "sha256": "91bcae9463c455fe4f10a8c4619c7160c1f87d0bb465915c0ebf57aae4e8d70f",
+        "bytes": 1231
+      },
+      "level_count": 560,
+      "ar1_level_count": 510,
+      "research_state": "r42_t03_single_factor_verified_owner_approved",
+      "license_access": "Derived local-only research model using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required), FAC 1.1.5 theoretical rates (1e-16 m^3/s), and M10 local-only material; owner approved on 2026-12-29.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "source_summary": "docs/R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md",
+      "source_version": "CR v1.3 McElroy 2024 45-state Ar II explicit 560-state + FAC 1.1.5 T03 ionization/TBR (R4.2 candidate)",
+      "rebuild_commands": [
+        "python -m scripts.r42_build_candidate_model"
+      ],
+      "derived_from": "crv13_mcelroy45_explicit_560 + FAC 1.1.5 T03 ionization/TBR (3+3 channels)",
+      "mcelroy_authorization": {
+        "doi": "10.1016/j.jqsrt.2024.109080",
+        "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required by author authorization)",
+        "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+        "authorization_date": "2026-12-27",
+        "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
+        "raw_sha256_local_only": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100"
+      }
     }
   ]
 }
