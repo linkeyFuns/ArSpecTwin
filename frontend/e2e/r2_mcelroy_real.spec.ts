@@ -143,9 +143,9 @@ function mismatchedScientificFields(left: Record<string, unknown>, right: Record
   )
 }
 
-test('Top-25 local control runs, exports and replays through the workbench', async ({ page, request }) => {
+test('Top-25 local control runs, exports and replays through the workbench', async ({ page, request }, testInfo) => {
   const path = process.env.ARSPECTWIN_R45_TOP25_CLI_RESULT
-  test.skip(!path, 'requires a real CLI result and restored Top-25 data')
+  test.skip(!path, 'requires a real CLI result and restored Top-25 and McElroy45 data')
   test.setTimeout(240_000)
   const cli = JSON.parse(await readFile(path!, 'utf-8'))
   const endpoint = `${virtual}/coupled-cr/research`
@@ -196,6 +196,26 @@ test('Top-25 local control runs, exports and replays through the workbench', asy
   const replay = await request.post(endpoint + '/runs/' + runId + '/verify')
   expect(replay.ok(), await replay.text()).toBe(true)
   expect(await replay.json()).toMatchObject({ verified: true, provenance_matched: true })
+
+  await page.getByRole('button', { name: '转到参数扫描与模型对照' }).click()
+  const base = page.getByRole('checkbox', { name: /McElroy 2024 Ar II internal-collision single-factor/ })
+  const top25 = page.getByRole('checkbox', { name: /R4.4 Top-25 Ar II internal-network control/ })
+  const checked = page.locator('fieldset input[type="checkbox"]:checked')
+  while (await checked.count()) await checked.first().uncheck()
+  await base.check()
+  await top25.check()
+  await page.getByRole('button', { name: '运行模型对照（2 个）' }).click()
+  await expect(page.getByRole('heading', { name: '模型对照指标表（2 完成 / 0 失败）' }))
+    .toBeVisible({ timeout: 120_000 })
+  await expect(page.getByRole('img', { name: '同工况多模型光谱叠加' })).toBeVisible()
+  const comparison = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出模型对照记录 JSON' }).click()
+  const comparisonPath = testInfo.outputPath('top25-comparison.json')
+  await (await comparison).saveAs(comparisonPath)
+  const record = JSON.parse(await readFile(comparisonPath, 'utf-8'))
+  expect(record.models.map((model: { dataset_sha256: string }) => model.dataset_sha256))
+    .toEqual(expect.arrayContaining([EXPECTED_SHA, cli.dataset_sha256]))
+  expect(record.models[0].condition_identity).not.toBe(record.models[1].condition_identity)
 })
 
 test('real McElroy45 catalog selection, workbench spectrum and API consistency', async ({ page, request }) => {

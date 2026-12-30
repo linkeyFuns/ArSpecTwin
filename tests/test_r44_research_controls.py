@@ -1,5 +1,7 @@
 """Asset-free regressions for research-rate admission and ADF15 table conversion."""
 
+from pathlib import Path
+
 import pytest
 from test_r42_physical_broadening_and_state_contract import _synthetic_model
 
@@ -18,6 +20,7 @@ from arspectwin.simulate.cr_research import (
 from scripts.r42_external_verification import _interp_grid
 from scripts.r44_adf15_comparison import parse_excitation_tables
 from scripts.r44_ar2_extension import excluded_collision_rates, extend_internal
+from scripts.r45_truncation_replay import load_frozen_cut
 
 
 def test_partial_zero_collision_is_reported_without_changing_control() -> None:
@@ -74,3 +77,10 @@ def test_top25_is_local_sensitivity_control_without_inherited_evidence() -> None
     assert top25["research_only"] is True and top25["production_admission"] is False
     assert asset["local_only"] is True
     assert asset["dataset"]["sha256"] == top25["dataset_sha256"] != parent["dataset_sha256"]
+
+
+def test_wrong_frozen_cut_is_rejected_before_parsing(tmp_path: Path) -> None:
+    cutoff = tmp_path / "McElroy45_C10_dataset.json"
+    cutoff.write_bytes(b"wrong cut")
+    with pytest.raises(ValueError, match="frozen truncation asset digest mismatch"):
+        load_frozen_cut(cutoff, "0" * 64)

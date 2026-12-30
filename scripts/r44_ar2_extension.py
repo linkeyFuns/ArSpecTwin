@@ -1,8 +1,8 @@
 """Build and solve local Ar II excitation/radiation controls on the coupled Ar model.
 
 The added levels have no new cross-charge rates. These products isolate the effect
-of extending the Ar II internal network and must remain outside the model catalog
-until cross-charge identities and missing channels have been reviewed.
+of extending the Ar II internal network. Any catalog entry for such a control is
+local-only and carries no model-specific applicability evidence.
 """
 
 from __future__ import annotations

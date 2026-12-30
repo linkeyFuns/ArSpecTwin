@@ -18,6 +18,7 @@ from arspectwin.kinetics.atomic_dataset_solver import (
     solve_atomic_kinetic_dataset,
 )
 from arspectwin.simulate.cr_research import MCELROY45_MODEL_ID, load_cr_research_model
+from arspectwin.spectra.broadening import AR_I_IONIZATION_EV
 from scripts.r44_fac_anchor_control import GRID, mixing_weights
 
 TARGETS = {
@@ -115,6 +116,13 @@ def main() -> None:
         pair = rates[coarse_count][key], rates[fine_count][key]
         if pair[0]["threshold_eV"] != pair[1]["threshold_eV"]:
             raise ValueError("FAC capture thresholds differ across grids")
+        threshold = pair[1]["threshold_eV"]
+        level_difference = mapped[parent]["energy_eV"] - mapped[target]["energy_eV"]
+        if abs(threshold - level_difference) > 1e-3:
+            raise ValueError(f"FAC capture threshold does not agree with {(parent, target)}")
+        frozen_threshold = (
+            AR_I_IONIZATION_EV + levels[parent].energy_eV - levels[target].energy_eV
+        )
         old = [
             p for p in ds.processes if (p.from_level_id, p.to_level_id) == (parent, target)
             and p.recombination_mechanism == "radiative"
@@ -127,7 +135,9 @@ def main() -> None:
         selected[old[0].process_id] = tuple(fine)
         channels.append({
             "from": parent, "to": target, "baseline_source_id": old[0].source_id,
-            "threshold_eV": pair[1]["threshold_eV"],
+            "fac_binding_threshold_eV": threshold,
+            "fac_level_difference_eV": level_difference,
+            "frozen_binding_threshold_eV": frozen_threshold,
             "frozen_rates_m3_s": old[0].values, "fac_rates_m3_s": fine,
             "max_grid_relative_change": max(
                 abs(a / b - 1) for a, b in zip(coarse, fine, strict=True)

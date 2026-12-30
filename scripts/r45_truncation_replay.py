@@ -1,12 +1,12 @@
 """Replay R2 node and R4.3 off-grid truncation gates with frozen model slices."""
 
 import argparse
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.atomic_dataset_solver import require_solution_acceptance
 from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
@@ -16,10 +16,17 @@ from arspectwin.simulate.cr_model_registry import (
     state_roles_for_derived_dataset,
 )
 from arspectwin.simulate.cr_research import MCELROY45_MODEL_ID, load_cr_research_model
-from scripts.run_r2_mcelroy_truncation import _conditions, _segment_row
+from scripts.run_r2_mcelroy_truncation import TRACKED, _conditions, _segment_row
 
 OFFGRID = ((1.125, 1e16), (1.125, 1e18), (1.375, 1e17),
            (1.875, 1e18), (1.125, None), (1.875, None))
+
+
+def load_frozen_cut(path: Path, expected_sha256: str) -> AtomicKineticDataset:
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError(f"frozen truncation asset digest mismatch: {path.name}")
+    return AtomicKineticDataset.model_validate_json(raw)
 
 
 def main() -> None:
@@ -38,14 +45,18 @@ def main() -> None:
     parent_processes = {p.process_id: p for p in full.dataset.processes}
     parent_lines = {p.transition_id: p for p in full.dataset.snapshot.transitions}
     results: dict[str, list[dict[str, Any]]] = {}
-    digests = {"E20": full.entry["dataset_sha256"]}
+    freeze_bytes = TRACKED.read_bytes()
+    frozen = json.loads(freeze_bytes)["slice_models"]
+    digests = {cut: frozen[f"McElroy45_{cut}"]["dataset_sha256"]
+               for cut in ("C10", "E15", "E20")}
+    if full.entry["dataset_sha256"] != digests["E20"]:
+        raise ValueError("registered frozen E20 digest differs from the cutoff evidence")
     for cut in ("C10", "E15", "E20"):
         if cut == "E20":
             ds = full.dataset
         else:
             path = args.frozen_slices / f"McElroy45_{cut}_dataset.json"
-            digests[cut] = sha256_file(path)
-            ds = AtomicKineticDataset.model_validate_json(path.read_bytes())
+            ds = load_frozen_cut(path, digests[cut])
             if not (
                 all(parent_levels.get(p.level_id) == p for p in ds.snapshot.levels)
                 and all(parent_processes.get(p.process_id) == p for p in ds.processes)
@@ -85,8 +96,10 @@ def main() -> None:
             },
         })
     with args.out.open("x", encoding="utf-8") as output:
-        json.dump({"data_sha256": digests, "passes_by_policy": passes, "rows": rows}, output,
-                  indent=2, allow_nan=False, default=lambda x: x.tolist())
+        json.dump({
+            "frozen_evidence_sha256": hashlib.sha256(freeze_bytes).hexdigest(),
+            "data_sha256": digests, "passes_by_policy": passes, "rows": rows,
+        }, output, indent=2, allow_nan=False, default=lambda x: x.tolist())
 
 
 if __name__ == "__main__":
