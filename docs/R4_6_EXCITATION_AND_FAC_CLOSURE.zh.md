@@ -24,7 +24,7 @@
 
 ## WP2 FAC RR 积分质量与分段网格
 
-`fac_backend.rr_maxwellian_rates()` 已改为严格准入路径：拒绝非有限/非正/非单调能量网格与负截面（不再截断为零），对全零截面单独标记 `computed_zero`；同时输出梯形-Simpson 独立核对、解析尾积分上界和 `admissible` 标志。解析 Maxwellian 尾积分单测误差低于 2×10⁻³；负截面、逆序与重复能量负例均被拒绝。
+`fac_backend.rr_maxwellian_rates()` 已增加严格积分质量门禁（不等同于物理/模型准入）：要求至少 3 个能量点才允许积分质量通过，拒绝非有限/非正/非单调能量网格与负截面（不再截断为零），对全零截面单独标记 `computed_zero`；同时输出梯形-Simpson 独立核对、解析高能与低能尾积分上界、`integration_quality_passed` 与恒为 `false` 的 `physical_admission` 标志。解析 Maxwellian 尾积分单测误差低于 2×10⁻³；负截面、逆序、重复能量、单点/两点网格负例均被拒绝。
 
 对 R4.5 单网格表的复评：32 点表 31 个块中 0 个达到 5% 独立积分一致性（最大梯形-Simpson 相对差 7.48%），64 点表 31/31 通过（最大 1.23%）；两者尾界均小于 3.1×10⁻⁷。说明 R4.5 的 32 点表尚不满足本轮严格积分质量门禁，64 点表满足该数值门禁但仍不解决 32→64 的 FAC 截面差异。
 
@@ -40,7 +40,7 @@ RR 方向核查：既有扩展 FAC `.rr` 为 Ar III→Ar II 激发态，不能�
 
 ## WP4 独立候选与收敛对照
 
-用 R4.5 FAC E1 指纹构建本地独立候选 `crv13_mcelroy45_r46_fac_e1_local_candidate`：仅替换 `rad:ArI:T07->ArI:T02`（A 值 3.300×10⁷→2.801×10⁷ s⁻¹）和 `fac82_rad:ArI:AKD82_F021->ArI:T07`（2.786×10⁷→1.630×10⁷ s⁻¹），其余 560 能级、260,089 条过程及冻结资产不变；数据集 SHA-256 为 `728a437d78f22c28154f34e6f0caf4553f86ea163677ab22e8ba33b503365336`，`research_only=true`、`production_admission=false`。
+用 R4.5 FAC E1 指纹构建本地独立候选 `crv13_mcelroy45_r46_fac_e1_local_candidate`：仅替换 `rad:ArI:T07->ArI:T02`（A 值 3.300×10⁷→2.801×10⁷ s⁻¹）和 `fac82_rad:ArI:AKD82_F021->ArI:T07`（2.786×10⁷→1.630×10⁷ s⁻¹），其余 560 能级、260,089 条过程及冻结资产不变；两条替换跃迁绑定独立来源 `r46-fac-1.1.5-e1-fingerprints`（`source_hash=sha256:910cca52...`），manifest 记录 FAC 证据 SHA-256 `88b91ae0386136ca8b1be5ee89d56fe3a35759f822e05f6a6ed08dd5f80c2b93`；数据集 SHA-256 为 `7735dc6cbbf342df17ee2f03361f5da2f2fdf55d393cadf96302d04692caad62`，`research_only=true`、`production_admission=false`。候选写入采用独占创建/相同内容复用校验，拒绝覆盖旧产物。
 
 在六个工况（1 eV 两档固定密度、1.5 eV、2 eV、总氩密度十倍、1 eV 准中性）对冻结 McElroy45、E1 候选和既有 Top-25 内部对照求解，全部通过数值接受性检查。相对冻结基线的主要变化：
 
@@ -54,6 +54,14 @@ RR 方向核查：既有扩展 FAC `.rr` 为 Ar III→Ar II 激发态，不能�
 | 1.0 eV 准中性 | +0.000020 | −0.006% | +0.011% | +0.013% | +0.001% |
 
 E1 候选对价态份额影响很小，但高密度 811.75 nm 光子率下降 7.35%，近红外 700–950 nm 积分变化 −1.14%，可见 450–650 nm 变化 +1.49%；低密度下变化不足 0.1%。ADF15 的 12–17 倍差异未收敛。高态截断敏感性沿用冻结 R4.5 证据（同一冻结切片 SHA-256 `ca58d3e18cfdecd1f85d4ad5f6fbc78806ad6ffef1dbe0efa8d137acb37350dd`）：节点 2/12、两种连续温度策略各 0/6，可见近红外最大变化 36.63%，本轮无新准入跨价态数据，不宣称改善；Top-25 对照同样没有提高可信正演域。
+
+## R4.6.1 审查整改（2026-12-31）
+
+- R1：候选模型构建改为独占写入；已有产物仅在字节哈希一致时复用，内容不同时抛 `FileExistsError`，禁止覆盖旧科研产物造成哈希/证据失配。
+- R2：RR 积分增加至少 3 个能量点校验，单点/两点网格直接拒绝；增加低能端未覆盖区间上界核对（低于阈值区间按物理截面为零处理），并把数值积分质量 `integration_quality_passed` 与物理准入 `physical_admission=false` 分开记录。
+- R3：两条关键谱线的复合源项按各自上态判定直接/间接（`recombination_decomposition_tag`）；重跑后 811.75 nm 在 1 eV、10¹⁶ m⁻³ 的直接复合占比为 `radiative/direct` 0.130%、`radiative/via_excited_network` 0.586%、`three_body/via` 0.005%，750.59 nm 各自独立计入；合并的“复合直接及网络”总占比与主结论不变，分项已更正。
+- R4：分段 FAC 实际打印能量网格校验改为强制门禁，错误网格或点数立即中止分析；考虑 FAC 约 6 位有效数字打印精度，使用 1e-4 相对容差校验三个分段均与 96 点主网格切片一致。
+- R5：E1 候选新增独立 `SourceRecord` 并更新两条替换跃迁的 `source_id` 与 `transition_probability_reference`，manifest 绑定 FAC 证据文件 SHA-256 与指纹；已重新生成六工况结果（数值结论不变）。
 
 ## 结论与边界
 

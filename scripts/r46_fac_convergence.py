@@ -47,6 +47,33 @@ def segment_slice(index: int) -> tuple[int, int]:
     return start, start + WINDOW
 
 
+def validate_segment_energy_grid(
+    blocks: list[dict[str, Any]], expected: list[float],
+) -> None:
+    """Reject FAC RR blocks whose printed energy grid differs from the segment plan.
+
+    FAC prints energies with about six significant digits, so comparison uses a
+    1e-4 relative tolerance; this still rejects a wrong slice or point count.
+    """
+    if not blocks:
+        raise ValueError("segmented FAC output has no RR blocks")
+    if not expected or any(
+        (not math.isfinite(value)) or value <= 0.0 for value in expected
+    ) or any(b <= a for a, b in zip(expected, expected[1:], strict=False)):
+        raise ValueError("expected segment energy grid must be finite, positive and increasing")
+    for block in blocks:
+        rows = block.get("rows") or []
+        energy = [float(row[0]) for row in rows]
+        if len(energy) != len(expected) or any(
+            abs(a - b) > max(1e-12, 1.0e-4 * abs(b))
+            for a, b in zip(energy, expected, strict=True)
+        ):
+            raise ValueError(
+                f"segmented FAC energy grid mismatch for block "
+                f"{block.get('lower_index')}<-{block.get('upper_index')}"
+            )
+
+
 def run_segment(index: int, work_root: Path, repo_root: Path) -> dict[str, Any]:
     folder = work_root / f"seg{index}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -117,7 +144,9 @@ def quality_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
             max_tail = max(max_tail, float(diag["tail_fraction_bound"]))
     return {
         "block_count": len(blocks),
-        "admissible_count": sum(bool(item["quality"]["admissible"]) for item in results),
+        "integration_quality_passed_count": sum(
+            bool(item["quality"]["integration_quality_passed"]) for item in results
+        ),
         "status_counts": status_counts,
         "max_quadrature_relative_difference": max_quad,
         "max_tail_fraction_bound": max_tail,
@@ -173,17 +202,10 @@ def analyze(work_root: Path, r45_root: Path) -> dict[str, Any]:
         for target in CAPTURE_TARGETS for parent in PARENTS
     ]
     for index in range(SEGMENT_COUNT):
-        rows_ok = True
-        for block in segment_blocks[index].values():
-            energy = [float(row[0]) for row in block["rows"]]
-            expected = expected_grids[index]
-            if len(energy) != len(expected) or any(
-                abs(a - b) > max(1e-12, 1e-9 * abs(b))
-                for a, b in zip(energy, expected, strict=True)
-            ):
-                rows_ok = False
-                break
-        segment_runs[index]["energy_grid_matches_expected"] = rows_ok
+        validate_segment_energy_grid(
+            list(segment_blocks[index].values()), expected_grids[index],
+        )
+        segment_runs[index]["energy_grid_matches_expected"] = True
     overlap_rows = []
     for index in range(SEGMENT_COUNT - 1):
         left = segment_blocks[index]

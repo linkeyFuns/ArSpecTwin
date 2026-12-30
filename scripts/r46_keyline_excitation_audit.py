@@ -59,6 +59,13 @@ def shell_bucket(level_id: str, levels: dict) -> str:
     return "other_neutral"
 
 
+def recombination_decomposition_tag(
+    mechanism: str, target_state_id: str, upper_level_id: str,
+) -> str:
+    mode = "direct" if target_state_id == upper_level_id else "via_excited_network"
+    return f"{mechanism}/{mode}"
+
+
 def solve_source_decomposition(
     matrix: np.ndarray, rhs: dict[str, np.ndarray],
 ) -> tuple[dict[str, np.ndarray], np.ndarray]:
@@ -204,11 +211,11 @@ def audit_condition(
         if from_species == "ArII" and to_species == "ArI":
             if j in row:
                 mechanism = process.recombination_mechanism or "unclassified"
-                mode = "direct" if ids[j] in upper_to_key else "via_excited_network"
-                tag = f"{mechanism}/{mode}"
-                for key in KEY_TRANSITIONS:
+                flux = float(pop[i] * rate)
+                for key, (_, upper) in KEY_TRANSITIONS.items():
+                    tag = recombination_decomposition_tag(mechanism, ids[j], upper)
                     rhs[key].setdefault(tag, np.zeros(len(excited)))
-                    rhs[key][tag][row[j]] += float(pop[i] * rate)
+                    rhs[key][tag][row[j]] += flux
         elif from_species == "ArI" and ids[i] in boundaries and j in row:
             tag = "excitation_from/ground" if ids[i] == GROUND else "excitation_from/4s"
             for key in KEY_TRANSITIONS:

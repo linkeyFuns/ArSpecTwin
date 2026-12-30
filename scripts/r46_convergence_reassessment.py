@@ -9,7 +9,9 @@ as an unchanged baseline rather than a claimed improvement.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,7 @@ from arspectwin.kinetics.atomic_dataset_solver import (
     solve_atomic_kinetic_dataset,
     solve_atomic_kinetic_dataset_quasineutral,
 )
+from arspectwin.schemas import SourceRecord
 from arspectwin.simulate.cr_research import MCELROY45_MODEL_ID, load_cr_research_model
 from arspectwin.spectra.cr_observables import KEY_LINES, thin_line_radiances
 
@@ -41,13 +44,68 @@ CONDITIONS = (
 )
 
 
+CANDIDATE_MODEL_ID = "crv13_mcelroy45_r46_fac_e1_local_candidate"
+FAC_E1_SOURCE_ID = "r46-fac-1.1.5-e1-fingerprints"
+FAC_EVIDENCE_ACCESS_DATE = date(2026, 12, 30)
+
+
+def write_exclusive_payload(path: Path, payload: str) -> None:
+    """Create a new artifact or verify an existing identical one; never overwrite."""
+    encoded = payload.encode("utf-8")
+    expected_digest = hashlib.sha256(encoded).hexdigest()
+    if path.exists():
+        if sha256_file(path) != expected_digest:
+            raise FileExistsError(
+                f"refusing to overwrite existing artifact with different content: {path}"
+            )
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as handle:
+        handle.write(encoded)
+
+
+def create_fac_source_record(
+    fac_evidence: dict[str, Any], fac_evidence_sha256: str,
+) -> SourceRecord:
+    fingerprints = fac_evidence.get("E1_fingerprints") or []
+    binding = {
+        "fac_evidence_sha256": fac_evidence_sha256,
+        "fingerprints": sorted(
+            [
+                {
+                    "from": item.get("from"),
+                    "to": item.get("to"),
+                    "fac_A_s-1": float(item["fac_A_s-1"]),
+                    "frozen_A_s-1": float(item["frozen_A_s-1"]),
+                }
+                for item in fingerprints
+            ],
+            key=lambda item: (str(item["from"]), str(item["to"])),
+        ),
+    }
+    digest = hashlib.sha256(
+        json.dumps(binding, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return SourceRecord(
+        source_id=FAC_E1_SOURCE_ID,
+        source_version="FAC 1.1.5 cfg/J/parity E1 fingerprints (R4.5 capture control)",
+        access_date=FAC_EVIDENCE_ACCESS_DATE,
+        source_hash=f"sha256:{digest}",
+        license_status="unknown",
+    )
+
+
 def build_e1_candidate(
     base_dataset: AtomicKineticDataset,
     base_dataset_sha256: str,
     fac_evidence: dict[str, Any],
+    fac_evidence_sha256: str,
     out_root: Path,
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
     fingerprints = fac_evidence.get("E1_fingerprints") or []
+    source_record = create_fac_source_record(fac_evidence, fac_evidence_sha256)
+    if any(item.source_id == source_record.source_id for item in base_dataset.snapshot.sources):
+        raise ValueError("FAC E1 source identity already exists in the frozen parent model")
     changes = []
     transitions = []
     for transition in base_dataset.snapshot.transitions:
@@ -70,37 +128,50 @@ def build_e1_candidate(
                 "frozen_A_s-1": transition.einstein_a_s,
                 "fac_A_s-1": fac_a,
                 "ratio": fac_a / transition.einstein_a_s,
+                "frozen_source_id": transition.source_id,
+                "new_source_id": FAC_E1_SOURCE_ID,
+                "transition_probability_reference": (
+                    f"FAC 1.1.5 E1 fingerprint; {FAC_E1_SOURCE_ID}"
+                ),
             })
-            transitions.append(transition.model_copy(update={"einstein_a_s": fac_a}))
+            transitions.append(transition.model_copy(update={
+                "einstein_a_s": fac_a,
+                "source_id": FAC_E1_SOURCE_ID,
+                "transition_probability_reference": (
+                    f"FAC 1.1.5 E1 fingerprint; {FAC_E1_SOURCE_ID}"
+                ),
+            }))
         else:
             transitions.append(transition)
     if len(changes) != 2:
         raise ValueError("expected two matched FAC E1 fingerprints on the frozen model")
     candidate = base_dataset.model_copy(update={
         "snapshot": base_dataset.snapshot.model_copy(update={
-            "snapshot_id": "crv13_mcelroy45_r46_fac_e1_local_candidate",
+            "snapshot_id": CANDIDATE_MODEL_ID,
+            "sources": base_dataset.snapshot.sources + (source_record,),
             "transitions": tuple(transitions),
         }),
     })
-    folder = out_root / "crv13_mcelroy45_r46_fac_e1_local_candidate"
-    folder.mkdir(parents=True, exist_ok=True)
+    folder = out_root / CANDIDATE_MODEL_ID
     dataset_path = folder / "dataset.json"
-    dataset_path.write_text(candidate.model_dump_json() + "\n", encoding="utf-8", newline="\n")
+    manifest_path = folder / "manifest.json"
+    dataset_payload = candidate.model_dump_json() + "\n"
+    write_exclusive_payload(dataset_path, dataset_payload)
     manifest = {
-        "model_id": "crv13_mcelroy45_r46_fac_e1_local_candidate",
+        "model_id": CANDIDATE_MODEL_ID,
         "parent_model_id": MCELROY45_MODEL_ID,
         "parent_dataset_sha256": base_dataset_sha256,
         "dataset_sha256": sha256_file(dataset_path),
         "changed_transitions": changes,
+        "fac_source": source_record.model_dump(mode="json"),
+        "fac_evidence_sha256": fac_evidence_sha256,
         "levels": len(candidate.snapshot.levels),
         "processes": len(candidate.processes),
         "coverage": "FAC 1.1.5 E1 fingerprint replacement only; no new cross-charge processes",
         "research_only": True,
         "production_admission": False,
     }
-    (folder / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n",
-    )
+    write_exclusive_payload(manifest_path, json.dumps(manifest, indent=2) + "\n")
     return candidate, manifest
 
 
@@ -189,12 +260,10 @@ def main() -> None:
     base = load_cr_research_model(MCELROY45_MODEL_ID, asset_root=args.asset_root)
     top25 = AtomicKineticDataset.model_validate_json(args.top25_dataset.read_text(encoding="utf-8"))
     fac_evidence = json.loads(args.fac_evidence.read_text(encoding="utf-8"))
+    fac_evidence_sha256 = sha256_file(args.fac_evidence)
     candidate, manifest = build_e1_candidate(
-        base.dataset, base.entry["dataset_sha256"], fac_evidence, args.candidate_root,
-    )
-    manifest["parent_dataset_sha256"] = base.entry["dataset_sha256"]
-    (args.candidate_root / manifest["model_id"] / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n",
+        base.dataset, base.entry["dataset_sha256"], fac_evidence,
+        fac_evidence_sha256, args.candidate_root,
     )
     models = {
         "frozen_mcelroy45": base.dataset,

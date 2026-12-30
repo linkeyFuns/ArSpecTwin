@@ -247,3 +247,12 @@
 4. 科学影响。冻结模型、默认模型、资产与门禁未改。811.75 nm 主要直接通道仍是 3d 态级联，F021 的 3d→4p E1 复算较冻结低约 41.5%，高密度可解释约 −7% 线强但未闭合 ADF15 的 12–17 倍差异；F021 基态激发率与 AKD82 FAC 表逐位一致但能级标定差 1.0926 eV。严格 RR 门禁确认 32 点表不达独立积分一致性，分段网格改变 FAC 内部求解，不能准入。新增 Ar II 态跨价态映射未获 LS 项混合证据，过程准入仍为 0。
 5. 已知问题与未运行项。未过滤全量与真实浏览器 E2E 未运行；WP2 分段无法给出收敛速率，需固定独立径向/内部网格；WP3 需 FAC LSJ 混合重叠与 RR/DR 正确方向计算；WP4 截断对照沿用冻结 R4.5 证据（2/12、0/6），无新跨价态数据；本轮未推送或开 PR，待全新独立只读复审。
 6. 接续计划。R4.6 本地固定提交｜全新只读会话｜Antigravity 高级只读模型（实际 ID 由接手者核实；备选 Codex Desktop `gpt-6.2-sol`）｜独立只读审查 high｜核对源项非负性、RR 积分与分段重叠、Ar II 映射未准入边界和 E1 候选来源哈希｜Critical=0、Required=0 且 CI 全绿后由负责人决定推送/开 PR 与合并；后续可用 FAC 固定内部径向网格做分段 RR 与 LSJ 混合重叠映射。
+
+## R4.6.1 审查整改（2026-12-31）
+
+1. 改动。修复独立审查 R1–R5：`scripts/r46_convergence_reassessment.py` 候选产物独占创建/相同内容复用，拒绝覆盖旧产物，并为 E1 替换跃迁新增独立 `r46-fac-1.1.5-e1-fingerprints` SourceRecord 与来源引用；`src/arspectwin/atomic/data_hub/fac_backend.py` RR 积分要求至少 3 个能量点、增加低能尾部上界与 `integration_quality_passed`/`physical_admission` 分离；`scripts/r46_keyline_excitation_audit.py` 复合源项按各谱线上态判定直接/间接；`scripts/r46_fac_convergence.py` 分段能量网格改为强制校验（1e-4 容差匹配 FAC 打印精度）；`tests/test_r46_kinetics_and_fac.py` 增至 10 项回归测试。
+2. 能力。重复运行不再可能覆盖不一致的候选科研产物；单点/两点 RR 网格不能通过积分门禁；811.75/750.59 nm 直接与间接复合分项不再互相混入；错误分段网格立即中止分析；E1 候选数据与来源哈希绑定完整。
+3. 命令与结果。`ruff check --no-cache .`：`All checks passed!`；`mypy src backend`：`Success: no issues found in 572 source files`；定向 pytest（含 `test_r46_kinetics_and_fac.py`、`test_adh_atomic_data_hub.py` 及 R4.2–R4.4 对照文件）：`56 passed in 47.08s`；`verify_textbook.py`：`PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors`。重跑结果：keyline-audit 三工况成功（811.75 nm 低密度 radiative/direct 0.130%、via 0.586%，合并复合项 0.721% 不变）；fac-convergence `--no-run` 三分段网格校验通过、重叠门禁仍失败；convergence-reassessment 18 次求解完成且全部数值接受，新候选数据集 SHA-256 `7735dc6cbbf342df17ee2f03361f5da2f2fdf55d393cadf96302d04692caad62`（来源哈希 `sha256:910cca52...`，FAC 证据 SHA-256 `88b91ae0386136ca8b1be5ee89d56fe3a35759f822e05f6a6ed08dd5f80c2b93`）。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改；分组后的主要物理占比与 E1 候选数值结论不变；仅修正 811.75/750.59 直接与间接复合子项分类、RR 质量字段命名/低能尾界与候选来源绑定；候选数据集哈希因 SourceRecord/跃迁来源更新而变化。全部新数据仍为 `research_only`，跨价态准入仍为 0。
+5. 已知问题与未运行项。独立只读复审与远端 CI 仍需完成；分段 RR 仍因重叠不一致未准入；Ar II 映射缺 LSJ 证据；全量非过滤 pytest、真实浏览器 E2E 与实验验证未运行；低能尾界使用截面不超过最大值的保守假设，阈值以下按零截面处理。
+6. 接续计划。R4.6.1 整改固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对 R1–R5 修复、回归测试、重算产物哈希与 PR #89 状态｜Critical=0、Required=0 且 CI 全绿后由负责人决定是否合并；合并后再从主线启动 R4.7 关键原子动力学计算。
