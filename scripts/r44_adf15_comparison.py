@@ -17,6 +17,7 @@ from arspectwin.simulate.external_verification import (
     ExternalVerificationDiscrepancy,
     ExternalVerificationReport,
 )
+from arspectwin.spectra.cr_observables import KEY_LINES
 from backend.cr_research_archive import _validate_bound_identity
 from scripts.r42_external_verification import _interp_grid
 
@@ -85,6 +86,12 @@ def main() -> None:
         comparisons = {}
         for idx, (key, _) in LINES.items():
             line = lines[key]
+            identity = KEY_LINES[key]
+            if (
+                line.transition_id != identity["transition_id"] or line.wavelength_nm is None
+                or not np.isclose(line.wavelength_nm, identity["vacuum_nm"], rtol=0, atol=0.005)
+            ):
+                raise ValueError(f"CR result does not contain the canonical vacuum line {key}")
             coefficient = _interp_grid(*blocks[idx], request.te_eV, result.ne_m3)
             if line.radiance_W_m2_sr is None or coefficient <= 0:
                 raise ValueError(f"missing line intensity or PEC for {key}")
@@ -93,6 +100,8 @@ def main() -> None:
             effective = photons / (result.ne_m3 * request.total_ar_m3 * result.fractions["ArI"])
             comparisons[key] = {
                 "selector": idx,
+                "transition_id": line.transition_id,
+                "vacuum_nm": line.wavelength_nm,
                 "coupled_line_over_total_ArI_m3_s": effective,
                 "adf15_excitation_only_m3_s": coefficient,
                 "ratio": effective / coefficient,

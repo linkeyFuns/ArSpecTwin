@@ -233,6 +233,18 @@ def main() -> None:
             "evidence_summary": None,
             "dataset_sha256": sha256_file(path),
             "production_admission": False,
+            "scientific_warnings": ["FAC anchor sensitivity control pending scientific approval."],
+        }
+        model = LoadedCRResearchModel(entry, ds, "local_research_control", 0)
+        metadata = {
+            "model_id": label,
+            "dataset_sha256": entry["dataset_sha256"],
+            "parent_sha256": base.entry["dataset_sha256"],
+            "provenance_sha256": sha256_file(folder / "provenance.csv"),
+            "input_sha256": files,
+            "level_count": len(ds.snapshot.levels),
+            "process_count": len(ds.processes),
+            "production_admission": False,
             "t03_balance": {
                 "fac_threshold_eV": threshold,
                 "target_threshold_eV": model_threshold,
@@ -246,18 +258,6 @@ def main() -> None:
                 ],
                 "status": "FAC_native_sensitivity_only_pending_target_energy_consistent_rates",
             },
-            "scientific_warnings": ["FAC anchor sensitivity control pending scientific approval."],
-        }
-        model = LoadedCRResearchModel(entry, ds, "local_research_control", 0)
-        metadata = {
-            "model_id": label,
-            "dataset_sha256": entry["dataset_sha256"],
-            "parent_sha256": base.entry["dataset_sha256"],
-            "provenance_sha256": sha256_file(folder / "provenance.csv"),
-            "input_sha256": files,
-            "level_count": len(ds.snapshot.levels),
-            "process_count": len(ds.processes),
-            "production_admission": False,
             "states": {
                 k: {**v, "leading_configuration_component_weight": weights[v["index"]]}
                 for k, v in states.items()
