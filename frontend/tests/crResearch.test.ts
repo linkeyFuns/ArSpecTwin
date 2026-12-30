@@ -10,6 +10,7 @@ import {
 import type { CRModelCatalog, CRNormalizedRequest, CRResearchRequest, CRResearchResult } from '../src/types/crResearch.ts'
 import {
   CR_DEFAULT_DRAFT,
+  draftMatchesRequest,
   gridIntervalsFor,
   groupCRModels,
   initialCRModelId,
@@ -17,6 +18,7 @@ import {
   numberToInput,
   recommendedCRModelId,
   requestEquals,
+  normalizeRequest,
   savedResultKey,
   validateCRDraft,
 } from '../src/utils/crResearch.ts'
@@ -24,6 +26,7 @@ import {
   buildComparisonPlan,
   buildComparisonRecord,
   buildScanRecord,
+  resultPlanIssues,
   sharedConditionsFromRequest,
   sharedConditionsMatch,
 } from '../src/utils/crWorkflow.ts'
@@ -353,6 +356,83 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(tooFine.valid, false)
     assert.match(tooFine.issues.map((issue) => issue.message).join(' '), /300,000/)
     assert.ok(gridIntervalsFor(0.012, 0.024, 200, 1100) <= 300_000)
+  })
+
+  it('validates R4.2 continuous Te, pressure EOS, and physical_voigt_v1 options', async () => {
+    const h = makeHarness()
+    await h.controller.loadCRCatalog()
+    const mc45 = modelById(h.getState().crResearch.catalog, MC45)!
+    const base = { ...CR_DEFAULT_DRAFT, model_id: MC45, te_eV: '1.35', ne_m3: '1e17' }
+    assert.equal(validateCRDraft(base, mc45).valid, false)
+    const cont = validateCRDraft({ ...base, temperature_policy: 'continuous_upsilon_logte_v1' }, mc45)
+    assert.equal(cont.valid, true)
+    assert.equal(cont.request?.temperature_policy, 'continuous_upsilon_logte_v1')
+
+    const noGasT = validateCRDraft({ ...base, temperature_policy: 'continuous_upsilon_logte_v1', density_input_mode: 'pressure', gas_temperature_K: '' }, mc45)
+    assert.equal(noGasT.valid, false)
+    const withPressure = validateCRDraft({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'two_temperature_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: true,
+      min_nm: '750',
+      max_nm: '752',
+    }, mc45)
+    assert.equal(withPressure.valid, true)
+    assert.equal(withPressure.request?.pressure_Pa, 10)
+    assert.equal(withPressure.request?.gas_temperature_K, 600)
+    assert.equal(withPressure.request?.pressure_eos, 'two_temperature_ideal_gas')
+    assert.equal(withPressure.request?.forward?.policy, 'physical_voigt_v1')
+    assert.equal(withPressure.request?.forward?.include_van_der_waals, false)
+    assert.equal(withPressure.request?.forward?.include_stark, true)
+    const normalized = normalizeRequest(withPressure.request!)
+    assert.deepEqual(normalized, withPressure.request)
+    assert.equal(requestEquals(normalized, { ...normalized, pressure_Pa: 12 }), false)
+    assert.equal(requestEquals(normalized, { ...normalized, temperature_policy: 'continuous_upsilon_te_v1' }), false)
+    assert.equal(requestEquals(normalized, { ...normalized, forward: { ...normalized.forward, include_stark: false } }), false)
+    const result = { model_id: MC45, input: normalized } as CRResearchResult
+    assert.deepEqual(resultPlanIssues(normalized, result), [])
+    for (const changed of [
+      { ...normalized, pressure_Pa: 12 },
+      { ...normalized, temperature_policy: 'continuous_upsilon_te_v1' as const },
+      { ...normalized, forward: { ...normalized.forward, extra_lorentz_hwhm_nm: 0.05 } },
+    ]) {
+      assert.equal(resultPlanIssues(normalized, { ...result, input: changed }).length, 1)
+    }
+    assert.equal(draftMatchesRequest({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'heavy_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: true,
+      min_nm: '750',
+      max_nm: '752',
+    }, withPressure.request!), false)
+    assert.equal(draftMatchesRequest({
+      ...base,
+      temperature_policy: 'continuous_upsilon_logte_v1',
+      density_input_mode: 'pressure',
+      pressure_Pa: '10',
+      gas_temperature_K: '600',
+      pressure_eos: 'two_temperature_ideal_gas',
+      line_policy: 'physical_voigt_v1',
+      include_natural: true,
+      include_van_der_waals: false,
+      include_stark: false,
+      min_nm: '750',
+      max_nm: '752',
+    }, withPressure.request!), false)
   })
 
   it('preserves exact high-precision parameters without display rounding', () => {

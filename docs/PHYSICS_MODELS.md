@@ -95,3 +95,21 @@ $$
 面向均匀、仅含 Ar、Ar⁺ 与电子的显式组成，在既有 `boltzmann_neutral_gas` 独立布居参数化上增加**可选代数账本一致性约束**（实现位于 `src/arspectwin/simulate/composition_closure.py`，配置字段 `charge_balance_mode`、`total_argon_density_m3`）。给定中性氩密度 $n _ {\mathrm{Ar}}$ 与密度比 $r = n _ {\mathrm{Ar}^+}/n _ {\mathrm{Ar}}$ （或单电离分数 $x = n _ {\mathrm{Ar}^+}/(n _ {\mathrm{Ar}}+n _ {\mathrm{Ar}^+})$ ， $r=x/(1-x)$ ）： $n _ {\mathrm{Ar}^+} = r n _ {\mathrm{Ar}}$ ， $n _ {\mathrm{total}} = n _ {\mathrm{Ar}} + n _ {\mathrm{Ar}^+}$ ，电荷账本要求 $n _ {\mathrm{e,required}} = n _ {\mathrm{Ar}^+}$ ；声明总氩密度时校验 $n _ {\mathrm{total}}$ ，并报告核素残差 $n _ {\mathrm{total}} - n _ {\mathrm{total,declared}}$ 与电荷残差 $n _ {\mathrm{Ar}^+} - n _ {\mathrm{e,input}}$ （相对容差 $10^{-9}$ ）。默认 `independent` 模式保持独立电荷行为并如实报告电荷残差（若声明总氩密度，则两种模式均校验并在不一致时拒绝）；`require_quasineutral_argon_only` 强制显式 Ar I+Ar II 组成、显式电子密度与上述一致性（含总氩），违反时在预检与执行明确拒绝。
 
 **边界**：该账本是代数记账约束，**不是**电离动力学方程，不求解 $\mathrm{d}n _ {\mathrm{Ar}^+}/\mathrm{d}t$ ，不推断电离/复合速率；独立布居参数化不因此自动成为自洽模型；不假设 LTE 或 Saha 平衡；电荷收支闭合不等于能量收支闭合；不得将 Ar II 相对谱线强度直接解释为电离率。仅覆盖 Ar I/Ar II/电子（不含 Ar²⁺、壁损失与输运）。层 D（含电离/复合的耦合 CR）保持 `BLOCKED`。
+
+## R4.2 连续电子温度候选、总辐射寿命展宽与气压状态契约（2026-12-29）
+
+本节增量能力均为显式可选，不改变既有默认 `frozen_default` 冻结节点、`thin_gaussian_v1` 固定高斯或 4 套冻结模型资产。详见 [R4.2 报告](R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md)。
+
+- **成对详细平衡连续温度插值**（[continuous_temperature.py](../src/arspectwin/kinetics/continuous_temperature.py)）：
+  - **激发 / 退激发**：从数据集自身节点退激发速率反演无量纲有效碰撞强度 $\Upsilon _ {ul}(T_k) = k _ {u\to l}(T_k)\,g_u\sqrt{T_k / c_{\mathrm{K\to eV}}} / (8.629\times 10^{-12})$ ，在 $\ln T_e$ 或 $T_e$ 上插值后成对重构 $k _ {u\to l}(T_e)$ 与 $k _ {l\to u}(T_e) = (g_u/g_l)\,k _ {u\to l}(T_e)\exp(-\Delta E / T_e)$ 。
+  - **零能隙碰撞混合**（`collisional_mixing`）：要求不同能级且 $\lvert\Delta E\rvert \le 10^{-12}\,\mathrm{eV}$ ，满足 $k _ {j\to i} / k _ {i\to j} = g_i / g_j$ 。
+  - **电离 / 三体复合**：从配对节点反推渠道有效电离能 $\chi _ {\mathrm{eff}}$ ，对阈值因子化速率 $R(T) = k _ {\mathrm{ion}}(T)\exp(\chi _ {\mathrm{eff}} / T)$ 做 $\ln R\text{–}\ln T$ 插值，再经 Saha–Boltzmann 关系生成三体复合系数 $\beta _ {\mathrm{TBR}}(T_e)$ 。
+  - **边界**：仅在全过程温度域交集内插值，不外推；节点精确匹配原表速率。离网格结果不继承冻结节点截断收敛结论。
+- **总辐射寿命自然展宽**（[cr_broadening.py](../src/arspectwin/simulate/cr_broadening.py)）：在 `physical_voigt_v1` 模式下，单跃迁自然 Lorentz HWHM 取全模型上下能级总辐射衰减率之和：
+
+$$
+\gamma _ {\mathrm{nat},ul} = \frac{\lambda _ 0^2}{4\pi c}\left(\sum _ k A _ {uk} + \sum _ j A _ {lj}\right)
+$$
+
+  并标注 `total_radiative_lifetime_hwhm`（严格不小于单跃迁下界 $\lambda _ 0^2 A _ {ul} / (4\pi c)$ ）。斯塔克展宽仍为半经验标度（`semi_empirical_scaling`），默认关闭。
+- **气压与气体温度状态方程**（[cr_research.py](../src/arspectwin/simulate/cr_research.py)）：`heavy_ideal_gas` 采用 $p = n _ {\mathrm{Ar,tot}} k_B T_g$ ；`two_temperature_ideal_gas` 采用 $p = n _ {\mathrm{Ar,tot}} k_B T_g + n_e k_B T_e$ （准中性模式下耦合 `brentq` 求解）。该换算仅用于初始化总氩密度，不包含压力相关碰撞动力学。

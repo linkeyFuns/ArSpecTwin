@@ -13,7 +13,9 @@ from arspectwin.schemas import AtomicSnapshot, StrictModel
 Nonnegative = Annotated[float, Field(strict=True, ge=0.0, allow_inf_nan=False)]
 Positive = Annotated[float, Field(strict=True, gt=0.0, allow_inf_nan=False)]
 Identifier = Annotated[str, Field(pattern=r"^\S(?:.*\S)?$")]
-ProcessKind = Literal["excitation", "deexcitation", "ionization", "recombination"]
+ProcessKind = Literal[
+    "excitation", "deexcitation", "ionization", "recombination", "collisional_mixing",
+]
 QuantityKind = Literal[
     "cross_section", "collision_strength", "effective_collision_strength",
     "maxwellian_rate", "maxwellian_three_body_rate", "effective_cr_rate",
@@ -280,7 +282,8 @@ class AtomicKineticDataset(StrictModel):
             lower, upper = levels[p.from_level_id], levels[p.to_level_id]
             initial, final = species[lower.species], species[upper.species]
             charge_change = {
-                "excitation": 0, "deexcitation": 0, "ionization": 1, "recombination": -1,
+                "excitation": 0, "deexcitation": 0, "collisional_mixing": 0,
+                "ionization": 1, "recombination": -1,
             }[p.kind]
             if initial.element != final.element or final.charge - initial.charge != charge_change:
                 raise ValueError(f"process violates element or charge identity: {p.process_id}")
@@ -288,6 +291,12 @@ class AtomicKineticDataset(StrictModel):
                 p.kind == "deexcitation" and upper.energy_eV >= lower.energy_eV
             ):
                 raise ValueError(f"process direction conflicts with energy levels: {p.process_id}")
+            if p.kind == "collisional_mixing" and (
+                p.from_level_id == p.to_level_id or abs(upper.energy_eV - lower.energy_eV) > 1e-12
+            ):
+                raise ValueError(
+                    f"collisional_mixing requires distinct equal-energy levels: {p.process_id}"
+                )
         mapping_keys = {(m.source_id, m.source_level_id) for m in self.mappings}
         if len(mapping_keys) != len(self.mappings):
             raise ValueError("duplicate source level mapping")

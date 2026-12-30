@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
+from arspectwin import __version__ as ARSPECTWIN_VERSION
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.simulate.cr_model_registry import get_model_entry, load_registry
 from arspectwin.simulate.cr_research import (
@@ -17,6 +18,8 @@ from arspectwin.simulate.cr_research import (
     load_cr_research_model,
     run_cr_research_spectrum,
 )
+
+BATCH_IMPLEMENTATION_VERSION = f"r4.2-forward-batch/3:{ARSPECTWIN_VERSION}"
 
 
 def write_atomic(path: Path, payload: bytes) -> None:
@@ -47,7 +50,10 @@ def run_batch(
                 "status": "failed", "request": request.model_dump(mode="json"), "error": str(error),
             }
             continue
-        identity = f"{case.case_id}\n{dataset_sha}\n{request.model_dump_json()}"
+        identity = (
+            f"{BATCH_IMPLEMENTATION_VERSION}\n{case.case_id}"
+            f"\n{dataset_sha}\n{request.model_dump_json()}"
+        )
         job_id = sha256(identity.encode()).hexdigest()
         result_path = destination / f"{job_id}.json"
         receipt_path = destination / f"{job_id}.receipt.json"
@@ -57,10 +63,13 @@ def run_batch(
                 if (
                     not isinstance(receipt, dict)
                     or receipt.get("job_id") != job_id
+                    or receipt.get("implementation_version") != BATCH_IMPLEMENTATION_VERSION
                     or receipt.get("result") != result_path.name
                     or sha256(result_path.read_bytes()).hexdigest() != receipt.get("result_sha256")
                 ):
-                    raise ValueError("checkpoint identity or hash mismatch")
+                    raise ValueError(
+                        "checkpoint identity, implementation version, or hash mismatch"
+                    )
             except (OSError, ValueError) as error:
                 ledger[case.case_id] = {"status": "failed", "error": str(error), "job_id": job_id}
             else:
@@ -73,7 +82,9 @@ def run_batch(
             result = run_cr_research_spectrum(request, loaded=model)
             payload = (result.model_dump_json() + "\n").encode()
             receipt = {
-                "job_id": job_id, "status": "completed", "request": request.model_dump(mode="json"),
+                "job_id": job_id, "status": "completed",
+                "implementation_version": BATCH_IMPLEMENTATION_VERSION,
+                "request": request.model_dump(mode="json"),
                 "result": result_path.name, "result_sha256": sha256(payload).hexdigest(),
                 "dataset_sha256": dataset_sha, "condition_identity": result.condition_identity,
                 "observation_identity": result.observation_identity,

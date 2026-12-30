@@ -168,6 +168,23 @@ result = run_cr_research_spectrum(case.request, asset_root=Path("D:/path/to/veri
 Path("source.json").write_text(result.model_dump_json(), encoding="utf-8")
 ```
 
+### R4.2 连续电子温度候选、物理展宽、体发射系数与气压状态契约
+
+在保持默认 `frozen_default` 冻结节点与 `thin_gaussian_v1` 固定高斯完全不变的前提下，R4.2 新增以下显式可选参数（Python、CLI、FastAPI 与“氩 CR 模拟”工作区统一贯通）：
+
+- **连续电子温度候选**：`--temperature-policy continuous_upsilon_logte_v1`（或 `continuous_upsilon_te_v1`）。离网格时自动标为研究候选且不继承冻结节点有限适用域。
+- **波长分辨体发射系数**：所有启用 `forward` 的结果均同时返回与光程无关的 `forward.emissivity_W_m3_sr_nm` 与 `forward.species_emissivity_W_m3_sr_nm`（ $\mathrm{W\,m^{-3}\,sr^{-1}\,nm^{-1}}$ ），工作台提供独立“体发射系数”标签页与 CSV 导出列。
+- **物理本征展宽**：`--line-policy physical_voigt_v1 --gas-temp-k 600`（默认含热多普勒 + 全模型总辐射寿命自然线宽 + Ar–Ar 范德瓦尔斯，可传 `--no-natural` / `--no-vdw` / `--include-stark`）。因室温热多普勒极窄，网格超过 300,000 区间时会明确拒绝并提示缩小波段。
+- **气压与气体温度换算**：`--pressure-pa 10 --gas-temp-k 600 --pressure-eos heavy_ideal_gas`（或 `two_temperature_ideal_gas`，仅用于初始总氩密度换算，不含压力相关动力学）。
+
+```powershell
+$assets = 'D:/path/to/verified-cr-assets'
+.venv/Scripts/arspec.exe cr-research --model-id crv13_mcelroy45_explicit_560 --asset-root $assets `
+  --te 1.35 --ne 1e17 --temperature-policy continuous_upsilon_logte_v1 `
+  --pressure-pa 10 --gas-temp-k 600 --pressure-eos heavy_ideal_gas `
+  --line-policy physical_voigt_v1 --min-nm 750 --max-nm 752 --out r42_source.json
+```
+
 ### 7.2 启动离线全栈工作台（推荐日常入口）
 
 ```powershell

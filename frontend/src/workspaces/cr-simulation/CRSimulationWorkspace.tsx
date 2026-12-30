@@ -35,10 +35,11 @@ import {
 } from './CRResultPanels.tsx'
 
 type ResultTab = 'lines' | 'populations' | 'fractions' | 'quality' | 'diagnostics'
-type ChartMode = 'source' | 'relative' | 'species' | 'sticks' | 'instrument'
+type ChartMode = 'source' | 'emissivity' | 'relative' | 'species' | 'sticks' | 'instrument'
 
 const CHART_TAB_LABELS: Record<ChartMode, string> = {
   source: '理论源谱',
+  emissivity: '体发射系数',
   relative: '相对强度',
   species: '价态分谱',
   sticks: '棒谱',
@@ -78,6 +79,7 @@ export function CRSimulationWorkspace({
     : peaksFromResult(result), [result])
   const saving = cr.save_status.status === 'saving'
   const chartModes: ChartMode[] = ['source']
+  if (result?.forward?.emissivity_W_m3_sr_nm) chartModes.push('emissivity')
   if (result?.forward?.relative_to_total_peak) chartModes.push('relative')
   if (result?.forward) chartModes.push('species')
   if (result?.lines?.some((line) => line.vacuum_center_nm != null)) chartModes.push('sticks')
@@ -221,7 +223,7 @@ export function CRSimulationWorkspace({
                     </Field>
 
                     <Field label="电子温度 Te（eV）">
-                      {selectedModel?.temperature_nodes_eV && selectedModel.temperature_nodes_eV.length > 0 ? (
+                      {cr.draft.temperature_policy === 'frozen_default' && selectedModel?.temperature_nodes_eV && selectedModel.temperature_nodes_eV.length > 0 ? (
                         <select name="te" value={cr.draft.te_eV} onChange={(event) => patch('te_eV', event.target.value)} className="workbench-input block w-full">
                           {selectedModel.temperature_nodes_eV.map((node) => (
                             <option key={node} value={String(node)}>{node.toFixed(2)} eV（冻结节点）</option>
@@ -241,6 +243,14 @@ export function CRSimulationWorkspace({
                       )}
                     </Field>
 
+                    <Field label="温度求值策略">
+                      <select name="temperature_policy" value={cr.draft.temperature_policy} onChange={(event) => patch('temperature_policy', event.target.value)} className="workbench-input block w-full">
+                        <option value="frozen_default">冻结节点（默认）</option>
+                        <option value="continuous_upsilon_logte_v1">连续温度（log-Te，候选）</option>
+                        <option value="continuous_upsilon_te_v1">连续温度（linear-Te，候选）</option>
+                      </select>
+                    </Field>
+
                     {cr.draft.mode === 'fixed_ne' && (
                       <Field label="电子密度 ne（m⁻³）">
                         <input name="ne" type="number" step="any" min="1" value={cr.draft.ne_m3}
@@ -248,15 +258,43 @@ export function CRSimulationWorkspace({
                       </Field>
                     )}
 
-                    <Field label={selectedModel?.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度（m⁻³）' : '总氩密度（m⁻³）'}>
-                      <input name="total" type="number" step="any" min="1" value={cr.draft.total_ar_m3}
-                        onChange={(event) => patch('total_ar_m3', event.target.value)} className="workbench-input block w-full" />
+                    <Field label="密度输入方式">
+                      <select name="density_input_mode" value={cr.draft.density_input_mode} onChange={(event) => patch('density_input_mode', event.target.value)} className="workbench-input block w-full">
+                        <option value="density">直接指定数密度</option>
+                        <option value="pressure">由气压与 Tg 换算</option>
+                      </select>
                     </Field>
+
+                    {cr.draft.density_input_mode === 'density' ? (
+                      <Field label={selectedModel?.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度（m⁻³）' : '总氩密度（m⁻³）'}>
+                        <input name="total" type="number" step="any" min="1" value={cr.draft.total_ar_m3}
+                          onChange={(event) => patch('total_ar_m3', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                    ) : (
+                      <>
+                        <Field label="气压 p（Pa）">
+                          <input name="pressure_Pa" type="number" step="any" min="0" value={cr.draft.pressure_Pa}
+                            onChange={(event) => patch('pressure_Pa', event.target.value)} className="workbench-input block w-full" />
+                        </Field>
+                        <Field label="气体温度 Tg（K）">
+                          <input name="gas_temperature_K" type="number" step="any" min="1" value={cr.draft.gas_temperature_K}
+                            onChange={(event) => patch('gas_temperature_K', event.target.value)} className="workbench-input block w-full" />
+                        </Field>
+                        <Field label="状态方程假设">
+                          <select name="pressure_eos" value={cr.draft.pressure_eos} onChange={(event) => patch('pressure_eos', event.target.value)} className="workbench-input block w-full">
+                            <option value="heavy_ideal_gas">重粒子理想气体</option>
+                            <option value="two_temperature_ideal_gas">双温理想气体（含电子压）</option>
+                          </select>
+                        </Field>
+                      </>
+                    )}
                   </div>
 
                   {selectedModel?.temperature_nodes_eV && (
                     <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-5 text-amber-900">
-                      该模型仅允许冻结 McElroy 温度节点；界面不提供离网格插值。可选节点：{selectedModel.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')} eV。
+                      {cr.draft.temperature_policy === 'frozen_default'
+                        ? `冻结策略可用节点：${selectedModel.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')} eV。`
+                        : '连续温度属于研究候选。请根据结果中的适用域与证据状态判断是否适用于当前工况。'}
                     </p>
                   )}
                   {selectedModel?.temperature_domain_eV && (
@@ -279,10 +317,32 @@ export function CRSimulationWorkspace({
                       <input name="los" type="number" step="any" min="0" value={cr.draft.los_m}
                         onChange={(event) => patch('los_m', event.target.value)} className="workbench-input block w-full" />
                     </Field>
-                    <Field label="源谱高斯 σ（nm）">
-                      <input name="gaussian_sigma_nm" type="number" step="any" min="0.01" max="2" value={cr.draft.gaussian_sigma_nm}
-                        onChange={(event) => patch('gaussian_sigma_nm', event.target.value)} className="workbench-input block w-full" />
+                    <Field label="源谱线型">
+                      <select name="line_policy" value={cr.draft.line_policy} onChange={(event) => patch('line_policy', event.target.value)} className="workbench-input block w-full">
+                        <option value="thin_gaussian_v1">固定高斯（默认）</option>
+                        <option value="physical_voigt_v1">物理展宽 Voigt（窄窗）</option>
+                      </select>
                     </Field>
+                    {cr.draft.line_policy === 'thin_gaussian_v1' ? (
+                      <Field label="源谱高斯 σ（nm）">
+                        <input name="gaussian_sigma_nm" type="number" step="any" min="0.01" max="2" value={cr.draft.gaussian_sigma_nm}
+                          onChange={(event) => patch('gaussian_sigma_nm', event.target.value)} className="workbench-input block w-full" />
+                      </Field>
+                    ) : (
+                      <>
+                        {cr.draft.density_input_mode !== 'pressure' && (
+                          <Field label="气体温度 Tg（K）">
+                            <input name="gas_temperature_K" type="number" step="any" min="1" value={cr.draft.gas_temperature_K}
+                              onChange={(event) => patch('gas_temperature_K', event.target.value)} className="workbench-input block w-full" />
+                          </Field>
+                        )}
+                        <div className="col-span-2 flex flex-wrap gap-3 text-[11px] text-slate-700">
+                          <label className="flex items-center gap-1"><input type="checkbox" checked={cr.draft.include_natural} onChange={(e) => patch('include_natural', e.target.checked)} />自然线宽</label>
+                          <label className="flex items-center gap-1"><input type="checkbox" checked={cr.draft.include_van_der_waals} onChange={(e) => patch('include_van_der_waals', e.target.checked)} />范德瓦尔斯</label>
+                          <label className="flex items-center gap-1"><input type="checkbox" checked={cr.draft.include_stark} onChange={(e) => patch('include_stark', e.target.checked)} />斯塔克（半经验）</label>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
@@ -437,6 +497,10 @@ export function CRSimulationWorkspace({
                     peaks={peaks}
                     ariaLabel="理论源谱"
                   />
+                ) : activeChart === 'emissivity' ? (
+                  <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
+                    series={[{ name: '体发射系数（与光程无关）', data: result.forward?.emissivity_W_m3_sr_nm ?? [], color: '#0f766e' }]}
+                    xLabel="真空波长 / nm" yLabel="体发射系数 / W·m⁻³·sr⁻¹·nm⁻¹" ariaLabel="体发射系数谱" />
                 ) : activeChart === 'relative' ? (
                   <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
                     series={[{ name: '总谱相对强度', data: result.forward?.relative_to_total_peak ?? [], color: '#184b54' }]}

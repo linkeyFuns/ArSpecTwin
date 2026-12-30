@@ -33,6 +33,15 @@ export interface CRDraft {
   te_eV: string
   ne_m3: string
   total_ar_m3: string
+  density_input_mode: 'density' | 'pressure'
+  gas_temperature_K: string
+  pressure_Pa: string
+  pressure_eos: 'heavy_ideal_gas' | 'two_temperature_ideal_gas'
+  temperature_policy: 'frozen_default' | 'continuous_upsilon_logte_v1' | 'continuous_upsilon_te_v1'
+  line_policy: 'thin_gaussian_v1' | 'physical_voigt_v1'
+  include_natural: boolean
+  include_van_der_waals: boolean
+  include_stark: boolean
   min_nm: string
   max_nm: string
   los_m: string
@@ -79,21 +88,7 @@ export interface CRSavedRun extends CRSavedRunSummary {
   result?: CRResearchResult
 }
 
-export interface CRSharedConditions {
-  forward?: CRResearchRequest['forward']
-  mode: CRResearchMode
-  ne_m3: number | null
-  total_ar_m3: number
-  los_m: number
-  min_nm: number
-  max_nm: number
-  gaussian_sigma_nm: number
-  instrument_fwhm_nm: number
-  exposure_s: number
-  conversion_counts_m2_sr_per_joule: number
-  pixel_count: number
-  include_lines: boolean
-}
+export type CRSharedConditions = Omit<CRNormalizedRequest, 'model_id' | 'te_eV'>
 
 export interface CRComparisonModelPlan {
   model_id: string

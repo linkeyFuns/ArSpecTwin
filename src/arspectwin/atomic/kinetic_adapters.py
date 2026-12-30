@@ -600,11 +600,20 @@ def adf04_fixed_rate_processes_from_parsed(
             "linear Te interpolation on native 20-point grid; gap/degeneracy from source levels; "
             "detailed balance checked; quantity is rate m3/s, not cross section"
         )
+        is_zero_gap = gap_source == 0.0
+        fwd_kind: Literal["collisional_mixing", "excitation"] = (
+            "collisional_mixing" if is_zero_gap else "excitation"
+        )
+        rev_kind: Literal["collisional_mixing", "deexcitation"] = (
+            "collisional_mixing" if is_zero_gap else "deexcitation"
+        )
+        fwd_prefix = "mix" if is_zero_gap else "exc"
+        rev_prefix = "mix" if is_zero_gap else "deexc"
         processes.append(KineticProcess(
-            process_id=f"{process_id_prefix}:exc:{lower_id}->{upper_id}",
+            process_id=f"{process_id_prefix}:{fwd_prefix}:{lower_id}->{upper_id}",
             from_level_id=lower_id,
             to_level_id=upper_id,
-            kind="excitation",
+            kind=fwd_kind,
             recombination_mechanism=None,
             quantity="maxwellian_rate",
             unit="m3/s",
@@ -624,10 +633,10 @@ def adf04_fixed_rate_processes_from_parsed(
             ),
         ))
         processes.append(KineticProcess(
-            process_id=f"{process_id_prefix}:deexc:{upper_id}->{lower_id}",
+            process_id=f"{process_id_prefix}:{rev_prefix}:{upper_id}->{lower_id}",
             from_level_id=upper_id,
             to_level_id=lower_id,
-            kind="deexcitation",
+            kind=rev_kind,
             recombination_mechanism=None,
             quantity="maxwellian_rate",
             unit="m3/s",

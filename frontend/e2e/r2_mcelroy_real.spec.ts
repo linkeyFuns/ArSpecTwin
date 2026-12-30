@@ -93,6 +93,41 @@ test('R4.1 narrow-band optional virtual instrument agrees with Python', async ({
   await page.screenshot({ path: testInfo.outputPath('r41-virtual-instrument.png'), fullPage: true })
 })
 
+test('real continuous temperature, pressure and physical Voigt match Python', async ({ page }, testInfo) => {
+  const path = process.env.ARSPECTWIN_R42_VOIGT_RESULT
+  test.skip(!path, 'requires a real physical Voigt reference result')
+  test.setTimeout(180_000)
+  const reference = JSON.parse(await readFile(path!, 'utf-8'))
+  await page.goto('/')
+  await page.locator('select[name="standard_case"]').selectOption('strict-fixed')
+  await page.locator('select[name="temperature_policy"]').selectOption('continuous_upsilon_logte_v1')
+  await page.locator('input[name="te"]').fill('1.35')
+  await page.locator('input[name="ne"]').fill('1e17')
+  await page.locator('select[name="density_input_mode"]').selectOption('pressure')
+  await page.locator('input[name="pressure_Pa"]').fill('10')
+  await page.locator('input[name="gas_temperature_K"]').fill('600')
+  await page.locator('select[name="pressure_eos"]').selectOption('heavy_ideal_gas')
+  await page.locator('input[name="min"]').fill('750')
+  await page.locator('input[name="max"]').fill('752')
+  await page.locator('select[name="line_policy"]').selectOption('physical_voigt_v1')
+  await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await page.locator('select[name="forward_mode"]').selectOption('observe')
+  await page.locator('input[name="fwhm"]').fill('0.01')
+  const solved = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === `${virtual}/coupled-cr/research` && response.request().method() === 'POST')
+  await page.getByRole('button', { name: /计算理论光谱/ }).click()
+  expect((await solved).ok()).toBe(true)
+  await page.getByRole('tab', { name: '虚拟仪器谱' }).click()
+  await expect(page.getByRole('img', { name: '仪器期望计数', exact: true })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载结果 JSON', exact: true }).click()
+  const result = JSON.parse(await readFile((await (await download).path())!, 'utf-8'))
+  expect(result.asset_resolution_mode).toBe('explicit_asset_root')
+  expect(result.applicability_status).toBe('CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID')
+  expect(mismatchedScientificFields(result, reference)).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('r42-physical-voigt.png'), fullPage: true })
+})
+
 function mismatchedScientificFields(left: Record<string, unknown>, right: Record<string, unknown>) {
   return [...new Set([...Object.keys(left), ...Object.keys(right)])].filter(
     (key) => key !== 'timings_s' && !isDeepStrictEqual(left[key], right[key]),
