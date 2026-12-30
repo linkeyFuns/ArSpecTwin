@@ -27,13 +27,22 @@ LINE_ID = "rad:ArI:T07->ArI:T02"
 UPPER = "ArI:T07"
 
 
+SUPERLEVEL_N = re.compile(r"(?<!\d)n=(\d+)_(\d+)\b")
+
+
 def neutral_shell(level: AtomicLevel) -> str:
     if level.level_id == GROUND:
         return "ground"
     if level.level_id in FOUR_S:
         return "4s"
+    configuration = level.configuration or ""
+    # Superlevels cover unresolved principal-quantum-number ranges; keep them separate
+    # from explicit levels instead of falling back to the inner-shell quantum number.
+    superlevel = SUPERLEVEL_N.search(configuration)
+    if superlevel:
+        return f"Rydberg_superlevel_n{superlevel.group(1)}_{superlevel.group(2)}"
     # Explicit configurations retain the last orbital and its principal quantum number.
-    orbitals = re.findall(r"(?<!\d)(\d{1,2})[spdfghik]\d*(?=$|[.\s)])", level.configuration or "")
+    orbitals = re.findall(r"(?<!\d)(\d{1,2})[spdfghik]\d*(?=$|[.\s)])", configuration)
     if not orbitals:
         return "shell_unresolved"
     n = int(orbitals[-1])
@@ -163,6 +172,9 @@ def halve_rr_controls(dataset: AtomicKineticDataset, baseline: dict[str, object]
     groups = {
         "ground": {"ground"}, "4s": {"4s"}, "low_excited": {"low_excited_n_lt_6"},
         "Rydberg": {shell for shell in shells.values() if shell.startswith("Rydberg_n")},
+        "Rydberg_superlevel": {
+            shell for shell in shells.values() if shell.startswith("Rydberg_superlevel_")
+        },
     }
     results = []
     for label, included in groups.items():

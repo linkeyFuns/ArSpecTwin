@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from test_r42_physical_broadening_and_state_contract import _synthetic_model
 
+from arspectwin.schemas import AtomicLevel
 from arspectwin.simulate.cr_model_registry import (
     get_asset_entry,
     get_model_entry,
@@ -20,7 +21,27 @@ from arspectwin.simulate.cr_research import (
 from scripts.r42_external_verification import _interp_grid
 from scripts.r44_adf15_comparison import parse_excitation_tables
 from scripts.r44_ar2_extension import excluded_collision_rates, extend_internal
+from scripts.r45_recombination_budget import neutral_shell
 from scripts.r45_truncation_replay import load_frozen_cut
+
+
+@pytest.mark.parametrize(("configuration", "expected"), [
+    ("3p5 n=5_6 l=p superlevel", "Rydberg_superlevel_n5_6"),
+    ("3p5 n=5_6 l=s superlevel", "Rydberg_superlevel_n5_6"),
+    ("3p5 n=7_10 l=d superlevel", "Rydberg_superlevel_n7_10"),
+    ("3p5 n=7_10 l=p superlevel", "Rydberg_superlevel_n7_10"),
+    ("3p5 n=7_10 l=s superlevel", "Rydberg_superlevel_n7_10"),
+    ("3s2.3p5.(2P*<3/2>).4p", "low_excited_n_lt_6"),
+    ("3p5.7s1", "Rydberg_n7"),
+])
+def test_neutral_shell_keeps_superlevels_out_of_lower_shells(
+    configuration: str, expected: str,
+) -> None:
+    level = AtomicLevel(
+        level_id="ArI:TEST", species="ArI", display_name="test", energy_eV=15.0,
+        degeneracy=3, source_id="FAC98", configuration=configuration,
+    )
+    assert neutral_shell(level) == expected
 
 
 def test_partial_zero_collision_is_reported_without_changing_control() -> None:

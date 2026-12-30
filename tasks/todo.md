@@ -229,3 +229,12 @@
 4. 科学影响。两档固定密度的净中性氩通量余额闭合。三条 FAC 速率完成敏感度研究，低密度与 ADF11 的差距仍须解释。现有冻结节点截断证据为 2/12。
 5. 已知问题。两条 FAC 通道未达网格稳定，3d 次母态未输出独立 RR 块，新增 25 态的跨价态覆盖为 0/25。未过滤全量与实验验证仍未执行。
 6. 接续计划。R4.5 本地固定提交｜Codex Desktop，gpt-6.2-sol（实际 ID 由会话核实）｜全新独立只读 high｜验证源项解耦、FAC 阈值及工作台证据｜交付缺口清单。后续高精度 FAC 复算用可写 high，先按母态分段验证径向网格，并追查 3d 电子激发和 E1 分支。
+
+## R4.5 独立审查整改（2026-12-30）
+
+1. 改动。修复 `scripts/r45_recombination_budget.py` 的 `neutral_shell()`，显式解析 5 个按主量子数分组的 Rydberg 超能级（`n=5_6` / `n=7_10`）并在单因素减半对照中单列一组；补充 7 个参数化单测；重跑通量预算并更正 `docs/R4_5_RECOMBINATION.zh.md` 的壳层占比、减半速率数与 Ar II 增量及 3d 激发能差；将 R4.5 未入库产物备份到主仓库 `outputs/r4-5/`。
+2. 能力。超能级不再因回退匹配内壳主量子数而被误归入主量子数小于 6 的低激发态组，低密度回流壳层归因与单因素 RR 灵敏度口径恢复一致。
+3. 命令与结果。`ruff check --no-cache .`：`All checks passed!`；`mypy src backend`：`Success: no issues found in 572 source files`；定向 pytest（`test_r44_research_controls.py`、`test_r43_evidence_closure.py`、`test_r43_optical_diagnostics.py`、`test_r42_physical_broadening_and_state_contract.py`）：`38 passed`；`verify_textbook.py`：`PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors`；重跑 `scripts.r45_recombination_budget` 输出 `outputs/r4-5/recombination-budget-reviewed.json`（SHA-256 `39d486316dd564f3c0b10480a210bddc8e528acb01c663135ef85582adcbcf6c`）退出码 0；`outputs/r4-5/` 备份至 `D:/Dev/Projects/ArSpecTwin/outputs/r4-5/`，96 个文件、4,505,155,174 字节，逐文件 SHA-256 与源树一致，树清单 SHA-256 `78bef2af7823fd0da9c5063132b21af45003534465131223e36690b285330f07`。
+4. 科学影响。冻结模型、默认模型与科学门禁未改；总回流、机制占比、811.75 nm 归因与截断判据不变。显式低激发态份额由 59.98% 更正为 56.51%；5 个超能级单列（`n=5_6` 0.36%、`n=7_10` 3.12%，合计 3.48%）；显式 Rydberg 份额更正为 9.50%；低激发态减半组由 202 条降为 192 条、Ar II 增量由 0.09039 改为 0.08315 个百分点，新增超能级组 10 条、0.00370 个百分点；3d 激发能差更正为 0.95 eV。
+5. 已知问题与未运行项。FAC RR 网格稳定性、高贡献 Ar II 态跨价态补全、截断收敛与全量非过滤测试仍未解决；整改提交尚待全新独立只读复审。FAC 与实验等本地受限计算未在本轮重跑。
+6. 接续计划。R4.5 整改提交｜全新只读会话｜Antigravity 高级只读模型（实际 ID 由接手者核实；备选 Codex Desktop `gpt-6.2-sol`）｜独立只读审查 high｜核对 `neutral_shell()` 超能级分组、7 个参数化单测、报告数值更新与 `outputs/r4-5/` 备份哈希｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并 PR #88，再按 R4.6 计划从合并后的 `main` 拉起任务分支。
