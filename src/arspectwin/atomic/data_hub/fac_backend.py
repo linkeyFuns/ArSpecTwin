@@ -999,24 +999,98 @@ def parse_fac_rr_table(path: Path) -> list[dict[str, Any]]:
     return blocks
 
 
+def _rr_tail_fraction_bound(
+    energy_max_j: float, kt_j: float, sigma_max_m2: float, rate_m3_s: float,
+) -> float:
+    """Conservative upper bound for the Maxwellian tail beyond the printed grid.
+
+    Uses sigma(E) <= sigma_max and integrates the Maxwellian speed factor
+    analytically from the last printed energy to infinity.
+    """
+    if rate_m3_s <= 0.0 or sigma_max_m2 <= 0.0:
+        return 0.0
+    x = energy_max_j / kt_j
+    if x > 700.0:
+        return 0.0
+    speed_tail = (
+        (2.0 / math.sqrt(pi))
+        * math.sqrt(2.0 * kt_j / ELECTRON_MASS_KG)
+        * (x + 1.0)
+        * math.exp(-x)
+    )
+    return float(sigma_max_m2 * speed_tail / rate_m3_s)
+
+
 def rr_maxwellian_rates(
     blocks: list[dict[str, Any]],
     temperatures_eV: list[float],
+    *,
+    quadrature_relative_tolerance: float = 0.05,
+    tail_fraction_tolerance: float = 1.0e-4,
+    quadrature: str = "trapezoid",
 ) -> list[dict[str, Any]]:
+    """Integrate FAC RR cross sections with Maxwellian EEDF and strict quality gates.
+
+    The admission path rejects non-finite/non-positive energies, non-increasing energy
+    grids and negative cross sections (never clipping them to zero), reports an
+    independent Simpson cross-check and an analytic upper bound on the omitted
+    high-energy tail, and distinguishes a computed zero rate from positive rates.
+    """
+    from scipy.integrate import simpson
+
+    if not temperatures_eV or any(
+        (not math.isfinite(float(t))) or float(t) <= 0.0 for t in temperatures_eV
+    ):
+        raise ValueError("RR temperatures must be finite and positive")
     results: list[dict[str, Any]] = []
     for block in blocks:
         rows = np.asarray(block["rows"], dtype=np.float64)
-        if rows.size == 0:
-            continue
+        if rows.size == 0 or rows.ndim != 2 or rows.shape[1] < 2 or not np.isfinite(rows[:, :2]).all():
+            raise ValueError("RR block requires finite energy and cross-section rows")
         energy_ev = rows[:, 0]
-        sigma_m2 = np.maximum(rows[:, 1], 0.0) * RR_PRINTED_AREA_TO_M2
+        printed_sigma = rows[:, 1]
+        if np.any(energy_ev <= 0.0):
+            raise ValueError("RR energy grid must be strictly positive")
+        if np.any(np.diff(energy_ev) <= 0.0):
+            raise ValueError("RR energy grid must be strictly increasing")
+        negative_rows = int(np.sum(printed_sigma < 0.0))
+        if negative_rows:
+            raise ValueError(
+                f"RR cross section contains {negative_rows} negative rows; clipping is forbidden"
+            )
+        zero_rows = int(np.sum(printed_sigma == 0.0))
+        sigma_m2 = printed_sigma * RR_PRINTED_AREA_TO_M2
         e_j = energy_ev * ELEMENTARY_CHARGE_C
         velocity = np.sqrt(2.0 * e_j / ELECTRON_MASS_KG)
         rates: list[float] = []
+        diagnostics: list[dict[str, Any]] = []
         for temp in temperatures_eV:
-            kt_j = temp * ELEMENTARY_CHARGE_C
+            kt_j = float(temp) * ELEMENTARY_CHARGE_C
             f_e = (2.0 / math.sqrt(pi)) * np.sqrt(e_j) / (kt_j ** 1.5) * np.exp(-e_j / kt_j)
-            rates.append(float(np.trapezoid(sigma_m2 * velocity * f_e, e_j)))
+            integrand = sigma_m2 * velocity * f_e
+            trap_rate = float(np.trapezoid(integrand, e_j))
+            simpson_rate = float(simpson(integrand, x=e_j)) if len(e_j) >= 2 else trap_rate
+            relative = abs(simpson_rate - trap_rate) / max(abs(simpson_rate), abs(trap_rate), 1e-300)
+            tail_bound = _rr_tail_fraction_bound(
+                float(e_j[-1]), kt_j, float(np.max(sigma_m2)), trap_rate,
+            )
+            rates.append(trap_rate)
+            diagnostics.append(
+                {
+                    "temperature_eV": float(temp),
+                    "trapezoid_m3_s": trap_rate,
+                    "simpson_m3_s": simpson_rate,
+                    "quadrature_relative_difference": relative,
+                    "tail_fraction_bound": tail_bound,
+                    "quadrature_ok": relative <= quadrature_relative_tolerance,
+                    "tail_ok": tail_bound <= tail_fraction_tolerance,
+                }
+            )
+        status = "computed_positive" if float(np.max(printed_sigma)) > 0.0 else "computed_zero"
+        admissible = bool(
+            status == "computed_positive"
+            and all(item["quadrature_ok"] and item["tail_ok"] for item in diagnostics)
+        )
         results.append(
             {
                 "lower_index": int(block["lower_index"]),
@@ -1024,6 +1098,19 @@ def rr_maxwellian_rates(
                 "threshold_eV": float(block["threshold_eV"]),
                 "temperatures_eV": [float(t) for t in temperatures_eV],
                 "rate_coefficients_m3_s": rates,
+                "quality": {
+                    "status": status,
+                    "row_count": int(len(rows)),
+                    "negative_cross_section_rows": negative_rows,
+                    "zero_cross_section_rows": zero_rows,
+                    "energy_grid_strictly_increasing": True,
+                    "print_quadrature": quadrature,
+                    "quadrature_relative_tolerance": quadrature_relative_tolerance,
+                    "tail_fraction_tolerance": tail_fraction_tolerance,
+                    "quadrature_scheme": "simpson_cross_check",
+                    "temperatures": diagnostics,
+                    "admissible": admissible,
+                },
             }
         )
     return results
