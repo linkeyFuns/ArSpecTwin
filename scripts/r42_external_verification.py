@@ -7,8 +7,10 @@ ADF11 effective coefficients are NEVER injected into the explicit CR rate matrix
 
 from __future__ import annotations
 
+import argparse
 import collections
 import collections.abc
+import hashlib
 import importlib.metadata
 import json
 import math
@@ -32,6 +34,7 @@ from arspectwin.kinetics.atomic_dataset_solver import (  # noqa: E402
     require_solution_acceptance,
     solve_cr_condition,
 )
+from arspectwin.simulate.cr_model_registry import condition_identity  # noqa: E402
 from arspectwin.simulate.cr_research import load_cr_research_model  # noqa: E402
 from arspectwin.simulate.external_verification import (  # noqa: E402
     ExternalReferenceSpec,
@@ -112,9 +115,8 @@ def _colradpy_populations(solver: Any, n: int) -> np.ndarray:
     return result
 
 
-def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def _run_colradpy_250_multi(raw_path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     colradpy = _load_colradpy()
-    raw_path = default_raw_path()
     _, raw_sha = load_parsed_source(raw_path)
     raw = colradpy.read_adf04(str(raw_path))
     m250 = load_cr_research_model("crv13_mcelroy250_internal_ar2", asset_root=ASSET_ROOT)
@@ -156,6 +158,8 @@ def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]
     rows: list[dict[str, Any]] = []
     reports: list[dict[str, Any]] = []
     ver = importlib.metadata.version("colradpy")
+    code_sha = sha256_file(Path(colradpy.__file__).with_name("colradpy_class.py"))
+    reader_sha = sha256_file(Path(sys.modules[colradpy.read_adf04.__module__].__file__))
     for te, ne in grid:
         solved = solve_cr_condition(
             ds, mode="fixed_ne", te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
@@ -190,18 +194,22 @@ def _run_colradpy_250_multi() -> tuple[list[dict[str, Any]], list[dict[str, Any]
             "colradpy_version": ver,
             "native_upsilon_population_l1_fraction": float(np.sum(np.abs(native - p_arspec))),
             "same_matrix_solver": "colradpy.colradpy.solve_quasi_static",
-            "colradpy_source_sha256": sha256_file(Path(colradpy.__file__).with_name("colradpy_class.py")),
+            "colradpy_source_sha256": code_sha,
             "raw_adf04_sha256": raw_sha,
         })
         rep = ExternalVerificationReport(
             category="solver_verification",
-            run_condition_identity=f"m250-fixed_ne-Te{te:g}-ne{ne:.0e}",
+            run_condition_identity=condition_identity(
+                model_id=m250.entry["model_id"], dataset_sha256=m250.entry["dataset_sha256"],
+                mode="fixed_ne", te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
+            ),
             arspectwin_model_id="crv13_mcelroy250_internal_ar2",
             arspectwin_dataset_sha256=m250.entry["dataset_sha256"],
             reference=ExternalReferenceSpec(
                 name="ColRadPy", kind="ColRadPy", version=ver,
                 same_atomic_dataset=True,
                 dataset_sha256=m250.entry["dataset_sha256"],
+                asset_sha256_by_role={"adf04": raw_sha, "solver": code_sha, "reader": reader_sha},
             ),
             discrepancy=ExternalVerificationDiscrepancy(
                 max_population_relative_diff=max_rel,
@@ -221,8 +229,16 @@ def _interp_grid(log_te: np.ndarray, log_ne: np.ndarray, table: np.ndarray, te_e
 
 
 def _run_adf11_comparison() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    scd_te, scd_ne, scd_blocks = _parse_adf11_blocks(ADF11_SCD.read_text(encoding="utf-8"))
-    acd_te, acd_ne, acd_blocks = _parse_adf11_blocks(ADF11_ACD.read_text(encoding="utf-8"))
+    scd_bytes, acd_bytes = ADF11_SCD.read_bytes(), ADF11_ACD.read_bytes()
+    scd_te, scd_ne, scd_blocks = _parse_adf11_blocks(scd_bytes.decode("utf-8"))
+    acd_te, acd_ne, acd_blocks = _parse_adf11_blocks(acd_bytes.decode("utf-8"))
+    reference = ExternalReferenceSpec(
+        name="OPEN-ADAS ADF11 scd89/acd89 (personal research only)",
+        kind="ADF11", version="89_ar (DATE 02.07.98)", same_atomic_dataset=False,
+        asset_sha256_by_role={
+            "scd": hashlib.sha256(scd_bytes).hexdigest(), "acd": hashlib.sha256(acd_bytes).hexdigest(),
+        },
+    )
     m45 = load_cr_research_model("crv13_mcelroy45_explicit_560", asset_root=ASSET_ROOT)
     rows: list[dict[str, Any]] = []
     reports: list[dict[str, Any]] = []
@@ -256,45 +272,49 @@ def _run_adf11_comparison() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]
                 "scd_0_m3_s": s0, "acd_0_m3_s": a0,
                 "max_charge_fraction_abs_diff": max_frac_diff,
             })
-    reports.append(ExternalVerificationReport(
-        category="model_comparison",
-        run_condition_identity="m45-vs-adas-adf11-18pt-grid",
-        arspectwin_model_id="crv13_mcelroy45_explicit_560",
-        arspectwin_dataset_sha256=m45.entry["dataset_sha256"],
-        reference=ExternalReferenceSpec(
-            name="OPEN-ADAS ADF11 scd89/acd89 (personal research only)",
-            kind="ADF11",
-            version="89_ar (DATE 02.07.98)",
-            same_atomic_dataset=False,
-            dataset_sha256=sha256_file(ADF11_SCD),
-        ),
-        discrepancy=ExternalVerificationDiscrepancy(
-            max_population_relative_diff=max(r["max_charge_fraction_abs_diff"] for r in rows),
-            notes="Independent external model comparison of Ar I/II/III ionization balance; personal research data, never injected into CR matrix.",
-        ),
-        applicability_scope="Te=1.0-4.0 eV, ne=1e16-1e18 m^-3, steady-state optically thin Ar I/II/III",
-        validates_physical_data_truth=False,
-    ).model_dump(mode="json"))
+            reports.append(ExternalVerificationReport(
+                category="model_comparison",
+                run_condition_identity=condition_identity(
+                    model_id=m45.entry["model_id"], dataset_sha256=m45.entry["dataset_sha256"],
+                    mode="fixed_ne", te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
+                ),
+                arspectwin_model_id=m45.entry["model_id"],
+                arspectwin_dataset_sha256=m45.entry["dataset_sha256"],
+                reference=reference,
+                discrepancy=ExternalVerificationDiscrepancy(
+                    max_charge_fraction_absolute_diff=max_frac_diff,
+                ),
+                applicability_scope=f"Fixed ne model comparison, Te={te:g} eV, ne={ne:.0e} m^-3",
+            ).model_dump(mode="json"))
     return rows, reports
 
 
 def main() -> None:
+    global ASSET_ROOT, COLRADPY_PKG, ADF11_SCD, ADF11_ACD, OUT_PATH
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asset-root", type=Path, default=ASSET_ROOT)
+    parser.add_argument("--colradpy-pkg", type=Path, default=COLRADPY_PKG)
+    parser.add_argument("--adf04", type=Path, default=default_raw_path())
+    parser.add_argument("--scd", type=Path, default=ADF11_SCD)
+    parser.add_argument("--acd", type=Path, default=ADF11_ACD)
+    parser.add_argument("--out", type=Path, default=OUT_PATH)
+    args = parser.parse_args()
+    ASSET_ROOT, COLRADPY_PKG = args.asset_root, args.colradpy_pkg
+    ADF11_SCD, ADF11_ACD, OUT_PATH = args.scd, args.acd, args.out
     t0 = time.perf_counter()
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    col_rows, col_reports = _run_colradpy_250_multi()
+    col_rows, col_reports = _run_colradpy_250_multi(args.adf04)
     adas_rows, adas_reports = _run_adf11_comparison()
     payload = {
-        "schema_version": "r4.2-external-verification/2",
+        "schema_version": "r4.2-external-verification/3",
         "colradpy_250_multi": col_rows,
         "adas_adf11_comparison": adas_rows,
         "external_verification_reports": col_reports + adas_reports,
-        "data_hashes": {
-            "scd89_ar_dat": sha256_file(ADF11_SCD),
-            "acd89_ar_dat": sha256_file(ADF11_ACD),
-        },
         "elapsed_s": round(time.perf_counter() - t0, 2),
     }
-    OUT_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with OUT_PATH.open("x", encoding="utf-8") as stream:
+        json.dump(payload, stream, indent=2, ensure_ascii=False, allow_nan=False)
+        stream.write("\n")
     print(f"Wrote {OUT_PATH} in {payload['elapsed_s']} s")
 
 
