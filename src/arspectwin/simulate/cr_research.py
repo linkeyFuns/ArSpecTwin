@@ -56,8 +56,10 @@ from arspectwin.simulate.cr_model_registry import (
     verify_model_dataset,
 )
 from arspectwin.spectra import integrate_pixels
+from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
 from arspectwin.spectra.cr_observables import KEY_LINES, thin_line_radiances
 from arspectwin.spectra.lines import line_centers_for_medium, voigt_profile
+from arspectwin.spectra.self_absorption import signed_line_center_optical_depth
 
 DEFAULT_CR_MODEL_ID = "crv12_306state"
 M10_MODEL_ID = "crv13_m10_explicit_560"
@@ -99,6 +101,17 @@ class CRForwardOptions(StrictModel):
     )
 
 
+class CROpticalDiagnosticOptions(StrictModel):
+    continuum: bool = False
+    signed_line_depth: bool = False
+
+    @model_validator(mode="after")
+    def require_selection(self) -> CROpticalDiagnosticOptions:
+        if not (self.continuum or self.signed_line_depth):
+            raise ValueError("select at least one optical diagnostic")
+        return self
+
+
 class CRResearchRequest(StrictModel):
     """Electron conditions in eV and m⁻³, wavelength parameters in vacuum nm."""
 
@@ -126,6 +139,10 @@ class CRResearchRequest(StrictModel):
         default=None, exclude_if=lambda value: value is None,
     )
 
+    optical_diagnostics: CROpticalDiagnosticOptions | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
     @model_validator(mode="after")
     def check_conditions(self) -> CRResearchRequest:
         if (self.mode == "fixed_ne") != (self.ne_m3 is not None):
@@ -141,6 +158,11 @@ class CRResearchRequest(StrictModel):
                 raise ValueError("wavelength grid exceeds 300000 intervals; narrow the band")
             if self.forward and self.forward.observe and self.instrument_grid_intervals > 300_000:
                 raise ValueError("instrument convolution grid exceeds 300000 intervals; narrow the observation band")
+        if self.optical_diagnostics is not None:
+            if self.forward is None:
+                raise ValueError("optical diagnostics require an explicit source policy")
+            if self.optical_diagnostics.signed_line_depth and self.forward.policy != "physical_voigt_v1":
+                raise ValueError("signed line optical depth requires physical_voigt_v1 and gas temperature")
         return self
 
     @property
@@ -411,6 +433,29 @@ class CRForwardSpectrum(StrictModel):
     )
 
 
+class CRContinuumDiagnostic(StrictModel):
+    free_free_W_m2_sr_nm: list[FiniteFloat]
+    approximate_free_bound_W_m2_sr_nm: list[FiniteFloat]
+    integrated_free_free_W_m2_sr: FiniteFloat
+    integrated_approximate_free_bound_W_m2_sr: FiniteFloat
+
+
+class CRLineDepthDiagnostic(StrictModel):
+    transition_ids: list[str]
+    vacuum_centers_nm: list[FiniteFloat]
+    signed_line_center_depth: list[FiniteFloat]
+    negative_depth_count: int
+    above_advisory_count: int
+    advisory_threshold: FiniteFloat = 0.1
+
+
+class CROpticalDiagnostics(StrictModel):
+    diagnostic_identity: str
+    policy: Literal["thin_continuum_and_signed_line_center_v1"] = "thin_continuum_and_signed_line_center_v1"
+    continuum: CRContinuumDiagnostic | None
+    line_depth: CRLineDepthDiagnostic | None
+
+
 class CRResearchResult(StrictModel):
     model_id: str
     model_version: str
@@ -456,6 +501,9 @@ class CRResearchResult(StrictModel):
     license_access: str = "unspecified"
     timings_s: dict[str, float]
     forward: CRForwardSpectrum | None = Field(default=None, exclude_if=lambda value: value is None)
+    optical_diagnostics: CROpticalDiagnostics | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     state_conversion: dict[str, Any] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
@@ -861,6 +909,94 @@ def _cr_spectrum_identities(
     return instrument_id, source_id, instrument_id
 
 
+def optical_diagnostic_identity(source_id: str, options: CROpticalDiagnosticOptions) -> str:
+    """Bind an optical diagnostic result to its source, method and requested components."""
+    return sha256(f"optical-diagnostics/1:{source_id}:{options.model_dump_json()}".encode()).hexdigest()
+
+
+def _calculate_optical_diagnostics(
+    data: AtomicKineticDataset,
+    request: CRResearchRequest,
+    source_id: str,
+    wavelength_m: NDArray[np.float64],
+    populations: dict[str, float],
+    ne_m3: float,
+) -> CROpticalDiagnostics:
+    options = request.optical_diagnostics
+    assert options is not None
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    continuum = None
+    depth = None
+    if options.continuum:
+        density_by_species = {species.species_id: 0.0 for species in data.species}
+        for level_id, population in populations.items():
+            density_by_species[levels[level_id].species] += population
+        free_free = np.zeros_like(wavelength_m)
+        free_bound = np.zeros_like(wavelength_m)
+        for species in data.species:
+            if species.charge <= 0:
+                continue
+            result = electron_ion_continuum_spectrum(
+                wavelength_m, wavelength_medium=WavelengthMedium.VACUUM,
+                electron_density_m3=ne_m3, ion_density_m3=density_by_species[species.species_id],
+                electron_temperature_eV=request.te_eV, line_of_sight_m=request.los_m,
+                effective_ion_charge=species.charge,
+            )
+            free_free += result.free_free_W_m2_sr_m
+            free_bound += result.free_bound_W_m2_sr_m
+        continuum = CRContinuumDiagnostic(
+            free_free_W_m2_sr_nm=(free_free * 1e-9).tolist(),
+            approximate_free_bound_W_m2_sr_nm=(free_bound * 1e-9).tolist(),
+            integrated_free_free_W_m2_sr=float(np.trapezoid(free_free, wavelength_m)),
+            integrated_approximate_free_bound_W_m2_sr=float(np.trapezoid(free_bound, wavelength_m)),
+        )
+    if options.signed_line_depth:
+        assert request.gas_temperature_K is not None and request.forward is not None
+        low_m, high_m = request.min_nm * 1e-9, request.max_nm * 1e-9
+        transition_ids: list[str] = []
+        centers_nm: list[float] = []
+        depths: list[float] = []
+        neutral = sum(value for key, value in populations.items() if levels[key].species == "ArI")
+        for medium in WavelengthMedium:
+            transitions = [tr for tr in data.snapshot.transitions if tr.wavelength_medium is medium]
+            if not transitions:
+                continue
+            centers, _ = line_centers_for_medium(transitions, WavelengthMedium.VACUUM)
+            mask = (centers >= low_m) & (centers <= high_m)
+            centers = centers[mask]
+            selected = [transitions[i] for i in np.flatnonzero(mask)]
+            if not selected:
+                continue
+            widths = compute_cr_physical_broadening(
+                data, selected, centers, gas_temperature_K=request.gas_temperature_K,
+                neutral_ar_density_m3=neutral, electron_density_m3=ne_m3,
+                electron_temperature_eV=request.te_eV,
+                include_natural=request.forward.include_natural is not False,
+                include_van_der_waals=request.forward.include_van_der_waals is not False,
+                include_stark=request.forward.include_stark is True,
+                extra_lorentz_hwhm_nm=request.forward.extra_lorentz_hwhm_nm or 0.0,
+            )
+            values = signed_line_center_optical_depth(
+                centers, np.asarray([tr.einstein_a_s for tr in selected]),
+                np.asarray([populations[tr.lower_level_id] for tr in selected]),
+                np.asarray([populations[tr.upper_level_id] for tr in selected]),
+                np.asarray([levels[tr.upper_level_id].degeneracy / levels[tr.lower_level_id].degeneracy for tr in selected]),
+                widths.sigma_m, widths.gamma_m, request.los_m,
+            )
+            transition_ids.extend(tr.transition_id for tr in selected)
+            centers_nm.extend((centers * 1e9).tolist())
+            depths.extend(values.tolist())
+        depth = CRLineDepthDiagnostic(
+            transition_ids=transition_ids, vacuum_centers_nm=centers_nm, signed_line_center_depth=depths,
+            negative_depth_count=sum(value < 0 for value in depths),
+            above_advisory_count=sum(value > 0.1 for value in depths),
+        )
+    return CROpticalDiagnostics(
+        diagnostic_identity=optical_diagnostic_identity(source_id, options),
+        continuum=continuum, line_depth=depth,
+    )
+
+
 def run_cr_research_spectrum(
     request: CRResearchRequest, *, asset_root: Path | str | None = None,
     registry_path: Path | None = None, loaded: LoadedCRResearchModel | None = None,
@@ -873,6 +1009,8 @@ def run_cr_research_spectrum(
     if request.model_id != entry["model_id"]:
         raise ValueError("loaded research model does not match the requested model id")
     supported_modes = [str(value) for value in entry.get("supported_modes", DEFAULT_SUPPORTED_MODES)]
+    if request.optical_diagnostics is not None and entry.get("model_scope", "full_coupled_cr") != "full_coupled_cr":
+        raise ValueError("optical diagnostics require a full coupled argon CR model")
     if request.mode not in supported_modes:
         raise ValueError(
             f"mode {request.mode!r} is not supported for model {request.model_id}; "
@@ -909,6 +1047,7 @@ def run_cr_research_spectrum(
     start = time.perf_counter()
     radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
     observation_id, source_id, instrument_id = cr_spectrum_identities(request, entry["dataset_sha256"])
+    diagnostics = None
     forward = None
     centers_nm: dict[str, float] = {}
     emission: dict[str, float] = {}
@@ -929,6 +1068,10 @@ def run_cr_research_spectrum(
         else:
             wavelength, density, components, window, centers_nm = _render_source(
                 data, radiance, request, request.grid_intervals, decompose=True,
+            )
+        if request.optical_diagnostics is not None:
+            diagnostics = _calculate_optical_diagnostics(
+                data, request, source_id, wavelength, metrics["populations_m3"], float(metrics["ne_m3"]),
             )
         theory_x, theory_y = (wavelength * 1e9).tolist(), (density * 1e-9).tolist()
         peak = float(density.max())
@@ -983,6 +1126,15 @@ def run_cr_research_spectrum(
             f"({request.instrument_fwhm_nm / pixel_spacing_nm:.2f} pixels). "
             "Use a narrower wavelength window or more pixels to resolve line shape.",
         )
+    if diagnostics is not None:
+        if diagnostics.continuum is not None:
+            warnings.append("Continuum diagnostic uses approximate free–free and free–bound coefficients. Theoretical line and detector outputs exclude this component.")
+        if diagnostics.line_depth is not None:
+            depth = diagnostics.line_depth
+            warnings.append(
+                f"Isolated line center optical depth advisory: {depth.above_advisory_count} lines above 0.1, "
+                f"{depth.negative_depth_count} negative absorption lines. No absorption or gain was applied."
+            )
     warnings.extend(str(item) for item in entry.get("scientific_warnings", []))
     if is_continuous_te:
         warnings.append(
@@ -1091,4 +1243,5 @@ def run_cr_research_spectrum(
                    "spectrum_and_instrument": time.perf_counter() - start},
         forward=forward,
         state_conversion=state_conversion,
+        optical_diagnostics=diagnostics,
     )

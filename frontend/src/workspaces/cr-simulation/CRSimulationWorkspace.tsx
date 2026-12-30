@@ -23,6 +23,7 @@ import {
   downloadCRInstrumentCsv,
   downloadCRJson,
   downloadCRLinesCsv,
+  downloadCROpticalDepthCsv,
   downloadCRPopulationsCsv,
   downloadCRSourceCsv,
 } from '../../utils/crExport.ts'
@@ -35,7 +36,7 @@ import {
 } from './CRResultPanels.tsx'
 
 type ResultTab = 'lines' | 'populations' | 'fractions' | 'quality' | 'diagnostics'
-type ChartMode = 'source' | 'emissivity' | 'relative' | 'species' | 'sticks' | 'instrument'
+type ChartMode = 'source' | 'emissivity' | 'relative' | 'species' | 'sticks' | 'instrument' | 'continuum'
 
 const CHART_TAB_LABELS: Record<ChartMode, string> = {
   source: '理论源谱',
@@ -44,6 +45,7 @@ const CHART_TAB_LABELS: Record<ChartMode, string> = {
   species: '价态分谱',
   sticks: '棒谱',
   instrument: '虚拟仪器谱',
+  continuum: '连续谱诊断',
 }
 
 export function CRSimulationWorkspace({
@@ -84,6 +86,9 @@ export function CRSimulationWorkspace({
   if (result?.forward) chartModes.push('species')
   if (result?.lines?.some((line) => line.vacuum_center_nm != null)) chartModes.push('sticks')
   if (result?.instrument_pixel_nm.length) chartModes.push('instrument')
+  const continuum = result?.optical_diagnostics?.continuum
+  const lineDepth = result?.optical_diagnostics?.line_depth
+  if (continuum) chartModes.push('continuum')
   const activeChart = chartModes.includes(chartMode) ? chartMode : 'source'
   const sticks = useMemo(() => {
     if (activeChart !== 'sticks' || !result?.lines) return []
@@ -347,6 +352,14 @@ export function CRSimulationWorkspace({
 
                   <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
                     <summary className="cursor-pointer text-xs font-medium text-slate-700">仪器模拟与输出选项</summary>
+                    <label className="mt-2 flex items-center gap-1 text-xs">
+                      <input name="continuum_diagnostic" type="checkbox" checked={cr.draft.continuum_diagnostic}
+                        onChange={(event) => patch('continuum_diagnostic', event.target.checked)} />连续谱诊断
+                    </label>
+                    <label className="mt-2 flex items-center gap-1 text-xs">
+                      <input name="line_depth_diagnostic" type="checkbox" checked={cr.draft.line_depth_diagnostic}
+                        onChange={(event) => patch('line_depth_diagnostic', event.target.checked)} />有符号线中心光学厚度
+                    </label>
                     <Field label="计算模式">
                       <select name="forward_mode" value={cr.draft.forward_mode} className="workbench-input block w-full"
                         onChange={(event) => patch('forward_mode', event.target.value)}>
@@ -501,6 +514,13 @@ export function CRSimulationWorkspace({
                   <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
                     series={[{ name: '体发射系数（与光程无关）', data: result.forward?.emissivity_W_m3_sr_nm ?? [], color: '#0f766e' }]}
                     xLabel="真空波长 / nm" yLabel="体发射系数 / W·m⁻³·sr⁻¹·nm⁻¹" ariaLabel="体发射系数谱" />
+                ) : activeChart === 'continuum' && continuum ? (
+                  <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
+                    series={[
+                      { name: '自由–自由', data: continuum.free_free_W_m2_sr_nm, color: '#184b54' },
+                      { name: '自由–束缚近似', data: continuum.approximate_free_bound_W_m2_sr_nm, color: '#a14511', dash: '5 3' },
+                    ]}
+                    xLabel="真空波长 / nm" yLabel="辐亮度 / W·m⁻²·sr⁻¹·nm⁻¹" ariaLabel="连续谱诊断" />
                 ) : activeChart === 'relative' ? (
                   <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
                     series={[{ name: '总谱相对强度', data: result.forward?.relative_to_total_peak ?? [], color: '#184b54' }]}
@@ -537,6 +557,7 @@ export function CRSimulationWorkspace({
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRPopulationsCsv(result)}>下载布居 CSV</button>
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRLinesCsv(result)}>下载谱线 CSV</button>
                     <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRSourceCsv(result)}>下载源谱 CSV</button>
+                    {lineDepth && <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCROpticalDepthCsv(result)}>下载光学厚度 CSV</button>}
                     {!!result.instrument_pixel_nm.length && <button type="button" className="workbench-secondary px-2 py-1 text-[11px]" onClick={() => downloadCRInstrumentCsv(result)}>下载仪器谱 CSV</button>}
                   </div>
                 </div>
@@ -559,7 +580,10 @@ export function CRSimulationWorkspace({
                 {resultTab === 'populations' && <CRPopulationTable result={result} />}
                 {resultTab === 'fractions' && <CRResultSummary result={result} />}
                 {resultTab === 'quality' && <CRResultQuality result={result} model={resultModel} />}
-                {resultTab === 'diagnostics' && <CRResultDiagnostics result={result} />}
+                {resultTab === 'diagnostics' && <>
+                  <CRResultDiagnostics result={result} />
+                  {lineDepth && <p className="text-xs">线中心光学厚度超过 {lineDepth.advisory_threshold} 的谱线 {lineDepth.above_advisory_count} 条，负吸收 {lineDepth.negative_depth_count} 条。结果按光学薄模型计算。</p>}
+                </>}
               </section>
             </>
           ) : (

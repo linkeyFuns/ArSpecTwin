@@ -37,6 +37,7 @@ from arspectwin.simulate.cr_research import (
     _license_for_entry,
     cr_spectrum_identities,
     legacy_cr_spectrum_identities,
+    optical_diagnostic_identity,
 )
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -351,6 +352,18 @@ def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: boo
         or result.forward.instrument_identity != instrument_id
     ):
         raise ValueError("forward source or instrument identity does not match the input")
+    options = result.input.optical_diagnostics
+    diagnostics = result.optical_diagnostics
+    if options is None:
+        if diagnostics is not None:
+            raise ValueError("unrequested optical diagnostics in research result")
+    elif (
+        source_id is None or diagnostics is None
+        or diagnostics.diagnostic_identity != optical_diagnostic_identity(source_id, options)
+        or (diagnostics.continuum is not None) != options.continuum
+        or (diagnostics.line_depth is not None) != options.signed_line_depth
+    ):
+        raise ValueError("optical diagnostics do not match requested components or source identity")
     has_state_ext = (
         result.input.gas_temperature_K is not None
         or result.input.pressure_Pa is not None

@@ -38,6 +38,7 @@ export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSha
     pressure_Pa: request.pressure_Pa,
     pressure_eos: request.pressure_eos,
     temperature_policy: request.temperature_policy,
+    optical_diagnostics: request.optical_diagnostics,
     mode: request.mode,
     ne_m3: request.ne_m3,
     total_ar_m3: request.total_ar_m3,

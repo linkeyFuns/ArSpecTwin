@@ -7,17 +7,19 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-os.environ["ARSPECTWIN_CR_ASSET_ROOT"] = str(Path("outputs/r4-1-restored").resolve())
+os.environ.setdefault("ARSPECTWIN_CR_ASSET_ROOT", str(Path("outputs/r4-1-restored").resolve()))
 for _v in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "BLIS_NUM_THREADS"):
     os.environ[_v] = "1"
 
 from arspectwin.simulate.cr_research import (  # noqa: E402
     CRForwardOptions,
+    CROpticalDiagnosticOptions,
     CRResearchRequest,
     run_cr_research_spectrum,
 )
@@ -27,8 +29,9 @@ from backend.main import app  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--optical-diagnostics", action="store_true")
     args = parser.parse_args()
-    asset_root = Path("outputs/r4-1-restored").resolve()
+    asset_root = Path(os.environ["ARSPECTWIN_CR_ASSET_ROOT"]).resolve()
     req = CRResearchRequest(
         model_id="crv13_mcelroy45_explicit_560",
         mode="fixed_ne",
@@ -48,6 +51,8 @@ def main() -> None:
             include_stark=False,
         ),
         temperature_policy="continuous_upsilon_logte_v1",
+        optical_diagnostics=(CROpticalDiagnosticOptions(continuum=True, signed_line_depth=True)
+                             if args.optical_diagnostics else None),
     )
     py_res = run_cr_research_spectrum(req, asset_root=asset_root)
 
@@ -57,7 +62,7 @@ def main() -> None:
         req_file.write_text(req.model_dump_json(), encoding="utf-8")
         subprocess.run(
             [
-                ".venv/Scripts/arspec.exe", "cr-research",
+                sys.executable, "-m", "arspectwin.cli", "cr-research",
                 "--request-file", str(req_file),
                 "--asset-root", str(asset_root),
                 "--out", str(out_file),

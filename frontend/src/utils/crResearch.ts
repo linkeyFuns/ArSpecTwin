@@ -28,6 +28,8 @@ export const CR_DEFAULT_DRAFT: CRDraft = {
   include_natural: true,
   include_van_der_waals: true,
   include_stark: false,
+  continuum_diagnostic: false,
+  line_depth_diagnostic: false,
   min_nm: '300',
   max_nm: '900',
   los_m: '0.05',
@@ -188,6 +190,8 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     include_natural: input.forward?.include_natural ?? true,
     include_van_der_waals: input.forward?.include_van_der_waals ?? true,
     include_stark: input.forward?.include_stark ?? false,
+    continuum_diagnostic: input.optical_diagnostics?.continuum ?? false,
+    line_depth_diagnostic: input.optical_diagnostics?.signed_line_depth ?? false,
     min_nm: numberToInput(input.min_nm ?? CR_REQUEST_DEFAULTS.min_nm),
     max_nm: numberToInput(input.max_nm ?? CR_REQUEST_DEFAULTS.max_nm),
     los_m: numberToInput(input.los_m ?? CR_REQUEST_DEFAULTS.los_m),
@@ -349,6 +353,14 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   if (isVoigt) {
     warnings.push('物理展宽（physical_voigt_v1）需窄波长窗口；若网格超过 300,000 区间，后端会明确拒绝。')
   }
+  if (draft.continuum_diagnostic || draft.line_depth_diagnostic) {
+    if (draft.forward_mode === 'legacy' || model?.model_scope !== 'full_coupled_cr') {
+      issues.push({ field: 'continuum_diagnostic', message: '光学诊断需要全耦合氩 CR 模型和显式源谱。' })
+    }
+    if (draft.line_depth_diagnostic && !isVoigt) {
+      issues.push({ field: 'line_depth_diagnostic', message: '线中心光学厚度需要物理 Voigt 展宽。' })
+    }
+  }
   if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
     || pixels === null || fwhm === null || sigma === null || exposure === null || conversion === null
     || (draft.mode === 'fixed_ne' && ne === null)
@@ -375,6 +387,9 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
         pressure_eos: draft.pressure_eos,
       } : {}),
       ...(isContinuousTe ? { temperature_policy: draft.temperature_policy } : {}),
+      ...(draft.continuum_diagnostic || draft.line_depth_diagnostic ? {
+        optical_diagnostics: { continuum: draft.continuum_diagnostic, signed_line_depth: draft.line_depth_diagnostic },
+      } : {}),
       los_m: los,
       min_nm: minNm,
       max_nm: maxNm,
@@ -423,6 +438,7 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
     ...(input.pressure_Pa != null ? { pressure_Pa: input.pressure_Pa } : {}),
     ...(input.pressure_eos != null ? { pressure_eos: input.pressure_eos } : {}),
     ...(input.temperature_policy != null ? { temperature_policy: input.temperature_policy } : {}),
+    ...(input.optical_diagnostics ? { optical_diagnostics: input.optical_diagnostics } : {}),
     ...(input.forward ? { forward: input.forward } : {}),
   }
 }
@@ -439,6 +455,8 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   if (draft.model_id !== request.model_id || draft.mode !== request.mode) return false
   if (!sameNumber(Number(draft.te_eV), request.te_eV)) return false
   if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
+  if (draft.continuum_diagnostic !== (input.optical_diagnostics?.continuum ?? false)
+    || draft.line_depth_diagnostic !== (input.optical_diagnostics?.signed_line_depth ?? false)) return false
   if (draft.temperature_policy !== (input.temperature_policy ?? 'frozen_default')) return false
   if (draft.density_input_mode !== (input.pressure_Pa != null ? 'pressure' : 'density')) return false
   if (input.pressure_Pa != null && (
@@ -482,6 +500,8 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
     && sameNumber(a.pressure_Pa, b.pressure_Pa)
     && a.pressure_eos === b.pressure_eos
     && a.temperature_policy === b.temperature_policy
+    && (a.optical_diagnostics?.continuum ?? false) === (b.optical_diagnostics?.continuum ?? false)
+    && (a.optical_diagnostics?.signed_line_depth ?? false) === (b.optical_diagnostics?.signed_line_depth ?? false)
     && a.mode === b.mode
     && sameNumber(a.te_eV, b.te_eV)
     && sameNumber(a.ne_m3, b.ne_m3)

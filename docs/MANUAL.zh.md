@@ -232,3 +232,16 @@ $assets = 'D:/path/to/verified-cr-assets'
 | **Fisher 矩阵** $F$ | Fisher Information Matrix | 局部参数敏感度与观测方差加权矩阵，用于评估 Cramér–Rao 不确定度下界 |
 | **RunSpec** | Unified Run Specification | D6 统一运行规格与哈希可重放契约 |
 | **EXP-AR** | Experimental Argon Intake Contract | 真实氩光谱与六类 SI 标定表的只读接收与人机分离审批契约 |
+
+
+### 可选光学诊断
+
+在氩 CR 模拟的「仪器模拟与输出选项」中勾选连续谱诊断或有符号线中心光学厚度。连续谱按已求解的各价态密度、离子电荷和光程估算自由–自由发射与近似自由–束缚发射。诊断谱使用源谱真空网格，可在工作台查看，随源谱 CSV 和完整 JSON 导出。
+
+光学厚度需要物理 Voigt 和气体温度。结果提供每条入窗谱线的有符号线中心光学厚度。超过 0.1 时提示检查光学薄近似，负值表示对应跃迁发生布居反转。该诊断只计算孤立线中心，谱线掺混、吸收与增益传播需要单独的传输验证。理论线谱和仪器期望计数仍按光学薄线发射计算。
+
+Python、`arspec cr-research --request-file`、REST 和批处理都接受同一个可选对象。
+
+```json
+"optical_diagnostics": {"continuum": true, "signed_line_depth": true}
+```
