@@ -28,14 +28,8 @@ HEADER = re.compile(
 )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--adf15", type=Path, required=True)
-    parser.add_argument("--result", type=Path, action="append", required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    raw = args.adf15.read_bytes()
-    adf = raw.decode("ascii")
+def parse_excitation_tables(adf: str) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Read the two fixed EXCIT entries on log10(eV), log10(cm^-3) axes."""
     blocks = {}
     for match in HEADER.finditer(adf):
         wavelength, densities, temperatures, selector = match.groups()
@@ -48,13 +42,27 @@ def main() -> None:
         values = np.asarray(adf[match.end() :].split()[:count], dtype=float)
         if len(values) != count or np.any(values <= 0) or not np.isfinite(values).all():
             raise ValueError("invalid ADF15 table data")
+        density, temperature = values[:nd], values[nd : nd + nt]
+        if nd < 2 or nt < 2 or np.any(np.diff(density) <= 0) or np.any(np.diff(temperature) <= 0):
+            raise ValueError("ADF15 density and temperature axes must increase")
         blocks[idx] = (
-            np.log10(values[nd : nd + nt]),
-            np.log10(values[:nd]),
+            np.log10(temperature),
+            np.log10(density),
             np.log10(values[nd + nt :].reshape(nd, nt).T),
         )
     if blocks.keys() != LINES.keys():
         raise ValueError("expected two identified Ar I lines in transport_llu#ar0")
+    return blocks
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adf15", type=Path, required=True)
+    parser.add_argument("--result", type=Path, action="append", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    raw = args.adf15.read_bytes()
+    blocks = parse_excitation_tables(raw.decode("ascii"))
     reference = ExternalReferenceSpec(
         name="OPEN-ADAS transport_llu#ar0",
         kind="ADF15",
@@ -110,7 +118,7 @@ def main() -> None:
                     ),
                     notes="Coupled line photon rate per ne and total Ar I. ADF15 EXCIT only.",
                 ),
-                applicability_scope="Ar I air line IDs at 750.59 and 811.75 nm, optically thin",
+                applicability_scope="Ar I vacuum line IDs at 750.59 and 811.75 nm, optically thin",
             ).model_dump(mode="json")
         )
     with args.out.open("x", encoding="utf-8") as out:

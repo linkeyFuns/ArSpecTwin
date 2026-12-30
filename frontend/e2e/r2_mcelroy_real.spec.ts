@@ -98,6 +98,8 @@ test('real continuous temperature, pressure and physical Voigt match Python', as
   test.skip(!path, 'requires a real physical Voigt reference result')
   test.setTimeout(180_000)
   const reference = JSON.parse(await readFile(path!, 'utf-8'))
+  expect(reference.optical_diagnostics?.continuum).toBeDefined()
+  expect(reference.optical_diagnostics?.line_depth).toBeDefined()
   await page.goto('/')
   await page.locator('select[name="standard_case"]').selectOption('strict-fixed')
   await page.locator('select[name="temperature_policy"]').selectOption('continuous_upsilon_logte_v1')
@@ -111,8 +113,8 @@ test('real continuous temperature, pressure and physical Voigt match Python', as
   await page.locator('input[name="max"]').fill('752')
   await page.locator('select[name="line_policy"]').selectOption('physical_voigt_v1')
   await page.getByText('仪器模拟与输出选项', { exact: true }).click()
-  if (reference.optical_diagnostics?.continuum) await page.locator('input[name="continuum_diagnostic"]').check()
-  if (reference.optical_diagnostics?.line_depth) await page.locator('input[name="line_depth_diagnostic"]').check()
+  await page.locator('input[name="continuum_diagnostic"]').check()
+  await page.locator('input[name="line_depth_diagnostic"]').check()
   await page.locator('select[name="forward_mode"]').selectOption('observe')
   await page.locator('input[name="fwhm"]').fill('0.01')
   const solved = page.waitForResponse((response) =>
@@ -127,15 +129,11 @@ test('real continuous temperature, pressure and physical Voigt match Python', as
   expect(result.asset_resolution_mode).toBe('explicit_asset_root')
   expect(result.applicability_status).toBe('CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID')
   expect(mismatchedScientificFields(result, reference)).toEqual([])
-  if (reference.optical_diagnostics?.continuum) {
-    await page.getByRole('tab', { name: '连续谱诊断' }).click()
-    await expect(page.getByRole('img', { name: '连续谱诊断' })).toBeVisible()
-  }
-  if (reference.optical_diagnostics?.line_depth) {
-    const csv = page.waitForEvent('download')
-    await page.getByRole('button', { name: '下载光学厚度 CSV' }).click()
-    expect(await readFile((await (await csv).path())!, 'utf-8')).toContain('signed_optical_depth')
-  }
+  await page.getByRole('tab', { name: '连续谱诊断' }).click()
+  await expect(page.getByRole('img', { name: '连续谱诊断' })).toBeVisible()
+  const csv = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载光学厚度 CSV' }).click()
+  expect(await readFile((await (await csv).path())!, 'utf-8')).toContain('signed_optical_depth')
   await page.screenshot({ path: testInfo.outputPath('r42-physical-voigt.png'), fullPage: true })
 })
 

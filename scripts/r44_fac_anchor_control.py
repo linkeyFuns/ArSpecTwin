@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from datetime import UTC, datetime
+from math import exp
 from pathlib import Path
 
 from arspectwin.atomic.data_hub.fac_backend import (
@@ -27,6 +28,7 @@ from arspectwin.simulate.cr_research import (
     load_cr_research_model,
     run_cr_research_spectrum,
 )
+from arspectwin.spectra.broadening import AR_I_IONIZATION_EV
 
 GRID = tuple(1.0 + i / 4 for i in range(15))
 GROUND = "ArI:T01"
@@ -83,18 +85,26 @@ def main() -> None:
     indices = {state: lv["index"] for state, lv in states.items()}
     pairs = {(indices[GROUND], indices[state]) for state in (G1, G2, T03)}
     rates = {}
+    rr_thresholds = {}
     for n, root in ((32, args.fac32), (64, fac)):
         rows = [
             row
             for row in parse_fac_rr_table(root / f"anchor-{n}.rr")
             if (row["lower_index"], row["upper_index"]) in pairs
         ]
-        if len(rows) != len(pairs) or any(len(row["rows"]) != n for row in rows):
+        identities = {(row["lower_index"], row["upper_index"]) for row in rows}
+        if (
+            identities != pairs or len(rows) != len(pairs)
+            or any(len(row["rows"]) != n for row in rows)
+        ):
             raise ValueError("incomplete FAC reference RR grids")
+        rr_thresholds[n] = {row["upper_index"]: row["threshold_eV"] for row in rows}
         rates[n] = {
             row["upper_index"]: tuple(row["rate_coefficients_m3_s"])
             for row in rr_maxwellian_rates(rows, list(GRID))
         }
+    if rr_thresholds[32] != rr_thresholds[64]:
+        raise ValueError("FAC reference RR grids have inconsistent thresholds")
     ci = [
         row
         for row in parse_fac_rate_table(fac / "anchor.cir")
@@ -103,15 +113,23 @@ def main() -> None:
     if len(ci) != 1 or tuple(row[0] for row in ci[0]["rows"]) != GRID:
         raise ValueError("missing state-resolved 15-node FAC CI block")
     ion = tuple(row[2] * 1e-16 for row in ci[0]["rows"])
-    # The TBR inverse uses the threshold of the same FAC channel.
+    levels = {level.level_id: level for level in base.dataset.snapshot.levels}
+    neutral_weight = levels[GROUND].degeneracy
+    ion_weight = levels[T03].degeneracy
+    if (neutral_weight, ion_weight) != tuple(states[s]["two_j"] + 1 for s in (GROUND, T03)):
+        raise ValueError("FAC and frozen endpoint statistical weights disagree")
+    # Preserve the FAC threshold for the explicitly FAC-native sensitivity control.
     threshold = ci[0]["threshold_eV"]
+    model_threshold = (
+        AR_I_IONIZATION_EV + levels[T03].energy_eV - levels[GROUND].energy_eV
+    )
     beta = tuple(
         three_body_from_ionization(
             k,
             t,
             ionization_energy_eV=threshold,
-            neutral_statistical_weight=1,
-            ion_statistical_weight=2,
+            neutral_statistical_weight=neutral_weight,
+            ion_statistical_weight=ion_weight,
         )
         for k, t in zip(ion, GRID, strict=True)
     )
@@ -120,7 +138,9 @@ def main() -> None:
             name: sha256_file(fac / name)
             for name in ("anchor.lev", "anchor.mix", "anchor.cir", "anchor-64.rr")
         },
-        "rr32": sha256_file(args.fac32 / "anchor-32.rr"),
+        "rr32": {
+            name: sha256_file(args.fac32 / name) for name in ("anchor.lev", "anchor-32.rr")
+        },
     }
     fac_timestamp = next(
         int(line.split("=", 1)[1])
@@ -213,6 +233,19 @@ def main() -> None:
             "evidence_summary": None,
             "dataset_sha256": sha256_file(path),
             "production_admission": False,
+            "t03_balance": {
+                "fac_threshold_eV": threshold,
+                "target_threshold_eV": model_threshold,
+                "neutral_statistical_weight": neutral_weight,
+                "ion_statistical_weight": ion_weight,
+                "nodes": [
+                    {"te_eV": t, "fac_to_target_inverse_ratio_at_same_ci": (
+                        exp((threshold - model_threshold) / t)
+                    )}
+                    for t in GRID
+                ],
+                "status": "FAC_native_sensitivity_only_pending_target_energy_consistent_rates",
+            },
             "scientific_warnings": ["FAC anchor sensitivity control pending scientific approval."],
         }
         model = LoadedCRResearchModel(entry, ds, "local_research_control", 0)

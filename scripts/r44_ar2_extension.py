@@ -104,6 +104,30 @@ def extend_internal(
     return dataset, len(candidate_transitions) - len(transitions)
 
 
+def excluded_collision_rates(
+    internal: AtomicKineticDataset, old_ids: dict[str, str], new_ids: set[str],
+) -> list[dict[str, object]]:
+    """List omitted directed rates without assigning a physical meaning to source zeros."""
+    endpoints = old_ids.keys() | new_ids
+    rows = []
+    for p in internal.processes:
+        pair = {p.from_level_id, p.to_level_id}
+        if not pair <= endpoints or not pair & new_ids:
+            continue
+        zeros = [te for te, rate in zip(p.grid_eV, p.values, strict=True) if rate == 0]
+        if p.kind == "collisional_mixing":
+            reason = "mixing_outside_extension_policy"
+        elif zeros:
+            reason = "all_zero" if len(zeros) == len(p.values) else "partial_zero"
+        else:
+            continue
+        rows.append({
+            "process_id": p.process_id, "reason": reason, "zero_nodes_eV": zeros,
+            "source_id": p.source_id, "from": p.from_level_id, "to": p.to_level_id,
+        })
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-root", type=Path, required=True)
@@ -126,6 +150,7 @@ def main() -> None:
         f"ArII:MC2024:L{row['mcelroy_index']:03d}": row["state_id"]
         for row in mapping_rows_from_audit(base.dataset, parsed)
     }
+    raw_energies = {level.index: level.excitation_energy_eV for level in parsed.levels}
     for count in (0, *(n for n in (5, 10, 25) if n <= args.max_states)):
         if count:
             label = f"crv13_mcelroy45_r44_top{count}_internal_extension_control"
@@ -137,6 +162,20 @@ def main() -> None:
             product.write_text(ds.model_dump_json() + "\n", encoding="utf-8", newline="\n")
             prov = folder / "provenance.csv"
             write_provenance(ds, prov)
+            endpoints = old_ids.keys() | added
+            raw_exclusions = []
+            for tr in parsed.transitions:
+                pair = {f"ArII:MC2024:L{i:03d}" for i in (tr.lower_index, tr.upper_index)}
+                gap = raw_energies[tr.upper_index] - raw_energies[tr.lower_index]
+                if pair <= endpoints and pair & added and gap <= 0:
+                    raw_exclusions.append({
+                        "lower_index": tr.lower_index, "upper_index": tr.upper_index,
+                        "reason": "equal_or_reversed_gap_excluded_by_frozen_internal_source",
+                        "gap_eV": gap,
+                        "positive_upsilon_nodes": sum(
+                            v > 0 for v in tr.effective_collision_strengths
+                        ),
+                    })
             manifest = {
                 "model_id": label,
                 "dataset_sha256": sha256_file(product),
@@ -153,6 +192,10 @@ def main() -> None:
                 "added_radiative_transitions": len(ds.snapshot.transitions)
                 - len(base.dataset.snapshot.transitions),
                 "excluded_tiny_A_placeholders": excluded,
+                "excluded_internal_collision_rates": excluded_collision_rates(
+                    internal.dataset, old_ids, added,
+                ),
+                "excluded_source_equal_or_reversed_pairs": raw_exclusions,
                 "added_state_ids": sorted(added),
                 "coverage": "internal_ArII_excitation_deexcitation_and_radiation_only",
                 "unresolved_for_added_states": [
