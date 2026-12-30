@@ -143,6 +143,61 @@ function mismatchedScientificFields(left: Record<string, unknown>, right: Record
   )
 }
 
+test('Top-25 local control runs, exports and replays through the workbench', async ({ page, request }) => {
+  const path = process.env.ARSPECTWIN_R45_TOP25_CLI_RESULT
+  test.skip(!path, 'requires a real CLI result and restored Top-25 data')
+  test.setTimeout(240_000)
+  const cli = JSON.parse(await readFile(path!, 'utf-8'))
+  const endpoint = `${virtual}/coupled-cr/research`
+  const apiResponse = await request.post(endpoint, { data: cli.input })
+  expect(apiResponse.ok(), await apiResponse.text()).toBe(true)
+  expect(mismatchedScientificFields(await apiResponse.json(), cli)).toEqual([])
+
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.locator('select[name="model"]').selectOption(cli.model_id)
+  await page.locator('select[name="te"]').selectOption('1.5')
+  await page.locator('input[name="ne"]').fill('1e17')
+  await page.locator('input[name="total"]').fill('1e18')
+  await page.locator('input[name="min"]').fill('450')
+  await page.locator('input[name="max"]').fill('650')
+  await page.getByText('仪器模拟与输出选项', { exact: true }).click()
+  await page.locator('select[name="forward_mode"]').selectOption('source')
+  const solved = page.waitForResponse(response =>
+    new URL(response.url()).pathname === endpoint && response.request().method() === 'POST')
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  const response = await solved
+  expect(response.ok()).toBe(true)
+
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载结果 JSON' }).click()
+  const exported = JSON.parse(await readFile((await (await download).path())!, 'utf-8'))
+  expect(exported.dataset_sha256).toBe(cli.dataset_sha256)
+  expect(exported.applicability_status).toBe('VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE')
+  expect(exported.fractions).toEqual(cli.fractions)
+  expect(exported.populations_m3).toEqual(cli.populations_m3)
+  expect(exported.theory_radiance_W_m2_sr_nm).toEqual(cli.theory_radiance_W_m2_sr_nm)
+  const savedResponse = page.waitForResponse(value =>
+    new URL(value.url()).pathname === endpoint + '/runs' && value.request().method() === 'POST')
+  await page.getByRole('button', { name: '保存到结果', exact: true }).click()
+  const saved = await savedResponse
+  expect(saved.ok()).toBe(true)
+  await expect(page.getByText(/已完整归档到受控本地运行目录/)).toBeVisible()
+  const list = await request.get(endpoint + '/runs')
+  expect(list.ok()).toBe(true)
+  const { runs } = await list.json()
+  const matching = runs.filter((run: { observation_identity: string }) =>
+    run.observation_identity === exported.observation_identity)
+  expect(matching).toHaveLength(1)
+  const { run_id: runId } = matching[0]
+  expect(runId).toMatch(/^[0-9a-f]{12}$/)
+  const archive = await request.get(endpoint + '/runs/' + runId)
+  expect(archive.ok()).toBe(true)
+  const replay = await request.post(endpoint + '/runs/' + runId + '/verify')
+  expect(replay.ok(), await replay.text()).toBe(true)
+  expect(await replay.json()).toMatchObject({ verified: true, provenance_matched: true })
+})
+
 test('real McElroy45 catalog selection, workbench spectrum and API consistency', async ({ page, request }) => {
   if (cliResultPath) test.setTimeout(180_000)
   const catalogResponse = await request.get(`${virtual}/coupled-cr/models`)

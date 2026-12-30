@@ -3,6 +3,18 @@
 import pytest
 from test_r42_physical_broadening_and_state_contract import _synthetic_model
 
+from arspectwin.simulate.cr_model_registry import (
+    get_asset_entry,
+    get_model_entry,
+    load_data_manifest,
+    load_registry,
+)
+from arspectwin.simulate.cr_research import (
+    DEFAULT_CR_MODEL_ID,
+    MCELROY45_MODEL_ID,
+    MCELROY45_TOP25_CONTROL_ID,
+    default_research_model_id,
+)
 from scripts.r42_external_verification import _interp_grid
 from scripts.r44_adf15_comparison import parse_excitation_tables
 from scripts.r44_ar2_extension import excluded_collision_rates, extend_internal
@@ -48,3 +60,17 @@ def test_adf15_density_major_layout_and_si_units() -> None:
     assert _interp_grid(*arrays[11], 2, 1e17) == pytest.approx(2e-16 * 10**0.5)
     with pytest.raises(ValueError, match="axes must increase"):
         parse_excitation_tables(first + block("8117.5", 11, "1e12 1e10"))
+
+
+def test_top25_is_local_sensitivity_control_without_inherited_evidence() -> None:
+    registry = load_registry()
+    top25 = get_model_entry(registry, MCELROY45_TOP25_CONTROL_ID)
+    parent = get_model_entry(registry, MCELROY45_MODEL_ID)
+    asset = get_asset_entry(load_data_manifest(), top25["asset_id"])
+    assert default_research_model_id() == DEFAULT_CR_MODEL_ID
+    assert top25["role"] == "sensitivity_variant"
+    assert top25["state_roles"] == parent["state_roles"]
+    assert top25["evidence_summary"] is None
+    assert top25["research_only"] is True and top25["production_admission"] is False
+    assert asset["local_only"] is True
+    assert asset["dataset"]["sha256"] == top25["dataset_sha256"] != parent["dataset_sha256"]
