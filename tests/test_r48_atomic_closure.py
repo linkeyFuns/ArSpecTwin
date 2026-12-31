@@ -1,0 +1,84 @@
+"""Asset-free tests for R4.8 mixed-charge, ablation and truncation analysis helpers."""
+
+from __future__ import annotations
+
+import pytest
+from test_r42_physical_broadening_and_state_contract import _synthetic_model
+
+from scripts.r48_ablation import build_variant
+from scripts.r48_mixed_charge_closure import cosine, master_grid, norm_config
+from scripts.r48_truncation_analysis import by_policy, summarize_rows
+
+
+def test_mixed_identity_helpers() -> None:
+    assert norm_config("3p4.4p1") == "3p44p1"
+    assert norm_config("3p4 4p1") == "3p44p1"
+    assert cosine({"3p5": 2.0, "3p44s1": 1.0}, {"3p5": 4.0, "3p44s1": 2.0}) == pytest.approx(1.0)
+    assert cosine({"3p5": 1.0}, {"3p44s1": 1.0}) == 0.0
+    grid = master_grid()
+    assert len(grid) == 64
+    assert grid[0] == pytest.approx(1.0e-5)
+    assert grid[-1] == pytest.approx(150.0)
+
+
+def _row(segment_values: dict[str, float], failed: str | None = None) -> dict:
+    criteria = {
+        "charge_fraction_max_change_pp_le_2": True,
+        "visible_NIR_radiance_relative_change_le_10pct": True,
+        "main_nonweak_line_change_le_10pct": True,
+        "key_line_ratio_change_le_10pct": True,
+        "tagged_cascade_effective_rate_change_le_10pct": True,
+        "net_high_effective_rate_change_le_10pct": True,
+    }
+    if failed:
+        criteria[failed] = False
+    segment = {
+        "criteria": criteria,
+        "all_criteria_met": failed is None,
+        "fraction_delta_signed_pp": {"ArI": -1.0, "ArII": 1.0, "ArIII": 0.0},
+        "charge_fraction_max_abs_change_pp": 1.0,
+        "visible_NIR_abs_relative_change": segment_values.get("visible", 0.02),
+        "main_nonweak_line_max_abs_relative_change": 0.01,
+        "key_line_ratio_relative_changes": {"key": 0.03},
+        "tagged_cascade_abs_relative_change": 0.01,
+        "net_high_effective_rate_abs_relative_change": 0.2,
+        "net_high_flux_abs_delta_m-3_s-1": 1.0e12,
+    }
+    return {
+        "te_eV": 1.0, "input_ne_m3": 1e16, "temperature_policy": "frozen_default",
+        "passed": failed is None,
+        "C10_to_E15": segment,
+        "E15_to_E20": segment | {"visible_NIR_abs_relative_change": 0.005},
+    }
+
+
+def test_truncation_summary_attributes_failed_criteria() -> None:
+    rows = [
+        _row({"visible": 0.15}, failed="visible_NIR_radiance_relative_change_le_10pct"),
+        _row({"visible": 0.03}),
+    ]
+    summary = summarize_rows(rows)
+    segment = summary["C10_to_E15"]
+    assert segment["condition_count"] == 2
+    assert segment["passed_count"] == 1
+    assert segment["failed_criteria_counts"] == {
+        "visible_NIR_radiance_relative_change_le_10pct": 1
+    }
+    assert segment["max_abs"]["visible_NIR_abs_relative_change"] == pytest.approx(0.15)
+    assert segment["max_abs_fraction_delta_pp"] == pytest.approx(1.0)
+    assert segment["max_abs_key_line_ratio_change"] == pytest.approx(0.03)
+    assert by_policy(rows) == {"frozen_default": {"rows": 2, "passed": 1}}
+
+
+def test_ablation_variant_builder_identity_and_missing_sources() -> None:
+    model = _synthetic_model()
+    variant, manifest = build_variant(
+        model.dataset, model.dataset, "r48_empty_variant", False, False, False,
+    )
+    assert variant.snapshot.snapshot_id == "r48_empty_variant"
+    assert len(variant.processes) == len(model.dataset.processes)
+    assert manifest["process_count"] == len(model.dataset.processes)
+    assert manifest["research_only"] is True
+    assert manifest["production_admission"] is False
+    with pytest.raises(ValueError, match="missing required source records"):
+        build_variant(model.dataset, model.dataset, "bad", True, False, False)

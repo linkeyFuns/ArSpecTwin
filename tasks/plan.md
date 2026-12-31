@@ -1,5 +1,18 @@
 # 阶段计划（活跃窗口：R2–R4）
 
+## R4.8 氩原子动力学关键通道与物理收敛
+
+- 基线 `main@324d3ae`（R4.7.1 已合并），任务分支 `codex/r4-8-atomic-kinetics-closure`。冻结模型、默认 `crv12_306state`、资产与既有门禁不变，全部新数据 `research_only=True`、`production_admission=False`。
+- WP1 Ar I↔Ar II 混合价态 FAC：限制组态联合结构计算 CI/RR/详细平衡 TBR；优先目标 L017/L046/L047；严格态身份（组态/2J/宇称、混合纯度、E1 分支指纹、总 A、能量偏移）未闭合时明确登记未准入。
+- WP2 单因素消融：从 Top-25 父模型与 R4.7 候选构造 CE-only、RR-only、cross-only、combined，在六工况对照冻结/父模型/组合候选，分离各过程对谱线、整谱与份额的贡献。
+- WP3 外部对照：同工况对照 OPEN-ADAS ADF11（18 工况价态平衡）与 ADF15（811.75/750.59 nm），ADF11 有效系数仅作外部参考，不注入 CR 矩阵。
+- WP4 截断来源分析：复用冻结与候选截断回放，量化 C10→E15 与 E15→E20 主导性，结合消融区分 CE、RR、Ar II 扩展与高态回流/级联作用，保持判据不变。
+- WP5 候选复用：复用 `run_cr_research_spectrum` 共享入口（CLI/REST/工作台）与归档尝试，不新增前端架构；未注册候选受既有注册表门禁约束。
+- 验收证据：混合价态 FAC `.lev/.mix/.cir/.rr/.tr` 与身份审计；消融六工况全部数值接受；ADF11/ADF15 同口径对照；截断来源汇总；API 结果与归档边界；回归测试与报告。
+- 回滚：按提交回退脚本、测试与报告；本地 `outputs/r4-8/` 不参与 Git 回退。
+- 接手建议。R4.8 本地固定提交｜全新只读会话（Codex GPT-6.2 Sol 或 Antigravity 高级模型，实际可用性由接手者核实）｜独立只读审查 high｜核对混合价态身份未闭合边界、FAC RR 窗口/质量门禁、消融模型构建与数值、ADF11/ADF15 归一化、截断来源归因｜Critical=0、Required=0 且 CI 全绿后由负责人决定是否合并。
+
+
 ## R4.7 氩原子动力学关键通道补全与物理收敛
 
 - 基线为 R4.6.1 整改提交 `406823c`（PR #89 尚未合并），任务分支 `codex/r4-7-atomic-kinetics`。冻结模型、默认 `crv12_306state`、资产与既有门禁不变，全部新速率 `research_only=True`、`production_admission=False`。
