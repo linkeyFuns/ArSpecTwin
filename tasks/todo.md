@@ -301,3 +301,12 @@
 4. 科学影响。无；数值结论与证据哈希不变。
 5. 已知问题与未运行项。等待 PR #91 CI 重跑。
 6. 接续计划。R4.8.1 CI 修复提交｜PR #91 CI 全绿后由负责人决定合并；随后继续 R4.9。
+
+## R4.9 最小可信 Ar I/Ar II CR 闭环（阶段一，2026-12-31）
+
+1. 改动。分支 `codex/r4-9-ar1-ar2-closure`（基于 R4.8.1 整改）。新增 `scripts/fac_inputs/r49_mixed_charge_expanded.py`、`scripts/r49_mixed_charge_identity.py`、`scripts/r49_truncation_ablation.py`，补充 `tests/test_r48_atomic_closure.py` 详细低能级映射单测；新增 `docs/R4_9_AR1_AR2_CLOSURE.zh.md` 并更新 `tasks/plan.md`、`TASKS.md`。
+2. 能力。扩展混合价态 FAC 结构支持 139 能级身份审计（含映射低能级 E1 详细指纹）；可按严格判据准入 L046/L047 并输出 CI/TBR 与三分段 RR 证据；可对 CE/RR/组合变体分别执行同源 72 次截断回放。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（含 `test_r48_atomic_closure.py`、R4.2–R4.7、atomic data hub 与架构守卫）：75 passed；`verify_textbook.py`：PASSED。实跑：扩展混合结构 139 能级、5 份能级表一致（最大能差 0）；L046→87（纯度 1.0、族余弦 0.932、详细余弦 0.885、A 比 0.836、dE −0.152 eV）、L047→88（1.0/0.947/0.952/0.854/−0.155 eV）通过，L017 无候选通过（最佳 A 比 0.319）；CI/TBR 12 条正过程（L046 8、L047 4，阈值 22.67–23.52 eV）；RR 632/632 质量通过、重叠差 0、目标 12 通道全通过。截断消融（3×72 求解全部接受）：CE-only 节点 0/12、C10→E15 可见 44.66%、份额 13.13 pp；RR-only 3/12、39.44%、10.54 pp；combined 0/12、47.24%、13.21 pp（冻结基线 2/12、36.63%）。本地产物在 `outputs/r4-9/`（33 文件、665,202,703 字节）。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改。L046/L047 首次在扩展混合基组通过严格身份判据并得到态分辨 CI/TBR/RR 研究速率，但尚未映射入 CR 候选；L017 仍未解决；截断恶化因果锁定为 CE 校准，RR 不是主因，节点仍 0/12，不宣称物理收敛。
+5. 已知问题与未运行项。Ar I 激发网络分层校准、候选前端/归档全链路、L046/L047 速率入模评估、L017 消歧与独立复审未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
+6. 接续计划。R4.9 阶段一固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对扩展身份判据、跨运行能级一致性、CI/RR 证据与截断消融｜Critical=0、Required=0 且 CI 全绿后由负责人决定推送/开 PR 与合并；后续继续 R4.9 分层校准与候选贯通。

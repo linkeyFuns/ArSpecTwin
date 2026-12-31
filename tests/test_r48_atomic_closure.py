@@ -120,3 +120,32 @@ def test_ci_temperature_axis_must_match_pointwise() -> None:
         validate_ci_temperatures(TE_GRID[:-1], "test")
     with pytest.raises(ValueError, match="temperature axis mismatch"):
         validate_ci_temperatures((1.0, 1.5, 2.0), "test")
+
+
+def test_r49_detailed_lower_mapping_skips_count_mismatches() -> None:
+    from types import SimpleNamespace
+
+    from scripts.r49_mixed_charge_identity import build_detailed_lower_mapping
+
+    parsed = SimpleNamespace(levels=[
+        SimpleNamespace(index=1, configuration="3s23p5(2P)", j_value=0.5,
+                        parity="odd", excitation_energy_eV=0.0),
+        SimpleNamespace(index=2, configuration="3s23p44s(2D)", j_value=2.5,
+                        parity="even", excitation_energy_eV=17.0),
+        SimpleNamespace(index=3, configuration="3s23p44s(2D)", j_value=2.5,
+                        parity="even", excitation_energy_eV=17.1),
+    ])
+    mixed = {
+        43: {"index": 43, "configuration": "3p5", "two_j": 1, "parity": "odd",
+             "energy_eV": 16.3},
+        44: {"index": 44, "configuration": "3p4.4s1", "two_j": 5, "parity": "even",
+             "energy_eV": 32.1},
+    }
+    mapping, mc_count, meta = build_detailed_lower_mapping(parsed, mixed)
+    assert mapping == {43: 1}
+    assert mc_count == 3
+    assert meta["mapped_levels"] == 1
+    assert meta["skipped_groups"] == [
+        {"configuration_2J_parity": ["3p4.4s1", 5, "even"],
+         "mc_count": 2, "mixed_count": 1}
+    ]
