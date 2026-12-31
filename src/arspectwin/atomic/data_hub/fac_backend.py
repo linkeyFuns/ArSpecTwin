@@ -945,13 +945,23 @@ def parse_fac_rr_table(path: Path) -> list[dict[str, Any]]:
         nele = int(line.split("=", 1)[1].strip())
         index += 1
         ntrans = 0
+        qk_mode: int | None = None
         while index < len(lines):
             current = lines[index].strip()
+            if current.startswith("NELE"):
+                break
+            if current.startswith("QKMODE") and "=" in current:
+                qk_mode = int(current.split("=", 1)[1].strip())
             if current.startswith("NTRANS") and "=" in current:
                 ntrans = int(current.split("=", 1)[1].strip())
-                index += 1
-                break
-            if current.startswith("NELE"):
+            parts = current.split()
+            if (
+                len(parts) == 6
+                and parts[0].isdigit()
+                and parts[2].isdigit()
+                and _is_number(parts[4])
+                and parts[5].isdigit()
+            ):
                 break
             index += 1
         for _ in range(ntrans):
@@ -976,9 +986,12 @@ def parse_fac_rr_table(path: Path) -> list[dict[str, Any]]:
             upper_index = int(parts[2])
             threshold = float(parts[4])
             index += 1
-            fit_parts = lines[index].split() if index < len(lines) else []
-            if len(fit_parts) == 4 and all(_is_number(item) for item in fit_parts):
-                index += 1
+            # QK_FIT records are followed by a four-parameter fit line; other
+            # QK modes go directly to data rows and must not lose their first point.
+            if qk_mode == 2:
+                fit_parts = lines[index].split() if index < len(lines) else []
+                if len(fit_parts) == 4 and all(_is_number(item) for item in fit_parts):
+                    index += 1
             rows: list[list[float]] = []
             while index < len(lines):
                 row_parts = lines[index].strip().split()
@@ -993,6 +1006,7 @@ def parse_fac_rr_table(path: Path) -> list[dict[str, Any]]:
                     "lower_index": lower_index,
                     "upper_index": upper_index,
                     "threshold_eV": threshold,
+                    "qk_mode": qk_mode,
                     "rows": rows,
                 }
             )
@@ -1023,20 +1037,18 @@ def _rr_tail_fraction_bound(
 
 def _rr_low_tail_fraction_bound(
     energy_min_j: float,
-    energy_min_ev: float,
-    threshold_ev: float,
     kt_j: float,
     sigma_max_m2: float,
     rate_m3_s: float,
 ) -> float:
-    """Conservative low-energy bound using sigma <= sigma_max above threshold.
+    """Conservative low-energy bound for the uncomputed electron-energy interval.
 
-    Below the physical threshold the RR cross section is zero, so an energy grid
-    starting at or below threshold has no uncomputed low-energy contribution.
+    FAC RR rows use incident electron kinetic energy, whose physical lower limit
+    is zero; the header threshold is the binding energy and must not be used as
+    a kinetic cutoff. Uses sigma(E) <= sigma_max and integrates the Maxwellian
+    speed factor analytically from zero to the first printed energy.
     """
     if rate_m3_s <= 0.0 or sigma_max_m2 <= 0.0:
-        return 0.0
-    if energy_min_ev <= max(threshold_ev, 0.0) + 1.0e-12:
         return 0.0
     x = energy_min_j / kt_j
     low_fraction = 1.0 - (x + 1.0) * math.exp(-x) if x < 700.0 else 1.0
@@ -1107,7 +1119,7 @@ def rr_maxwellian_rates(
             max_sigma = float(np.max(sigma_m2))
             tail_bound = _rr_tail_fraction_bound(float(e_j[-1]), kt_j, max_sigma, trap_rate)
             low_tail_bound = _rr_low_tail_fraction_bound(
-                float(e_j[0]), float(energy_ev[0]), threshold_ev, kt_j, max_sigma, trap_rate,
+                float(e_j[0]), kt_j, max_sigma, trap_rate,
             )
             rates.append(trap_rate)
             diagnostics.append(
