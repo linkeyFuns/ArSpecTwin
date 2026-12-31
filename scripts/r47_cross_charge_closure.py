@@ -300,6 +300,21 @@ def evaluate_identity(
     return rows, IDENTITY_CRITERIA
 
 
+def resolved_admitted_states(identity_rows: list[dict[str, Any]]) -> dict[int, str]:
+    """Single source of truth for admitted FAC index -> frozen state identity."""
+    mapping: dict[int, str] = {}
+    for row in identity_rows:
+        if row.get("identity_status") != "admitted_research_identity":
+            continue
+        fac_index = row.get("admitted_fac_index")
+        if fac_index is None:
+            raise ValueError(f"admitted identity has no FAC index: {row['state_id']}")
+        if fac_index in mapping:
+            raise ValueError(f"duplicate admitted FAC index {fac_index}")
+        mapping[int(fac_index)] = str(row["state_id"])
+    return mapping
+
+
 def interpolate_loglog(
     source_grid: tuple[float, ...], values: np.ndarray, target: tuple[float, ...],
 ) -> list[float]:
@@ -313,6 +328,7 @@ def assemble_processes(
     fac_levels: dict[int, dict[str, Any]],
     cir_blocks: list[dict[str, Any]],
     rr_blocks: list[dict[str, Any]],
+    admitted_states: dict[int, str],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     cir_by_pair = {
         (int(block["lower_index"]), int(block["upper_index"])): block
@@ -325,7 +341,7 @@ def assemble_processes(
     processes: list[dict[str, Any]] = []
     state_records: list[dict[str, Any]] = []
     rr_audit: dict[str, Any] = {}
-    for fac_index, state_id in ADMITTED_STATE_IDS.items():
+    for fac_index, state_id in sorted(admitted_states.items()):
         state_level = fac_levels[fac_index]
         lower_g = int(state_level["two_j"]) + 1
         ci_branches = []
@@ -446,8 +462,14 @@ def analyze(fac_root: Path, out: Path) -> dict[str, Any]:
     identity_rows, criteria = evaluate_identity(
         parsed, fac_levels, transitions, mixing, low_map,
     )
+    admitted_states = resolved_admitted_states(identity_rows)
+    if admitted_states != ADMITTED_STATE_IDS:
+        raise ValueError(
+            f"admitted identity mapping changed: found {admitted_states}, "
+            f"expected {ADMITTED_STATE_IDS}"
+        )
     processes, state_records, rr_audit = assemble_processes(
-        fac_levels, cir_blocks, rr_blocks,
+        fac_levels, cir_blocks, rr_blocks, admitted_states,
     )
     # Verify expanded transition energies are consistent with expanded levels.
     max_energy_mismatch = 0.0
@@ -486,12 +508,15 @@ def analyze(fac_root: Path, out: Path) -> dict[str, Any]:
         "identity_evidence": identity_rows,
         "admitted_identity_states": [
             {
-                "fac_index": row["admitted_fac_index"],
-                "state_id": row["state_id"],
-                "mc_index": row["mcelroy_index"],
+                "fac_index": fac_index,
+                "state_id": state_id,
+                "mc_index": next(
+                    row["mcelroy_index"] for row in identity_rows
+                    if row["state_id"] == state_id
+                    and row["identity_status"] == "admitted_research_identity"
+                ),
             }
-            for row in identity_rows
-            if row["identity_status"] == "admitted_research_identity"
+            for fac_index, state_id in sorted(admitted_states.items())
         ],
         "admitted_process_count": len(processes),
         "admitted_processes": processes,

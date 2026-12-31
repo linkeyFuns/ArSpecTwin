@@ -68,6 +68,8 @@ def test_rr_analytic_maxwellian_tail_integral() -> None:
     assert diag["quadrature_relative_difference"] <= 0.05
     assert diag["tail_fraction_bound"] <= 1.0e-4
     assert diag["low_tail_fraction_bound"] <= 1.0e-4
+    assert diag["low_energy_grid_coverage_ok"] is True
+    assert quality["low_energy_grid_coverage_ok"] is True
 
 
 def test_rr_strict_gate_rejects_negative_and_nonmonotonic() -> None:

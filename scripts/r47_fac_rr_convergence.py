@@ -225,17 +225,29 @@ def _count_statuses(rates: list[dict[str, Any]]) -> dict[str, int]:
 def compare_rates(
     reference: dict[str, Any], other: dict[str, Any],
 ) -> dict[str, Any]:
+    reference_keys = set(reference["rates_by_key"])
+    other_keys = set(other["rates_by_key"])
+    missing_in_other = sorted(reference_keys - other_keys)
+    extra_in_other = sorted(other_keys - reference_keys)
     max_rel = 0.0
     worst = None
     count = 0
-    for key, row in reference["rates_by_key"].items():
-        other_row = other["rates_by_key"].get(key)
-        if other_row is None:
-            continue
+    zero_mismatches = []
+    for key in sorted(reference_keys & other_keys):
+        row = reference["rates_by_key"][key]
+        other_row = other["rates_by_key"][key]
         for index, (a, b) in enumerate(
             zip(row["rates_m3_s"], other_row["rates_m3_s"], strict=True)
         ):
             count += 1
+            if a == 0.0 and b == 0.0:
+                continue
+            if a == 0.0 or b == 0.0:
+                zero_mismatches.append({
+                    "channel": key, "temperature_eV": TE_GRID[index],
+                    "reference_m3_s": a, "other_m3_s": b,
+                })
+                continue
             if a > 0.0 and b > 0.0:
                 rel = abs(a / b - 1.0)
                 if rel > max_rel:
@@ -246,6 +258,11 @@ def compare_rates(
                     }
     return {
         "compared_values": count,
+        "channel_set_complete": not missing_in_other and not extra_in_other,
+        "missing_channels_in_other": missing_in_other,
+        "extra_channels_in_other": extra_in_other,
+        "zero_value_mismatch_count": len(zero_mismatches),
+        "zero_value_mismatches": zero_mismatches[:10],
         "max_relative_difference": max_rel,
         "worst_case": worst,
     }
@@ -265,10 +282,16 @@ def analyze(
         label: compare_rates(reference, panel)
         for label, panel in panels.items() if label != "internal64"
     }
+    required_comparisons = ("internal48", "radial1800_internal64")
     converged = bool(
         reference["overlap_gate_passed"]
         and reference["quality"]["integration_quality_passed_count"]
         == reference["quality"]["block_count"]
+        and all(
+            comparisons[label]["channel_set_complete"]
+            and comparisons[label]["zero_value_mismatch_count"] == 0
+            for label in required_comparisons
+        )
         and comparisons["internal48"]["max_relative_difference"] <= 0.01
         and comparisons["radial1800_internal64"]["max_relative_difference"] <= 0.02
     )
@@ -356,6 +379,8 @@ def analyze(
             "internal48_vs_internal64_max_relative_difference_max": 0.01,
             "radial1800_vs_internal64_max_relative_difference_max": 0.02,
             "integration_quality_all_blocks_required": True,
+            "complete_channel_set_required": True,
+            "zero_vs_nonzero_mismatch_allowed": False,
         },
         "qk_fit_limitation_evidence": fit_evidence,
         "r45_single_grid64_comparison": r45_compare,

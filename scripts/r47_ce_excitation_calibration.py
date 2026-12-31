@@ -34,6 +34,10 @@ FAC_INDEX_TO_LOW_STATE = {
 LOW_STATE_TO_FAC_INDEX = {value: key for key, value in FAC_INDEX_TO_LOW_STATE.items()}
 HIGH_UNSHIFTED_OFFSET_EV = 1.0926302000000003
 RADIAL_POINTS = 1500
+LEVEL_ENERGY_TOLERANCE_EV = 1.0e-4
+THRESHOLD_TOLERANCE_EV = 1.0e-4
+BASELINE_NATIVE_REL_TOLERANCE = 1.0e-9
+DETAILED_BALANCE_IDENTITY_TOLERANCE = 1.0e-9
 
 
 def fac_high_state_id(fac_index: int) -> str:
@@ -44,6 +48,21 @@ def fac_level_values(block: dict[str, Any]) -> dict[float, float]:
     return {round(float(row[0]), 6): float(row[2]) * 1.0e-16 for row in block["rows"]}
 
 
+def enforce_ce_calibration_gates(
+    level_energy_error: float, threshold_error: float,
+) -> None:
+    if level_energy_error > LEVEL_ENERGY_TOLERANCE_EV:
+        raise ValueError(
+            f"calibrated FAC level energy error {level_energy_error} eV exceeds "
+            f"tolerance {LEVEL_ENERGY_TOLERANCE_EV} eV"
+        )
+    if threshold_error > THRESHOLD_TOLERANCE_EV:
+        raise ValueError(
+            f"calibrated FAC excitation threshold error {threshold_error} eV "
+            f"exceeds tolerance {THRESHOLD_TOLERANCE_EV} eV"
+        )
+
+
 def build_calibration(
     asset_root: Path, reference_lev: Path,
 ) -> dict[str, Any]:
@@ -52,20 +71,30 @@ def build_calibration(
     frozen = {level.level_id: level for level in model.dataset.snapshot.levels}
     energies: dict[str, float] = {}
     sources: dict[str, str] = {}
+    high_state_offsets: dict[str, float] = {}
     for item in lev[:101]:
         index = int(item["index"])
-        if index <= 14:
-            state_id = FAC_INDEX_TO_LOW_STATE[index]
-            energies[str(index)] = float(frozen[state_id].energy_eV)
-            sources[str(index)] = f"frozen:{state_id}"
-        else:
-            energies[str(index)] = float(item["energy_eV"]) + HIGH_UNSHIFTED_OFFSET_EV
-            sources[str(index)] = "frozen_high_state_NIST_alignment_shift"
+        state_id = (
+            FAC_INDEX_TO_LOW_STATE[index] if index <= 14 else fac_high_state_id(index)
+        )
+        if state_id not in frozen:
+            raise ValueError(f"frozen calibration target level missing: {state_id}")
+        frozen_energy = float(frozen[state_id].energy_eV)
+        energies[str(index)] = frozen_energy
+        sources[str(index)] = f"frozen:{state_id}"
+        if index >= 15:
+            high_state_offsets[str(index)] = frozen_energy - float(item["energy_eV"])
+    offset_values = list(high_state_offsets.values())
     return {
         "scope": "FAC index -> frozen McElroy45/NIST-aligned neutral level energy (eV)",
         "raw_fac_level_sha256": sha256_file(reference_lev),
         "frozen_dataset_sha256": model.entry["dataset_sha256"],
-        "high_state_shift_eV": HIGH_UNSHIFTED_OFFSET_EV,
+        "high_state_shift_reference_eV": HIGH_UNSHIFTED_OFFSET_EV,
+        "high_state_offset_min_eV": min(offset_values),
+        "high_state_offset_max_eV": max(offset_values),
+        "max_deviation_from_uniform_reference_shift_eV": max(
+            abs(value - HIGH_UNSHIFTED_OFFSET_EV) for value in offset_values
+        ),
         "level_count": len(energies),
         "energies_by_fac_index": energies,
         "energy_provenance": sources,
@@ -146,6 +175,22 @@ def analyze(
         abs(cal_levels[int(key)]["energy_eV"] - float(value))
         for key, value in calibration["energies_by_fac_index"].items()
     )
+    calibrated_blocks_raw = parse_fac_rate_table(calibrated_cer_path)
+    calibrated_threshold_error = 0.0
+    for block in calibrated_blocks_raw:
+        lower_index = int(block["lower_index"])
+        fac_index = int(block["upper_index"])
+        if lower_index != 0 or fac_index < 15:
+            continue
+        expected_threshold = (
+            float(calibration["energies_by_fac_index"][str(fac_index)])
+            - float(calibration["energies_by_fac_index"]["0"])
+        )
+        calibrated_threshold_error = max(
+            calibrated_threshold_error,
+            abs(float(block["threshold_eV"]) - expected_threshold),
+        )
+    enforce_ce_calibration_gates(calibration_energy_error, calibrated_threshold_error)
     baseline_blocks = {
         (b["lower_index"], b["upper_index"]): b
         for b in parse_fac_rate_table(baseline_cer_path)
@@ -196,6 +241,11 @@ def analyze(
                 }
     if process_count != 86:
         raise ValueError("expected 86 frozen ground-to-high excitation processes")
+    if max_native_diff > BASELINE_NATIVE_REL_TOLERANCE:
+        raise ValueError(
+            f"baseline FAC CE differs from frozen native-temperature rates by "
+            f"{max_native_diff}, exceeds {BASELINE_NATIVE_REL_TOLERANCE}"
+        )
 
     channel_rows = []
     ratios_at_1 = []
@@ -240,6 +290,11 @@ def analyze(
             abs(a / b - 1.0) for a, b in zip(deexc, frozen_deexc_values, strict=True)
             if b > 0
         )
+        if identity_error > DETAILED_BALANCE_IDENTITY_TOLERANCE:
+            raise ValueError(
+                f"detailed-balance identity error {identity_error} for {state_id} "
+                f"exceeds {DETAILED_BALANCE_IDENTITY_TOLERANCE}"
+            )
         detailed_balance_max_vs_frozen_error = max(
             detailed_balance_max_vs_frozen_error, vs_frozen,
         )
@@ -312,6 +367,15 @@ def analyze(
         },
         "level_calibration": {
             "max_calibrated_level_energy_error_eV": calibration_energy_error,
+            "max_calibrated_excitation_threshold_error_eV": calibrated_threshold_error,
+            "level_energy_tolerance_eV": LEVEL_ENERGY_TOLERANCE_EV,
+            "threshold_tolerance_eV": THRESHOLD_TOLERANCE_EV,
+            "per_state_frozen_energy_calibration": True,
+            "high_state_offset_min_eV": calibration["high_state_offset_min_eV"],
+            "high_state_offset_max_eV": calibration["high_state_offset_max_eV"],
+            "max_deviation_from_uniform_reference_shift_eV": calibration[
+                "max_deviation_from_uniform_reference_shift_eV"
+            ],
             "f021": {
                 "baseline_fac_energy_eV": float(base_levels[21]["energy_eV"]),
                 "calibrated_fac_energy_eV": float(cal_levels[21]["energy_eV"]),
@@ -337,6 +401,13 @@ def analyze(
             "ratio_4p5eV_min": min(ratios_at_4p5) if ratios_at_4p5 else None,
             "ratio_4p5eV_max": max(ratios_at_4p5) if ratios_at_4p5 else None,
             "key_3d_and_4p_channels": key_rows,
+        },
+        "mandatory_gates": {
+            "level_energy_tolerance_eV": LEVEL_ENERGY_TOLERANCE_EV,
+            "threshold_tolerance_eV": THRESHOLD_TOLERANCE_EV,
+            "baseline_native_relative_tolerance": BASELINE_NATIVE_REL_TOLERANCE,
+            "detailed_balance_identity_tolerance": DETAILED_BALANCE_IDENTITY_TOLERANCE,
+            "all_passed": True,
         },
         "detailed_balance": {
             "max_identity_relative_error": detailed_balance_max_identity_error,

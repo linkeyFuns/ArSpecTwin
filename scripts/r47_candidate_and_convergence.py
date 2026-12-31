@@ -49,6 +49,32 @@ def _binding_hash(payload: dict[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
+def require_rr_grid_convergence(rr_evidence: dict[str, Any]) -> None:
+    if rr_evidence.get("grid_converged_research_rates") is not True:
+        raise ValueError("RR grid convergence gate has not passed; candidate refused")
+    for label in ("internal48", "radial1800_internal64"):
+        comparison = rr_evidence.get("comparisons_vs_internal64", {}).get(label, {})
+        if not comparison.get("channel_set_complete") or comparison.get(
+            "zero_value_mismatch_count", 1
+        ) != 0:
+            raise ValueError(f"RR convergence comparison {label} is incomplete")
+
+
+def verify_parent_dataset_hash(dataset_path: Path, manifest_path: Path) -> str:
+    actual = sha256_file(dataset_path)
+    if manifest_path.is_file():
+        recorded = json.loads(manifest_path.read_text(encoding="utf-8")).get(
+            "dataset_sha256"
+        )
+        if recorded is None:
+            raise ValueError(f"parent manifest has no dataset_sha256: {manifest_path}")
+        if recorded != actual:
+            raise ValueError(
+                f"parent dataset hash mismatch: manifest {recorded} != actual {actual}"
+            )
+    return actual
+
+
 def build_candidate(
     top25: AtomicKineticDataset,
     ce_evidence: dict[str, Any],
@@ -58,17 +84,32 @@ def build_candidate(
     cross_evidence: dict[str, Any],
     cross_sha: str,
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
+    require_rr_grid_convergence(rr_evidence)
     ce_rates = ce_evidence["ground_to_high_rates_for_candidate"]
-    rr_channels = {
-        key: rr_evidence["reference_rates_by_key"][f"{key[0]},{key[1]}"]
-        for key in RR_CHANNELS
-    }
+    reference_rates = rr_evidence["reference_rates_by_key"]
+    rr_channels = {}
+    for key in RR_CHANNELS:
+        key_string = f"{key[0]},{key[1]}"
+        if key_string not in reference_rates:
+            raise ValueError(f"RR candidate channel {key} missing from reference rates")
+        rr_channels[key] = reference_rates[key_string]
     for key, row in rr_channels.items():
         if not row["quality"]["integration_quality_passed"]:
             raise ValueError(f"RR candidate channel {key} failed integration quality")
     cross_processes = cross_evidence["admitted_processes"]
     if len(cross_processes) != 30:
         raise ValueError(f"expected 30 cross-charge processes, got {len(cross_processes)}")
+    admitted_states = {
+        str(item["state_id"]) for item in cross_evidence["admitted_identity_states"]
+    }
+    if len(admitted_states) != 3:
+        raise ValueError(f"expected 3 admitted Ar II states, got {sorted(admitted_states)}")
+    for process in cross_processes:
+        endpoints = {process["from_level_id"], process["to_level_id"]}
+        if not (endpoints & admitted_states):
+            raise ValueError(
+                f"cross-charge process {process['process_id']} has no admitted Ar II state"
+            )
     ce_source = SourceRecord(
         source_id=CE_SOURCE_ID,
         source_version="FAC 1.1.5 Ar I ground->high CE with NIST-aligned level energies",
@@ -199,6 +240,7 @@ def build_candidate(
         "added_cross_charge_process_ids": [item.process_id for item in added_processes],
         "sources": [item.model_dump(mode="json") for item in (ce_source, rr_source, cross_source)],
         "evidence_sha256": {"ce": ce_sha, "rr": rr_sha, "cross_charge": cross_sha},
+        "rr_grid_convergence_gate_passed": True,
         "coverage": (
             "Top-25 internal extension plus calibrated ground CE, converged RR, "
             "and Ar II/Ar III CI/TBR for L017, L047, L046"
@@ -293,10 +335,7 @@ def main() -> None:
         top25, ce_evidence, ce_sha, rr_evidence, rr_sha, cross_evidence, cross_sha,
     )
     parent_manifest_path = args.top25_dataset.parent / "manifest.json"
-    parent_top25_sha = (
-        json.loads(parent_manifest_path.read_text(encoding="utf-8")).get("dataset_sha256")
-        if parent_manifest_path.is_file() else None
-    ) or sha256_file(args.top25_dataset)
+    parent_top25_sha = verify_parent_dataset_hash(args.top25_dataset, parent_manifest_path)
     manifest["parent_dataset_sha256"] = parent_top25_sha
     manifest["frozen_baseline_dataset_sha256"] = base.entry["dataset_sha256"]
     folder = args.candidate_root / CANDIDATE_MODEL_ID

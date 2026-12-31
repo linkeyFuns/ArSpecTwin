@@ -1041,12 +1041,16 @@ def _rr_low_tail_fraction_bound(
     sigma_max_m2: float,
     rate_m3_s: float,
 ) -> float:
-    """Conservative low-energy bound for the uncomputed electron-energy interval.
+    """Diagnostic low-energy estimate under an unproven constant-sigma assumption.
 
     FAC RR rows use incident electron kinetic energy, whose physical lower limit
     is zero; the header threshold is the binding energy and must not be used as
-    a kinetic cutoff. Uses sigma(E) <= sigma_max and integrates the Maxwellian
-    speed factor analytically from zero to the first printed energy.
+    a kinetic cutoff. This estimate assumes sigma(E) <= max(printed sigma) below
+    the first printed energy, which is NOT physically validated (bound-free
+    cross sections can rise toward zero energy). It is reported for diagnosis and
+    must not be used as an integration acceptance gate; acceptance instead
+    requires the printed grid to start close enough to zero
+    (``low_energy_start_tolerance_eV``).
     """
     if rate_m3_s <= 0.0 or sigma_max_m2 <= 0.0:
         return 0.0
@@ -1066,15 +1070,19 @@ def rr_maxwellian_rates(
     *,
     quadrature_relative_tolerance: float = 0.05,
     tail_fraction_tolerance: float = 1.0e-4,
+    low_energy_start_tolerance_eV: float = 1.0e-4,
     quadrature: str = "trapezoid",
 ) -> list[dict[str, Any]]:
     """Integrate FAC RR cross sections with Maxwellian EEDF and strict quality gates.
 
     Numerical integration quality only: rejects too-short, non-finite/non-positive,
     non-increasing energy grids and negative cross sections (never clipping them to
-    zero), reports an independent Simpson cross-check plus analytic high/low-energy
-    tail bounds, and distinguishes a computed zero rate from positive rates. These
-    flags do not constitute physical or model admission.
+    zero), reports an independent Simpson cross-check plus the analytic high-energy
+    tail bound, requires the printed grid to start near physical zero energy
+    instead of relying on an unproven low-energy sigma assumption, and
+    distinguishes a computed zero rate from positive rates. The low-energy tail
+    estimate is diagnostic only. These flags do not constitute physical or model
+    admission.
     """
     from scipy.integrate import simpson
 
@@ -1104,6 +1112,8 @@ def rr_maxwellian_rates(
             )
         zero_rows = int(np.sum(printed_sigma == 0.0))
         threshold_ev = float(block["threshold_eV"])
+        low_energy_grid_start_eV = float(energy_ev[0])
+        low_energy_grid_coverage_ok = low_energy_grid_start_eV <= low_energy_start_tolerance_eV
         sigma_m2 = printed_sigma * RR_PRINTED_AREA_TO_M2
         e_j = energy_ev * ELEMENTARY_CHARGE_C
         velocity = np.sqrt(2.0 * e_j / ELECTRON_MASS_KG)
@@ -1132,14 +1142,16 @@ def rr_maxwellian_rates(
                     "low_tail_fraction_bound": low_tail_bound,
                     "quadrature_ok": relative <= quadrature_relative_tolerance,
                     "tail_ok": tail_bound <= tail_fraction_tolerance,
-                    "low_tail_ok": low_tail_bound <= tail_fraction_tolerance,
+                    "low_energy_grid_start_eV": low_energy_grid_start_eV,
+                    "low_energy_grid_coverage_ok": low_energy_grid_coverage_ok,
                 }
             )
         status = "computed_positive" if float(np.max(printed_sigma)) > 0.0 else "computed_zero"
         integration_quality_passed = bool(
             status == "computed_positive"
             and all(
-                item["quadrature_ok"] and item["tail_ok"] and item["low_tail_ok"]
+                item["quadrature_ok"] and item["tail_ok"]
+                and item["low_energy_grid_coverage_ok"]
                 for item in diagnostics
             )
         )
@@ -1159,6 +1171,13 @@ def rr_maxwellian_rates(
                     "print_quadrature": quadrature,
                     "quadrature_relative_tolerance": quadrature_relative_tolerance,
                     "tail_fraction_tolerance": tail_fraction_tolerance,
+                    "low_energy_start_tolerance_eV": low_energy_start_tolerance_eV,
+                    "low_energy_grid_start_eV": low_energy_grid_start_eV,
+                    "low_energy_grid_coverage_ok": low_energy_grid_coverage_ok,
+                    "low_tail_bound_scope": (
+                        "diagnostic only; constant max sampled sigma below first row "
+                        "is an unvalidated assumption and is not an acceptance gate"
+                    ),
                     "quadrature_scheme": "simpson_cross_check",
                     "temperatures": diagnostics,
                     "integration_quality_passed": integration_quality_passed,

@@ -9,10 +9,17 @@ import numpy as np
 import pytest
 
 from arspectwin.atomic.data_hub.fac_backend import parse_fac_rr_table, rr_maxwellian_rates
+from arspectwin.atomic.data_hub.registry import sha256_file
+from scripts.r47_candidate_and_convergence import (
+    require_rr_grid_convergence,
+    verify_parent_dataset_hash,
+)
+from scripts.r47_ce_excitation_calibration import enforce_ce_calibration_gates
 from scripts.r47_cross_charge_closure import (
     cosine_similarity,
     mcelroy_config_to_fac,
     parse_expanded_mixing,
+    resolved_admitted_states,
 )
 from scripts.r47_fac_rr_convergence import compare_rates
 
@@ -55,7 +62,7 @@ def test_rr_parser_skips_fit_line_for_qk_fit(tmp_path: Path) -> None:
     assert blocks[0]["rows"][0][0] == pytest.approx(1.0e-5)
 
 
-def test_rr_low_tail_gate_rejects_grid_starting_above_physical_zero() -> None:
+def test_rr_low_energy_coverage_gate_rejects_grid_starting_above_physical_zero() -> None:
     charge = 1.602176634e-19
     mass = 9.1093837015e-31
     constant_sv = 1.5e-15
@@ -75,9 +82,12 @@ def test_rr_low_tail_gate_rejects_grid_starting_above_physical_zero() -> None:
     }
     result = rr_maxwellian_rates([block], [1.0])[0]
     assert result["quality"]["integration_quality_passed"] is False
+    assert result["quality"]["low_energy_grid_coverage_ok"] is False
     diag = result["quality"]["temperatures"][0]
     assert diag["low_tail_fraction_bound"] > 1.0e-4
-    assert diag["low_tail_ok"] is False
+    assert diag["low_energy_grid_coverage_ok"] is False
+    # The unproven constant-sigma bound is explicitly not used as an acceptance gate.
+    assert "not an acceptance gate" in result["quality"]["low_tail_bound_scope"]
 
 
 def test_cross_charge_identity_helpers() -> None:
@@ -116,5 +126,96 @@ def test_compare_rates_reports_maximum_relative_difference() -> None:
         "1,3": {"rates_m3_s": [2.7, 4.0]},
     }}
     summary = compare_rates(reference, other)
+    assert summary["channel_set_complete"] is True
+    assert summary["zero_value_mismatch_count"] == 0
     assert summary["max_relative_difference"] == pytest.approx(0.1 / 0.9)
     assert summary["worst_case"]["channel"] == "1,3"
+
+
+def test_compare_rates_flags_missing_channels_and_zero_value_changes() -> None:
+    reference = {"rates_by_key": {
+        "1,2": {"rates_m3_s": [1.0, 0.0]},
+        "1,3": {"rates_m3_s": [3.0, 4.0]},
+    }}
+    other = {"rates_by_key": {
+        "1,2": {"rates_m3_s": [1.0, 2.0]},
+        "1,4": {"rates_m3_s": [5.0, 6.0]},
+    }}
+    summary = compare_rates(reference, other)
+    assert summary["channel_set_complete"] is False
+    assert summary["missing_channels_in_other"] == ["1,3"]
+    assert summary["extra_channels_in_other"] == ["1,4"]
+    assert summary["zero_value_mismatch_count"] == 1
+    assert summary["zero_value_mismatches"][0]["temperature_eV"] == 1.25
+
+
+def test_candidate_requires_rr_grid_convergence_gate() -> None:
+    with pytest.raises(ValueError, match="grid convergence gate"):
+        require_rr_grid_convergence({"grid_converged_research_rates": False})
+    with pytest.raises(ValueError, match="grid convergence gate"):
+        require_rr_grid_convergence({})
+    good = {
+        "grid_converged_research_rates": True,
+        "comparisons_vs_internal64": {
+            "internal48": {
+                "channel_set_complete": True, "zero_value_mismatch_count": 0,
+            },
+            "radial1800_internal64": {
+                "channel_set_complete": True, "zero_value_mismatch_count": 0,
+            },
+        },
+    }
+    require_rr_grid_convergence(good)
+    incomplete = {
+        **good,
+        "comparisons_vs_internal64": {
+            **good["comparisons_vs_internal64"],
+            "internal48": {"channel_set_complete": False, "zero_value_mismatch_count": 0},
+        },
+    }
+    with pytest.raises(ValueError, match="internal48 is incomplete"):
+        require_rr_grid_convergence(incomplete)
+
+
+def test_parent_dataset_hash_is_verified_against_manifest(tmp_path: Path) -> None:
+    dataset = tmp_path / "dataset.json"
+    dataset.write_text("candidate-parent\n", encoding="utf-8")
+    actual = sha256_file(dataset)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text('{"dataset_sha256": "bad"}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        verify_parent_dataset_hash(dataset, manifest)
+    manifest.write_text('{"dataset_sha256": "' + actual + '"}\n', encoding="utf-8")
+    assert verify_parent_dataset_hash(dataset, manifest) == actual
+    manifest.write_text('{"model_id": "no-hash"}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="no dataset_sha256"):
+        verify_parent_dataset_hash(dataset, manifest)
+    manifest.unlink()
+    assert verify_parent_dataset_hash(dataset, manifest) == actual
+
+
+def test_admitted_state_mapping_single_source_of_truth() -> None:
+    rows = [
+        {
+            "state_id": "ArII:MC2024:L017",
+            "identity_status": "admitted_research_identity",
+            "admitted_fac_index": 16,
+        },
+        {
+            "state_id": "ArII:MC2024:L018",
+            "identity_status": "unresolved_ambiguous_candidates",
+            "admitted_fac_index": None,
+        },
+    ]
+    assert resolved_admitted_states(rows) == {16: "ArII:MC2024:L017"}
+    duplicate = rows[0]
+    with pytest.raises(ValueError, match="duplicate admitted FAC index"):
+        resolved_admitted_states([duplicate, duplicate])
+
+
+def test_ce_calibration_energy_and_threshold_gates_are_mandatory() -> None:
+    enforce_ce_calibration_gates(1.0e-6, 1.0e-6)
+    with pytest.raises(ValueError, match="level energy error"):
+        enforce_ce_calibration_gates(1.0, 0.0)
+    with pytest.raises(ValueError, match="threshold error"):
+        enforce_ce_calibration_gates(0.0, 1.0)

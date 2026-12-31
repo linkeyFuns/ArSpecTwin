@@ -265,3 +265,12 @@
 4. 科学影响。冻结模型、默认模型、资产与门禁未改。校准后的基态高态激发使 811.75 nm 显著下降并改善相对 ADF15 偏高方向，但降幅达 39%–65%，且未在同口径重算 ADF15 比值，不能宣称物理收敛；高态截断节点通过数由 2/12 降至 0/12，可见/近红外最大变化由 36.63% 增至 47.24%，未扩大可信域。跨价态最小闭环首次对 3 个高贡献 Ar II 态写入有来源与身份证据的 CI/TBR，但 Ar I↔Ar II 方向与 DR 仍缺失。
 5. 已知问题与未运行项。候选为本地 `research_only` 未注册，未运行真实浏览器 E2E、全量非过滤 pytest 与实验验证；保留扩展 RR 表因仅 6 行且最低 0.4355 eV 未准入，L018 仍身份未解决；`Ar I↔Ar II` 需新建混合价态 FAC 结构，DR 缺可靠状态分辨来源；CE 校准后 811.75 nm 大幅下降需独立科学复核。
 6. 接续计划。R4.7 本地固定提交｜全新只读会话（Codex GPT-6.2 Sol 或 Antigravity 高级模型，实际 ID 由接手者核实）｜独立只读审查 high｜核对 CE 校准能级/详细平衡、QK_FIT 与低能尾门禁语义、RR 重叠收敛、Ar II 身份判据与来源哈希、候选六工况/截断负结果及 `outputs/r4-7/` 证据哈希｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并；后续优先新建 Ar I↔Ar II 混合价态 FAC 计算与 L018 消歧，并独立核验 811.75 nm 大幅变化。
+
+## R4.7.1 审查整改（2026-12-31）
+
+1. 改动。修复独立审查 R1–R6：`r47_candidate_and_convergence.py` 候选构建强制要求 RR `grid_converged_research_rates` 与完整通道比较、父数据集实际 SHA-256 必须与 manifest 一致；`r47_fac_rr_convergence.py` 的 `compare_rates` 按通道并集统计缺失/额外通道与零/非零不一致，收敛判据要求通道集完整；`r47_cross_charge_closure.py` 新增 `resolved_admitted_states()`，过程组装只使用身份准入结果；`r47_ce_excitation_calibration.py` 逐态读取冻结 `ArI:AKD82_Fxxx` 能量并新增能级/阈值/基线/详细平衡强制门禁与 `enforce_ce_calibration_gates()`；`fac_backend.py` 低能端验收改为要求打印网格最低动能 ≤1×10⁻⁴ eV，未经验证的恒定截面低能尾界仅保留诊断字段；`tests/test_r47_atomic_kinetics.py` 增至 11 项并补 R1–R6 负例。
+2. 能力。未闭合的 RR 收敛、缺失通道、零值不一致、身份映射不一致、CE 能级/阈值误差与父数据集哈希不匹配现在会直接中止候选构建或分析；低能端不再以未证明假设作为通过依据。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（R4.2–R4.7 与 atomic data hub）：67 passed；`verify_textbook.py`：PASSED；`audit_package_imports --check`：通过。重算结果：CE 逐态校准 86 态偏移 1.0926302 eV（偏离统一参考平移 0），能级最大误差 5.0e-8 eV、阈值最大误差 1.8e-15 eV、基线差 3.55e-15、详细平衡恒等式误差 0；RR 收敛判据通道集完整、零不一致 0、31/31 质量通过；跨价态准入 3 态 / 30 过程不变；候选数据集 SHA-256 `c05e5cc65cf809a03136cf36cac3017b11632d0288b6567ec0ced4cd0f7834ae`（585 能级、262,969 过程），六工况 18/18 数值接受，截断 72/72 数值接受且节点 0/12、离网格各 0/6；API 本地候选复算 87,519 线成功。新证据哈希：CE `4bc54f11…`、RR `04ab1f31…`、跨价态 `3a602bac…`、对照 `9118e468…`、截断 `d29a057e…`、候选 manifest `79b9c31e…`。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改；六工况份额/谱线变化与截断判据数值结论不变，仅候选来源绑定与证据字段更新导致哈希变化；811.75 nm 降幅 38.97%–64.80% 与截断恶化仍为待独立科学复核的负结果，不宣称物理收敛。
+5. 已知问题与未运行项。独立只读复审与 PR #89/#90 CI/合并顺序未完成；L018 身份、Ar I↔Ar II 混合价态 FAC 结构、DR、真实浏览器 E2E、全量非过滤 pytest 与实验验证未运行；低能尾诊断仍使用未验证的恒定截面假设，仅不再作为门禁。
+6. 接续计划。R4.7.1 整改固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对 R1–R6 修复、负例测试、重算证据哈希与候选数据集｜先合并 PR #89，再调整 PR #90 目标分支至 main，Critical=0、Required=0 且 CI 全绿后由负责人决定合并；合并后启动 R4.8 Ar I↔Ar II 混合价态 FAC 计算、单因素消融与截断来源分析。
