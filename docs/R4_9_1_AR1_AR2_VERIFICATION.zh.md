@@ -6,7 +6,7 @@
 
 对照定义和软件复跑分别核查。独立只读会话在两个 PR 固定提交上发现了波段聚合、硬编码截断归因、映射、阈值、产物复用及统计解释问题。R4.8 修正汇总同时取可见与近红外最大值（CE-only 对 Top-25 为 63.45%），按当前结果计算主导段，并把计数拆成节点和全条件两种口径。[R4.8 更正后报告](R4_8_ATOMIC_KINETICS_CLOSURE.zh.md)
 
-- 12 个原 FAC 态对的 CI、反向三体复合（Three-body Recombination，TBR）、辐射复合（Radiative Recombination，RR）均通过源能级口径检查。源口径详细平衡最大相对残差为 1.0×10⁻⁷。历史候选映射后的能隙比原 FAC CI 阈值高 0.463–0.888 eV，源速率因此全部由新的审计结果取代。
+- 12 个原 FAC 态对的碰撞电离（Collisional Ionization，CI）、反向三体复合（Three-body Recombination，TBR）、辐射复合（Radiative Recombination，RR）均通过源能级口径检查。源口径详细平衡最大相对残差为 1.0×10⁻⁷。历史候选映射后的能隙比原 FAC CI 阈值高 0.463–0.888 eV，源速率因此全部由新的审计结果取代。
 - 计算中性 Ar I 4p→4s 的电偶极（Electric Dipole，E1）跃迁表，通过跨运行能级表对齐，再用组态、宇称、简并度、能量偏差、E1 分支余弦和 A 值总和的双向唯一性筛选。沿用研究身份中的 1.30 eV、0.85 和 A 值比 0.50–2.00 作为本轮筛选值。结果为 FAC 18→T07、23→T11、25→T14。原 FAC 36→T15 的能量偏差为 3.73 eV，超出电离限。
 - 对三条可用态对逐态校准 FAC 结构后重算。RR 182/182 块通过积分质量门禁，两处重叠差为 0。三组 CI/TBR/RR 在 15 个节点通过质量、能隙、重复通道和详细平衡校验。TBR 相对误差最大 4.75×10⁻⁸。T11 的身份通过，但原计算无正速率态对。
 
@@ -49,6 +49,7 @@ Ar I/Ar II 净通量及 Ar II 份额灵敏度三工况均优先指向 Ar I T01�
 
 ```powershell
 $candidate = 'crv13_mcelroy45_r491_ar1_ar2_candidate'
+$env:OPENBLAS_NUM_THREADS = '1'
 .venv/Scripts/arspec.exe cr-research --model-id $candidate --te 1.5 --ne 1e17 --observe --out outputs/r4-9-1/result-new.json
 .venv/Scripts/python.exe -m arspectwin.web --port 8000
 ```
@@ -62,12 +63,14 @@ $candidate = 'crv13_mcelroy45_r491_ar1_ar2_candidate'
 
 ## 复算身份与限制
 
-所有大型科研产物位于本地 `outputs/r4-9-1/`。关键文件为 `qualified/<model_id>/dataset.json` 及同目录的 `manifest.json`、`process-diagnostics.json`、`candidate-truncation-replay.json`、`archive-verification.json`。
+所有大型科研产物位于本地 `outputs/r4-9-1/`。关键文件为 `qualified/<model_id>/dataset.json` 及同目录的 `manifest.json`、`process-diagnostics.json`、`candidate-truncation-replay.json`、`archive-verification.json`。已存数值证据采用 Python 3.13.17 和 OpenBLAS 单线程。同口径复核本地归档时，启动 API 前使用上面的线程设置。跨数值环境的末位浮点差异由现有严格复算比较显式报告。
 
 | 本地产物 | SHA-256 |
 | --- | --- |
 | `process-diagnostics.json` | `bfd5c36e35a0cd1afb30728b3f1600614d48090bc07f0dcde004989f31cbefc7` |
 | `candidate-truncation-replay.json` | `34b473aa80a37ce4d8e549c0a49740afb248a7d62cc6d9640a852cb5efe7b284` |
+| `truncation-ablation-verified.json` | `adcda29e7ace261c2c1cd00924abe83261410e850cd4d7af878ddd123c4fde86` |
+| `qualified-convergence.json` | `da9bd52fb6e310bba1e81d632803a02ad24ba9ddbff9eb10f38ded10f2a43ff8` |
 | `r48-truncation-source-analysis.json` | `885eae3f7fabdc4b70f0e5174be975179014e47acf4288dbf007f8f583d475dd` |
 | `archive-verification.json` | `48795d9f5e3d787782caba4cbbeaa51577a9b64396fc2fcbf3f0477d410e87cf` |
 

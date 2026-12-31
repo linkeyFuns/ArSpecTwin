@@ -23,6 +23,7 @@ VARIANTS = (
     ("r491_ce_rr_candidate", True, True, False),
     ("r48_cross_only_candidate", False, False, True),
 )
+SEGMENTS = ("C10_to_E15", "E15_to_E20")
 
 
 def read_bound_replay(path: Path, dataset_sha256: str, snapshot_id: str) -> tuple[dict, str]:
@@ -36,6 +37,35 @@ def read_bound_replay(path: Path, dataset_sha256: str, snapshot_id: str) -> tupl
     if hashlib.sha256(rows).hexdigest() != replay.get("result_digest_sha256"):
         raise ValueError(f"replay result digest mismatch: {path}")
     return replay, hashlib.sha256(raw).hexdigest()
+
+
+def verified_passes(data: dict, replay_name: str) -> dict[str, int]:
+    conditions = build_conditions()
+    rows = data["rows"]
+    roster = [(row["te_eV"], row["input_ne_m3"], row["temperature_policy"]) for row in rows]
+    if roster != conditions:
+        raise ValueError(f"replay condition grid mismatch: {replay_name}")
+    passes = {policy: 0 for _, _, policy in conditions}
+    for row in rows:
+        segment_passes = []
+        for name in SEGMENTS:
+            segment = row[name]
+            criteria = segment["criteria"]
+            if len(criteria) != 6 or any(type(value) is not bool for value in criteria.values()):
+                raise ValueError(f"invalid replay segment criteria: {replay_name}, {name}")
+            passed = all(criteria.values())
+            if passed is not segment["all_criteria_met"]:
+                raise ValueError(
+                    f"replay segment pass conflicts with criteria: {replay_name}, {name}"
+                )
+            segment_passes.append(passed)
+        passed = all(segment_passes)
+        if passed is not row["passed"]:
+            raise ValueError(f"replay row pass flags disagree: {replay_name}")
+        passes[row["temperature_policy"]] += int(passed)
+    if passes != data["passes_by_policy"]:
+        raise ValueError(f"replay policy pass counts disagree: {replay_name}")
+    return passes
 
 
 def main() -> None:
@@ -119,22 +149,9 @@ def main() -> None:
         "replay_path": parent_replay.as_posix(), "replay_sha256": parent_replay_sha,
     }
     summaries = {}
-    expected_conditions = build_conditions()
     for name, data in replay_rows.items():
-        roster = [(row["te_eV"], row["input_ne_m3"], row["temperature_policy"])
-                  for row in data["rows"]]
-        if roster != expected_conditions:
-            raise ValueError(f"replay condition grid mismatch: {name}")
-        passes = {policy: 0 for _, _, policy in expected_conditions}
-        for row in data["rows"]:
-            passed = all(row[cut]["all_criteria_met"] for cut in ("C10_to_E15", "E15_to_E20"))
-            if passed != row["passed"]:
-                raise ValueError(f"replay row pass flags disagree: {name}")
-            passes[row["temperature_policy"]] += int(passed)
-        if passes != data["passes_by_policy"]:
-            raise ValueError(f"replay policy pass counts disagree: {name}")
         summaries[name] = {
-            "passes_by_policy": passes,
+            "passes_by_policy": verified_passes(data, name),
             "slice_level_counts": data.get("slice_level_counts"),
             "slice_process_counts": data.get("slice_process_counts"),
             "segment_max_visible_nir": {
@@ -142,21 +159,21 @@ def main() -> None:
                     float(row[segment]["visible_NIR_abs_relative_change"])
                     for row in data["rows"]
                 )
-                for segment in ("C10_to_E15", "E15_to_E20")
+                for segment in SEGMENTS
             },
             "segment_max_charge_fraction_pp": {
                 segment: max(
                     float(row[segment]["charge_fraction_max_abs_change_pp"])
                     for row in data["rows"]
                 )
-                for segment in ("C10_to_E15", "E15_to_E20")
+                for segment in SEGMENTS
             },
             "segment_max_main_nonweak_line": {
                 segment: max(
                     float(row[segment]["main_nonweak_line_max_abs_relative_change"])
                     for row in data["rows"]
                 )
-                for segment in ("C10_to_E15", "E15_to_E20")
+                for segment in SEGMENTS
             },
         }
     payload = {

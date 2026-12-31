@@ -251,6 +251,36 @@ def test_r491_triplet_join_rejects_duplicate_missing_and_failed_overlap() -> Non
         collect_triplets({"target_records": [ion]}, summary | {"overlap_gate_passed": False})
 
 
+def test_r491_replay_rejects_inconsistent_segment_summary() -> None:
+    from collections import Counter
+
+    from scripts.r47_truncation_replay import build_conditions
+    from scripts.r49_truncation_ablation import verified_passes
+
+    conditions = build_conditions()
+    segment = {"criteria": {str(i): True for i in range(6)}, "all_criteria_met": True}
+    rows = [{"te_eV": te, "input_ne_m3": ne, "temperature_policy": policy, "passed": True,
+             "C10_to_E15": segment, "E15_to_E20": segment} for te, ne, policy in conditions]
+    counts = Counter(policy for _, _, policy in conditions)
+    evidence = {"rows": rows, "passes_by_policy": counts}
+    assert verified_passes(evidence, "control") == counts
+    segment["criteria"]["0"] = False
+    with pytest.raises(ValueError, match="segment pass conflicts"):
+        verified_passes(evidence, "control")
+
+
+def test_r491_triplet_roster_rejects_shared_omissions() -> None:
+    from scripts.r49_candidate_assembly import verify_triplet_roster
+
+    historical = {(87, lower) for lower in range(12)}
+    admitted = {(87, lower) for lower in (4, 5, 6)}
+    verify_triplet_roster(historical, admitted, {4, 5, 6})
+    with pytest.raises(ValueError, match="historical triplets"):
+        verify_triplet_roster(historical - {(87, 4)}, admitted - {(87, 4)}, {4, 5, 6})
+    with pytest.raises(ValueError, match="calibrated.*roster changed"):
+        verify_triplet_roster(historical, admitted - {(87, 4)}, {4, 5, 6})
+
+
 def test_r49_adjoint_matches_two_state_population_derivative() -> None:
     import numpy as np
 

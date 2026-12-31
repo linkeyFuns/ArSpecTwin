@@ -38,6 +38,8 @@ MODEL_ID = "crv13_mcelroy45_r491_ar1_ar2_candidate"
 PARENT_ID = "crv13_mcelroy45_r47_kinetics_local_candidate"
 SOURCE_ID = "r491-fac-1.1.5-ar1-ar2-calibrated"
 ACCESS_DATE = date(2026, 12, 31)
+HISTORICAL_TRIPLET_COUNT = 12
+R491_TRIPLET_COUNT = 3
 TOTAL_AR_M3 = 1.0e18
 SENSITIVITY_CONDITIONS = (
     {"label": "Te3_ne1e18", "te_eV": 3.0, "ne_m3": 1.0e18},
@@ -74,6 +76,23 @@ def collect_triplets(
     return {key: (ci[key], rr[key]) for key in sorted(positive)}
 
 
+def verify_triplet_roster(
+    legacy: set[tuple[int, int]], calibrated: set[tuple[int, int]], neutral_indices: set[int],
+) -> None:
+    if len(legacy) != HISTORICAL_TRIPLET_COUNT:
+        raise ValueError(
+            f"expected {HISTORICAL_TRIPLET_COUNT} historical triplets, got {len(legacy)}"
+        )
+    eligible = {key for key in legacy if key[1] in neutral_indices}
+    if len(eligible) != R491_TRIPLET_COUNT:
+        raise ValueError(
+            f"expected {R491_TRIPLET_COUNT} identity-qualified triplets, got {eligible}"
+        )
+    recalculated = {key for key in calibrated if key[1] in neutral_indices}
+    if recalculated != eligible:
+        raise ValueError(f"calibrated identity-qualified triplet roster changed: {recalculated}")
+
+
 def build_candidate(
     parent: AtomicKineticDataset,
     lower_map: dict[int, str],
@@ -85,6 +104,7 @@ def build_candidate(
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
     if any(item.source_id == SOURCE_ID for item in parent.snapshot.sources):
         raise ValueError("R4.9.1 source id already exists in parent")
+    verify_triplet_roster(set(legacy), set(calibrated), set(lower_map))
     levels = {level.level_id: level for level in parent.snapshot.levels}
     existing_ids = {process.process_id for process in parent.processes}
     existing_channels = {
@@ -112,9 +132,6 @@ def build_candidate(
         neutral = levels[lower_map[lower]]
         row["neutral_state"] = neutral.level_id
         row["ion_state"] = ion.level_id
-        if (upper, lower) not in calibrated:
-            row["status"] = "missing_calibrated_triplet"
-            continue
         ci, rr = calibrated[upper, lower]
         row["candidate_checks"] = validate_rate_triplet(
             ci, rr, gap=target_energy(ion) - target_energy(neutral),
@@ -142,8 +159,6 @@ def build_candidate(
                 axis="electron_temperature_eV", grid_eV=TE_GRID, values=tuple(values),
                 source_id=SOURCE_ID,
             ))
-    if not added:
-        raise ValueError("no identity-qualified, energy-calibrated FAC triplets")
     source = SourceRecord(
         source_id=SOURCE_ID,
         source_version="FAC 1.1.5 expanded Ar I/Ar II, individually calibrated CI/TBR/RR",
