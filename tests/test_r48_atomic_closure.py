@@ -149,3 +149,49 @@ def test_r49_detailed_lower_mapping_skips_count_mismatches() -> None:
         {"configuration_2J_parity": ["3p4.4s1", 5, "even"],
          "mc_count": 2, "mixed_count": 1}
     ]
+
+
+def test_r49_mixed_ar1_4p_mapping_is_by_two_j_and_energy() -> None:
+    from types import SimpleNamespace
+
+    from scripts.r49_candidate_assembly import map_mixed_ar1_4p
+
+    frozen = {
+        "ArI:T06": SimpleNamespace(j_value=1.0, energy_eV=12.907),
+        "ArI:T07": SimpleNamespace(j_value=3.0, energy_eV=13.076),
+        "ArI:T08": SimpleNamespace(j_value=2.0, energy_eV=13.095),
+        "ArI:T09": SimpleNamespace(j_value=1.0, energy_eV=13.153),
+        "ArI:T10": SimpleNamespace(j_value=2.0, energy_eV=13.172),
+        "ArI:T11": SimpleNamespace(j_value=0.0, energy_eV=13.273),
+        "ArI:T12": SimpleNamespace(j_value=1.0, energy_eV=13.283),
+        "ArI:T13": SimpleNamespace(j_value=2.0, energy_eV=13.302),
+        "ArI:T14": SimpleNamespace(j_value=1.0, energy_eV=13.328),
+        "ArI:T15": SimpleNamespace(j_value=0.0, energy_eV=13.480),
+    }
+    mixed = {}
+    for index, (two_j, energy) in enumerate(
+        [(4, 20.1), (0, 20.0), (4, 20.2), (2, 19.9), (0, 20.1),
+         (4, 20.0), (2, 20.1), (2, 20.0), (6, 19.8), (2, 20.2)],
+        start=17,
+    ):
+        mixed[index] = {
+            "index": index, "configuration": "3p5.4p1", "two_j": two_j,
+            "energy_eV": energy,
+        }
+    mapping = map_mixed_ar1_4p(mixed, frozen)
+    assert mapping[18] == "ArI:T11"
+    assert mapping[21] == "ArI:T15"
+    assert mapping[25] == "ArI:T07"
+    assert set(mapping.values()) == set(frozen)
+    broken = dict(mixed)
+    del broken[17]
+    with pytest.raises(ValueError, match="mapping count mismatch"):
+        map_mixed_ar1_4p(broken, frozen)
+
+
+def test_r49_ce_group_label_strips_configuration_prefix() -> None:
+    from scripts.r49_ar1_ce_layering import group_label
+
+    assert group_label("3p5.3d1") == "3d1"
+    assert group_label("3p5.5s1") == "5s1"
+    assert group_label("3p5") == "ground"

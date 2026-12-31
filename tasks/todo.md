@@ -310,3 +310,12 @@
 4. 科学影响。冻结模型、默认模型、资产与门禁未改。L046/L047 首次在扩展混合基组通过严格身份判据并得到态分辨 CI/TBR/RR 研究速率，但尚未映射入 CR 候选；L017 仍未解决；截断恶化因果锁定为 CE 校准，RR 不是主因，节点仍 0/12，不宣称物理收敛。
 5. 已知问题与未运行项。Ar I 激发网络分层校准、候选前端/归档全链路、L046/L047 速率入模评估、L017 消歧与独立复审未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
 6. 接续计划。R4.9 阶段一固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对扩展身份判据、跨运行能级一致性、CI/RR 证据与截断消融｜Critical=0、Required=0 且 CI 全绿后由负责人决定推送/开 PR 与合并；后续继续 R4.9 分层校准与候选贯通。
+
+## R4.9 最小可信 Ar I/Ar II CR 闭环（阶段二，2026-12-31）
+
+1. 改动。新增 `scripts/r49_candidate_assembly.py`、`scripts/r49_ar1_ce_layering.py`；`scripts/r48_candidate_workflow_check.py` 增加 `--model-id`/`--parent-model-id` 参数；`tests/test_r48_atomic_closure.py` 增至 8 项（新增 4p 映射/负例与组标签单测）；更新 `docs/R4_9_AR1_AR2_CLOSURE.zh.md`、`tasks/plan.md`、`TASKS.md`。
+2. 能力。可将 L046/L047 的 CI/TBR/RR 速率按 2J/宇称与能量序映射到冻结 ArI 4p 态并组装独立候选；可执行六工况收敛与高 Te 敏感性评估；可按高态组态组施加 CE 校准并评估 811.75/750.59 nm 与 ADF15 比值；可复用共享 API/归档边界复核 R4.9 候选。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（含 `test_r48_atomic_closure.py`、R4.2–R4.7、atomic data hub 与架构守卫）：77 passed；`verify_textbook.py`：PASSED。实跑：候选 `crv13_mcelroy45_r49_ar1_ar2_local_candidate`（585 能级、263,005 过程、+36 过程）dataset SHA-256 `a6cacd00…`；18/18 数值接受，相对 R4.7 候选最大 811.75 nm 相对变化 4.6e-9，相对冻结 811.75 nm −64.80%、750.59 nm −44.24%、可见 −54.73%、近红外 −63.04%、Ar II 份额 3.199 pp；高 Te（3.0/1e18、4.5/1e18、4.5/1e19）最大布居相对变化 3.69e-7/3.21e-6/7.40e-6；CE 分层 30/30 数值接受：3d1 单组 811.75 nm −42.9%/−39.3%/−29.7%、750.59 nm −24.3%/−26.1%/−16.2%，全部组 −64.5%/−63.7%/−45.3% 与 −42.1%/−44.4%/−23.1%；API 两工况均 87,519 线、状态 VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE，归档以未注册模型 ID 拒绝。本地产物 `outputs/r4-9/` 共 38 文件、995,127,175 字节；新证据哈希：`candidate-convergence.json` `a594b002…`、`ce-layering.json` `1e6d7266…`、`candidate-workflow.json` `18f3ee01…`。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改。L046/L047 速率首次进入独立候选并验证在 Te≤4.5 eV 范围内影响可忽略；CE 分层锁定 3d1 高态组为 811.75/750.59 nm 变化主导来源，且组级缩放无法同时改善两条谱线（750.59 nm 过冲），后续需过程分辨校准；不宣称物理收敛。
+5. 已知问题与未运行项。L017 身份消解、过程分辨 CE 校准、n=11–15 高态回流/级联通道定位、候选注册表准入与前端贯通、独立只读复审未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
+6. 接续计划。R4.9 阶段二固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对候选映射与收敛、CE 分层诊断、证据哈希与 PR #92｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并（先 PR #91）；后续优先 L017 消歧、过程分辨 CE 校准与注册表准入。
