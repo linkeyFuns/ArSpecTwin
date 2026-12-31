@@ -283,3 +283,12 @@
 4. 科学影响。冻结模型、默认模型、资产与门禁未改。混合价态 CI/TBR/RR 为首个 Ar I↔Ar II 态分辨研究证据，但身份未严格闭合、未准入；消融证明 R4.7 变化主要由 CE 校准驱动，RR 次之，现有跨价态 CI/TBR 贡献可忽略；811.75 nm 相对 ADF15 改善但仍偏高 5–6 倍，750.59 nm 出现向下过冲，ADF11 价态差距未闭合；高态截断恶化集中于 C10→E15 且未改善，不宣称物理收敛或实验验证。
 5. 已知问题与未运行项。独立只读复审、PR/CI 与全量非过滤 pytest/浏览器 E2E/实验验证未运行；严格 Ar II 身份需更完整混合基组或独立谱学证据，Ar I↔Ar II 过程未准入；DR 无可靠态分辨来源；截断未对消融变体单独重放，仅用六工况消融与冻结/候选截断对比限定其作用；本地 `outputs/r4-8/` 未入库。
 6. 接续计划。R4.8 本地固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对混合价态 FAC 证据与身份边界、消融数值、外部对照归一化、截断归因摘要｜Critical=0、Required=0 且 CI 全绿后由负责人决定推送/开 PR 与合并；后续优先扩大混合基组闭合 L017/L046/L047 身份与 Ar I↔Ar II 过程准入，并针对 C10→E15 高态回流继续收敛研究。
+
+## R4.8.1 审查整改（2026-12-31）
+
+1. 改动。修复独立审查 R1–R6：`r48_truncation_analysis.py` 归因由实际统计生成并新增消融父模型基准结果；`r48_ablation.py` 增加 `vs_parent_top25` 对照；`r48_mixed_charge_closure.py` 新增 `verify_level_tables` 强制核对 CI/RR 三分段/TR 五份能级表与 `validate_ci_temperatures` 逐点温度轴校验，RR 合并保留并校验原始 `threshold_eV`；`r48_candidate_workflow_check.py` 仅捕获 `unknown CR research model id`；`tests/test_r48_atomic_closure.py` 增至 5 项（跨运行身份/能量/索引负例与温度轴负例）；报告与任务台账同步 R6 求解数更正与 R4.8.1 说明。
+2. 能力。混合价态证据跨独立 FAC 运行的身份不一致会中止分析；CI 温度轴不匹配或 RR 阈值不一致会显式中止；消融单因素结果不再与冻结基准混用；截断归因与统计一致。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（含 `test_r48_atomic_closure.py` 及 R4.2–R4.7 与 atomic data hub）：72 passed；`verify_textbook.py`：PASSED。重算：混合价态能级身份 5 表 86 能级一致（最大能量差 0），CI 温度轴 15 点全部匹配，RR 916/916 质量通过、目标阈值保留；消融 36/36 数值接受，combined vs Top-25 父模型最大 811.75 nm 64.80%、可见 54.73%、Ar II 份额 3.200 pp；截断归因按实际失败数生成（候选 C10→E15 net high 失败 23/24、E15→E20 13/24）。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改；数值结论与 R4.8 一致，仅证据字段/基准口径/身份校验与哈希更新；不宣称物理收敛。
+5. 已知问题与未运行项。独立只读复审与 PR #91 CI 重跑未完成；L017 身份、Ar I↔Ar II 过程准入、0/12 截断、ADF11/ADF15 闭合与消融变体截断单独回放仍未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
+6. 接续计划。R4.8.1 整改固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对 R1–R6 修复、负例测试、重算证据哈希与 PR #91｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并；随后从主线开启 R4.9 最小可信 Ar I/Ar II CR 闭环。

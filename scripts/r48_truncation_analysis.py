@@ -109,22 +109,29 @@ def main() -> None:
         effects = {}
         for variant in ("r48_ce_only_candidate", "r48_rr_only_candidate",
                         "r48_cross_only_candidate", "r48_combined_candidate"):
-            rows = ablation["comparisons"][variant]["vs_frozen_mcelroy45"]
-            effects[variant] = {
-                "max_visible_nir_integrated_change": max(
-                    abs(float(row["spectral_bands"]["visible_450_650_nm"][
-                        "relative_integrated_change"
-                    ]))
-                    for row in rows
-                ),
-                "max_key_line_811_relative_change": max(
-                    abs(float(row["key_lines"]["ArI_811p75"]["relative_change"]))
-                    for row in rows
-                ),
-                "max_fraction_delta_pp": max(
-                    abs(float(row["fraction_delta_pp"]["ArII"])) for row in rows
-                ),
+            rows_by_baseline = {
+                "vs_parent_top25": ablation["comparisons"][variant]["vs_parent_top25"],
+                "vs_frozen_mcelroy45": ablation["comparisons"][variant][
+                    "vs_frozen_mcelroy45"
+                ],
             }
+            effects[variant] = {}
+            for baseline_name, rows in rows_by_baseline.items():
+                effects[variant][baseline_name] = {
+                    "max_visible_nir_integrated_change": max(
+                        abs(float(row["spectral_bands"]["visible_450_650_nm"][
+                            "relative_integrated_change"
+                        ]))
+                        for row in rows
+                    ),
+                    "max_key_line_811_relative_change": max(
+                        abs(float(row["key_lines"]["ArI_811p75"]["relative_change"]))
+                        for row in rows
+                    ),
+                    "max_fraction_delta_pp": max(
+                        abs(float(row["fraction_delta_pp"]["ArII"])) for row in rows
+                    ),
+                }
         ablation_effect = effects
     candidate_segments = summaries["r47_research_candidate"]["segments"]
     frozen_segments = summaries["frozen_mcelroy45"]["segments"]
@@ -151,15 +158,26 @@ def main() -> None:
         },
         "ablation_spectral_effects": ablation_effect,
         "attribution": (
-            "The dominant visible/near-IR sensitivity comes from the C10->E15 cut "
-            "(removal of n=11..15 high states), not from the E15->E20 cut or the "
-            "Ar II-only extension; net high-state effective-rate and flux criteria fail "
-            "for all 24 conditions in both frozen and candidate replays."
+            "Visible/near-IR truncation sensitivity is dominated by C10->E15 "
+            "(removal of n=11..15); "
+            f"passed conditions C10->E15: frozen "
+            f"{frozen_segments['C10_to_E15']['passed_count']}/"
+            f"{frozen_segments['C10_to_E15']['condition_count']}, candidate "
+            f"{candidate_segments['C10_to_E15']['passed_count']}/"
+            f"{candidate_segments['C10_to_E15']['condition_count']}; "
+            "E15->E20: frozen "
+            f"{frozen_segments['E15_to_E20']['passed_count']}/"
+            f"{frozen_segments['E15_to_E20']['condition_count']}, candidate "
+            f"{candidate_segments['E15_to_E20']['passed_count']}/"
+            f"{candidate_segments['E15_to_E20']['condition_count']}. "
+            "Failure counts are taken from the recorded criteria and are not assumed "
+            "to be all 24 conditions."
         ),
         "limitations": (
-            "No separate same-source truncation replay was run for the Ar II-only or "
-            "CE-only ablation variants; ablation six-condition spectra and the frozen "
-            "vs candidate truncation comparison are used to bound their roles."
+            "Reported ablation spectral effects use the Top-25 parent as baseline for "
+            "single-factor variants. No same-source 72-run truncation replay was run "
+            "for each ablation variant in R4.8; only the frozen and candidate replays "
+            "and six-condition ablation spectra are analyzed here."
         ),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

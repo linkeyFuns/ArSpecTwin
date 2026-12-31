@@ -23,15 +23,16 @@
 
 ## WP2 候选模型单因素消融
 
-以 Top-25 父模型与 R4.7 候选为起点，构造 `CE-only`、`RR-only`、`cross-charge-only`、`combined` 四个研究变体，与冻结 `McElroy45`、Top-25 父模型在相同六工况求解，30/30 次数值接受（均满足非负、粒子数守恒与残差门禁）。相对冻结基线的最大绝对变化：
+以 Top-25 父模型与 R4.7 候选为起点，构造 `CE-only`、`RR-only`、`cross-charge-only`、`combined` 四个研究变体，与冻结 `McElroy45`、Top-25 父模型在相同六工况求解（共 6 个模型 × 6 工况 = 36 次求解），36/36 次数值接受（均满足非负、粒子数守恒与残差门禁）。单因素变体均以 Top-25 父模型为比较基准；Top-25 父模型另以冻结模型为基准：
 
-| 变体 | 811.75 nm 最大变化 | 750.59 nm 最大变化 | 可见 450–650 nm | 近红外 700–950 nm | Ar II 份额最大变化 (pp) |
+| 变体（基准） | 811.75 nm 最大变化 | 750.59 nm 最大变化 | 可见 450–650 nm | 近红外 700–950 nm | Ar II 份额最大变化 (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Top-25 父模型 | 0.52% | 0.52% | 19.83% | 0.61% | 0.470 |
-| CE-only | 65.16% | 44.37% | 55.59% | 63.45% | 5.381 |
-| RR-only | 10.17% | 10.20% | 19.58% | 10.32% | 2.205 |
-| cross-charge-only | 0.00% | 0.00% | 0.00% | 0.00% | 0.0001 |
-| combined | 64.80% | 44.24% | 54.73% | 63.04% | 3.199 |
+| Top-25 父模型（vs 冻结） | 0.52% | 0.52% | 19.83% | 0.61% | 0.470 |
+| CE-only（vs Top-25 父模型） | 65.16% | 44.37% | 55.59% | 63.45% | 5.381 |
+| RR-only（vs Top-25 父模型） | 10.17% | 10.20% | 10.30% | 10.32% | 2.204 |
+| cross-charge-only（vs Top-25 父模型） | 0.00% | 0.00% | 0.00% | 0.00% | 0.000 |
+| combined（vs Top-25 父模型） | 64.80% | 44.24% | 54.73% | 63.04% | 3.200 |
+| combined（vs 冻结） | 64.80% | 44.24% | 54.73% | 63.04% | 3.199 |
 
 结论：R4.7 的关键谱线与整谱变化几乎全部由 CE 校准驱动；RR 修正贡献约 10% 谱线变化与最高 2.2 pp 价态份额变化；cross-charge-only 与 Top-25 父模型在六个工况下谱线与份额差异低于报告精度（Ar II 份额差 ≤0.0001 pp），说明这三个高激发态 CI/TBR 在当前工况贡献可忽略。Top-25 的 Ar II 扩展在 2 eV 仍带来 19.83% 可见光差异，但不会放大 811.75 nm 的 CE 主导变化。
 
@@ -52,7 +53,7 @@
 - 主导可见/近红外变化的是 **C10→E15** 段（移除 n=11–15 高态），不是 E15→E20 段：候选 C10→E15 最大可见/近红外变化 47.24%（冻结 36.63%），E15→E20 为 18.85%（冻结 19.95%）。候选相对冻结的可见/近红外最大变化比值逐段约 1.29 与 0.94。
 - 失败判据统计：候选 C10→E15 在 24 个条件中可见/近红外门禁失败 8 次（冻结 3 次）、主非弱线失败 13 次（冻结 14 次）、价态份额失败 9 次（冻结 8 次）、net high effective rate 失败 23 次（冻结 12 次）；E15→E20 各判据失败次数两模型相近（可见 8 vs 7、份额 5 vs 7）。
 - 主非弱线最大变化由冻结 35.50% 增至 43.23%（C10→E15）；标记级联变化仅 3.92%（冻结 3.58%），net high effective rate 变化虽仍巨大但不是新失败项（冻结即已全失败）。
-- 结合 WP2 消融，截断恶化的放大主要来自 CE 校准后高态布居与 n=11–15 高态回流/辐射级联灵敏度的增加，而不是 Ar II 扩展或新跨价态过程；当前净高态通量与高态有效速率判据在冻结与候选的 24 个条件均全部失效，未出现实质收敛改善。C10/E15/E20 截断判据、冻结模型与默认模型均未修改。
+- 结合 WP2 消融（单因素变体以 Top-25 父模型为基准），截断恶化的放大主要来自 CE 校准后高态布居与 n=11–15 高态回流/辐射级联灵敏度的增加，而不是 Ar II 扩展或新跨价态过程。净高态有效速率判据并非在全部条件均失效：候选 C10→E15 失败 23/24、E15→E20 失败 13/24，冻结两段各失败 12/24；节点截断通过数为冻结 2/24、候选 0/24（C10→E15）与两模型各 3/24（E15→E20），未出现实质收敛改善。C10/E15/E20 截断判据、冻结模型与默认模型均未修改。
 
 ## WP5 研究候选复用现有工作台入口
 
@@ -66,6 +67,16 @@
 - 高态截断收敛仍未改善，恶化集中在 C10→E15；未修改任何门禁或冻结资产。
 - 全部结果仍为研究证据，未完成独立只读复审与全量非过滤测试/浏览器 E2E。
 
+## R4.8.1 审查整改
+
+- **R1**：截断来源归因改为由实际统计动态生成，不再硬编码“24 条件全部失败”；报告与数据一致（见 WP4 失败计数）。
+- **R2**：消融结果补充 `vs_parent_top25` 对照并将单因素变体统一以 Top-25 父模型为基准，混合基准问题已消除；`combined` 同时保留 vs 父模型与 vs 冻结结果。
+- **R3**：混合价态 CI/RR 三分段/跃迁表 5 个 `.lev` 表强制逐索引核对 `configuration/2J/parity` 与能量（容差 1×10⁻⁵ eV），实测 86 能级完全一致、最大能量差 0；不一致将直接中止分析。
+- **R4**：CI 块温度轴逐点强制匹配 `1.00–4.50` eV（15 点）后才可用于 TBR；RR 合并保留原始 `threshold_eV` 并核对三分段一致（目标通道阈值如 19.981、19.888、19.809 eV 已写入结果）。
+- **R5**：候选归档检查只捕获含 `unknown CR research model id` 的注册表门禁错误，其他异常重新抛出。
+- **R6**：消融求解总数更正为 6 模型 × 6 工况 = 36 次，相关报告与任务台账同步。
+- 回归测试增加跨运行能级身份不一致/能量不一致/索引缺失负例及 CI 温度轴负例，R4.8 测试增至 5 项。所有受影响证据均已重算：`mixed-charge-closure.json`、`ablation-candidates.json`、`truncation-source-analysis.json` 哈希见下。
+
 ## 复现入口
 
 ```powershell
@@ -77,4 +88,4 @@ $env:PYTHONPATH = ""
 .venv\Scripts\python.exe -m scripts.r48_candidate_workflow_check --candidate-dataset outputs/r4-7/candidate/crv13_mcelroy45_r47_kinetics_local_candidate/dataset.json --archive-root outputs/r4-8/archive --out outputs/r4-8/candidate-workflow.json
 ```
 
-未入库产物 `outputs/r4-8/` 共 39 个文件、6,697,515 字节。关键证据 SHA-256：`mixed-charge-closure.json` 为 `df64aef633e4cf35c2bb2b6a47e0f1374851f2884971a219ed5180a892c34d7b`；`ablation-candidates.json` 为 `71dad3865f80a53c07d459ecf49b44d2feaf9a2559e4cdef08c493cb46b0e66c`；`external-comparison.json` 为 `c59d7349d5cc15933b9363ddb982602156fd63654ada169c5214fe54c04985ba`；`truncation-source-analysis.json` 为 `4ad7a90f1dcbd0af11b5d2e79c9e06b6c2d22e4d626e64569ff9b6441d3750b1`；`candidate-workflow.json` 为 `422fb056aea179ec64ea8d99c1e49c47d9754fac6259e2265f5dd3d2f9c36e83`。原始 FAC 证据：`mixed.lev` `5fad7d0d9dff07ba94d499b96f6b32d8bae6866f145570b70f63b02c2ff9d1cd`、`mixed.mix` `0bf7cd608c2c63e2619e7e9b88e91d4fbfd391737e07058d3dbe59f6884f3bd5`、`mixed.cir` `599396f2f53d85c6aca1088692e509d76f047e5a7c3d06cab30943ec6418ec9b`、`mixed.tr` `e2b869d5fef3bdd95954c5bf7afcbe00441b14ed52b09e52e2fcedfe53871e1a`，三分段 RR 分别为 `1f3ac67f…`、`f9d4116a…`、`809ba3dc…`。
+未入库产物 `outputs/r4-8/` 共 39 个文件、6,697,515 字节。关键证据 SHA-256（R4.8.1 整改后重算）：`mixed-charge-closure.json` 为 `d105f40e71c3f5954e3f738d04a816ed8ad8098256ed719fc82b96fd5f222f46`；`ablation-candidates.json` 为 `bca117908f26c30cbea6f249c01a14958f422925d1dd298b07ada513a8945266`；`external-comparison.json` 为 `c59d7349d5cc15933b9363ddb982602156fd63654ada169c5214fe54c04985ba`；`truncation-source-analysis.json` 为 `9924baabe6d2ccf499a1abcebed4d152f2d55cb3bb55c043cfbdf93e1049d3e8`；`candidate-workflow.json` 为 `422fb056aea179ec64ea8d99c1e49c47d9754fac6259e2265f5dd3d2f9c36e83`。原始 FAC 证据：`mixed.lev` `5fad7d0d9dff07ba94d499b96f6b32d8bae6866f145570b70f63b02c2ff9d1cd`、`mixed.mix` `0bf7cd608c2c63e2619e7e9b88e91d4fbfd391737e07058d3dbe59f6884f3bd5`、`mixed.cir` `599396f2f53d85c6aca1088692e509d76f047e5a7c3d06cab30943ec6418ec9b`、`mixed.tr` `e2b869d5fef3bdd95954c5bf7afcbe00441b14ed52b09e52e2fcedfe53871e1a`，三分段 RR 分别为 `1f3ac67f…`、`f9d4116a…`、`809ba3dc…`。

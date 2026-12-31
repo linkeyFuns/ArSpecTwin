@@ -6,7 +6,14 @@ import pytest
 from test_r42_physical_broadening_and_state_contract import _synthetic_model
 
 from scripts.r48_ablation import build_variant
-from scripts.r48_mixed_charge_closure import cosine, master_grid, norm_config
+from scripts.r48_mixed_charge_closure import (
+    TE_GRID,
+    cosine,
+    master_grid,
+    norm_config,
+    validate_ci_temperatures,
+    verify_level_tables,
+)
 from scripts.r48_truncation_analysis import by_policy, summarize_rows
 
 
@@ -82,3 +89,34 @@ def test_ablation_variant_builder_identity_and_missing_sources() -> None:
     assert manifest["production_admission"] is False
     with pytest.raises(ValueError, match="missing required source records"):
         build_variant(model.dataset, model.dataset, "bad", True, False, False)
+
+
+def test_cross_run_level_identity_is_mandatory() -> None:
+    base = [
+        {"index": 0, "energy_eV": 0.0, "configuration": "3p6", "two_j": 0, "parity": "even"},
+        {"index": 1, "energy_eV": 12.3, "configuration": "3p5.4s1", "two_j": 4,
+         "parity": "odd"},
+    ]
+    check = verify_level_tables({"ci": base, "rr_seg0": [dict(row) for row in base]})
+    assert check["consistent"] is True
+    assert check["level_count"] == 2
+    changed_config = [dict(row) for row in base]
+    changed_config[1]["configuration"] = "3p5.4p1"
+    with pytest.raises(ValueError, match="identity mismatch"):
+        verify_level_tables({"ci": base, "rr_seg0": changed_config})
+    changed_energy = [dict(row) for row in base]
+    changed_energy[1]["energy_eV"] = 12.5
+    with pytest.raises(ValueError, match="energy mismatch"):
+        verify_level_tables({"ci": base, "rr_seg0": changed_energy})
+    with pytest.raises(ValueError, match="index set mismatch"):
+        verify_level_tables({"ci": base, "rr_seg0": base[:1]})
+    with pytest.raises(ValueError, match="no level tables"):
+        verify_level_tables({})
+
+
+def test_ci_temperature_axis_must_match_pointwise() -> None:
+    validate_ci_temperatures(TE_GRID, "test")
+    with pytest.raises(ValueError, match="temperature axis mismatch"):
+        validate_ci_temperatures(TE_GRID[:-1], "test")
+    with pytest.raises(ValueError, match="temperature axis mismatch"):
+        validate_ci_temperatures((1.0, 1.5, 2.0), "test")

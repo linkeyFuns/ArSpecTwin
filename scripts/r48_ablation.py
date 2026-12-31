@@ -156,13 +156,15 @@ def main() -> None:
             rows[name].append(evaluate_dataset(dataset, condition))
     frozen_rows = rows["frozen_mcelroy45"]
     combined_rows = rows["r48_combined_candidate"]
-    comparisons = {
-        name: {
+    comparisons = {}
+    for name in (TOP25_ID, *variants):
+        entry = {
             "vs_frozen_mcelroy45": compare_rows(rows[name], frozen_rows),
             "vs_r47_combined": compare_rows(rows[name], combined_rows),
         }
-        for name in (TOP25_ID, *variants)
-    }
+        if name != TOP25_ID:
+            entry["vs_parent_top25"] = compare_rows(rows[name], rows[TOP25_ID])
+        comparisons[name] = entry
     for rows_by_model in rows.values():
         for row in rows_by_model:
             row.pop("_band_values", None)

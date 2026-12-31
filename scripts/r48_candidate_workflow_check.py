@@ -105,7 +105,9 @@ def main() -> None:
             "run_id": summary.run_id,
             "research_only": summary.research_only,
         }
-    except Exception as error:  # registry admission boundary is expected
+    except ValueError as error:
+        if "unknown CR research model id" not in str(error):
+            raise
         archive_status = {
             "status": "blocked_by_existing_registry_gate",
             "error_type": type(error).__name__,

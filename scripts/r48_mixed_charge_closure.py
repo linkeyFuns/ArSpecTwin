@@ -57,6 +57,46 @@ def master_grid() -> list[float]:
     return [math.exp(lo + (hi - lo) * i / (MASTER_COUNT - 1)) for i in range(MASTER_COUNT)]
 
 
+def validate_ci_temperatures(temps: tuple[float, ...], label: str) -> None:
+    if temps != TE_GRID:
+        raise ValueError(f"CI temperature axis mismatch for {label}: {temps}")
+
+
+def verify_level_tables(
+    tables: dict[str, list[dict[str, Any]]], energy_tolerance_eV: float = 1.0e-5,
+) -> dict[str, Any]:
+    """Require every FAC run to describe the same physical level at each index."""
+    names = list(tables)
+    if not names:
+        raise ValueError("no level tables to compare")
+    reference = {int(item["index"]): item for item in tables[names[0]]}
+    max_energy_diff = 0.0
+    for name in names[1:]:
+        current = {int(item["index"]): item for item in tables[name]}
+        if set(current) != set(reference):
+            raise ValueError(f"level index set mismatch in {name}")
+        for index, ref in reference.items():
+            item = current[index]
+            for field in ("configuration", "two_j", "parity"):
+                if item[field] != ref[field]:
+                    raise ValueError(
+                        f"level identity mismatch in {name} index {index} field {field}"
+                    )
+            diff = abs(float(item["energy_eV"]) - float(ref["energy_eV"]))
+            max_energy_diff = max(max_energy_diff, diff)
+            if diff > energy_tolerance_eV:
+                raise ValueError(
+                    f"level energy mismatch in {name} index {index}: {diff} eV"
+                )
+    return {
+        "checked_tables": names,
+        "level_count": len(reference),
+        "max_energy_difference_eV": max_energy_diff,
+        "energy_tolerance_eV": energy_tolerance_eV,
+        "consistent": True,
+    }
+
+
 def evaluate_identity(
     mixed_levels: dict[int, dict[str, Any]],
     transitions: list[dict[str, Any]],
@@ -169,6 +209,10 @@ def analyze_ci(
             upper_level = mixed_levels[upper_index]
             lower_g = int(lower_level["two_j"]) + 1
             upper_g = int(upper_level["two_j"]) + 1
+            temps = tuple(round(float(row[0]), 6) for row in block["rows"])
+            validate_ci_temperatures(
+                temps, f"lower {lower_index} upper {upper_index}",
+            )
             printed = np.asarray([float(row[2]) for row in block["rows"]], dtype=np.float64)
             if printed.size == 0:
                 continue
@@ -267,8 +311,15 @@ def analyze_rr(rr_root: Path, target_indices: set[int]) -> dict[str, Any]:
         })
     keys = sorted(set().union(*maps))
     merged: dict[tuple[int, int], list[float]] = {}
+    thresholds: dict[tuple[int, int], float] = {}
     for key in keys:
         values = []
+        threshold_values = [
+            float(block_map[key]["threshold_eV"]) for block_map in maps
+        ]
+        if max(threshold_values) - min(threshold_values) > 1.0e-9:
+            raise ValueError(f"RR threshold mismatch across windows for {key}")
+        thresholds[key] = threshold_values[0]
         for master_index in range(MASTER_COUNT):
             segment = 0 if master_index < 32 else (1 if master_index < 48 else 2)
             local = master_index - segment * STRIDE
@@ -276,7 +327,8 @@ def analyze_rr(rr_root: Path, target_indices: set[int]) -> dict[str, Any]:
         merged[key] = values
     blocks = [
         {
-            "lower_index": lower, "upper_index": upper, "threshold_eV": 0.0,
+            "lower_index": lower, "upper_index": upper,
+            "threshold_eV": thresholds[(lower, upper)],
             "rows": [
                 [master[i], merged[(lower, upper)][i], merged[(lower, upper)][i], 1.0]
                 for i in range(MASTER_COUNT)
@@ -292,6 +344,7 @@ def analyze_rr(rr_root: Path, target_indices: set[int]) -> dict[str, Any]:
         {
             "lower_fac_index": int(item["lower_index"]),
             "upper_fac_index": int(item["upper_index"]),
+            "threshold_eV": float(item["threshold_eV"]),
             "rates_m3_s": item["rate_coefficients_m3_s"],
             "quality": item["quality"],
         }
@@ -328,6 +381,16 @@ def main() -> None:
     tr_path = args.tr_root / "mixed.tr"
     levels_list = parse_fac_levels(lev_path)
     levels = {int(item["index"]): item for item in levels_list}
+    rr_level_tables = {
+        f"rr_seg{index}": parse_fac_levels(args.rr_root / f"seg{index}" / "mixed.lev")
+        for index in range(3)
+    }
+    tr_levels_list = parse_fac_levels(args.tr_root / "mixed.lev")
+    level_identity_check = verify_level_tables({
+        "ci": levels_list,
+        **rr_level_tables,
+        "tr": tr_levels_list,
+    })
     mixing = parse_expanded_mixing(mix_path)
     transitions = parse_fac_transition_table(tr_path)
     parsed, raw_sha = load_parsed_source(default_raw_path())
@@ -345,6 +408,7 @@ def main() -> None:
         "research_only": True,
         "production_admission": False,
         "raw_adf04_sha256": raw_sha,
+        "cross_run_level_identity": level_identity_check,
         "fac_evidence": {
             "ci_root": args.ci_root.as_posix(),
             "rr_root": args.rr_root.as_posix(),
