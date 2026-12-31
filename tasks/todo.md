@@ -292,3 +292,12 @@
 4. 科学影响。冻结模型、默认模型、资产与门禁未改；数值结论与 R4.8 一致，仅证据字段/基准口径/身份校验与哈希更新；不宣称物理收敛。
 5. 已知问题与未运行项。独立只读复审与 PR #91 CI 重跑未完成；L017 身份、Ar I↔Ar II 过程准入、0/12 截断、ADF11/ADF15 闭合与消融变体截断单独回放仍未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
 6. 接续计划。R4.8.1 整改固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对 R1–R6 修复、负例测试、重算证据哈希与 PR #91｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并；随后从主线开启 R4.9 最小可信 Ar I/Ar II CR 闭环。
+
+## R4.8.1 CI 守卫修复（2026-12-31）
+
+1. 改动。`scripts/r48_mixed_charge_closure.py` 删除重复的余弦函数实现，改为复用 `scripts/r47_cross_charge_closure.cosine_similarity` 别名 `cosine`。
+2. 能力。满足 `13_duplicate_scientific_algorithm_guard` 架构守卫，不改变数值实现。
+3. 命令与结果。`pytest tests/test_v092_p1_governance_and_guards.py`：2 passed；`pytest tests/test_r48_atomic_closure.py`：5 passed；`ruff check`：通过。
+4. 科学影响。无；数值结论与证据哈希不变。
+5. 已知问题与未运行项。等待 PR #91 CI 重跑。
+6. 接续计划。R4.8.1 CI 修复提交｜PR #91 CI 全绿后由负责人决定合并；随后继续 R4.9。

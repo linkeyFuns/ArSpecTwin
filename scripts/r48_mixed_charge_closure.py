@@ -30,9 +30,14 @@ from arspectwin.atomic.data_hub.fac_backend import (
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.mcelroy_product import default_raw_path, load_parsed_source
 from arspectwin.kinetics.three_body_balance import three_body_from_ionization
-from scripts.r47_cross_charge_closure import mcelroy_config_to_fac, parse_expanded_mixing
+from scripts.r47_cross_charge_closure import (
+    cosine_similarity,
+    mcelroy_config_to_fac,
+    parse_expanded_mixing,
+)
 
 TE_GRID = tuple(round(1.0 + 0.25 * i, 2) for i in range(15))
+cosine = cosine_similarity
 MASTER_COUNT = 64
 WINDOW = 32
 STRIDE = 16
@@ -42,14 +47,6 @@ TARGETS = (("ArII:MC2024:L017", 17), ("ArII:MC2024:L046", 46), ("ArII:MC2024:L04
 
 def norm_config(value: str) -> str:
     return str(value).replace(".", "").replace(" ", "")
-
-
-def cosine(left: dict[str, float], right: dict[str, float]) -> float:
-    keys = set(left) | set(right)
-    numerator = sum(left.get(key, 0.0) * right.get(key, 0.0) for key in keys)
-    left_norm = math.sqrt(sum(value * value for value in left.values()))
-    right_norm = math.sqrt(sum(value * value for value in right.values()))
-    return numerator / (left_norm * right_norm) if left_norm and right_norm else 0.0
 
 
 def master_grid() -> list[float]:
