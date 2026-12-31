@@ -8,6 +8,7 @@ under the strict E1 fingerprint criteria. Research evidence only.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 
@@ -48,11 +49,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prefix", required=True)
     parser.add_argument(
-        "--mode", choices=("structure", "tr", "ci", "rr"), required=True,
+        "--mode", choices=("structure", "tr", "tr-neutral", "ci", "rr"), required=True,
     )
     parser.add_argument("--window", type=int, default=0)
     parser.add_argument("--upper-groups", default="a4p")
     parser.add_argument("--bound-groups", default="g0,n4s,n4p,n3d,n4d,n5s")
+    parser.add_argument("--calibration", type=Path)
     args = parser.parse_args()
     if Path(args.prefix + ".lev").exists():
         raise FileExistsError("use a new output directory for FAC products")
@@ -72,6 +74,9 @@ def main() -> None:
     fac.OptimizeRadial(["g0", "g1", "n4s", "a3d", "a4p"])
     fac.ConfigEnergy(1)
     fac.SetRadialGrid(RADIAL_POINTS)
+    if args.calibration is not None:
+        corrections = json.loads(args.calibration.read_bytes())["energies_by_fac_index"]
+        fac.CorrectEnergy([int(index) for index in corrections], list(corrections.values()), 0)
     fac.Structure(args.prefix + ".lev.b", list(NEUTRAL))
     fac.Structure(args.prefix + ".lev.b", list(IONIC))
     fac.MemENTable(args.prefix + ".lev.b")
@@ -80,8 +85,11 @@ def main() -> None:
     print(f"R49_STRUCTURE_OK {args.prefix}", flush=True)
     if args.mode == "structure":
         return
-    if args.mode == "tr":
-        fac.TransitionTable(args.prefix + ".tr.b", list(IONIC), list(IONIC))
+    if args.mode in ("tr", "tr-neutral"):
+        if args.mode == "tr":
+            fac.TransitionTable(args.prefix + ".tr.b", list(IONIC), list(IONIC))
+        else:
+            fac.TransitionTable(args.prefix + ".tr.b", ["n4s"], ["n4p"], -1)
         fac.PrintTable(args.prefix + ".tr.b", args.prefix + ".tr", 1)
         print(f"R49_TR_OK {args.prefix}", flush=True)
         return

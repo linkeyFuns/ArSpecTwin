@@ -77,9 +77,11 @@ def main() -> None:
         "--out", type=Path, default=Path("outputs/r4-7/truncation-replay-candidate.json"),
     )
     args = parser.parse_args()
-    full = AtomicKineticDataset.model_validate_json(
-        args.candidate_dataset.read_text(encoding="utf-8")
-    )
+    if args.out.exists():
+        raise FileExistsError(f"use a new replay output path: {args.out}")
+    dataset_bytes = args.candidate_dataset.read_bytes()
+    dataset_sha256 = hashlib.sha256(dataset_bytes).hexdigest()
+    full = AtomicKineticDataset.model_validate_json(dataset_bytes)
     base_entry = get_model_entry(load_registry(), "crv12_306state")
     conditions = build_conditions()
     level_ids = cut_level_ids(full)
@@ -133,7 +135,7 @@ def main() -> None:
             "candidate; criteria unchanged; research only."
         ),
         "candidate_dataset": args.candidate_dataset.as_posix(),
-        "candidate_dataset_sha256": sha256_file(args.candidate_dataset),
+        "candidate_dataset_sha256": dataset_sha256,
         "candidate_snapshot_id": full.snapshot.snapshot_id,
         "slice_level_counts": slice_level_counts,
         "slice_process_counts": slice_process_counts,

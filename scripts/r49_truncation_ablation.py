@@ -1,14 +1,9 @@
-"""R4.9: causal truncation ablation for CE-only, RR-only and combined variants.
-
-Builds the CE-only and RR-only variant datasets from the Top-25 parent and R4.7
-combined candidate, then invokes the existing unchanged 72-run truncation replay
-for each variant. The combined replay is the retained R4.7 candidate replay
-(same process values; snapshot id differs only in variant labeling).
-"""
+"""Compare hash-bound truncation replays for the Top-25 parent and R4.7 variants."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -17,35 +12,67 @@ from typing import Any
 
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
-from scripts.r48_ablation import build_variant
+from arspectwin.simulate.cr_model_registry import get_model_entry, load_registry
+from scripts.r46_convergence_reassessment import write_exclusive_payload
+from scripts.r47_truncation_replay import build_conditions
+from scripts.r48_ablation import TOP25_ID, build_variant
 
 VARIANTS = (
     ("r48_ce_only_candidate", True, False, False),
     ("r48_rr_only_candidate", False, True, False),
+    ("r491_ce_rr_candidate", True, True, False),
+    ("r48_cross_only_candidate", False, False, True),
 )
+
+
+def read_bound_replay(path: Path, dataset_sha256: str, snapshot_id: str) -> tuple[dict, str]:
+    raw = path.read_bytes()
+    replay = json.loads(raw)
+    if replay.get("candidate_dataset_sha256") != dataset_sha256:
+        raise ValueError(f"replay dataset hash mismatch: {path}")
+    if replay.get("candidate_snapshot_id") != snapshot_id:
+        raise ValueError(f"replay snapshot identity mismatch: {path}")
+    rows = json.dumps(replay["rows"], sort_keys=True).encode("utf-8")
+    if hashlib.sha256(rows).hexdigest() != replay.get("result_digest_sha256"):
+        raise ValueError(f"replay result digest mismatch: {path}")
+    return replay, hashlib.sha256(raw).hexdigest()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--top25-dataset", type=Path, required=True)
     parser.add_argument("--combined-dataset", type=Path, required=True)
-    parser.add_argument("--variant-root", type=Path, default=Path("outputs/r4-9/variants"))
-    parser.add_argument("--replay-root", type=Path, default=Path("outputs/r4-9/truncation"))
+    parser.add_argument("--variant-root", type=Path, default=Path("outputs/r4-9-1/variants"))
+    parser.add_argument("--replay-root", type=Path, default=Path("outputs/r4-9-1/truncation"))
     parser.add_argument(
         "--combined-replay", type=Path,
         default=Path("outputs/r4-7/truncation-replay-candidate.json"),
     )
     parser.add_argument(
-        "--out", type=Path, default=Path("outputs/r4-9/truncation-ablation.json"),
+        "--out", type=Path, default=Path("outputs/r4-9-1/truncation-ablation.json"),
     )
     args = parser.parse_args()
-    parent = AtomicKineticDataset.model_validate_json(
-        args.top25_dataset.read_text(encoding="utf-8")
-    )
-    combined = AtomicKineticDataset.model_validate_json(
-        args.combined_dataset.read_text(encoding="utf-8")
-    )
+    if args.out.exists():
+        raise FileExistsError(f"use a new ablation output path: {args.out}")
+    parent_bytes = args.top25_dataset.read_bytes()
+    parent_sha = hashlib.sha256(parent_bytes).hexdigest()
+    if parent_sha != get_model_entry(load_registry(), TOP25_ID)["dataset_sha256"]:
+        raise ValueError("Top-25 parent dataset differs from the registry")
+    parent = AtomicKineticDataset.model_validate_json(parent_bytes)
+    combined_bytes = args.combined_dataset.read_bytes()
+    combined_sha = hashlib.sha256(combined_bytes).hexdigest()
+    combined = AtomicKineticDataset.model_validate_json(combined_bytes)
     replays: dict[str, Any] = {}
+    replay_rows = {}
+    replay_rows["r48_combined_candidate"], combined_replay_sha = read_bound_replay(
+        args.combined_replay, combined_sha, combined.snapshot.snapshot_id,
+    )
+    replays["r48_combined_candidate"] = {
+        "dataset_path": args.combined_dataset.as_posix(),
+        "dataset_sha256": combined_sha,
+        "replay_path": args.combined_replay.as_posix(),
+        "replay_sha256": combined_replay_sha,
+    }
     for variant_id, include_ce, include_rr, include_cross in VARIANTS:
         variant, manifest = build_variant(
             parent, combined, variant_id, include_ce, include_rr, include_cross,
@@ -53,11 +80,10 @@ def main() -> None:
         folder = args.variant_root / variant_id
         folder.mkdir(parents=True, exist_ok=True)
         dataset_path = folder / "dataset.json"
-        dataset_path.write_text(variant.model_dump_json() + "\n", encoding="utf-8",
-                                newline="\n")
+        write_exclusive_payload(dataset_path, variant.model_dump_json() + "\n")
         manifest["dataset_sha256"] = sha256_file(dataset_path)
-        (folder / "manifest.json").write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n",
+        write_exclusive_payload(
+            folder / "manifest.json", json.dumps(manifest, indent=2) + "\n",
         )
         out_path = args.replay_root / f"{variant_id}.json"
         if not out_path.is_file():
@@ -70,25 +96,45 @@ def main() -> None:
                 ],
                 check=True,
             )
+        replay_rows[variant_id], replay_sha = read_bound_replay(
+            out_path, manifest["dataset_sha256"], variant.snapshot.snapshot_id,
+        )
         replays[variant_id] = {
             "dataset_path": dataset_path.as_posix(),
             "dataset_sha256": manifest["dataset_sha256"],
             "replay_path": out_path.as_posix(),
-            "replay_sha256": sha256_file(out_path),
+            "replay_sha256": replay_sha,
         }
-    if args.combined_replay.is_file():
-        replays["r48_combined_candidate"] = {
-            "dataset_path": args.combined_dataset.as_posix(),
-            "dataset_sha256": sha256_file(args.combined_dataset),
-            "replay_path": args.combined_replay.as_posix(),
-            "replay_sha256": sha256_file(args.combined_replay),
-            "note": "Retained R4.7 candidate replay; process values identical to combined variant.",
-        }
+    parent_replay = args.replay_root / "top25_parent.json"
+    if not parent_replay.is_file():
+        subprocess.run(
+            [sys.executable, "-m", "scripts.r47_truncation_replay", "--candidate-dataset",
+             str(args.top25_dataset), "--out", str(parent_replay)], check=True,
+        )
+    replay_rows["top25_parent"], parent_replay_sha = read_bound_replay(
+        parent_replay, parent_sha, parent.snapshot.snapshot_id,
+    )
+    replays["top25_parent"] = {
+        "dataset_path": args.top25_dataset.as_posix(), "dataset_sha256": parent_sha,
+        "replay_path": parent_replay.as_posix(), "replay_sha256": parent_replay_sha,
+    }
     summaries = {}
-    for name, replay in replays.items():
-        data = json.loads(Path(replay["replay_path"]).read_text(encoding="utf-8"))
+    expected_conditions = build_conditions()
+    for name, data in replay_rows.items():
+        roster = [(row["te_eV"], row["input_ne_m3"], row["temperature_policy"])
+                  for row in data["rows"]]
+        if roster != expected_conditions:
+            raise ValueError(f"replay condition grid mismatch: {name}")
+        passes = {policy: 0 for _, _, policy in expected_conditions}
+        for row in data["rows"]:
+            passed = all(row[cut]["all_criteria_met"] for cut in ("C10_to_E15", "E15_to_E20"))
+            if passed != row["passed"]:
+                raise ValueError(f"replay row pass flags disagree: {name}")
+            passes[row["temperature_policy"]] += int(passed)
+        if passes != data["passes_by_policy"]:
+            raise ValueError(f"replay policy pass counts disagree: {name}")
         summaries[name] = {
-            "passes_by_policy": data.get("passes_by_policy"),
+            "passes_by_policy": passes,
             "slice_level_counts": data.get("slice_level_counts"),
             "slice_process_counts": data.get("slice_process_counts"),
             "segment_max_visible_nir": {
@@ -114,7 +160,7 @@ def main() -> None:
             },
         }
     payload = {
-        "schema_version": "r4.9-truncation-ablation/1",
+        "schema_version": "r4.9-truncation-ablation/2",
         "scope": (
             "Per-variant truncation replay with unchanged criteria; isolates causal "
             "role of CE vs RR in high-state truncation sensitivity; research only."

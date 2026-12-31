@@ -50,6 +50,7 @@ def compute_cr_metrics(
     *,
     los_m: float = DEFAULT_LOS_M,
     temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
+    process_flux_source_id: str | None = None,
 ) -> dict[str, Any]:
     """Compute fluxes, tagged cascade survival, populations and line metrics from one converged solution."""
     levels = list(dataset.snapshot.levels)
@@ -74,6 +75,7 @@ def compute_cr_metrics(
     low_idx = [idx[sid] for sid in ids if sid in low_set]
     ar2_idx = [i for i, lv in enumerate(levels) if lv.species == "ArII"]
     flux: dict[str, float] = defaultdict(float)
+    selected_process_fluxes: dict[str, float] = {}
     rr_by_state: dict[str, float] = defaultdict(float)
     rr_by_state_parent: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     cached_evals = solved.get("rate_evaluations")
@@ -84,6 +86,8 @@ def compute_cr_metrics(
     for process, evaluation in zip(dataset.processes, evaluations, strict=True):
         rate_s = evaluation.per_second(ne)
         f = rate_s * float(populations[idx[process.from_level_id]])
+        if process_flux_source_id is not None and process.source_id == process_flux_source_id:
+            selected_process_fluxes[process.process_id] = f
         frm, to = process.from_level_id, process.to_level_id
         if process.kind == "recombination":
             if process.recombination_mechanism == "radiative" and frm in ("ArII:T01", "ArII:T02") and levels[idx[to]].species == "ArI":
@@ -232,6 +236,8 @@ def compute_cr_metrics(
         "total_density_relative_error": abs(float(populations.sum()) - total) / total,
         "charge_neutrality_relative_error": solved.get("charge_neutrality_relative_error"),
         "channel_fluxes_m-3_s-1": dict(flux),
+        **({"selected_process_fluxes_m3_s": selected_process_fluxes}
+           if process_flux_source_id is not None else {}),
         "gross_and_net_diagnostics": {
             "RR_total_minus_direct_flux": flux["RR_total"], "DR_flux": flux["DR_total"], "TBR_flux": flux["TBR_total"],
             "high_reionization_flux": flux["high_reionization_to_ArII"],
@@ -268,6 +274,7 @@ def solve_and_measure(
     ne_m3: float | None = None,
     los_m: float = DEFAULT_LOS_M,
     temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
+    process_flux_source_id: str | None = None,
 ) -> dict[str, Any]:
     role_map = roles if all(isinstance(v, StateRole) for v in roles.values()) else role_map_from_manifest(dataset, roles)
     solved = solve_cr_condition(
@@ -276,6 +283,7 @@ def solve_and_measure(
     )
     metrics = compute_cr_metrics(
         dataset, solved, role_map, los_m=los_m, temperature_policy=temperature_policy,
+        process_flux_source_id=process_flux_source_id,
     )
     metrics["temperature_evaluation_diagnostics"] = solved.get("temperature_evaluation_diagnostics")
     return metrics

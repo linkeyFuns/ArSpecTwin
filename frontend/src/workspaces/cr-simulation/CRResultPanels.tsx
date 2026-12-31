@@ -83,6 +83,19 @@ export function CRResultSummary({ result }: { result: CRResearchResult }) {
           <p className="mt-1 text-slate-500">当前模型未定义标准关键线（内部对照或缺失跃迁）。</p>
         )}
       </div>
+      {result.process_fluxes_m3_s && (
+        <details className="rounded-md border border-slate-200 px-2.5 py-1.5">
+          <summary className="cursor-pointer font-semibold text-slate-800">新增跨价态过程通量（m⁻³ s⁻¹）</summary>
+          <dl className="mt-2 space-y-1">
+            {Object.entries(result.process_fluxes_m3_s).map(([process, flux]) => (
+              <div key={process} className="flex flex-wrap justify-between gap-2">
+                <dt>{process.replace(/^r491fac:/, '')}</dt>
+                <dd className="font-mono">{flux.toExponential(4)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       {mainLines.length > 0 && (
         <div>
           <h4 className="font-semibold text-slate-800">{windowLines ? '当前真空窗口主要谱线' : '300–900 nm 固定波段谱线摘要'}</h4>

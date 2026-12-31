@@ -151,42 +151,117 @@ def test_r49_detailed_lower_mapping_skips_count_mismatches() -> None:
     ]
 
 
-def test_r49_mixed_ar1_4p_mapping_is_by_two_j_and_energy() -> None:
+def test_r491_fac_neutral_fingerprints_reject_wrong_parity_and_energy() -> None:
     from types import SimpleNamespace
 
-    from scripts.r49_candidate_assembly import map_mixed_ar1_4p
+    from scripts.r491_atomic_identity import FOUR_P, FOUR_S, match_neutral_4p
 
-    frozen = {
-        "ArI:T06": SimpleNamespace(j_value=1.0, energy_eV=12.907),
-        "ArI:T07": SimpleNamespace(j_value=3.0, energy_eV=13.076),
-        "ArI:T08": SimpleNamespace(j_value=2.0, energy_eV=13.095),
-        "ArI:T09": SimpleNamespace(j_value=1.0, energy_eV=13.153),
-        "ArI:T10": SimpleNamespace(j_value=2.0, energy_eV=13.172),
-        "ArI:T11": SimpleNamespace(j_value=0.0, energy_eV=13.273),
-        "ArI:T12": SimpleNamespace(j_value=1.0, energy_eV=13.283),
-        "ArI:T13": SimpleNamespace(j_value=2.0, energy_eV=13.302),
-        "ArI:T14": SimpleNamespace(j_value=1.0, energy_eV=13.328),
-        "ArI:T15": SimpleNamespace(j_value=0.0, energy_eV=13.480),
+    states = [
+        SimpleNamespace(level_id=state, configuration="3p5.4s1", degeneracy=weight,
+                        energy_eV=11.0 + i * 0.15)
+        for i, (state, weight) in enumerate(zip(FOUR_S, (5, 3, 1, 3), strict=True))
+    ] + [
+        SimpleNamespace(level_id=state, configuration="3p5.4p1", degeneracy=7,
+                        energy_eV=13.0 + i * 0.1)
+        for i, state in enumerate(FOUR_P)
+    ]
+    lines = [SimpleNamespace(upper_level_id=FOUR_P[0], lower_level_id=FOUR_S[0],
+                             einstein_a_s=100.0)]
+    dataset = SimpleNamespace(snapshot=SimpleNamespace(levels=states, transitions=lines))
+    fac = {
+        i: {"index": i, "configuration": state.configuration, "two_j": state.degeneracy - 1,
+            "degeneracy": state.degeneracy, "energy_eV": state.energy_eV, "parity": "odd" if i < 4
+            else "even"}
+        for i, state in enumerate(states[:5])
     }
-    mixed = {}
-    for index, (two_j, energy) in enumerate(
-        [(4, 20.1), (0, 20.0), (4, 20.2), (2, 19.9), (0, 20.1),
-         (4, 20.0), (2, 20.1), (2, 20.0), (6, 19.8), (2, 20.2)],
-        start=17,
-    ):
-        mixed[index] = {
-            "index": index, "configuration": "3p5.4p1", "two_j": two_j,
-            "energy_eV": energy,
-        }
-    mapping = map_mixed_ar1_4p(mixed, frozen)
-    assert mapping[18] == "ArI:T11"
-    assert mapping[21] == "ArI:T15"
-    assert mapping[25] == "ArI:T07"
-    assert set(mapping.values()) == set(frozen)
-    broken = dict(mixed)
-    del broken[17]
-    with pytest.raises(ValueError, match="mapping count mismatch"):
-        map_mixed_ar1_4p(broken, frozen)
+    fac_lines = [{"upper_index": 4, "lower_index": 0, "a_s": 100.0}]
+    assert match_neutral_4p(dataset, fac, fac_lines)[0] == {4: FOUR_P[0]}
+    fac[4]["parity"] = "odd"
+    assert match_neutral_4p(dataset, fac, fac_lines)[0] == {}
+    fac[4]["parity"] = "even"
+    fac[4]["energy_eV"] = 17.0
+    assert match_neutral_4p(dataset, fac, fac_lines)[0] == {}
+
+
+def test_r491_rate_triplet_rejects_bad_balance_grid_and_quality() -> None:
+    from arspectwin.kinetics.three_body_balance import three_body_from_ionization
+    from scripts.r491_atomic_identity import validate_rate_triplet
+
+    rates = [1e-18] * len(TE_GRID)
+    reverse = [three_body_from_ionization(k, te, ionization_energy_eV=20.0,
+                                         neutral_statistical_weight=3,
+                                         ion_statistical_weight=4)
+               for k, te in zip(rates, TE_GRID, strict=True)]
+    ci = {"threshold_eV": 20.0, "ci_rates_m3_s": rates, "tbr_rates_m6_s": reverse}
+    rr = {"threshold_eV": 20.0, "rates_m3_s": rates, "quality": {
+        "integration_quality_passed": True,
+        "temperatures": [{"temperature_eV": te, "trapezoid_m3_s": rate}
+                         for te, rate in zip(TE_GRID, rates, strict=True)],
+    }}
+    inputs = {"gap": 20.0, "neutral_weight": 3, "ion_weight": 4}
+    assert validate_rate_triplet(ci, rr, **inputs)["max_balance_relative_error"] == 0
+    with pytest.raises(ValueError, match="CI threshold"):
+        validate_rate_triplet(ci, rr, **(inputs | {"gap": 20.1}))
+    with pytest.raises(ValueError, match="TBR detailed balance"):
+        validate_rate_triplet(ci | {"tbr_rates_m6_s": rates}, rr, **inputs)
+    rr["quality"]["integration_quality_passed"] = False
+    with pytest.raises(ValueError, match="RR integration quality"):
+        validate_rate_triplet(ci, rr, **inputs)
+
+
+def test_r491_replay_rejects_stale_or_changed_evidence(tmp_path) -> None:
+    import hashlib
+    import json
+
+    from scripts.r49_truncation_ablation import read_bound_replay
+
+    rows = [{"value": 3.0}]
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    replay = {
+        "candidate_dataset_sha256": "a" * 64, "candidate_snapshot_id": "sample",
+        "result_digest_sha256": digest,
+        "rows": rows,
+    }
+    path = tmp_path / "replay.json"
+    path.write_text(json.dumps(replay), encoding="utf-8")
+    assert read_bound_replay(path, "a" * 64, "sample")[0] == replay
+    with pytest.raises(ValueError, match="dataset hash mismatch"):
+        read_bound_replay(path, "b" * 64, "sample")
+    rows[0]["value"] = 5.0
+    path.write_text(json.dumps(replay), encoding="utf-8")
+    with pytest.raises(ValueError, match="result digest mismatch"):
+        read_bound_replay(path, "a" * 64, "sample")
+
+
+def test_r491_triplet_join_rejects_duplicate_missing_and_failed_overlap() -> None:
+    from scripts.r49_candidate_assembly import collect_triplets
+
+    ci = {"lower_fac_index": 18, "status": "computed_positive"}
+    ion = {"upper_fac_index": 87, "blocks": [ci]}
+    rr = {"lower_fac_index": 18, "upper_fac_index": 87}
+    summary = {"overlap_gate_passed": True, "target_channels": [rr]}
+    assert collect_triplets({"target_records": [ion]}, summary) == {(87, 18): (ci, rr)}
+    with pytest.raises(ValueError, match="duplicate CI"):
+        collect_triplets({"target_records": [ion, ion]}, summary)
+    with pytest.raises(ValueError, match="duplicate RR"):
+        collect_triplets({"target_records": [ion]}, summary | {"target_channels": [rr, rr]})
+    with pytest.raises(ValueError, match="channel sets differ"):
+        collect_triplets({"target_records": [ion]}, summary | {"target_channels": []})
+    with pytest.raises(ValueError, match="overlap gate failed"):
+        collect_triplets({"target_records": [ion]}, summary | {"overlap_gate_passed": False})
+
+
+def test_r49_adjoint_matches_two_state_population_derivative() -> None:
+    import numpy as np
+
+    from scripts.r49_process_diagnostics import adjoint_response
+
+    matrix = np.array([[-2.0, 3.0], [2.0, -3.0]])
+    population = np.array([0.6, 0.4])
+    adjoint = adjoint_response(matrix, np.array([[0.0], [1.0]]))
+    forward_flux = 2.0 * population[0]
+    inferred_derivative = forward_flux * (adjoint[0, 0] - adjoint[1, 0])
+    assert inferred_derivative == pytest.approx(2.0 * 3.0 / (2.0 + 3.0) ** 2)
 
 
 def test_r49_ce_group_label_strips_configuration_prefix() -> None:
