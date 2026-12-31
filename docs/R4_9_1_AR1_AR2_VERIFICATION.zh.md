@@ -56,6 +56,8 @@ $env:OPENBLAS_NUM_THREADS = '1'
 
 工作台“参数扫描与模型对照”提供 Te/ne 扫描、同工况光谱叠加和 JSON 导出。“保存到结果”把输入、完整谱线、布居、仪器、通量及质量证据归档，可在“数据与结果”独立复算。Chromium 已实测选择、理论与仪器谱、与 CLI 数值一致、下载、保存、复算、两点扫描及与 Top-25 模型叠加。后端持久归档 `6e4f4877613b` 的身份、数值、质量与来源均匹配。现有批处理从同一注册表和显式资产根运行三点，3/3 生成并在再次执行时按各自 SHA 复用。
 
+本地模型包位于 `outputs/r4-9-1/bundle/<model_id>/`。从包恢复到独立资产根后再次求解，归档的身份、数值与质量逐值匹配，溯源字段记录了从本地注册资产到显式资产根的解析方式变化。固定提交 `9dd9637` 的独立只读复审为 Critical 0、Required 0。独立复审从原 FAC 文件重建的数据集与登记 SHA-256 相同，并以中心差分复核两线的四个关键过程响应。
+
 ```powershell
 .venv/Scripts/arspec.exe cr-restore --model-id $candidate --asset-root outputs/r4-9-1/asset-root-new
 .venv/Scripts/python.exe -m scripts.r4_forward_batch --config outputs/r4-9-1/batch-requests.json --asset-root outputs/r4-9-1/asset-root-new --out outputs/r4-9-1/batch-new
@@ -82,3 +84,15 @@ $env:OPENBLAS_NUM_THREADS = '1'
 4. 运行 `python -m scripts.r49_process_diagnostics`（输入 Top-25、候选和本地 ADF15）、`python -m scripts.r49_truncation_ablation`（输入 Top-25、R4.7 及其回放）、`python -m scripts.r47_truncation_replay`（输入本候选）。
 
 科学证据覆盖研究身份和数值对照（E2）及可复算的软件使用链路。当前 Ar I/Ar II 仍缺少高贡献态的完整电离、复合及双电子复合覆盖，两条关键谱线的外部差异仍存在。正式物理冻结及实验准入尚未达到条件。
+
+## R4.9.5 工程验收结果
+
+| 检查 | 本地结果 |
+| --- | --- |
+| R4.2–R4.9、原子数据中心和 CR 归档定向测试 | 108 通过 |
+| Python Ruff、mypy、架构及 OpenAPI 检查 | Ruff 通过，mypy 572 个源文件通过，架构 19 项通过，前后端类型一致 |
+| 前端测试 | 单元 45 通过；Chromium 两次运行合计覆盖 24 个独立用例，全部通过 |
+| Python 测试，仓库 CI 的 marker 选择 | 4,167 通过、1 失败、38 跳过、429 筛除。单线程下失败的旧 CR v1 参考用例以默认线程设置重跑通过，参考容差未调整。 |
+| Python 测试，无 marker 过滤 | 4,453 通过、82 失败、62 错误、38 跳过。主要阻塞包括历史原始文件与登记 SHA-256 不符，以及 M1/M2 冻结报告缺失。 |
+
+CI 选项的本地原始测试记录位于 `outputs/r4-9-1/pytest-ci.xml`。例如三份历史 4s 混合源文件的内容与 12 月本地快照相同，均不匹配 [原登记](../data/manifests/ar_i_4s_mixing_stage158_v0.1.0.yaml)。历史输入与科学阈值保持只读。当前工作满足研究候选及其复用链路验收，R4.9.5 的全量通过和正式科学冻结受阻。
