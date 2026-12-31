@@ -27,7 +27,7 @@ from scripts.r46_keyline_excitation_audit import (
 
 def _constant_sv_block() -> tuple[dict, float]:
     """sigma * v = C constant above E0; match analytic Maxwellian tail integral."""
-    e0_ev = 0.1
+    e0_ev = 1.0e-5
     constant_sv = 1.5e-15  # m^3/s
     charge = 1.602176634e-19
     mass = 9.1093837015e-31
@@ -53,7 +53,7 @@ def _constant_sv_block() -> tuple[dict, float]:
 def test_rr_analytic_maxwellian_tail_integral() -> None:
     block, constant_sv = _constant_sv_block()
     temp_ev = 2.0
-    x0 = 0.1 / temp_ev
+    x0 = 1.0e-5 / temp_ev
     expected = constant_sv * (
         erfc(math.sqrt(x0)) + (2.0 / math.sqrt(math.pi)) * math.sqrt(x0) * math.exp(-x0)
     )
@@ -67,7 +67,9 @@ def test_rr_analytic_maxwellian_tail_integral() -> None:
     diag = quality["temperatures"][0]
     assert diag["quadrature_relative_difference"] <= 0.05
     assert diag["tail_fraction_bound"] <= 1.0e-4
-    assert diag["low_tail_fraction_bound"] == 0.0
+    assert diag["low_tail_fraction_bound"] <= 1.0e-4
+    assert diag["low_energy_grid_coverage_ok"] is True
+    assert quality["low_energy_grid_coverage_ok"] is True
 
 
 def test_rr_strict_gate_rejects_negative_and_nonmonotonic() -> None:
