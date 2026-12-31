@@ -1,5 +1,7 @@
 # R4.9.2 高态伪混合修复、关键线激发审计与截断诊断
 
+后续复核见 [R4.9.3 审查整改](R4_9_3_ATOMIC_CONSISTENCY.zh.md)。本页保留历史产物。历史日冕列来自删减过程后的 CR 矩阵，750.59 nm 直达列使用激发率，57 条差异中包含来源误标及低置信映射。更新后的物理比较和准入结果以 R4.9.3 记录为准。
+
 基准分支为 `codex/r4-9-ar1-ar2-closure`（起始提交 `74bae69`，PR #92 远端 CI 已通过）。本轮围绕高态截断失稳、关键发射线激发来源与跨价态验证缺口开展纯本地物理排查与复算，生成独立研究候选 `crv13_mcelroy45_r492_physics_candidate`（585 能级、262,978 条过程、82,631 条辐射跃迁，数据集 SHA-256 `c3de39377bbfa437fd508776f1eef077d38f269a7655f9737dfce6e6c4296b24`）。全部产物保留 `research_only=true`、`production_admission=false`，未修改冻结模型、默认 `crv12_306state`、注册表、`EXP-AR-v1.0.0` 或 `nist-radiative` 跃迁数据，未按 ADF15 或 ADF11 调参，未推送或合并 PR #91/#92。
 
 ## 1. 基线与 PR #92 CI 状态

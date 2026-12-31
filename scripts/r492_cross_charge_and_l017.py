@@ -13,9 +13,9 @@ import numpy as np
 
 from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_transition_table
 from arspectwin.atomic.data_hub.registry import sha256_file
+from arspectwin.atomic.io import read_verified_bytes
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.atomic.mcelroy_product import default_raw_path, load_parsed_source
-from arspectwin.kinetics.three_body_balance import three_body_from_ionization
 from arspectwin.simulate.cr_research import MCELROY45_MODEL_ID, load_cr_research_model
 from scripts.r42_external_verification import _parse_adf11_blocks
 from scripts.r47_ce_excitation_calibration import TE_GRID
@@ -27,8 +27,18 @@ from scripts.r47_cross_charge_closure import (
 from scripts.r48_external_comparison import adf11_model_rows
 from scripts.r48_mixed_charge_closure import norm_config
 from scripts.r49_mixed_charge_identity import IDENTITY_CRITERIA, MAPPED_LOWER_CONFIGS, TARGETS
+from scripts.r492_rydberg_truncation_repair import (
+    EXPECTED_R491_SHA256,
+    EXPECTED_V3_SHA256,
+    IP_EV,
+    tbr_balance_residual,
+    verify_file_hash,
+)
 
-IP_EV = 15.7596119
+EXPECTED_R492_SHA256 = "c3de39377bbfa437fd508776f1eef077d38f269a7655f9737dfce6e6c4296b24"
+EXPECTED_SCD_SHA256 = "f7f1aa27fa869b138081da29917ed5af1d476aa08094c8d136c41cde4d79a615"
+EXPECTED_ACD_SHA256 = "49d7beffd97ef4518ab3cacf3c5f10388cc02b9fb211659ac85a9cb64afc085a"
+EXPECTED_PROBE_AUDIT_SHA256 = "3077852f8a9b7244fe6ebf12680e67c8e0d86de76629ec171d39de9303e52de9"
 PRIORITY_PAIRS = (
     ("ArI:T01", "ArII:T01"),
     ("ArI:T01", "ArII:T02"),
@@ -64,17 +74,13 @@ def audit_priority_cross_charge(dataset: AtomicKineticDataset) -> list[dict[str,
         dr = [p for p in members if p.recombination_mechanism == "dielectronic"]
         gap = (levels[ion].energy_eV + IP_EV) - levels[neutral].energy_eV
         max_db_err = None
-        if ci and tbr:
-            errs = []
-            for te, k_ci, k_tbr in zip(TE_GRID, ci[0].values, tbr[0].values, strict=True):
-                if k_ci > 0 and k_tbr > 0:
-                    ref = three_body_from_ionization(
-                        k_ci, te, ionization_energy_eV=gap,
-                        neutral_statistical_weight=levels[neutral].degeneracy,
-                        ion_statistical_weight=levels[ion].degeneracy,
-                    )
-                    errs.append(abs(k_tbr / ref - 1.0))
-            max_db_err = max(errs) if errs else None
+        if len(ci) == len(tbr) == 1 and ci[0].grid_eV == tbr[0].grid_eV == TE_GRID:
+            max_db_err = max(
+                tbr_balance_residual(
+                    te, gap, levels[neutral].degeneracy, levels[ion].degeneracy, k_ci, k_tbr,
+                )
+                for te, k_ci, k_tbr in zip(TE_GRID, ci[0].values, tbr[0].values, strict=True)
+            )
         rows.append({
             "neutral": neutral,
             "ion": ion,
@@ -90,7 +96,7 @@ def audit_priority_cross_charge(dataset: AtomicKineticDataset) -> list[dict[str,
 
 
 def evaluate_l017_probe(probe_prefix: Path) -> dict[str, Any]:
-    parsed = load_parsed_source(default_raw_path())[0]
+    parsed, raw_sha = load_parsed_source(default_raw_path())
     mc = {lv.index: lv for lv in parsed.levels}
     levs = {x["index"]: x for x in parse_fac_levels(probe_prefix.with_suffix(".lev"))}
     mix = parse_expanded_mixing(probe_prefix.with_suffix(".mix"))
@@ -181,6 +187,7 @@ def evaluate_l017_probe(probe_prefix: Path) -> dict[str, Any]:
         })
     return {
         "probe_prefix": probe_prefix.as_posix(),
+        "mcelroy_adf04_sha256": raw_sha,
         "lev_sha256": sha256_file(probe_prefix.with_suffix(".lev")),
         "mix_sha256": sha256_file(probe_prefix.with_suffix(".mix")),
         "tr_sha256": sha256_file(probe_prefix.with_suffix(".tr")),
@@ -211,30 +218,42 @@ def main() -> None:
         "--l017-probe", type=Path, default=Path("outputs/r4-9-2/fac-l017-probe/l017probe"),
     )
     parser.add_argument(
-        "--out", type=Path, default=Path("outputs/r4-9-2/cross-charge-and-l017.json"),
+        "--probe-audit", type=Path, default=Path("outputs/r4-9-2/cross-charge-and-l017.json"),
+    )
+    parser.add_argument(
+        "--out", type=Path, default=Path("outputs/r4-9-3/cross-charge-and-l017.json"),
     )
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(f"refusing to overwrite output: {args.out}")
 
     base = load_cr_research_model(MCELROY45_MODEL_ID, asset_root=args.asset_root)
-    r491 = AtomicKineticDataset.model_validate_json(args.r491_dataset.read_bytes())
-    v3 = AtomicKineticDataset.model_validate_json(args.v3_dataset.read_bytes())
-    r492 = AtomicKineticDataset.model_validate_json(args.r492_dataset.read_bytes())
+    datasets = {
+        "r491_candidate": (args.r491_dataset, EXPECTED_R491_SHA256),
+        "r492_v3_rydberg_full": (args.v3_dataset, EXPECTED_V3_SHA256),
+        "r492_physics_candidate": (args.r492_dataset, EXPECTED_R492_SHA256),
+    }
+    reference = json.loads(read_verified_bytes(args.probe_audit, EXPECTED_PROBE_AUDIT_SHA256)[0])
+    for suffix in ("lev", "mix", "tr"):
+        verify_file_hash(args.l017_probe.with_suffix(f".{suffix}"),
+                         reference["l017_bounded_probe"][f"{suffix}_sha256"])
 
-    scd_te, scd_ne, scd = _parse_adf11_blocks(args.scd.read_text(encoding="utf-8"))
-    acd_te, acd_ne, acd = _parse_adf11_blocks(args.acd.read_text(encoding="utf-8"))
+    scd_te, scd_ne, scd = _parse_adf11_blocks(
+        read_verified_bytes(args.scd, EXPECTED_SCD_SHA256)[0].decode("utf-8")
+    )
+    acd_te, acd_ne, acd = _parse_adf11_blocks(
+        read_verified_bytes(args.acd, EXPECTED_ACD_SHA256)[0].decode("utf-8")
+    )
     if not np.allclose(scd_te, acd_te) or not np.allclose(scd_ne, acd_ne):
         raise ValueError("ADF11 scd/acd grids differ")
 
     adf11_rows = []
     adf11_summary = {}
-    for name, ds in (
-        ("frozen_mcelroy45", base.dataset),
-        ("r491_candidate", r491),
-        ("r492_v3_rydberg_full", v3),
-        ("r492_physics_candidate", r492),
-    ):
+    loaded = {"frozen_mcelroy45": base.dataset}
+    for name, (path, expected) in datasets.items():
+        data, _ = read_verified_bytes(path, expected)
+        loaded[name] = AtomicKineticDataset.model_validate_json(data)
+    for name, ds in loaded.items():
         print(f"ADF11 18-condition comparison: {name}", flush=True)
         rows = adf11_model_rows(name, ds, scd, acd, (scd_te, scd_ne))
         adf11_rows.extend(rows)
@@ -255,15 +274,21 @@ def main() -> None:
         }
 
     payload = {
-        "schema_version": "r4.9.2-cross-charge-and-l017/1",
+        "schema_version": "r4.9.3-cross-charge-and-l017/1",
         "research_only": True,
         "production_admission": False,
         "adf11_reference_sha256": {
-            "scd": sha256_file(args.scd), "acd": sha256_file(args.acd),
+            "scd": EXPECTED_SCD_SHA256, "acd": EXPECTED_ACD_SHA256,
+        },
+        "dataset_sha256": {
+            "frozen_mcelroy45": base.entry["dataset_sha256"],
+            **{name: expected for name, (_, expected) in datasets.items()},
         },
         "adf11_summary": adf11_summary,
         "adf11_rows": adf11_rows,
-        "priority_cross_charge_audit": audit_priority_cross_charge(r492),
+        "priority_cross_charge_audit": audit_priority_cross_charge(
+            loaded["r492_physics_candidate"],
+        ),
         "l017_bounded_probe": evaluate_l017_probe(args.l017_probe),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

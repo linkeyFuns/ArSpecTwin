@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 from collections import defaultdict
 from datetime import date
@@ -22,16 +23,18 @@ from typing import Any
 
 import numpy as np
 
+from arspectwin.atomic.adf_parsers import fixed_configuration_parity
 from arspectwin.atomic.data_hub.cross_section_rates import maxwellian_rate_from_cross_section
 from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from arspectwin.atomic.data_hub.records import CrossSectionData
 from arspectwin.atomic.data_hub.registry import sha256_file
+from arspectwin.atomic.io import read_verified_bytes
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.atomic_dataset_solver import (
     require_solution_acceptance,
     solve_atomic_kinetic_dataset,
 )
-from arspectwin.schemas import SourceRecord
+from arspectwin.schemas import SourceRecord, Transition
 from scripts.ar_cr_rate_conversion import detailed_balance_deexcitation_rate
 from scripts.r42_external_verification import _interp_grid
 from scripts.r44_adf15_comparison import parse_excitation_tables
@@ -50,11 +53,13 @@ from scripts.r47_ce_excitation_calibration import (
     fac_level_values,
 )
 from scripts.r47_cross_charge_closure import cosine_similarity
+from scripts.r492_rydberg_truncation_repair import EXPECTED_R491_SHA256, EXPECTED_V3_SHA256
 
 EXPECTED_PUECH_SHA256 = "8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918"
 EXPECTED_R47_CE_LEV_SHA256 = "6ac12367f39e91d4eec44b63781640edd14bd1158a80391ea12c2a1d99376866"
 EXPECTED_R47_CE_CER_SHA256 = "32644ae7758131d344e517eff57d9f9a7fd4cd797ba317c9446146a5881be642"
-EXPECTED_R491_SHA256 = "038a2e426da0e2d2ad1aa53d567177023ac4092a4b9e7fdcd213dc6c202fac61"
+EXPECTED_NIST_SHA256 = "674aa396435a4c03ce8964c6fb97bf01bb0c526b06a895934eca7bdb4995ee93"
+EXPECTED_ADF15_SHA256 = "c793412b749cd77714a455057bb731137bdc588050e341ad76f17dcd7a642389"
 
 PUECH_SOURCE_ID = "r492-lxcat-puech-3d5s5p-unique"
 R47_LOW_SOURCE_ID = "r492-fac-1.1.5-4s4p-to-akd82-calibrated"
@@ -63,7 +68,7 @@ ACCESS_DATE = date(2026, 12, 31)
 ADF15_CONDITIONS = ((1.0, 1e16), (1.0, 1e18), (1.5, 1e17))
 ADF15_SELECTORS = {"ArI_750p59": 1, "ArI_811p75": 11}
 TOTAL_AR_M3 = 1.0e18
-FOUR_S = frozenset(f"ArI:T{i:02d}" for i in range(2, 6))
+GROUND = "ArI:T01"
 MIN_E1_COSINE = 0.70
 
 # Exact Puech 1-based excitation index -> (tier, config, 2J, NIST energy eV, Racah label)
@@ -166,8 +171,8 @@ def parse_puech_excitations(path: Path) -> list[dict[str, Any]]:
 
 
 def parse_nist_lower_branches(
-    nist_path: Path, dataset: AtomicKineticDataset,
-) -> dict[tuple[str, int, float], dict[str, float]]:
+    nist_text: str, dataset: AtomicKineticDataset,
+) -> tuple[dict, dict]:
     """Map NIST upper level (cfg, 2J, E_eV) -> {model_lower_state_id: A_s^-1}."""
     low_levels = [
         lv for lv in dataset.snapshot.levels
@@ -183,29 +188,33 @@ def parse_nist_lower_branches(
         return hits[0] if len(hits) == 1 else None
 
     branches: dict[tuple[str, int, float], dict[str, float]] = defaultdict(dict)
-    with nist_path.open(encoding="utf-8") as handle:
-        for row in csv.DictReader(handle, delimiter="\t"):
-            cfk = (row.get("conf_k") or "").strip('" ')
-            a_str = (row.get("Aki(s^-1)") or "").strip('" ')
-            ek_str = (row.get("Ek(eV)") or "").strip('" ')
-            ei_str = (row.get("Ei(eV)") or "").strip('" ')
-            jk_str = (row.get("J_k") or "").strip('" ')
-            ji_str = (row.get("J_i") or "").strip('" ')
-            if not (a_str and ek_str and ei_str and jk_str and ji_str):
-                continue
-            cfg = None
-            for tag in ("3d", "5s", "5p"):
-                if cfk.endswith(f".{tag}"):
-                    cfg = f"3p5.{tag}1"
-                    break
-            if cfg is None:
-                continue
-            lower_id = match_low(float(ei_str), ji_str)
-            if lower_id is None:
-                continue
-            key = (cfg, int(round(2.0 * float(jk_str))), round(float(ek_str), 5))
-            branches[key][lower_id] = branches[key].get(lower_id, 0.0) + float(a_str)
-    return branches
+    references: dict[tuple[str, int, float], dict[str, list[dict]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for lineno, row in enumerate(csv.DictReader(io.StringIO(nist_text), delimiter="\t"), 2):
+        cfk = row["conf_k"].strip('" ')
+        a_str, ek_str, ei_str, jk_str, ji_str = (
+            row[field].strip('" ') for field in ("Aki(s^-1)", "Ek(eV)", "Ei(eV)", "J_k", "J_i")
+        )
+        if not (a_str and ek_str and ei_str and jk_str and ji_str):
+            continue
+        tag = cfk.rsplit(".", 1)[-1]
+        if tag not in ("3d", "5s", "5p"):
+            continue
+        lower_id = match_low(float(ei_str), ji_str)
+        if lower_id is None:
+            continue
+        key = (f"3p5.{tag}1", int(round(2.0 * float(jk_str))), round(float(ek_str), 5))
+        branches[key][lower_id] = branches[key].get(lower_id, 0.0) + float(a_str)
+        references[key][lower_id].append({
+            "tsv_line": lineno,
+            **{field: row[field].strip('" ') for field in (
+                "conf_i", "term_i", "J_i", "Ei(eV)", "conf_k", "term_k", "J_k", "Ek(eV)",
+                "obs_wl_vac(nm)", "ritz_wl_vac(nm)", "unc_ritz_wl", "Aki(s^-1)", "Acc", "Type",
+                "tp_ref", "line_ref",
+            )},
+        })
+    return branches, references
 
 
 def match_akd82_by_e1_fingerprint(
@@ -305,34 +314,72 @@ def audit_frozen_5p_3d_transitions(
     dataset: AtomicKineticDataset,
     matches: dict[tuple[str, int, float], dict[str, Any]],
     nist_branches: dict[tuple[str, int, float], dict[str, float]],
+    references: dict,
 ) -> list[dict[str, Any]]:
-    """Read-only provenance audit of frozen model A-values labeled nist-radiative vs NIST ASD."""
+    """Record raw branch provenance and screen the historical A-value deviations."""
+    model_levels = {lv.level_id: lv for lv in dataset.snapshot.levels}
+    model_branches: dict[str, list[Transition]] = defaultdict(list)
+    for line in dataset.snapshot.transitions:
+        model_branches[line.upper_level_id].append(line)
     rows: list[dict[str, Any]] = []
     for (cfg, two_j, e_nist), info in sorted(matches.items()):
         sid = info["state_id"]
         found = [
-            vec for (c, j, e), vec in nist_branches.items()
+            (c, j, e) for c, j, e in nist_branches
             if c == cfg and j == two_j and abs(e - e_nist) < 0.002
         ]
         if not found:
             continue
-        nvec = found[0]
-        for tr in dataset.snapshot.transitions:
-            if tr.upper_level_id != sid or tr.lower_level_id not in nvec:
+        nvec = nist_branches[found[0]]
+        total_a = sum(tr.einstein_a_s for tr in model_branches[sid])
+        for tr in model_branches[sid]:
+            if tr.lower_level_id not in nvec:
                 continue
             nist_a = nvec[tr.lower_level_id]
             ratio = tr.einstein_a_s / nist_a if nist_a > 0 else None
             if ratio is not None and (ratio > 2.0 or ratio < 0.5):
+                ref = [r for key in found for r in references[key].get(tr.lower_level_id, ())]
+                lo = model_levels[tr.lower_level_id]
+                cosine = info["e1_cosine_vs_nist"]
+                reasons = []
+                if tr.source_id != "nist-radiative":
+                    reasons.append("different_model_source")
+                elif tr.transition_id.startswith("fac82_rad:"):
+                    # The legacy dataset exporter assigned this label to every radiative row.
+                    reasons.append("fac_rate_exported_under_nist_label")
+                if cosine is None or cosine < MIN_E1_COSINE:
+                    reasons.append("low_upper_level_fingerprint_confidence")
+                if len(found) != 1 or len(ref) != 1:
+                    reasons.append("nonunique_nist_branch")
+                if any(
+                    fixed_configuration_parity(r["conf_i"])
+                    != fixed_configuration_parity(lo.configuration)
+                    or fixed_configuration_parity(r["conf_k"])
+                    != fixed_configuration_parity(model_levels[sid].configuration)
+                    for r in ref
+                ):
+                    reasons.append("parity_mismatch")
                 rows.append({
                     "state_id": sid, "label": info["label"],
+                    "transition_id": tr.transition_id,
                     "lower_state_id": tr.lower_level_id,
                     "wavelength_nm_model": tr.wavelength_nm,
+                    "model_upper_energy_eV": model_levels[sid].energy_eV,
+                    "model_lower_energy_eV": lo.energy_eV,
                     "model_source_id": tr.source_id,
                     "model_A_s-1": tr.einstein_a_s,
                     "nist_A_s-1": nist_a,
                     "ratio_model_over_nist": ratio,
+                    "upper_e1_fingerprint_cosine": cosine,
+                    "model_branch_fraction": tr.einstein_a_s / total_a,
+                    "nist_matched_branch_fraction": nist_a / sum(nvec.values()),
+                    "nist_branch_fraction_scope": "mapped low-level branches with A values",
+                    "nist_raw_rows": ref,
+                    "needs_source_review": reasons,
+                    "status": "unresolved" if reasons else "flagged_for_review",
                 })
-    rows.sort(key=lambda r: -max(r["ratio_model_over_nist"], 1.0 / r["ratio_model_over_nist"]))
+    rows.sort(key=lambda row: -abs(np.log(row["ratio_model_over_nist"]))
+              if row["ratio_model_over_nist"] else float("-inf"))
     return rows
 
 
@@ -441,27 +488,37 @@ def apply_rate_overrides(
     return updated, max_db_err
 
 
-def coronal_ground_only_dataset(dataset: AtomicKineticDataset) -> AtomicKineticDataset:
-    """Return a diagnostic copy without 4s stepwise exc/ion or excited-state recombination.
+def coronal_line_coefficients(
+    dataset: AtomicKineticDataset, te_eV: float,
+) -> dict[str, dict[str, float]]:
+    """Photon yield per electron and neutral ground atom (m³/s) in the coronal limit."""
+    levels = {lv.level_id: lv for lv in dataset.snapshot.levels if lv.species == "ArI"}
+    direct: dict[str, float] = defaultdict(float)
+    for proc in dataset.processes:
+        if proc.from_level_id == GROUND and proc.kind == "excitation":
+            direct[proc.to_level_id] += proc.values[proc.grid_eV.index(te_eV)]
 
-    Keeps ``ArII -> ArI:T01`` recombination so the steady-state CR matrix stays
-    connected and neutral ground population remains positive, while removing all
-    recombination directly into excited ``ArI`` states and upward ``4s``
-    excitation/ionization channels.
-    """
-    levels = {lv.level_id: lv for lv in dataset.snapshot.levels}
-    kept = [
-        p for p in dataset.processes
-        if not (
-            p.from_level_id in FOUR_S and p.kind in ("excitation", "ionization")
-        ) and not (
-            levels[p.from_level_id].species == "ArII"
-            and levels[p.to_level_id].species == "ArI"
-            and p.to_level_id != "ArI:T01"
-            and p.kind == "recombination"
-        )
-    ]
-    return dataset.model_copy(update={"processes": tuple(kept)})
+    branches: dict[str, list[Transition]] = defaultdict(list)
+    for line in dataset.snapshot.transitions:
+        up, low = line.upper_level_id, line.lower_level_id
+        if up in levels and low in levels and line.einstein_a_s > 0.0:
+            if levels[up].energy_eV <= levels[low].energy_eV:
+                raise ValueError(f"non-downward coronal radiative branch: {line.transition_id}")
+            branches[up].append(line)
+    incoming = direct.copy()
+    photons = {}
+    for upper in sorted(branches, key=lambda sid: -levels[sid].energy_eV):
+        total_a = sum(line.einstein_a_s for line in branches[upper])
+        for line in branches[upper]:
+            fraction = line.einstein_a_s / total_a
+            coefficient = incoming[upper] * fraction
+            incoming[line.lower_level_id] += coefficient
+            photons[line.transition_id] = {
+                "effective_coeff_m3_s": coefficient,
+                "direct_photon_coeff_m3_s": direct[upper] * fraction,
+                "branching_fraction": fraction,
+            }
+    return photons
 
 
 def eval_adf15_panel(
@@ -470,36 +527,41 @@ def eval_adf15_panel(
     *,
     coronal_ground_only: bool = False,
 ) -> list[dict[str, Any]]:
-    work = coronal_ground_only_dataset(dataset) if coronal_ground_only else dataset
-    transitions = {t.transition_id: t for t in work.snapshot.transitions}
+    transitions = {t.transition_id: t for t in dataset.snapshot.transitions}
+    coronal = {}
     rows = []
     for te, ne in ADF15_CONDITIONS:
-        solved = solve_atomic_kinetic_dataset(
-            work, te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
-        )
-        require_solution_acceptance(solved["solution_acceptance"], mode="fixed_ne")
-        pops = solved["population_m3"]
-        fr = solved["fractions"]
-        if coronal_ground_only and float(pops["ArI:T01"]) <= 0.0:
-            raise ValueError(
-                f"coronal_ground_only produced non-positive ArI:T01 at Te={te}, ne={ne}"
+        if coronal_ground_only:
+            if te not in coronal:
+                coronal[te] = coronal_line_coefficients(dataset, te)
+        else:
+            solved = solve_atomic_kinetic_dataset(
+                dataset, te_eV=te, ne_m3=ne, total_ar_m3=TOTAL_AR_M3,
             )
-        denom_neutral = pops["ArI:T01"] if coronal_ground_only else TOTAL_AR_M3 * fr["ArI"]
+            require_solution_acceptance(solved["solution_acceptance"], mode="fixed_ne")
+            pops = solved["population_m3"]
+            fr = solved["fractions"]
         lines = {}
         for key, (tid, _) in KEY_TRANSITIONS.items():
-            tr = transitions[tid]
-            photons = float(pops[tr.upper_level_id]) * tr.einstein_a_s
-            eff = photons / (ne * denom_neutral)
+            if coronal_ground_only:
+                line = coronal[te][tid].copy()
+            else:
+                tr = transitions[tid]
+                photons = float(pops[tr.upper_level_id]) * tr.einstein_a_s
+                line = {
+                    "photons_m-3_s-1": photons,
+                    "effective_coeff_m3_s": photons / (ne * TOTAL_AR_M3 * fr["ArI"]),
+                }
             pec = float(_interp_grid(*adf15_blocks[ADF15_SELECTORS[key]], te, ne))
-            lines[key] = {
-                "photons_m-3_s-1": photons,
-                "effective_coeff_m3_s": eff,
+            lines[key] = line | {
                 "adf15_excit_pec_m3_s": pec,
-                "ratio_over_adf15": eff / pec,
+                "ratio_over_adf15": line["effective_coeff_m3_s"] / pec,
             }
         rows.append({
             "te_eV": te, "ne_m3": ne,
-            "fractions": {k: float(fr[k]) for k in ("ArI", "ArII", "ArIII")},
+            "fractions": None if coronal_ground_only else {
+                k: float(fr[k]) for k in ("ArI", "ArII", "ArIII")
+            },
             "lines": lines,
         })
     return rows
@@ -528,24 +590,29 @@ def main() -> None:
         "--adf15", type=Path, default=Path("outputs/r4-4/open-adas-personal/transport_llu_ar0.dat"),
     )
     parser.add_argument("--candidate-root", type=Path, default=Path("outputs/r4-9-2/candidate"))
-    parser.add_argument("--out", type=Path, default=Path("outputs/r4-9-2/keyline-puech-audit.json"))
+    parser.add_argument("--out", type=Path, default=Path("outputs/r4-9-3/keyline-puech-audit.json"))
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(f"refusing to overwrite output: {args.out}")
     if sha256_file(args.puech) != EXPECTED_PUECH_SHA256:
         raise ValueError("Puech raw file SHA-256 mismatch")
-    if sha256_file(args.r491_dataset) != EXPECTED_R491_SHA256:
-        raise ValueError("R4.9.1 parent dataset SHA-256 mismatch")
-
-    r491 = AtomicKineticDataset.model_validate_json(args.r491_dataset.read_bytes())
-    v3 = AtomicKineticDataset.model_validate_json(args.rydberg_v3_dataset.read_bytes())
-    v3_sha = sha256_file(args.rydberg_v3_dataset)
+    r491 = AtomicKineticDataset.model_validate_json(
+        read_verified_bytes(args.r491_dataset, EXPECTED_R491_SHA256)[0]
+    )
+    v3 = AtomicKineticDataset.model_validate_json(
+        read_verified_bytes(args.rydberg_v3_dataset, EXPECTED_V3_SHA256)[0]
+    )
+    v3_sha = EXPECTED_V3_SHA256
+    nist_text = read_verified_bytes(args.nist, EXPECTED_NIST_SHA256)[0].decode("utf-8")
+    adf15_text = read_verified_bytes(args.adf15, EXPECTED_ADF15_SHA256)[0].decode("ascii")
     levels = {lv.level_id: lv for lv in r491.snapshot.levels}
 
     puech_entries = parse_puech_excitations(args.puech)
-    nist_branches = parse_nist_lower_branches(args.nist, r491)
+    nist_branches, nist_references = parse_nist_lower_branches(nist_text, r491)
     matches, match_audit = match_akd82_by_e1_fingerprint(r491, nist_branches)
-    frozen_5p_3d_audit = audit_frozen_5p_3d_transitions(r491, matches, nist_branches)
+    frozen_5p_3d_audit = audit_frozen_5p_3d_transitions(
+        r491, matches, nist_branches, nist_references,
+    )
 
     # Separate Tier-A uniquely mapped vs Tier-B lumped vs excluded low-cosine
     r491_gnd = {
@@ -665,10 +732,10 @@ def main() -> None:
         "nist_radiative_transitions_modified": False,
         "source_hashes": {
             "puech_raw": EXPECTED_PUECH_SHA256,
-            "nist_raw": sha256_file(args.nist),
+            "nist_raw": EXPECTED_NIST_SHA256,
             "r47_ce_lev": EXPECTED_R47_CE_LEV_SHA256,
             "r47_ce_cer": EXPECTED_R47_CE_CER_SHA256,
-            "adf15": sha256_file(args.adf15),
+            "adf15": EXPECTED_ADF15_SHA256,
         },
         "research_only": True,
         "production_admission": False,
@@ -676,7 +743,7 @@ def main() -> None:
     }
     write_exclusive_payload(cand_dir / "manifest.json", json.dumps(manifest, indent=2) + "\n")
 
-    adf15_blocks = parse_excitation_tables(args.adf15.read_text(encoding="ascii"))
+    adf15_blocks = parse_excitation_tables(adf15_text)
     models = {
         "C0_r491": r491,
         "C1_low_to_akd82": c1,
@@ -698,22 +765,27 @@ def main() -> None:
         name: eval_adf15_panel(models[name], adf15_blocks, coronal_ground_only=True)
         for name in ("C0_r491", "C2_puech_tier_a", "C4_combined_physics")
     }
-    # Also compute pure Puech direct-excitation T15 / ADF15 ratio (no cascade, no stepwise)
+    # Convert the Puech direct T15 excitation rate to a line photon coefficient.
     puech_t15_idx = 14  # 2p1: 4p'(1/2)0 -> entry index 13
     puech_t15_rates = puech_entries[puech_t15_idx - 1]["rates_m3_s"]
     puech_t15_direct_vs_adf15 = []
-    for te, ne in ADF15_CONDITIONS:
+    for (te, ne), row in zip(ADF15_CONDITIONS, adf15_coronal["C4_combined_physics"], strict=True):
         t_idx = TE_GRID.index(te)
-        pec = float(_interp_grid(*adf15_blocks[1], te, ne))
+        line = row["lines"]["ArI_750p59"]
+        pec = line["adf15_excit_pec_m3_s"]
+        branching = line["branching_fraction"]
+        direct_photon = puech_t15_rates[t_idx] * branching
         puech_t15_direct_vs_adf15.append({
             "te_eV": te, "ne_m3": ne,
             "puech_direct_T15_m3_s": puech_t15_rates[t_idx],
+            "branching_fraction": branching,
+            "puech_direct_750p59_photon_coeff_m3_s": direct_photon,
             "adf15_750p59_pec_m3_s": pec,
-            "ratio_direct_over_adf15": puech_t15_rates[t_idx] / pec,
+            "ratio_direct_over_adf15": direct_photon / pec,
         })
 
     payload = {
-        "schema_version": "r4.9.2-keyline-puech-audit/1",
+        "schema_version": "r4.9.3-keyline-puech-audit/1",
         "research_only": True,
         "production_admission": False,
         "tuned_to_adf15": False,
@@ -725,12 +797,19 @@ def main() -> None:
         "e1_fingerprint_matching": match_audit,
         "puech_vs_fac_comparison": comparison_table,
         "frozen_5p_3d_nist_radiative_audit": frozen_5p_3d_audit,
+        "nist_label_provenance": {
+            "fac82_transitions_labeled_nist": sum(
+                tr.source_id == "nist-radiative" and tr.transition_id.startswith("fac82_rad:")
+                for tr in r491.snapshot.transitions
+            ),
+            "review_scope": "transitions with a Puech-target upper level and a NIST low branch",
+        },
         "puech_t15_direct_vs_adf15": puech_t15_direct_vs_adf15,
         "adf15_full_cr": adf15_full,
         "coronal_ground_only_definition": (
-            "Removes 4s (ArI:T02..T05) upward excitation/ionization and ArII->ArI(excited) "
-            "recombination; retains ArII->ArI:T01 recombination so the CR matrix remains "
-            "connected and ArI:T01 stays positive; normalizes effective PEC by ne * n(ArI:T01)."
+            "Unit ground-state electron-impact excitation sources with downward spontaneous "
+            "radiative branching only. Photon coefficients are per electron and Ar I ground "
+            "atom. Radiatively terminal states stop the cascade."
         ),
         "adf15_coronal_ground_plus_cascade": adf15_coronal,
         "standard_6_conditions": std_eval,
