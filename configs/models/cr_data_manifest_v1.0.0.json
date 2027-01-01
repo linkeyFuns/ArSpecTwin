@@ -1247,6 +1247,39 @@
         "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
         "raw_sha256_local_only": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100"
       }
+    },
+    {
+      "asset_id": "crv13_mcelroy45_r494_integrated_research_candidate",
+      "model_id": "crv13_mcelroy45_r494_integrated_research_candidate",
+      "role": "explicit_research_candidate",
+      "canonical_relpath": "crv13_mcelroy45_r494_integrated_research_candidate/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/r4-9-4/integrated/dataset.json",
+        "sha256": "eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5",
+        "bytes": 332202317
+      },
+      "level_count": 585,
+      "ar1_level_count": 510,
+      "research_state": "research_only_local_integrated_candidate",
+      "license_access": "Derived research data using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and existing M10 local-only material; local-only in this repository; restore by explicit local copy only. Includes FAC-derived rates qualified for research use.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "source_summary": "docs/R4_9_4_INTEGRATED_CANDIDATE.zh.md",
+      "source_version": "R4.9.4 integrated Ar I / Ar II research candidate",
+      "rebuild_commands": [
+        "python -m scripts.r494_integrated_candidate"
+      ],
+      "derived_from": "crv13_mcelroy45_r491_ar1_ar2_candidate",
+      "mcelroy_authorization": {
+        "doi": "10.1016/j.jqsrt.2024.109080",
+        "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required by author authorization)",
+        "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+        "authorization_date": "2026-12-27",
+        "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; the original correspondence date was not separately supplied.",
+        "raw_sha256_local_only": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100"
+      }
     }
   ]
 }
