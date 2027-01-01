@@ -1,0 +1,363 @@
+"""Asset-free analytical and contract tests for R4.10 DCMS open-boundary and transfer."""
+
+from __future__ import annotations
+
+import math
+from datetime import date
+from typing import Any
+
+import numpy as np
+import pytest
+from scipy.special import ive
+from scipy.special import voigt_profile as scipy_voigt_profile
+
+from arspectwin.atomic.kinetic_data import (
+    AtomicKineticDataset,
+    KineticProcess,
+    KineticSpecies,
+)
+from arspectwin.kinetics.bohm_reference import cold_ion_bohm_speed
+from arspectwin.kinetics.dcms_boundary import (
+    ARGON_MASS_KG,
+    DCMSBoundarySpec,
+    build_wall_recycling_processes,
+    compute_bohm_ion_wall_loss_s,
+    mewe_escape_factor,
+    solve_atomic_kinetic_dataset_open_boundary,
+)
+from arspectwin.kinetics.system import assemble_rate_matrix
+from arspectwin.schemas import AtomicLevel, AtomicSnapshot, SourceRecord, Transition
+from arspectwin.simulate.cr_model_registry import get_model_entry, load_registry
+from arspectwin.simulate.cr_research import (
+    CRForwardOptions,
+    CRResearchRequest,
+    LoadedCRResearchModel,
+    cr_spectrum_identities,
+    run_cr_research_spectrum,
+)
+from arspectwin.spectra.self_absorption import voigt_slab_escape_factor
+from arspectwin.spectra.transfer import propagate_uniform_slab_on_grid
+from backend.cr_research_archive import _validate_bound_identity
+
+
+def _gaussian_escape_series(tau0: float, n_terms: int = 80) -> float:
+    return sum(((-tau0) ** k) / (math.factorial(k + 1) * math.sqrt(k + 1)) for k in range(n_terms))
+
+
+def _synthetic_source() -> SourceRecord:
+    return SourceRecord(
+        source_id="syn-r410",
+        source_version="v1",
+        access_date=date(2027, 1, 1),
+        source_hash=f"sha256:{'0' * 64}",
+        license_status="unknown",
+    )
+
+
+def _synthetic_two_state_dataset(*, k_iz: float, alpha_rr: float) -> AtomicKineticDataset:
+    src = _synthetic_source()
+    levels = (
+        AtomicLevel(
+            level_id="ArI:T01", species="ArI", display_name="g", energy_eV=0.0,
+            degeneracy=1, source_id="syn-r410", configuration="3p6",
+        ),
+        AtomicLevel(
+            level_id="ArII:T01", species="ArII", display_name="ion", energy_eV=15.7596,
+            degeneracy=4, source_id="syn-r410", configuration="3p5",
+        ),
+    )
+    snap = AtomicSnapshot(
+        schema_version="1.0.0", snapshot_id="syn-2s", sources=(src,),
+        levels=levels, transitions=(),
+    )
+    procs = (
+        KineticProcess(
+            process_id="iz:1", kind="ionization", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArII:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(k_iz, k_iz),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="rr:1", kind="recombination", recombination_mechanism="radiative",
+            quantity="maxwellian_rate", from_level_id="ArII:T01", to_level_id="ArI:T01",
+            unit="m3/s", axis="electron_temperature_eV", grid_eV=(1.0, 4.0),
+            values=(alpha_rr, alpha_rr), source_id="syn-r410",
+        ),
+    )
+    species = (
+        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
+        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
+    )
+    return AtomicKineticDataset(
+        schema_version="atomic-kinetics/1", origin="synthetic",
+        snapshot=snap, species=species, processes=procs,
+    )
+
+
+def _synthetic_three_state_trapping_dataset() -> AtomicKineticDataset:
+    src = _synthetic_source()
+    levels = (
+        AtomicLevel(
+            level_id="ArI:T01", species="ArI", display_name="g", energy_eV=0.0,
+            degeneracy=1, source_id="syn-r410", configuration="3s2.3p6",
+        ),
+        AtomicLevel(
+            level_id="ArI:T03", species="ArI", display_name="1s4", energy_eV=11.6236,
+            degeneracy=3, source_id="syn-r410", configuration="3p5.4s1",
+        ),
+        AtomicLevel(
+            level_id="ArII:T01", species="ArII", display_name="ion", energy_eV=15.7596,
+            degeneracy=4, source_id="syn-r410", configuration="3p5",
+        ),
+    )
+    res_tr = Transition(
+        transition_id="rad:ArI:T03->ArI:T01",
+        upper_level_id="ArI:T03", lower_level_id="ArI:T01",
+        wavelength_nm=106.666, wavelength_medium="vacuum", wavelength_kind="ritz",
+        einstein_a_s=1.32e8, source_id="syn-r410",
+    )
+    snap = AtomicSnapshot(
+        schema_version="1.0.0", snapshot_id="syn-3s", sources=(src,),
+        levels=levels, transitions=(res_tr,),
+    )
+    procs = (
+        KineticProcess(
+            process_id="exc:g->1s4", kind="excitation", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArI:T03", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-16, 1.0e-16),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="deexc:1s4->g", kind="deexcitation", quantity="maxwellian_rate",
+            from_level_id="ArI:T03", to_level_id="ArI:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-15, 1.0e-15),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="iz:g->ion", kind="ionization", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArII:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-16, 1.0e-16),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="rr:ion->g", kind="recombination", recombination_mechanism="radiative",
+            quantity="maxwellian_rate", from_level_id="ArII:T01", to_level_id="ArI:T01",
+            unit="m3/s", axis="electron_temperature_eV", grid_eV=(1.0, 4.0),
+            values=(1.0e-18, 1.0e-18), source_id="syn-r410",
+        ),
+    )
+    species = (
+        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
+        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
+    )
+    return AtomicKineticDataset(
+        schema_version="atomic-kinetics/1", origin="synthetic",
+        snapshot=snap, species=species, processes=procs,
+    )
+
+
+def test_voigt_slab_escape_factor_matches_gaussian_and_lorentz_analytical_limits() -> None:
+    gauss_taus = np.array([0.0, 1.0e-7, 1.0e-2, 0.1, 1.0, 5.0, 20.0])
+    got_g = voigt_slab_escape_factor(gauss_taus, 1.0e-12, 0.0)
+    expected_g = np.array([_gaussian_escape_series(float(t)) for t in gauss_taus])
+    assert np.allclose(got_g, expected_g, rtol=1.0e-6, atol=1.0e-12)
+
+    lorentz_taus = np.array([0.01, 0.1, 1.0, 10.0, 100.0, 1000.0])
+    expected_l = ive(0, 0.5 * lorentz_taus) + ive(1, 0.5 * lorentz_taus)
+    got_l_exact = voigt_slab_escape_factor(lorentz_taus, 0.0, 1.0e-12)
+    assert np.allclose(got_l_exact, expected_l, rtol=1.0e-6)
+
+    # Large Voigt damping a = 100 must converge closely to the Lorentz limit.
+    sigma_val = 1.0e-14
+    gamma_val = 100.0 * math.sqrt(2.0) * sigma_val
+    got_l_voigt = voigt_slab_escape_factor(lorentz_taus, sigma_val, gamma_val)
+    assert np.allclose(got_l_voigt, expected_l, rtol=5.0e-4)
+
+    # Cross-check mixed Voigt (a = 0.2, 1.0; tau0 = 2.5) against direct slab integration.
+    # Use a symmetric log-spaced grid spanning ±1e-7 m (~7e4 * gamma) so Lorentz wings converge.
+    half = np.geomspace(1.0e-15, 1.0e-7, 20000)
+    grid = np.concatenate((-half[::-1], np.array([0.0]), half)) + 5.0e-7
+    for a_val in (0.2, 1.0):
+        s_m = 1.0e-12
+        g_m = a_val * math.sqrt(2.0) * s_m
+        phi = scipy_voigt_profile(grid - 5.0e-7, s_m, g_m)
+        phi0 = float(scipy_voigt_profile(0.0, s_m, g_m))
+        tau_grid = 2.5 * (phi / phi0)
+        transferred = propagate_uniform_slab_on_grid(
+            grid, phi, tau_grid, wavelength_medium="vacuum",
+        )
+        numeric_theta = float(np.trapezoid(transferred.emergent_spectral_radiance, grid))
+        analytic_theta = float(voigt_slab_escape_factor(2.5, s_m, g_m))
+        assert analytic_theta == pytest.approx(numeric_theta, rel=1.0e-4)
+
+    # Non-gain contract: negative tau0 returns 1.0.
+    assert voigt_slab_escape_factor(-0.5, 1.0e-12, 1.0e-13) == pytest.approx(1.0)
+
+
+def test_open_boundary_analytical_two_state_balance_and_conservation() -> None:
+    k_iz, alpha_rr, nu_wall = 1.0e-15, 1.0e-18, 5.0e4
+    ne, total = 5.0e16, 1.0e20
+    ds = _synthetic_two_state_dataset(k_iz=k_iz, alpha_rr=alpha_rr)
+    spec = DCMSBoundarySpec(ion_loss_mode="explicit_frequency", ion_wall_loss_s=nu_wall)
+    procs, _summary = build_wall_recycling_processes(ds, 2.0, spec)
+    wall_mat = assemble_rate_matrix(("ArI:T01", "ArII:T01"), procs).matrix_s
+    assert np.allclose(wall_mat.sum(axis=0), 0.0, atol=1.0e-15)
+
+    solved = solve_atomic_kinetic_dataset_open_boundary(
+        ds, te_eV=2.0, ne_m3=ne, total_ar_m3=total, boundary=spec,
+    )
+    pop = solved["population_m3"]
+    expected_ratio = (ne * k_iz) / (ne * alpha_rr + nu_wall)
+    assert (pop["ArII:T01"] / pop["ArI:T01"]) == pytest.approx(expected_ratio, rel=1.0e-12)
+    assert solved["total_density_relative_error"] < 1.0e-13
+    assert solved["solution_acceptance"]["full_matrix_residual_ok"] is True
+    assert solved["boundary_diagnostics"]["charge_balance_ratio_ni_over_ne"] == pytest.approx(
+        pop["ArII:T01"] / ne, rel=1.0e-12,
+    )
+
+
+def test_bohm_reference_consistency_and_validation_errors() -> None:
+    te = 2.0
+    freq_z1 = compute_bohm_ion_wall_loss_s(te, effective_loss_length_m=0.02, sheath_edge_factor=0.5)
+    u_b = cold_ion_bohm_speed(te, ARGON_MASS_KG)
+    assert freq_z1 == pytest.approx(0.5 * u_b / 0.02, rel=1.0e-14)
+    freq_z2 = compute_bohm_ion_wall_loss_s(
+        te, effective_loss_length_m=0.02, sheath_edge_factor=0.5, charge=2,
+    )
+    assert freq_z2 / freq_z1 == pytest.approx(math.sqrt(2.0), rel=1.0e-14)
+
+    with pytest.raises(ValueError, match="requires ion_wall_loss_s"):
+        DCMSBoundarySpec(ion_loss_mode="explicit_frequency")
+    with pytest.raises(ValueError, match="forbids ion_wall_loss_s"):
+        DCMSBoundarySpec(
+            ion_loss_mode="bohm_unmagnetized_ref_v1",
+            effective_loss_length_m=0.02, ion_wall_loss_s=1.0e4,
+        )
+    with pytest.raises(ValueError, match="requires at least one"):
+        DCMSBoundarySpec(
+            ion_loss_mode="none", escape_factor_mode="explicit",
+        )
+    with pytest.raises(ValueError, match="requires mode='fixed_ne'"):
+        CRResearchRequest(
+            model_id="crv12_306state", mode="quasineutral", te_eV=2.0,
+            boundary=DCMSBoundarySpec(
+                ion_loss_mode="bohm_unmagnetized_ref_v1", effective_loss_length_m=0.02,
+            ),
+        )
+    with pytest.raises(ValueError, match="requires forward.policy='physical_voigt_v1'"):
+        CRResearchRequest(
+            model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=5e16,
+            gas_temperature_K=400.0,
+            forward=CRForwardOptions(policy="thin_gaussian_v1", transfer="uniform_slab_grid_v1"),
+        )
+
+
+def test_escape_factor_explicit_and_picard_self_consistent() -> None:
+    ds = _synthetic_three_state_trapping_dataset()
+    ne, total = 5.0e16, 1.0e20
+    thin = solve_atomic_kinetic_dataset_open_boundary(
+        ds, te_eV=2.0, ne_m3=ne, total_ar_m3=total,
+        boundary=DCMSBoundarySpec(ion_loss_mode="explicit_frequency", ion_wall_loss_s=1.0e4),
+    )
+    beta = 0.01
+    trapped = solve_atomic_kinetic_dataset_open_boundary(
+        ds, te_eV=2.0, ne_m3=ne, total_ar_m3=total,
+        boundary=DCMSBoundarySpec(
+            ion_loss_mode="explicit_frequency", ion_wall_loss_s=1.0e4,
+            escape_factor_mode="explicit", beta_1s4=beta,
+        ),
+    )
+    a_val = 1.32e8
+    k_de = 1.0e-15
+    expected_boost = (a_val + ne * k_de) / (beta * a_val + ne * k_de)
+    actual_boost = (
+        (trapped["population_m3"]["ArI:T03"] / trapped["population_m3"]["ArI:T01"])
+        / (thin["population_m3"]["ArI:T03"] / thin["population_m3"]["ArI:T01"])
+    )
+    assert actual_boost == pytest.approx(expected_boost, rel=1.0e-10)
+
+    def make_eval(length_m: float, mode: str) -> Any:
+        def evaluator(pop_map: dict[str, float]) -> dict[str, tuple[float, float]]:
+            tau0 = 1.0e-17 * length_m * max(3.0 * pop_map["ArI:T01"] - pop_map["ArI:T03"], 0.0)
+            if mode == "mewe":
+                return {"rad:ArI:T03->ArI:T01": (mewe_escape_factor(tau0), tau0)}
+            b = float(voigt_slab_escape_factor(tau0, 1.0e-13, 1.0e-14))
+            return {"rad:ArI:T03->ArI:T01": (b, tau0)}
+
+        return evaluator
+
+    for mode in ("voigt_slab_self_consistent_v1", "mewe_self_consistent_v1"):
+        eval_kind = "mewe" if "mewe" in mode else "voigt"
+        small = solve_atomic_kinetic_dataset_open_boundary(
+            ds, te_eV=2.0, ne_m3=ne, total_ar_m3=total,
+            boundary=DCMSBoundarySpec(
+                ion_loss_mode="explicit_frequency", ion_wall_loss_s=1.0e4,
+                escape_factor_mode=mode,  # type: ignore[arg-type]
+                escape_length_m=0.002,
+            ),
+            escape_evaluator=make_eval(0.002, eval_kind),
+        )
+        large = solve_atomic_kinetic_dataset_open_boundary(
+            ds, te_eV=2.0, ne_m3=ne, total_ar_m3=total,
+            boundary=DCMSBoundarySpec(
+                ion_loss_mode="explicit_frequency", ion_wall_loss_s=1.0e4,
+                escape_factor_mode=mode,  # type: ignore[arg-type]
+                escape_length_m=0.05,
+            ),
+            escape_evaluator=make_eval(0.05, eval_kind),
+        )
+        assert small["boundary_diagnostics"]["trapping_converged"] is True
+        assert large["boundary_diagnostics"]["trapping_converged"] is True
+        assert large["population_m3"]["ArI:T03"] > small["population_m3"]["ArI:T03"]
+        large_beta = large["boundary_diagnostics"]["effective_beta_1s4"]
+        small_beta = small["boundary_diagnostics"]["effective_beta_1s4"]
+        assert large_beta < small_beta
+
+
+def test_cr_research_open_boundary_identity_isolation_and_archive_validation() -> None:
+    ds = _synthetic_three_state_trapping_dataset()
+    entry = get_model_entry(load_registry(), "crv12_306state")
+    entry = {
+        **entry,
+        "state_roles": {
+            "low_state_ids": ["ArI:T01", "ArI:T03"],
+            "explicit_high_state_ids": [],
+            "high_superlevel_state_ids": [],
+        },
+        "temperature_bounds_eV": [1.0, 4.0],
+    }
+    loaded = LoadedCRResearchModel(entry, ds, "synthetic-unit", 0.0)
+
+    req_thin = CRResearchRequest(
+        model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=5e16, total_ar_m3=1e20,
+        gas_temperature_K=400.0, min_nm=700.0, max_nm=710.0,
+        forward=CRForwardOptions(policy="thin_gaussian_v1", observe=False),
+    )
+    req_open = CRResearchRequest(
+        model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=5e16, total_ar_m3=1e20,
+        gas_temperature_K=400.0, min_nm=700.0, max_nm=710.0,
+        forward=CRForwardOptions(
+            policy="thin_gaussian_v1", observe=False, transfer="uniform_slab_isolated_v1",
+        ),
+        boundary=DCMSBoundarySpec(
+            ion_loss_mode="bohm_unmagnetized_ref_v1", effective_loss_length_m=0.02,
+            escape_factor_mode="voigt_slab_self_consistent_v1",
+        ),
+    )
+
+    thin_ids = cr_spectrum_identities(req_thin, entry["dataset_sha256"])
+    open_ids = cr_spectrum_identities(req_open, entry["dataset_sha256"])
+    assert thin_ids[1] != open_ids[1]
+
+    res_thin = run_cr_research_spectrum(req_thin, loaded=loaded)
+    res_open = run_cr_research_spectrum(req_open, loaded=loaded)
+    assert res_thin.boundary_diagnostics is None
+    assert res_open.condition_identity != res_thin.condition_identity
+    assert res_open.applicability_status == "OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE"
+    assert res_open.truncation_passed is None
+    assert res_open.boundary_diagnostics is not None
+    assert res_open.boundary_diagnostics["trapping_converged"] is True
+    assert res_open.forward is not None and res_open.forward.transfer_summary is not None
+    assert res_open.forward.transfer_summary["transfer_mode"] == "uniform_slab_isolated_v1"
+    _validate_bound_identity(res_thin)
+    _validate_bound_identity(res_open)

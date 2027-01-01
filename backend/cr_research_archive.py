@@ -368,6 +368,7 @@ def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: boo
         result.input.gas_temperature_K is not None
         or result.input.pressure_Pa is not None
         or result.input.pressure_eos is not None
+        or result.input.boundary is not None
     )
     if result.input.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
         expected_condition = _cr_condition_identity(

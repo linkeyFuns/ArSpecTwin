@@ -2,7 +2,11 @@
 
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-29（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2027-01-01（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
+
+在分支 `codex/r4-10-dcms-open-boundary`（基线 `04f486e`，本地提交待审查，不推送）新增显式可选的 L1 核守恒壁损失/再循环与自洽辐射陷获（`dcms_boundary.py`，经回调保持 L1 零依赖 L2/L6）、L2 向量化 `voigt_slab_escape_factor` 及 L6 均匀平板自吸收传输（`uniform_slab_isolated_v1` / `uniform_slab_grid_v1`），并同步 CLI 参数、归档身份校验与 OpenAPI 类型。DCMS 工况（ $p = 0.55\ \mathrm{Pa}$ 、 $T_{\mathrm{g}} = 400\ \mathrm{K}$ 、 $n_{\mathrm{e}} = 5 \times 10^{16}\ \mathrm{m^{-3}}$ ）四阶段消融与 12 工况扫参均收敛， `2.0 eV` 下主谱线恢复为 `Ar I 811.75 / 912.55 / 763.72 nm` ，窄窗 Voigt 网格核验一致性达 `7.3 ppm` （ `811.75 nm` ）与 `0.0125%` （ `750.59 nm` ）；44 条高置信度 NIST 差异线中 25 条占 `200–1100 nm` 带内总辐射 `12.57%` 。默认模型与闭合 0D 输出零改动；所有新增选项均标记 `simulation_assumption_only=True` 。[R4.10 第一阶段报告](R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)
 
 ## R4.9.4 / R4.9.4a 综合氩研究候选与交付收口
 

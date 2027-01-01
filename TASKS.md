@@ -1,5 +1,9 @@
 <!-- R3.2 history archive index -->
 
+## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
+
+- 第一阶段本地完成，待全新独立只读复审。分支 `codex/r4-10-dcms-open-boundary` 基于 `04f486e`（不推送，PR #91/#92 CI 全绿待负责人按序合并）。新增 L1 `dcms_boundary.py`（核守恒 Bohm/显式壁损失再循环与对数阻尼自洽辐射陷获，经回调解耦 L2/L6）、L2 向量化 `voigt_slab_escape_factor`、L6 显式可选 `boundary`/`forward.transfer`（`uniform_slab_isolated_v1` / `uniform_slab_grid_v1`）、`cr_research_archive.py` 身份同步、CLI 参数与 OpenAPI 类型；默认请求零改动且不继承闭合 0D 域。消融与 12 工况扫参（`p=0.55 Pa, T_g=400 K, ne=5e16 m^-3`）全部收敛；`2.0 eV` 下 `Ar II` 由 `91.09%` 降至 `7.71e-6`、主线回到 `811.75/912.55/763.72 nm`、`tau0(811.75)=0.1445`（`T=0.9510`），窄窗 Voigt 网格交叉核验一致性 7.3 ppm（`811.75 nm`）/ 0.0125%（`750.59 nm`）；44 条高置信度 NIST 异常中 25 条占带内总辐射 `12.57%`。`ruff`、`mypy`（573 文件）、边界审计、定向 pytest **89 passed**、`arspectwin.verify`、前端单测 **45 passed** 与 CLI 冒烟均通过。详见 [R4.10 第一阶段报告](docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)。
+
 ## R4.9 最小可信 Ar I/Ar II CR 闭环
 
 - R4.9.4 / R4.9.4a 综合候选已注册为研究模型，CLI、REST、浏览器和批量复算实测通过。4,219 条 FAC 来源更正（只读能隙审计最大差 `1.0926 eV`），叠加高态、Puech 与低态 FAC 校准。R4.9.4a 修复 `MCELROY_MODEL_IDS` 漏配、补齐 6 项负例回归测试与 E2E `run_id` 精确绑定，独立归档 `453347193944` 复算通过，并完成 DCMS 近似工况理论源谱预演。72/72 截断求解通过数值验收，物理判据为节点 1/12、离网格各 0/6。NIST 数值替换、态分辨价态补缺、输运/壁损失与历史资产恢复仍受阻塞。[R4.9.4 报告](docs/R4_9_4_INTEGRATED_CANDIDATE.zh.md)

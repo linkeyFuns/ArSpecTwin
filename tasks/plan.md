@@ -1,5 +1,20 @@
 # 阶段计划（活跃窗口：R2–R4）
 
+## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
+
+### R4.10 第一阶段：开放边界壁损失、自洽陷获与均匀平板传输（起点 `04f486e`）
+
+| 优先级 | 工作包 | 验收 |
+| --- | --- | --- |
+| P0 | L1 核守恒壁损失与自洽陷获 | `dcms_boundary.py` 零依赖 L2/L6；Bohm 与显式频率按 `Z` 缩放并返回 `ArI:T01`；阻尼 Picard 迭代对布居与原始 `beta` 双向收敛，不收敛显式报错。 |
+| P0 | L2 逃逸因子与 L6 传输接入 | `voigt_slab_escape_factor` 通过高斯/洛伦兹/Voigt 极限测试；`boundary=None, transfer=None` 零漂移；`open-boundary-v1` 独立身份且不继承闭合 0D 截断域。 |
+| P1 | CLI、归档同步与 OpenAPI | `cr-research` 新增可选参数；`cr_research_archive.py` 同步 `has_state_ext`；OpenAPI 类型重新生成并通过 Check 11/13 与全部 19 项架构检查。 |
+| P1 | DCMS 消融、扫参与辐射异常权重 | 完成 `S0–S3` 消融、12 工况 `Te x L_eff` 扫参、窄窗 Voigt 网格交叉核验与 44 条高置信度 NIST 异常辐射占比审计，导出 CSV 与 `summary.json`。 |
+
+- 审批边界。全部新功能严格 opt-in（`research_only=True`、`simulation_assumption_only=True`），不改冻结模型、默认 `crv12_306state`、门禁及 `EXP-AR-v1.0.0`；分支本地提交不推送。
+- 已完成。代码、测试、`r410_dcms_source_study.py` 与报告 [R4.10 第一阶段报告](../docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md) 完成；`ruff`、`mypy` 573 文件、边界检查、定向 89 项、`arspectwin.verify`、前端 45 项与 CLI 冒烟均通过。
+- 待办。全新独立只读会话审查固定本地提交；PR #91 → PR #92 由负责人按序合并后再决定 R4.10 推送及第二阶段（44 条异常辐射核准、`F019` 回流与双麦克斯韦 EEDF / 磁化约束系数）。
+
 ## R4.9 最小可信 Ar I/Ar II CR 闭环
 
 ### R4.9.4 辐射网络与综合研究候选（起点 `488e9cf`）
