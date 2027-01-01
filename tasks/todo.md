@@ -301,3 +301,86 @@
 4. 科学影响。无；数值结论与证据哈希不变。
 5. 已知问题与未运行项。等待 PR #91 CI 重跑。
 6. 接续计划。R4.8.1 CI 修复提交｜PR #91 CI 全绿后由负责人决定合并；随后继续 R4.9。
+
+## R4.9 最小可信 Ar I/Ar II CR 闭环（阶段一，2026-12-31）
+
+1. 改动。分支 `codex/r4-9-ar1-ar2-closure`（基于 R4.8.1 整改）。新增 `scripts/fac_inputs/r49_mixed_charge_expanded.py`、`scripts/r49_mixed_charge_identity.py`、`scripts/r49_truncation_ablation.py`，补充 `tests/test_r48_atomic_closure.py` 详细低能级映射单测；新增 `docs/R4_9_AR1_AR2_CLOSURE.zh.md` 并更新 `tasks/plan.md`、`TASKS.md`。
+2. 能力。扩展混合价态 FAC 结构支持 139 能级身份审计（含映射低能级 E1 详细指纹）；可按严格判据准入 L046/L047 并输出 CI/TBR 与三分段 RR 证据；可对 CE/RR/组合变体分别执行同源 72 次截断回放。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（含 `test_r48_atomic_closure.py`、R4.2–R4.7、atomic data hub 与架构守卫）：75 passed；`verify_textbook.py`：PASSED。实跑：扩展混合结构 139 能级、5 份能级表一致（最大能差 0）；L046→87（纯度 1.0、族余弦 0.932、详细余弦 0.885、A 比 0.836、dE −0.152 eV）、L047→88（1.0/0.947/0.952/0.854/−0.155 eV）通过，L017 无候选通过（最佳 A 比 0.319）；CI/TBR 12 条正过程（L046 8、L047 4，阈值 22.67–23.52 eV）；RR 632/632 质量通过、重叠差 0、目标 12 通道全通过。截断消融（3×72 求解全部接受）：CE-only 节点 0/12、C10→E15 可见 44.66%、份额 13.13 pp；RR-only 3/12、39.44%、10.54 pp；combined 0/12、47.24%、13.21 pp（冻结基线 2/12、36.63%）。本地产物在 `outputs/r4-9/`（33 文件、665,202,703 字节）。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改。L046/L047 首次在扩展混合基组通过严格身份判据并得到态分辨 CI/TBR/RR 研究速率，但尚未映射入 CR 候选；L017 仍未解决；截断恶化因果锁定为 CE 校准，RR 不是主因，节点仍 0/12，不宣称物理收敛。
+5. 已知问题与未运行项。Ar I 激发网络分层校准、候选前端/归档全链路、L046/L047 速率入模评估、L017 消歧与独立复审未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
+6. 接续计划。R4.9 阶段一固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对扩展身份判据、跨运行能级一致性、CI/RR 证据与截断消融｜Critical=0、Required=0 且 CI 全绿后由负责人决定推送/开 PR 与合并；后续继续 R4.9 分层校准与候选贯通。
+
+## R4.9 最小可信 Ar I/Ar II CR 闭环（阶段二，2026-12-31）
+
+1. 改动。新增 `scripts/r49_candidate_assembly.py`、`scripts/r49_ar1_ce_layering.py`；`scripts/r48_candidate_workflow_check.py` 增加 `--model-id`/`--parent-model-id` 参数；`tests/test_r48_atomic_closure.py` 增至 8 项（新增 4p 映射/负例与组标签单测）；更新 `docs/R4_9_AR1_AR2_CLOSURE.zh.md`、`tasks/plan.md`、`TASKS.md`。
+2. 能力。可将 L046/L047 的 CI/TBR/RR 速率按 2J/宇称与能量序映射到冻结 ArI 4p 态并组装独立候选；可执行六工况收敛与高 Te 敏感性评估；可按高态组态组施加 CE 校准并评估 811.75/750.59 nm 与 ADF15 比值；可复用共享 API/归档边界复核 R4.9 候选。
+3. 命令与结果。`ruff check --no-cache .`：All checks passed；`mypy src backend`：Success（572 source files）；定向 pytest（含 `test_r48_atomic_closure.py`、R4.2–R4.7、atomic data hub 与架构守卫）：77 passed；`verify_textbook.py`：PASSED。实跑：候选 `crv13_mcelroy45_r49_ar1_ar2_local_candidate`（585 能级、263,005 过程、+36 过程）dataset SHA-256 `a6cacd00…`；18/18 数值接受，相对 R4.7 候选最大 811.75 nm 相对变化 4.6e-9，相对冻结 811.75 nm −64.80%、750.59 nm −44.24%、可见 −54.73%、近红外 −63.04%、Ar II 份额 3.199 pp；高 Te（3.0/1e18、4.5/1e18、4.5/1e19）最大布居相对变化 3.69e-7/3.21e-6/7.40e-6；CE 分层 30/30 数值接受：3d1 单组 811.75 nm −42.9%/−39.3%/−29.7%、750.59 nm −24.3%/−26.1%/−16.2%，全部组 −64.5%/−63.7%/−45.3% 与 −42.1%/−44.4%/−23.1%；API 两工况均 87,519 线、状态 VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE，归档以未注册模型 ID 拒绝。本地产物 `outputs/r4-9/` 共 38 文件、995,127,175 字节；新证据哈希：`candidate-convergence.json` `a594b002…`、`ce-layering.json` `1e6d7266…`、`candidate-workflow.json` `18f3ee01…`。
+4. 科学影响。冻结模型、默认模型、资产与门禁未改。L046/L047 速率首次进入独立候选并验证在 Te≤4.5 eV 范围内影响可忽略；CE 分层锁定 3d1 高态组为 811.75/750.59 nm 变化主导来源，且组级缩放无法同时改善两条谱线（750.59 nm 过冲），后续需过程分辨校准；不宣称物理收敛。
+5. 已知问题与未运行项。L017 身份消解、过程分辨 CE 校准、n=11–15 高态回流/级联通道定位、候选注册表准入与前端贯通、独立只读复审未完成；全量非过滤 pytest、浏览器 E2E 与实验验证未运行。
+6. 接续计划。R4.9 阶段二固定提交｜全新只读会话（Codex GPT-6.2 Sol 高推理只读，实际可用性由接手者核实）｜独立审查 high｜核对候选映射与收敛、CE 分层诊断、证据哈希与 PR #92｜Critical=0、Required=0 且 CI 全绿后由负责人决定合并（先 PR #91）；后续优先 L017 消歧、过程分辨 CE 校准与注册表准入。
+
+
+## R4.9.1–R4.9.5 连续验收
+
+1. 改动。核对 PR #91 与 #92 的固定提交，修复双波段汇总、截断归因、回放数据集与网格绑定、科研产物覆盖及中性 Ar I 能级映射。保持上一轮科研产物的原始身份。主工作从 `98f1d7a` 开始。
+2. 能力。按 Ar I 4p→4s E1 指纹与目标能隙重算 FAC，三态对共 9 条 CI/TBR/RR 进入 585 态研究候选。现有工作台可调用、查看通量、导出、对照、扫描、存档与复算，现有批处理从显式资产根恢复三种工况。
+3. 命令与结果。`scripts.r49_candidate_assembly` 六工况 18/18；`scripts.r47_truncation_replay` 72/72 数值接受；`scripts.r49_process_diagnostics` 产生逐过程排序和 10 工况的四组高态消融；真实 Chromium 的候选全链路通过，归档 `6e4f4877613b` 完整验证；`scripts.r4_forward_batch` 3 完成、3 哈希复用。报告记录原始证据位置和 SHA-256。
+4. 科学影响。固定速率三态对的最大谱线影响低于 4.13×10⁻⁹。811.75 nm 的主碰撞灵敏度集中于 F021；750.59 nm 的主灵敏度集中于直达 T15 的激发和 F026/F032 级联。候选截断节点 0/12，两种离网格各 0/6。默认模型和科学门禁保持原身份。
+5. 已知问题与未运行项。关键线仍偏离 ADF15，L017 与多条跨价态通道缺失，物理可信域尚未建立。全量测试中至少有历史数据源身份与 CR v1 参考问题，实际完整统计随后补记。
+6. 接续与验收。整改后本地固定提交｜Codex 全新会话｜GPT-6，具体 API 模型 ID 与推理档未披露｜独立只读复审｜核验新增研究证据、API 兼容性和数据哈希，区分合并与发布的门禁。原提交的初审由同模型全新会话完成，Critical=0，Required 已纳入整改。
+
+复核与验收结果：
+
+- 固定代码提交 `9dd9637` 独立只读复审 Critical 0、Required 0。数据集逐字节重建一致，过程响应经实际矩阵中心差分核验。归档同线程独立复算四项匹配；跨线程环境出现末位数值差异，原有比较判据保持。
+- 已验证 108 项定向 Python、45 项前端单元、24 个 Chromium 用例（两次运行覆盖）、19 项架构检查、Ruff、mypy 572 源文件、OpenAPI 类型一致性和教材检查。模型包从独立资产根恢复后的归档数值、身份和质量精确匹配，来源记录区分资产解析方式。
+- 无 marker 过滤的全量 Python 结束，4,453 通过、82 失败、62 错误、38 跳过。主要阻塞为历史原始文件未匹配登记 SHA-256 和 M1/M2 冻结报告缺失。按仓库 CI marker 过滤的本地运行 4,167 通过、1 失败、38 跳过、429 筛除；旧 CR v1 的单线程精度用例恢复默认线程后定向重跑通过。
+- 结束条件。R4.9 本地研究闭环与固定身份已经交付。物理与全量工程冻结受阻，未满足正式验收。后续核验从 `9dd9637` 与本地证据包开始，由负责人确认历史资产恢复后，使用同一 Codex 模型的只读复核及现有 CI 验证。本轮分支是 `codex/r4-9-ar1-ar2-closure`；远端 PR #91 和 #92 保留各自已审查的提交。
+
+
+## R4.9.2 高态伪混合修复、关键线激发审计与截断诊断（2026-12-31）
+
+1. 改动。分支 `codex/r4-9-ar1-ar2-closure`（起点 `74bae69`），未推送或合并 PR #91/#92。新增 `scripts/fac_inputs/r492_rydberg_spd_converged.py`、`scripts/fac_inputs/r492_l017_ci_probe.py`、`scripts/r492_rydberg_truncation_repair.py`、`scripts/r492_keyline_puech_audit.py`、`scripts/r492_cross_charge_and_l017.py`、`tests/test_r492_physics_closure.py` 与 [R4.9.2 报告](../docs/R4_9_2_PHYSICS_CLOSURE.zh.md)；更新 `TASKS.md` 与 `tasks/plan.md`；清理根目录 2 个误生成的重定向残留文件。冻结模型、默认 `crv12_306state`、注册表、manifest、`.gitattributes` 与 `nist-radiative` 均未修改。
+2. 能力。实现逐主量子数 `per-n` FAC 高态结构/TR/CI/校准 CE 计算与 $n^{-3}$ 单调标度自动拦截；实现基于 NIST ASD E1 分支指纹最优二分匹配的 Puech `3d/5s/5p` 审计（含 `F028`/`F029` 能量互换消歧与 `nist-radiative` 只读异常检查）、保持矩阵连通的日冕基态+级联 ADF15 隔离对照、18 工况 ADF11 对照及 `L017` 单次关联探针。产出独立研究候选 `crv13_mcelroy45_r492_physics_candidate`（585 能级、262,978 过程、82,631 跃迁，SHA-256 `c3de39377bbfa437fd508776f1eef077d38f269a7655f9737dfce6e6c4296b24`，`research_only=true`、`production_admission=false`）。
+3. 命令与结果。PR #92 CI（`52941737945` on `74bae69`）全部通过（`frontend`、`quality 3.12`、`quality 3.13`）。WSL FAC 1.1.5 完成 `per-n` TR+CI、5 块 `ce_g` 校准（最大能级与阈值误差 `1.776×10⁻¹⁵ eV`）与 `l017probe`（276 能级、12,111 跃迁）；`rp=4000` 对 `rp=8000` 强跃迁 $A \ge 10^4\ \mathrm{s^{-1}}$ 最大相对差 `0.49%`（ $A \ge 10^3\ \mathrm{s^{-1}}$ `1.11%`、强 CI `0.64%`）。在 `OPENBLAS_NUM_THREADS=1`、`PYTHONPATH=` 下：`scripts.r492_rydberg_truncation_repair`、`scripts.r492_keyline_puech_audit`、`scripts.r492_cross_charge_and_l017`、`scripts.r47_truncation_replay`（72/72 数值接受）、`scripts.r49_process_diagnostics`、`scripts.r48_candidate_workflow_check`（两工况均返回 82,631 线，归档被冻结注册表门禁阻断）全部退出 0。工程门禁：`ruff check --no-cache .`、`mypy src backend`（572 源文件）、`scripts.audit_package_imports --check`、定向 `pytest`（42 passed）、`docs/textbook/verify_textbook.py` 通过（报告写入后已复验）。
+4. 科学影响。定位历史 `n=11`–`20` 辐射爆增根因为单块 `Structure(BOUND)` 在 `ArI:T07` 中引入伪 Rydberg `np` 混入（`19d8→T07` 旧/新 `10,118.92×`、`11s4→T07` `44.66×`）及 `19p0/20p0` 近半混叠。单因素截断：`v1` `0/12`、`v2` `3/12`、`v3` `2/12`（`C10→E15` 可见/近红外 `47.24%→16.15%`）；主候选 `1/12`、离网格各 `0/6`，`1.0 eV, 10¹⁶ m⁻³` 可见带增长由 `+94.59%` 降至 `+10.81%`。E1 匹配准入 17 条 Puech Tier-A 通道（排除 `F018`/`F025`/`F030`），`811.75 nm / ADF15` 降至全 CR `3.04–3.82`、日冕 `1.92–2.53`；`750.59 nm / ADF15` 降至 `0.41–0.49`（直达底线 `0.36–0.44`）；只读检出冻结 `nist-radiative` 57 条 `3d/5s/5p` 异常未改。ADF11 最大份额差 `0.5850→0.5416`（低密度 Ar II `0.2113%→0.2430%`，ADF11 `3.089%`）；`L017` 最佳 `FAC 16` 总 `A` 比 `0.460 < 0.50` 保持 `unresolved`。未向 ADF15/ADF11 调参。
+5. 已知问题与未运行项。主候选截断仍未闭合（`1/12`，离网格各 `0/6`），`s/p/d3..f5→n=11`–`20` CE 仍未重算（`g,s,p` 首块超 180 s 终止）；`811.75 nm` 仍受 `F015` 混并、`F023` 缺失与 `4s→4p` 限制；57 条 `nist-radiative` 异常待负责人批准后专项核查；激发态 DR 与 `L017` 缺口仍在；未将主候选登记入冻结注册表，未重跑浏览器 E2E、全量非过滤 Python 测试或独立只读复审。
+6. 接续计划。任务与起始提交：`R4.9.2 本地固定提交（分支 codex/r4-9-ar1-ar2-closure，基于 74bae69）`｜智能体或平台：`全新独立只读会话（Codex 或 Antigravity，实际可用性由接手者核实）`｜具体模型名或 ID：`推荐 gpt-6.2-sol 或 Gemini 高推理只读（具体 ID 与推理档由接手者核实）`｜工作模式与推理档：`独立只读审查、high`｜选择理由：`需独立复核 per-n 伪混合根因、网格收敛口径、coronal_ground_only 连通性、57 条只读异常、v1/v2/v3 与主候选哈希及未调参边界`｜交付与验收：`Critical=0、Required=0 后再由负责人决定推送 PR、注册表准入、s/p→n=11-20 补算及 nist-radiative 专项审批`。
+
+## R4.9.3 原子数据一致性审查整改
+
+1. 改动。基线 `722b4d1`。三份 R4.9.2 审计脚本增加 FAC 身份、能隙、温度轴、物理通道和外部参考的证据绑定，重新实现纯基态加自发辐射级联对照，并对 750.59 nm 应用光子分支换算。逐条追溯 57 条历史差异，保留冻结模型的原始证据。详见 [复核报告](../docs/R4_9_3_ATOMIC_CONSISTENCY.zh.md)。
+2. 能力。支持严格重建校准 TR/CI/TBR 及 4s/4p 分块 CE 变体，独立验证 Saha 逆平衡，截断回放核对资产、快照、网格、判据和结果摘要。共享谱服务固定密度及准中性工况均返回 82,655 条线，归档报告研究变体未知 ID。
+3. 命令与结果。FAC 1.1.5 校准 CI 500/500、十块 CE 3,640 条。两份 `scripts.r47_truncation_replay` 各 72/72 数值接受、物理节点各 2/12、两种离网格各 0/6。定向 pytest 49 项通过，`python -m arspectwin.verify` 48 项后端、前端 lint 和生产构建通过，Ruff、mypy 572 文件、架构与教材检查通过。历史 CI 和错误 ADF15 字节经实际调用拒绝。PR #92 原固定提交的两档 Python 和前端 CI 通过。
+4. 科学影响。旧 CI 有 497 条与目标阈值不符，校准后全部通过。TBR 最大残差 `4.125e-14`。加入 4s/4p 后 C10→E15 最坏值从 13.98% 到 14.07%，关键线 PEC 变化至多 0.0733%。源标签问题覆盖 4,219 条 FAC82 辐射，其中 57 条曾被报作 NIST 差异。L017 仍未过既有门禁。
+5. 已知问题与未运行项。完整基组收敛、高激发态碰撞转移、可信辐射映射和激发态 DR 仍待研究。独立复审、候选注册、工作台端到端和无过滤全量验收待完成。本地产物在 `outputs/r4-9-3/`，远端 PR #92 保持开放。
+6. 接续计划。R4.9.3 本地整改提交，起点 `722b4d1`｜Codex 全新会话｜推荐 GPT-6，实际模型 ID 未暴露｜独立只读审查，建议高推理｜核对数据身份、20 条历史弱 CI 留用、ADF15 与截断口径｜验收固定差异、哈希和失效输入拒绝证据，负责人据此决定辐射专题修订及研究注册。
+
+
+## R4.9.4 辐射来源核查与综合候选首轮
+
+1. 改动。基于 `488e9cf` 登记六个工作包，新增 `scripts/r494_integrated_candidate.py`，追溯 AKD-82 并组装本地研究候选。
+2. 能力。4,219 条记录逐一核对 FAC 原表、历史候选、过程分组、上下态及 A 值。综合候选纳入高态、17 对 Puech 和 1,204 对低态 FAC 激发与去激发。
+3. 命令与结果。`python -m scripts.r494_integrated_candidate` 连续两次退出 0，证据字节一致。`scripts.r48_candidate_workflow_check` 两工况各返回 82,655 条线。产物在 `outputs/r4-9-4/`，数据集哈希 `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5`。Ruff、教材检查和 Git 差异检查通过。
+4. 科学影响。更正了已由原表证明的来源标签，综合候选沿用原表 A 值。与 NIST 有差异的 57 条仍需逐条核准谱学身份及替换证据。
+5. 已知问题与未运行项。研究候选待注册，归档入口已验证会拒绝未知模型 ID。统一截断、ADF11/ADF15、通量和灵敏度排序、浏览器与批量复算、历史资产恢复待执行。
+6. 接续。起点 `488e9cf` 加本地 R4.9.4 组装差异｜Codex｜推荐 `gpt-6.2-sol`，可用性由接手者确认｜可写实现、高推理｜推进谱学核准和统一物理对照｜对照固定候选哈希并提交工况和逐判据证据。另用独立只读会话复审。
+
+
+## R4.9.4 综合候选统一验证与研究交付
+
+1. 改动。基线 `488e9cf`。新增综合候选组装及对照脚本、独立研究注册和资产条目、可指定研究模型的浏览器验收入口。改动按候选 ID 隔离，回退本轮配置条目可退回原模型目录。
+2. 能力。综合候选用同一 SHA-256 贯通 CLI、REST、Web、批量和归档。归档 `41719354259c` 在第二资产根及新进程复算通过。
+3. 命令与结果。截断 72/72 数值接受，节点 1/12、离网格各 0/6。ADF11 18 点、ADF15 3 点完成。pytest 定向 69 项、全栈 48 项后端与前端构建、Chromium 候选端到端、Ruff、mypy、导入边界、教材检查均通过。批量首次 3/3、复用 3/3。无过滤全量 pytest 4,465 通过、81 失败、62 错误、38 跳过，失败或错误全部带本地依赖标记。
+4. 科学影响。4,219 条 FAC 来源归档纠正，57 条差异保留数值待谱学核准。统一候选最坏 C10→E15 光谱变化 15.12%。净通量和灵敏度表定位基态电离、F019 回流和 T07/T15 复合。已核查现有母态总 DR 与公开 ADF09 线索，缺候选中性终态数据。
+5. 已知问题与未运行项。物理冻结待达标，态分辨补缺和辐射候选替换待原始证据。历史三个原始导出哈希不符且链接返回 404，三个 M1 冻结报告目录缺失。远端 PR #92 仍为 `488e9cf`。
+6. 接续。R4.9.4 对照与交付，自 `488e9cf`｜Codex｜本轮 `gpt-6.2-sol`，推荐同模型，可用性由接手者核验｜独立只读、高推理｜审查原表映射、重复率防护和科学限制｜固定 Git 差异、数据集哈希、回放判据和档案复算证据。依据核准的态分辨原始表推进辐射和价态专项。
+
+## R4.9.4a 审查整改与 DCMS 理论源谱预演（2027-01-01）
+
+1. **改动**：起点 `c39082a`（分支 `codex/r4-9-ar1-ar2-closure`）。`src/arspectwin/simulate/cr_research.py` 增补 `MCELROY45_R494_MODEL_ID` 并纳入 `MCELROY_MODEL_IDS`；重构 `scripts/r494_integrated_candidate.py` 与 `scripts/r494_science_validation.py` 抽取可测辅助函数、增加重复跃迁/重复过程拒绝与只读能隙差统计；新增 `tests/test_r494_integrated_candidate.py`；修改 `frontend/e2e/r3_1_cr_workflow.spec.ts` 从保存横幅提取本次 `run_id` 并以 `GET /runs/{run_id}` 校验；更新 `docs/R4_9_4_INTEGRATED_CANDIDATE.zh.md`、`docs/project_status.zh.md`、`TASKS.md`、`tasks/plan.md`。冻结资产、默认 `crv12_306state`、门禁与 R4.9.4 数据集字节未改。
+2. **能力**：R4.9.4 综合候选在目录、CLI、REST、归档与前端统一恢复 15 冻结节点策略（`mcelroy-tabulated-nodes/1`）并拒绝离网格默认调用；派生 McElroy 模型漏配现由回归测试自动拦截；R4.9.4 组装与科学验证脚本具备重复/错配/哈希/轴负例测试与只读能隙审计输出；浏览器 E2E 精确绑定本次保存运行。
+3. **命令与结果**：重建 `outputs/r4-9-4/integrated-r494a/`（`dataset_sha256` 逐字节一致 `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5`，`radiative_gap_audit_summary` 最大能隙差 `1.0926351 eV`）；CLI `--te 1.5` 输出 `mcelroy-tabulated-nodes/1`，`--te 1.3` 退出码 1 拒绝；独立第二资产根新进程归档复算 `453347193944` 四项全匹配（内容 SHA-256 `001d8345...`）；`ruff check --no-cache .`、`mypy src backend`（572 文件）、`audit_package_imports --check`、`arspectwin.verify`（48 项后端 + oxlint + tsc/vite 构建）、前端单测 45/45、定向 pytest（`test_r494_integrated_candidate.py` 6/6，其余 7 个测试文件 78/78）与 Chromium `default CR workspace` 端到端 1/1（53.6 s）通过。DCMS 预演产物写入 `outputs/r4-9-4/dcms-preview/`（5 组宽波段 + 8 组 0.8 nm 窄窗 Voigt，摘要 SHA-256 `af238837...`）。
+4. **科学影响**：不改变 R4.9.4 物理求解数值与截断结论（节点 1/12、离网格 0/6）。DCMS 预演表明： `Te = 1.0 eV` 下 R4.9.4 已消除冻结 McElroy45 中 396.25 nm 异常线霸榜问题，主谱线回到 811.75 / 912.55 / 763.72 nm；但在 `Te = 1.5–2.5 eV` 下闭合 0D CR 产生严重过电离（Ar II+Ar III 达 `44.9%–99.5%`），且因低估 4s 亚稳态密度，窄窗 `tau_0` 仍远小于真实 DCMS。
+5. **已知问题与未运行项**：57 条辐射差异、态分辨跨价态补缺、激发态 DR、闭合 0D 缺少输运/壁损失与共振辐射陷获/4s 自吸收仍待 R4.10；未重跑全量无过滤 pytest 与实验验证。
+6. **接续计划**：R4.9.4a 固定整改提交，起点 `c39082a`｜全新独立只读会话（Antigravity `research` 子智能体，备选 Codex `gpt-6.2-sol`，可用性由接手者核实）｜独立只读审查、高推理｜核对 `MCELROY_MODEL_IDS` 覆盖完整性、组装/验证脚本负例与数据集字节不变、E2E `run_id` 绑定及文档 GFM 格式｜`Critical=0 / Required=0` 且远端 CI 全绿后推送并更新 PR #92，待负责人按 PR #91 → PR #92 顺序合并后启动 R4.10。

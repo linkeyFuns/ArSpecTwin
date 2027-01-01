@@ -66,12 +66,16 @@ M10_MODEL_ID = "crv13_m10_explicit_560"
 MCELROY45_MODEL_ID = "crv13_mcelroy45_explicit_560"
 MCELROY45_R42_T03_MODEL_ID = "crv13_mcelroy45_r42_t03_candidate"
 MCELROY45_TOP25_CONTROL_ID = "crv13_mcelroy45_r44_top25_internal_extension_control"
+MCELROY45_R491_MODEL_ID = "crv13_mcelroy45_r491_ar1_ar2_candidate"
+MCELROY45_R494_MODEL_ID = "crv13_mcelroy45_r494_integrated_research_candidate"
 MCELROY250_INTERNAL_MODEL_ID = "crv13_mcelroy250_internal_ar2"
 MCELROY250_R42_ZERO_GAP_MODEL_ID = "crv13_mcelroy250_r42_zero_gap_candidate"
 MCELROY_MODEL_IDS = (
     MCELROY45_MODEL_ID,
     MCELROY45_R42_T03_MODEL_ID,
     MCELROY45_TOP25_CONTROL_ID,
+    MCELROY45_R491_MODEL_ID,
+    MCELROY45_R494_MODEL_ID,
     MCELROY250_INTERNAL_MODEL_ID,
     MCELROY250_R42_ZERO_GAP_MODEL_ID,
 )
@@ -508,6 +512,10 @@ class CRResearchResult(StrictModel):
     )
     state_conversion: dict[str, Any] | None = Field(
         default=None, exclude_if=lambda value: value is None,
+    )
+    process_fluxes_m3_s: dict[str, FiniteFloat] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="Directed event rates in m^-3 s^-1 for the candidate's new processes.",
     )
 
 
@@ -1037,7 +1045,8 @@ def run_cr_research_spectrum(
     start = time.perf_counter()
     metrics = solve_and_measure(
         data, roles=model_state_roles(entry, data), los_m=request.los_m,
-        temperature_policy=temp_policy, **identity,
+        temperature_policy=temp_policy, process_flux_source_id=entry.get("process_flux_source_id"),
+        **identity,
     )
     solve_s = time.perf_counter() - start
     eval_diag = metrics.get("temperature_evaluation_diagnostics") or {}
@@ -1246,4 +1255,5 @@ def run_cr_research_spectrum(
         forward=forward,
         state_conversion=state_conversion,
         optical_diagnostics=diagnostics,
+        process_fluxes_m3_s=metrics.get("selected_process_fluxes_m3_s"),
     )

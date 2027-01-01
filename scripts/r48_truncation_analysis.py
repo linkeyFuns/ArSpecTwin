@@ -119,10 +119,9 @@ def main() -> None:
             for baseline_name, rows in rows_by_baseline.items():
                 effects[variant][baseline_name] = {
                     "max_visible_nir_integrated_change": max(
-                        abs(float(row["spectral_bands"]["visible_450_650_nm"][
-                            "relative_integrated_change"
-                        ]))
+                        abs(float(row["spectral_bands"][band]["relative_integrated_change"]))
                         for row in rows
+                        for band in ("visible_450_650_nm", "near_ir_700_950_nm")
                     ),
                     "max_key_line_811_relative_change": max(
                         abs(float(row["key_lines"]["ArI_811p75"]["relative_change"]))
@@ -158,8 +157,7 @@ def main() -> None:
         },
         "ablation_spectral_effects": ablation_effect,
         "attribution": (
-            "Visible/near-IR truncation sensitivity is dominated by C10->E15 "
-            "(removal of n=11..15); "
+            f"Largest visible/near-IR variation occurs in {dominant}; "
             f"passed conditions C10->E15: frozen "
             f"{frozen_segments['C10_to_E15']['passed_count']}/"
             f"{frozen_segments['C10_to_E15']['condition_count']}, candidate "

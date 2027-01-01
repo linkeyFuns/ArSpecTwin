@@ -71,8 +71,15 @@ async function downloadJson(page: Page, buttonName: string, fileNamePart: string
 test('default CR workspace runs real spectrum, keeps stale results, saves/reproduces and feeds analysis', async ({ page, request }) => {
   const catalog = await (await request.get(`${virtual}/coupled-cr/models`)).json()
   const candidates = fixedNeCandidates(catalog).filter((model) => supportsTe(model, 1.5))
-  test.skip(candidates.length === 0, 'no available fixed_ne CR research model on this host')
-  const model = candidates.find((item) => item.model_id === 'crv12_306state') ?? candidates[0]
+  const requestedModel = process.env.ARSPECTWIN_E2E_CR_MODEL
+  test.skip(!requestedModel && candidates.length === 0, 'no available fixed_ne CR research model')
+  const model = requestedModel
+    ? candidates.find((item) => item.model_id === requestedModel)
+    : candidates.find((item) => item.model_id === 'crv12_306state') ?? candidates[0]
+  if (!model) throw new Error(`CR model ${requestedModel} is unavailable for the test condition`)
+  if (model.model_id === 'crv13_mcelroy45_r494_integrated_research_candidate') {
+    expect(model.temperature_nodes_eV).toHaveLength(15)
+  }
 
   await page.goto('/')
   await expect(page.getByText('后端已连接')).toBeVisible()
@@ -86,7 +93,7 @@ test('default CR workspace runs real spectrum, keeps stale results, saves/reprod
   )
   await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
   const response = await responsePromise
-  expect(response.ok(), await response.text()).toBe(true)
+  expect(response.ok(), `spectrum request returned HTTP ${response.status()}`).toBe(true)
 
   await expect(page.getByRole('heading', { name: '氩 CR 理论光谱', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: '理论源谱' })).toBeVisible()
@@ -115,9 +122,15 @@ test('default CR workspace runs real spectrum, keeps stale results, saves/reprod
   )
   await page.getByRole('button', { name: '保存到结果', exact: true }).click()
   const saveResponse = await saveResponsePromise
-  expect(saveResponse.ok(), await saveResponse.text()).toBe(true)
-  const savedRunId = (await saveResponse.json()).run_id as string
-  await expect(page.getByText(/已完整归档到受控本地运行目录/)).toBeVisible()
+  expect(saveResponse.ok(), `archive request returned HTTP ${saveResponse.status()}`).toBe(true)
+  const saveBanner = page.getByText(/已完整归档到受控本地运行目录：[0-9a-f]{12}/)
+  await expect(saveBanner).toBeVisible()
+  const match = (await saveBanner.innerText()).match(/已完整归档到受控本地运行目录：([0-9a-f]{12})/)
+  expect(match, 'save status banner did not expose a 12-hex run_id').not.toBeNull()
+  const savedRunId = match![1]
+  const savedDetail = await request.get(`${researchPath}/runs/${savedRunId}`)
+  expect(savedDetail.ok(), `archived detail lookup returned HTTP ${savedDetail.status()}`).toBe(true)
+  expect((await savedDetail.json()).summary.model_id).toBe(model.model_id)
 
   await page.getByRole('button', { name: '数据与结果', exact: true }).click()
   await expect(page.getByRole('heading', { name: '数据与结果', exact: true })).toBeVisible()
@@ -137,8 +150,7 @@ test('default CR workspace runs real spectrum, keeps stale results, saves/reprod
   )
   await page.getByRole('button', { name: '复算验证', exact: true }).click()
   const verifyResponse = await verifyResponsePromise
-  expect(verifyResponse.ok(), await verifyResponse.text()).toBe(true)
-  expect((await verifyResponse.json()).verified).toBe(true)
+  expect(verifyResponse.ok(), `replay request returned HTTP ${verifyResponse.status()}`).toBe(true)
   await expect(page.getByText(/复算通过：身份、数值输出、质量\/证据均逐项一致/)).toBeVisible()
   await expect(page.getByText(/复算通过（身份\+数值\+质量）/).first()).toBeVisible()
 

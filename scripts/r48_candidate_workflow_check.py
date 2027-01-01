@@ -37,6 +37,8 @@ CONDITIONS = (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate-dataset", type=Path, required=True)
+    parser.add_argument("--model-id", default=MODEL_ID)
+    parser.add_argument("--parent-model-id", default=PARENT_ID)
     parser.add_argument("--archive-root", type=Path, default=Path("outputs/r4-8/archive"))
     parser.add_argument(
         "--out", type=Path, default=Path("outputs/r4-8/candidate-workflow.json"),
@@ -45,9 +47,9 @@ def main() -> None:
     dataset = AtomicKineticDataset.model_validate_json(
         args.candidate_dataset.read_text(encoding="utf-8")
     )
-    entry = dict(get_model_entry(load_registry(), PARENT_ID))
+    entry = dict(get_model_entry(load_registry(), args.parent_model_id))
     entry.update({
-        "model_id": MODEL_ID,
+        "model_id": args.model_id,
         "dataset_sha256": sha256_file(args.candidate_dataset),
         "research_only": True,
         "production_admission": False,
@@ -59,7 +61,7 @@ def main() -> None:
     results = []
     for condition in CONDITIONS:
         request = CRResearchRequest.model_validate({
-            "model_id": MODEL_ID,
+            "model_id": args.model_id,
             "mode": condition["mode"],
             "te_eV": condition["te_eV"],
             "ne_m3": condition["ne_m3"],
@@ -87,7 +89,7 @@ def main() -> None:
     try:
         service = CrResearchArchiveService(args.archive_root)
         request = CRResearchRequest.model_validate({
-            "model_id": MODEL_ID,
+            "model_id": args.model_id,
             "mode": "fixed_ne",
             "te_eV": 1.0,
             "ne_m3": 1.0e16,
