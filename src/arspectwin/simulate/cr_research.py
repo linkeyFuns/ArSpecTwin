@@ -67,6 +67,7 @@ MCELROY45_MODEL_ID = "crv13_mcelroy45_explicit_560"
 MCELROY45_R42_T03_MODEL_ID = "crv13_mcelroy45_r42_t03_candidate"
 MCELROY45_TOP25_CONTROL_ID = "crv13_mcelroy45_r44_top25_internal_extension_control"
 MCELROY45_R491_MODEL_ID = "crv13_mcelroy45_r491_ar1_ar2_candidate"
+MCELROY45_R494_MODEL_ID = "crv13_mcelroy45_r494_integrated_research_candidate"
 MCELROY250_INTERNAL_MODEL_ID = "crv13_mcelroy250_internal_ar2"
 MCELROY250_R42_ZERO_GAP_MODEL_ID = "crv13_mcelroy250_r42_zero_gap_candidate"
 MCELROY_MODEL_IDS = (
@@ -74,6 +75,7 @@ MCELROY_MODEL_IDS = (
     MCELROY45_R42_T03_MODEL_ID,
     MCELROY45_TOP25_CONTROL_ID,
     MCELROY45_R491_MODEL_ID,
+    MCELROY45_R494_MODEL_ID,
     MCELROY250_INTERNAL_MODEL_ID,
     MCELROY250_R42_ZERO_GAP_MODEL_ID,
 )

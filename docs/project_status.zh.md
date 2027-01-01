@@ -4,6 +4,10 @@
 
 更新：2026-12-29（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## R4.9.4 / R4.9.4a 综合氩研究候选与交付收口
+
+在分支 `codex/r4-9-ar1-ar2-closure` 交付综合研究候选 `crv13_mcelroy45_r494_integrated_research_candidate`（585 能级、262,978 动力学过程、82,655 辐射跃迁，数据集 SHA-256 `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5`），完成 CLI、REST、Web 工作台、批量计算与跨资产根归档复算闭环。R4.9.4a 修复 P1 `MCELROY_MODEL_IDS` 漏配（恢复 15 冻结节点策略与 `mcelroy-tabulated-nodes/1` 标识，拒绝离网格默认调用）、补齐只读能隙审计与重复/错配负例测试（`test_r494_integrated_candidate.py`）、将浏览器归档 E2E 绑定至本次保存签发的 `run_id`，并完成 DCMS 近似工况理论源谱与窄窗物理 Voigt 预演。冻结资产、默认 `crv12_306state` 与科学门禁未改；物理冻结仍受截断（节点 1/12）、ADF11/ADF15 偏差及闭合 0D 模型缺乏输运/壁损失与 4s 自吸收限制。[R4.9.4 报告](R4_9_4_INTEGRATED_CANDIDATE.zh.md)
+
 ## R4.2 氩等离子体物理模型完善与可信正演能力扩展
 
 从 `main@53096b6` 在分支 `feat/r4-2-physics-and-domain` 推进（决策 `1A 2A 3A 4A`）。新增版本化连续电子温度求值候选（保留冻结 15 节点策略）、7 对等能态 `collisional_mixing` 契约、FAC 1.1.5 单位源码证明与缺失分支实跑、205 态光谱贡献排序、`physical_voigt_v1` 本征展宽、波长分辨体发射系数、气压/$T_g$ 理想气体与双温状态契约、批处理实现版本绑定、前端统一工作区同步，以及 ColRadPy 1.1 / OPEN-ADAS ADF11 独立外部对照。冻结模型、默认 `crv12_306state` 与历史归档保持零改动。[R4.2 报告](R4_2_PHYSICS_AND_DOMAIN_REPORT.zh.md) · [连续谱与自吸收审查](R4_2_CONTINUUM_AND_SELF_ABSORPTION_REVIEW.zh.md)

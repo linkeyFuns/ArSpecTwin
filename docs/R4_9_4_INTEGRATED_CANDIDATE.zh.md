@@ -64,3 +64,27 @@ npm --prefix frontend exec -- playwright test e2e/r3_1_cr_workflow.spec.ts --gre
 历史 4s 混合测试因三个 NGFSRDW 文件当前哈希与登记不符而被源身份检查拦截。登记的三个 LXCat 导出地址均返回 HTTP 404，已搜索本地报告、输出和下载备份。M1 的 ridge、summary ridge 和 branch ablation 三个冻结报告目录也缺失。恢复须使用原始归档中匹配登记哈希的文件。原始文件和历史参考保持只读。
 
 无过滤全量 pytest 完成，4,465 通过、81 失败、62 错误、38 跳过。按本仓库 CI 的五类标记回算，无这些本地依赖标记的用例为 4,179 通过、38 跳过，143 个失败或错误全部属于本地依赖用例。其中包括冻结报告缺失、原始数据哈希不符和既有 M10 源码哈希不符。`pytest.xml` 为完整结果，`test-classification.json` 记录逐项标记及失败原因，其 SHA-256 为 `597fda5c05c94f60c964c4ffca964ef88ad7d9cfbd66dccfa457004e7ee3f7e4`。
+
+## R4.9.4a 审查整改与 DCMS 理论源谱预演
+
+在 `c39082a` 基础上完成四项工程整改（不改动冻结模型、默认 `crv12_306state`、科学门禁或 R4.9.4 数据集字节 `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5`）：
+
+1. **修复 P1 模型节点策略漏配**：将 `crv13_mcelroy45_r494_integrated_research_candidate` 纳入 `MCELROY_MODEL_IDS`（[cr_research.py](../src/arspectwin/simulate/cr_research.py)）。目录现返回 15 个 `temperature_nodes_eV` 与 `MCELROY_NODES_WARNING`，`frozen_default` 求解返回 `temperature_evaluation: "mcelroy-tabulated-nodes/1"` 并拒绝离网格 `1.3 eV`（显式 `--temperature-policy` 连续模式仍可用）。
+2. **补齐只读能隙审计与组装/校验负例守卫**：重构 [r494_integrated_candidate.py](../scripts/r494_integrated_candidate.py) 与 [r494_science_validation.py](../scripts/r494_science_validation.py)，增加重复跃迁/重复过程拒绝，并在 `radiative-audit.json` 与 `manifest.json` 输出只读能隙差统计（4,219 条记录中最大 $\lvert \Delta E \rvert = 1.0926351\,\mathrm{eV}$ ，超过 `0.01 eV` 有 1,039 条、超过 `0.1 eV` 有 476 条、超过 `1.0 eV` 有 68 条）；不改动 `dataset.json` 字节。
+3. **新增无资产回归测试**：新增 [test_r494_integrated_candidate.py](../tests/test_r494_integrated_candidate.py)（6 项通过），覆盖 McElroy 派生模型全量登记守卫、重复/错配/缺失负例、数据集哈希与 ADF11 轴校验，以及归档节点策略检查。
+4. **修复浏览器归档 `run_id` 绑定**：[r3_1_cr_workflow.spec.ts](../frontend/e2e/r3_1_cr_workflow.spec.ts) 改为直接从保存确认横幅提取本次 `POST /runs` 签发的 12 位十六进制 `run_id`，并以 `GET /runs/{run_id}` 校验归属模型，不再按 `model_id` 在列表中检索；同时断言 R4.9.4 模型暴露 15 个冻结节点。
+
+| R4.9.4a 本地复验产物（`outputs/r4-9-4/`） | SHA-256 |
+| --- | --- |
+| `integrated-r494a/manifest.json` | `6a87f1ab6b702e794fb3e2a2d9ecaa8ebb2e0c3b0db2f934eca62d52cd9d937b` |
+| `integrated-r494a/radiative-audit.json` | `145773124c4de7bd2de9b7eca310b718bb00ec07525558b6513d9b71861cdcc1` |
+| `integrated-r494a/dataset.json`（与冻结字节一致） | `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5` |
+| `cli-r494a.json` | `d4c222f895535a0243c3cc6abf5f3e1dace7c3b1fa282518ebb343f8e4dfe7ee` |
+| `archive-replay-r494a.json`（新归档 `453347193944`） | `7dfd96bc478728b1ea0f301dea83df497d3a4b3cd88fb4bb0ddecf6c34c13b7c` |
+| `dcms-preview/summary.json` | `af238837ced0aefd1cbba039d7237e6b71a3510ba809d9e00362ae306c671956` |
+
+- **验证结果**：`ruff check --no-cache .`、`mypy src backend`（572 文件）、`audit_package_imports --check`、`arspectwin.verify`（48 项后端测试 + oxlint + tsc/vite 构建）、前端单测 45/45、定向 pytest（`test_r494_integrated_candidate.py` 6/6，其余 7 个测试文件 78/78）、独立第二资产根新进程归档复算（`453347193944`，四项全匹配，`temperature_evaluation` 为 `mcelroy-tabulated-nodes/1`）及 Chromium 端到端测试（`default CR workspace` 1/1，53.6 s）全部通过。
+- **DCMS 近似工况理论源谱预演**（ $p = 0.55\,\mathrm{Pa}$ 、 $T_{\mathrm{g}} = 400\,\mathrm{K}$ 、 $n_{\mathrm{Ar,tot}} = 9.959\times 10^{19}\,\mathrm{m^{-3}}$ 、 $n_{\mathrm{e}} = 5\times 10^{16}\,\mathrm{m^{-3}}$ 、 $L = 0.05\,\mathrm{m}$ 、200–1100 nm 光学薄理论源谱 + 0.8 nm 窄窗物理 Voigt 诊断）：
+  - 在 $T_{\mathrm{e}} = 1.0\,\mathrm{eV}$ 下，R4.9.4 的 Ar II 份额为 `0.348%`，主谱线回到 811.75 / 912.55 / 763.72 nm；对比冻结 `crv13_mcelroy45_explicit_560` 中异常 `fac82_rad:ArI:AKD82_F060->ArI:T05`（396.25 nm）曾占据全波段第 1 位（ $2.339\times 10^{-4}\,\mathrm{W\,m^{-2}\,sr^{-1}}$ ）。
+  - 随 $T_{\mathrm{e}}$ 升至 `1.5 / 2.0 / 2.5 eV`，0D 闭合稳态 CR 的 Ar II+Ar III 份额分别升至 `44.9% / 94.3% / 99.5%`，相对典型 DCMS 输运受限电离度（约 $5\times 10^{-4}$ ）显著过电离；200–1100 nm 连续谱/线谱比分别为 `2.93% / 4.26% / 1.76% / 0.94%`。
+  - 0.8 nm 窄窗物理 Voigt 下 811.75 nm 线心光学厚度 $\tau_0$ 为 $1.327\times 10^{-4}$ （ `1.0 eV` ）与 $8.387\times 10^{-3}$ （ `2.0 eV` ），750.59 nm 呈微弱反转（ $-1.302\times 10^{-9}$ 与 $-1.859\times 10^{-7}$ ）。该结果仅反映闭合 0D 模型低估 4s 亚稳态密度（ $2.079\times 10^{12}$ – $1.325\times 10^{14}\,\mathrm{m^{-3}}$ ），真实 DCMS 在 $n_{\mathrm{4s}} \sim 10^{16}$ – $10^{17}\,\mathrm{m^{-3}}$ 时须在 R4.10 单独引入输运/壁损失与共振辐射陷获/自吸收。

@@ -24,25 +24,44 @@ from scripts.r492_keyline_puech_audit import (
 from scripts.r494_integrated_candidate import MODEL_ID
 
 
+def load_and_verify_integrated_candidate(
+    dataset_path: Path,
+    expected_sha256: str,
+    *,
+    expected_model_id: str = MODEL_ID,
+) -> AtomicKineticDataset:
+    model = AtomicKineticDataset.model_validate_json(read_verified_bytes(
+        dataset_path, expected_sha256,
+    )[0])
+    if model.snapshot.snapshot_id != expected_model_id:
+        raise ValueError("unexpected integrated model snapshot")
+    return model
+
+
+def validate_adf11_axes(
+    scd_te: np.ndarray,
+    scd_ne: np.ndarray,
+    acd_te: np.ndarray,
+    acd_ne: np.ndarray,
+) -> None:
+    if not (np.array_equal(scd_te, acd_te) and np.array_equal(scd_ne, acd_ne)):
+        raise ValueError("ADF11 grid mismatch")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    model = AtomicKineticDataset.model_validate_json(read_verified_bytes(
-        args.dataset, args.sha256,
-    )[0])
-    if model.snapshot.snapshot_id != MODEL_ID:
-        raise ValueError("unexpected integrated model snapshot")
+    model = load_and_verify_integrated_candidate(args.dataset, args.sha256)
     scd_te, scd_ne, scd = _parse_adf11_blocks(read_verified_bytes(
         Path("data/raw/open_adas/scd89_ar.dat"), EXPECTED_SCD_SHA256,
     )[0].decode())
     acd_te, acd_ne, acd = _parse_adf11_blocks(read_verified_bytes(
         Path("data/raw/open_adas/acd89_ar.dat"), EXPECTED_ACD_SHA256,
     )[0].decode())
-    if not (np.array_equal(scd_te, acd_te) and np.array_equal(scd_ne, acd_ne)):
-        raise ValueError("ADF11 grid mismatch")
+    validate_adf11_axes(scd_te, scd_ne, acd_te, acd_ne)
     pec = parse_excitation_tables(read_verified_bytes(
         Path("outputs/r4-4/open-adas-personal/transport_llu_ar0.dat"), EXPECTED_ADF15_SHA256,
     )[0].decode("ascii"))

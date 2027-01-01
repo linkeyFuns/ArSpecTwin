@@ -375,3 +375,12 @@
 4. 科学影响。4,219 条 FAC 来源归档纠正，57 条差异保留数值待谱学核准。统一候选最坏 C10→E15 光谱变化 15.12%。净通量和灵敏度表定位基态电离、F019 回流和 T07/T15 复合。已核查现有母态总 DR 与公开 ADF09 线索，缺候选中性终态数据。
 5. 已知问题与未运行项。物理冻结待达标，态分辨补缺和辐射候选替换待原始证据。历史三个原始导出哈希不符且链接返回 404，三个 M1 冻结报告目录缺失。远端 PR #92 仍为 `488e9cf`。
 6. 接续。R4.9.4 对照与交付，自 `488e9cf`｜Codex｜本轮 `gpt-6.2-sol`，推荐同模型，可用性由接手者核验｜独立只读、高推理｜审查原表映射、重复率防护和科学限制｜固定 Git 差异、数据集哈希、回放判据和档案复算证据。依据核准的态分辨原始表推进辐射和价态专项。
+
+## R4.9.4a 审查整改与 DCMS 理论源谱预演（2027-01-01）
+
+1. **改动**：起点 `c39082a`（分支 `codex/r4-9-ar1-ar2-closure`）。`src/arspectwin/simulate/cr_research.py` 增补 `MCELROY45_R494_MODEL_ID` 并纳入 `MCELROY_MODEL_IDS`；重构 `scripts/r494_integrated_candidate.py` 与 `scripts/r494_science_validation.py` 抽取可测辅助函数、增加重复跃迁/重复过程拒绝与只读能隙差统计；新增 `tests/test_r494_integrated_candidate.py`；修改 `frontend/e2e/r3_1_cr_workflow.spec.ts` 从保存横幅提取本次 `run_id` 并以 `GET /runs/{run_id}` 校验；更新 `docs/R4_9_4_INTEGRATED_CANDIDATE.zh.md`、`docs/project_status.zh.md`、`TASKS.md`、`tasks/plan.md`。冻结资产、默认 `crv12_306state`、门禁与 R4.9.4 数据集字节未改。
+2. **能力**：R4.9.4 综合候选在目录、CLI、REST、归档与前端统一恢复 15 冻结节点策略（`mcelroy-tabulated-nodes/1`）并拒绝离网格默认调用；派生 McElroy 模型漏配现由回归测试自动拦截；R4.9.4 组装与科学验证脚本具备重复/错配/哈希/轴负例测试与只读能隙审计输出；浏览器 E2E 精确绑定本次保存运行。
+3. **命令与结果**：重建 `outputs/r4-9-4/integrated-r494a/`（`dataset_sha256` 逐字节一致 `eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5`，`radiative_gap_audit_summary` 最大能隙差 `1.0926351 eV`）；CLI `--te 1.5` 输出 `mcelroy-tabulated-nodes/1`，`--te 1.3` 退出码 1 拒绝；独立第二资产根新进程归档复算 `453347193944` 四项全匹配（内容 SHA-256 `001d8345...`）；`ruff check --no-cache .`、`mypy src backend`（572 文件）、`audit_package_imports --check`、`arspectwin.verify`（48 项后端 + oxlint + tsc/vite 构建）、前端单测 45/45、定向 pytest（`test_r494_integrated_candidate.py` 6/6，其余 7 个测试文件 78/78）与 Chromium `default CR workspace` 端到端 1/1（53.6 s）通过。DCMS 预演产物写入 `outputs/r4-9-4/dcms-preview/`（5 组宽波段 + 8 组 0.8 nm 窄窗 Voigt，摘要 SHA-256 `af238837...`）。
+4. **科学影响**：不改变 R4.9.4 物理求解数值与截断结论（节点 1/12、离网格 0/6）。DCMS 预演表明： `Te = 1.0 eV` 下 R4.9.4 已消除冻结 McElroy45 中 396.25 nm 异常线霸榜问题，主谱线回到 811.75 / 912.55 / 763.72 nm；但在 `Te = 1.5–2.5 eV` 下闭合 0D CR 产生严重过电离（Ar II+Ar III 达 `44.9%–99.5%`），且因低估 4s 亚稳态密度，窄窗 `tau_0` 仍远小于真实 DCMS。
+5. **已知问题与未运行项**：57 条辐射差异、态分辨跨价态补缺、激发态 DR、闭合 0D 缺少输运/壁损失与共振辐射陷获/4s 自吸收仍待 R4.10；未重跑全量无过滤 pytest 与实验验证。
+6. **接续计划**：R4.9.4a 固定整改提交，起点 `c39082a`｜全新独立只读会话（Antigravity `research` 子智能体，备选 Codex `gpt-6.2-sol`，可用性由接手者核实）｜独立只读审查、高推理｜核对 `MCELROY_MODEL_IDS` 覆盖完整性、组装/验证脚本负例与数据集字节不变、E2E `run_id` 绑定及文档 GFM 格式｜`Critical=0 / Required=0` 且远端 CI 全绿后推送并更新 PR #92，待负责人按 PR #91 → PR #92 顺序合并后启动 R4.10。
