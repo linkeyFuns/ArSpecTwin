@@ -44,7 +44,7 @@ EXPECTED_ANOMALY_SHA256 = "ecdc07b9265fda43ad1b3d1efdca1175d8163b8f8762939f92c5c
 ASSET_ROOT = Path("outputs/r4-9-4/asset-root")
 REPLAY_ASSET_ROOT = Path("outputs/r4-9-4/replay-assets")
 ANOMALY_PATH = Path("outputs/r4-9-3/nist-and-coronal-recheck.json")
-OUT_DIR = Path("outputs/r4-10/closure-study")
+OUT_ROOT = Path("outputs/r4-10")
 
 DCMS_PRESSURE_PA = 0.55
 DCMS_TG_K = 400.0
@@ -386,7 +386,7 @@ def _study_f019(loaded: LoadedCRResearchModel) -> dict[str, Any]:
 
 
 def _study_confinement_and_bimaxwellian(
-    loaded: LoadedCRResearchModel,
+    loaded: LoadedCRResearchModel, output_dir: Path,
 ) -> tuple[dict[str, Any], Path]:
     confinement_results: list[dict[str, Any]] = []
     qn_canon_res: CRResearchResult | None = None
@@ -433,15 +433,15 @@ def _study_confinement_and_bimaxwellian(
             qn_canon_res = mid_res
 
     assert qn_canon_res is not None and qn_canon_res.forward is not None
-    csv_path = OUT_DIR / "dcms_quasineutral_source_spectrum.csv"
+    csv_path = output_dir / "dcms_quasineutral_source_spectrum.csv"
     zeros = [0.0] * len(qn_canon_res.theory_wavelength_nm)
     emiss = qn_canon_res.forward.emissivity_W_m3_sr_nm or zeros
     ar1 = qn_canon_res.forward.species_radiance_W_m2_sr_nm.get("ArI", zeros)
     ar2 = qn_canon_res.forward.species_radiance_W_m2_sr_nm.get("ArII", zeros)
-    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+    with csv_path.open("x", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow([
-            "wavelength_nm", "emergent_radiance_W_m2_sr_nm", "emergent_emissivity_W_m3_sr_nm",
+            "wavelength_nm", "emergent_radiance_W_m2_sr_nm", "intrinsic_emissivity_W_m3_sr_nm",
             "ArI_radiance_W_m2_sr_nm", "ArII_radiance_W_m2_sr_nm",
         ])
         for row in zip(
@@ -506,7 +506,9 @@ def _study_confinement_and_bimaxwellian(
     }, csv_path
 
 
-def _verify_archive_replay(run_id: str, archive_root: Path, second_root: Path) -> None:
+def _verify_archive_replay(
+    run_id: str, archive_root: Path, second_root: Path, output_path: Path,
+) -> None:
     os.environ["ARSPECTWIN_CR_ASSET_ROOT"] = str(second_root.resolve())
     sys.path.insert(0, str(Path.cwd()))
     from fastapi.testclient import TestClient
@@ -523,15 +525,15 @@ def _verify_archive_replay(run_id: str, archive_root: Path, second_root: Path) -
     if resp.status_code != 200:
         raise RuntimeError(f"verify failed ({resp.status_code}): {resp.text}")
     payload = resp.json()
-    out_path = OUT_DIR / "archive-replay-r410.json"
-    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with output_path.open("x", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     for key in ("verified", "identity_matched", "numerical_matched",
                 "quality_matched", "provenance_matched"):
         if payload.get(key) is not True:
             raise RuntimeError(f"archive replay mismatch: {key}={payload.get(key)}")
 
 
-def _run_archive_replay(loaded: LoadedCRResearchModel) -> dict[str, Any]:
+def _run_archive_replay(loaded: LoadedCRResearchModel, output_dir: Path) -> dict[str, Any]:
     second_root = REPLAY_ASSET_ROOT
     if not second_root.exists():
         raise FileNotFoundError(f"second asset root missing: {second_root}")
@@ -554,6 +556,7 @@ def _run_archive_replay(loaded: LoadedCRResearchModel) -> dict[str, Any]:
     )
     req = _dcms_req(2.0, spec, min_nm=740.0, max_nm=825.0)
     res = run_cr_research_spectrum(req, loaded=loaded)
+    replay_path = output_dir / "archive-replay-r410.json"
     with tempfile.TemporaryDirectory(prefix="arspectwin_r410_replay_") as tmp_dir:
         archive_root = Path(tmp_dir) / "archive"
         os.environ["ARSPECTWIN_CR_ASSET_ROOT"] = str(ASSET_ROOT.resolve())
@@ -575,14 +578,13 @@ def _run_archive_replay(loaded: LoadedCRResearchModel) -> dict[str, Any]:
         proc = subprocess.run(
             [
                 sys.executable, __file__, "--verify-archive",
-                run_id, str(archive_root), str(second_root),
+                run_id, str(archive_root), str(second_root), str(replay_path),
             ],
             env=env,
             check=False,
         )
         if proc.returncode != 0:
             raise RuntimeError(f"fresh-subprocess archive replay exited {proc.returncode}")
-    replay_path = OUT_DIR / "archive-replay-r410.json"
     replay = json.loads(replay_path.read_text(encoding="utf-8"))
     return {
         "run_id": replay["run_id"],
@@ -597,18 +599,24 @@ def _run_archive_replay(loaded: LoadedCRResearchModel) -> dict[str, Any]:
 
 
 def main() -> None:
-    if len(sys.argv) == 5 and sys.argv[1] == "--verify-archive":
-        _verify_archive_replay(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]))
+    if len(sys.argv) > 1 and sys.argv[1] == "--verify-archive":
+        if len(sys.argv) != 6:
+            raise SystemExit(
+                "--verify-archive requires run id, archive root, replay asset root, and output file"
+            )
+        _verify_archive_replay(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5]))
         return
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(tempfile.mkdtemp(prefix="closure-study-", dir=OUT_ROOT))
+    print(f"Writing R4.10 closure study to {output_dir}", flush=True)
     loaded = load_cr_research_model(MODEL_ID, asset_root=ASSET_ROOT)
     if loaded.entry["dataset_sha256"] != EXPECTED_DATASET_SHA256:
         raise ValueError("R4.9.4 dataset SHA-256 mismatch")
 
     anomalies = _study_44_anomalies(loaded)
     f019 = _study_f019(loaded)
-    conf_bi, _csv_path = _study_confinement_and_bimaxwellian(loaded)
-    replay_summary = _run_archive_replay(loaded)
+    conf_bi, _csv_path = _study_confinement_and_bimaxwellian(loaded, output_dir)
+    replay_summary = _run_archive_replay(loaded, output_dir)
 
     summary = {
         "model_id": MODEL_ID,
@@ -620,7 +628,7 @@ def main() -> None:
         "research_only": True,
         "simulation_assumption_only": True,
     }
-    summary_path = OUT_DIR / "summary.json"
+    summary_path = output_dir / "summary.json"
     summary_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )

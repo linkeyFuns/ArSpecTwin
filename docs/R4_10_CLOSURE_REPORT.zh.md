@@ -7,6 +7,7 @@ PR #91 与 #92 已按序合入 `main@6543fe6`。R4.10 在 [PR #93](https://githu
 - Playwright 测试服务器构建独立合成夹具和临时注册表。空资产根全套 Chromium 13 项通过、13 项因本地资产条件跳过。真实 585 态候选专项通过计算、保存、回读和复算。复现命令在 `frontend/` 执行 `npm run test:e2e -- --grep 'open-boundary DCMS'`。运行真实候选时同时设置 `ARSPECTWIN_CR_ASSET_ROOT` 和 `ARSPECTWIN_E2E_CR_MODEL`。
 - 新计算的自吸收结果以 `forward.emissivity_basis = "intrinsic"` 标识本征体发射系数。`theory_radiance_W_m2_sr_nm` 是出射谱。孤立线模式的 `lines[].radiance_W_m2_sr` 是逐线出射辐亮度。网格传输模式的逐线量采用光学薄口径，由 `discrete_line_fields_transfer` 标识。整窗出射使用 `sampled_window_radiance_W_m2_sr`，`analytic_window_radiance_W_m2_sr` 对应该工况的光学薄线积分。
 - 归档保存兼容浏览器对权威浮点值的整数拼写，并精确比较两个整数。历史归档继续按原始哈希读取。含旧自吸收发射系数或旧陷获诊断的归档与新计算逐值复算会报告差异，按新语义重算并保存可建立新版结果。
+- 独立复审补齐两份科研脚本的 CSV 列名 `intrinsic_emissivity_W_m3_sr_nm` 和网格传输工作台的「窗外光学薄线辐亮度」标签。每次运行两个科研脚本都在本地创建独立输出目录，历史表格登记的文件保留原来的路径和字节。
 - 逃逸因子报告采用最终布居求解矩阵中的因子。真实资产复算表明 `F019` 开放工况 `RR/CI = 7.71046e-5`、收支相对残差 `2.40444e-16`。产物 `outputs/r4-10/review-301bbc2/f019.json` 的 SHA-256 为 `99604169e5a92e238ffce1b9dad344e0d9df79da57b7f61bfe4790a2b61d8f91`。后文历史产物和摘要保留其原始计算口径。
 
 磁化约束交叉点给出满足准中性所需的等效壁损失频率。独立输运输入与电子能量平衡的验收转入 [R4.11 计划](../tasks/plan.md#r411-dcms-零维全局模型与理论源谱)。
@@ -117,6 +118,8 @@ PR #91 与 #92 已按序合入 `main@6543fe6`。R4.10 在 [PR #93](https://githu
 | 含溅射金属靶材 / 实验反演 | 全波段 | 未支持 | **未准入（R5+）** | 缺金属原子（Al/Cu/Ti）淬灭、轴向梯度及 E4–E6 实验标定 |
 
 ## 7. 复算命令与本地证据清单（未入库 `outputs/r4-10/` ）
+
+专项复算会创建 `outputs/r4-10/closure-study-<运行后缀>/`，启动时打印实际路径。下表登记整改前的历史产物。
 
 ```powershell
 $env:OPENBLAS_NUM_THREADS = '1'
