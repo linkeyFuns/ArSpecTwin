@@ -89,8 +89,9 @@ def cr_research(
             if (
                 ion_loss_length_m is not None
                 or ion_wall_loss_s is not None
-                or metastable_wall_loss_s > 0.0
+                or metastable_wall_loss_s != 0.0
                 or escape_mode != "none"
+                or escape_length_m is not None
             ):
                 if ion_loss_length_m is not None:
                     ion_loss_mode = "bohm_unmagnetized_ref_v1"

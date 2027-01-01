@@ -8,9 +8,9 @@ R4.9.4a 预演表明，在典型直流磁控溅射（DCMS）氩工况（ $p = 0.
 
 本轮在 **L0–L6 严格分层边界** 内新增三项显式可选物理模块：
 
-1. **L1 核守恒壁损失与再循环**（[dcms_boundary.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/kinetics/dcms_boundary.py)）：离子（ $\mathrm{Ar\ II / Ar\ III}$ ）和 `4s` 亚稳态（`ArI:T02`、`ArI:T04`）按指定频率返回中性基态 `ArI:T01`，严格守恒氩核总数。
+1. **L1 核守恒壁损失与再循环**（[dcms_boundary.py](../src/arspectwin/kinetics/dcms_boundary.py)）：离子（ $\mathrm{Ar\ II / Ar\ III}$ ）和 `4s` 亚稳态（`ArI:T02`、`ArI:T04`）按指定频率返回中性基态 `ArI:T01`，严格守恒氩核总数。
 2. **L1 自洽共振/4s 辐射陷获（Radiation Trapping）**：以对数阻尼 Picard 迭代求解自洽逃逸因子（Escape Factor） $\beta_{ul}$ ，经 L6 注入的 `escape_evaluator` 回调耦合 L2 本征展宽与光学厚度计算，确保 L1 零依赖 L2/L6。
-3. **L2/L6 均匀平板自吸收辐射传输**（[self_absorption.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/spectra/self_absorption.py)、[cr_research.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/simulate/cr_research.py)）：提供隔离线均匀平板 `uniform_slab_isolated_v1` 与窄窗逐点 Voigt 网格均匀平板 `uniform_slab_grid_v1`，复用既有 `propagate_uniform_slab_on_grid`、`signed_line_center_optical_depth` 与 `compute_cr_physical_broadening`。
+3. **L2/L6 均匀平板自吸收辐射传输**（[self_absorption.py](../src/arspectwin/spectra/self_absorption.py)、[cr_research.py](../src/arspectwin/simulate/cr_research.py)）：提供隔离线均匀平板 `uniform_slab_isolated_v1` 与窄窗逐点 Voigt 网格均匀平板 `uniform_slab_grid_v1`，复用既有 `propagate_uniform_slab_on_grid`、`signed_line_center_optical_depth` 与 `compute_cr_physical_broadening`。
 
 证据级别：**E2（解析极限与契约测试）/ E3（数值对照与窄窗网格交叉核验）**；含未标定的输运与几何假设（ $h_{\mathrm{L}}$ 、 $L_{\mathrm{eff}}$ 、 $\nu_{\mathrm{meta}}$ 、 $L_{\mathrm{esc}}$ ），不构成实验标定（E4–E6）或生产准入。
 
@@ -54,13 +54,13 @@ $$
 
 | 层级 | 文件 | 变更要点 |
 | --- | --- | --- |
-| L1 | [atomic_dataset_solver.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/kinetics/atomic_dataset_solver.py) | 抽出 `_assemble_radiative_matrix(..., escape_factors=None)` ；新增 `include_radiative: bool = True` |
-| L1 | [dcms_boundary.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/kinetics/dcms_boundary.py) | `DCMSBoundarySpec`、`compute_bohm_ion_wall_loss_s`、`mewe_escape_factor`、`build_wall_recycling_processes`、`solve_atomic_kinetic_dataset_open_boundary` |
-| L2 | [self_absorption.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/spectra/self_absorption.py) | 向量化 `voigt_slab_escape_factor` |
-| L6 | [cr_research.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/simulate/cr_research.py) | 新增可选 `boundary`、`forward.transfer`、`transfer_summary`、`boundary_diagnostics`；条件身份标签 `open-boundary-v1` 与状态 `OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE` ；`truncation_passed=None` 等不继承闭合 0D 域 |
-| 后端 | [cr_research_archive.py](file:///D:/Dev/Projects/ArSpecTwin/backend/cr_research_archive.py) | `_validate_bound_identity` 同步将 `result.input.boundary is not None` 计入 `has_state_ext` |
-| CLI | [core.py](file:///D:/Dev/Projects/ArSpecTwin/src/arspectwin/cli_commands/core.py) | `cr-research` 新增 `--ion-loss-length-m`、`--ion-wall-loss-s`、`--metastable-wall-loss-s`、`--escape-mode`、`--escape-length-m`、`--transfer` |
-| 前端类型 | [api.generated.ts](file:///D:/Dev/Projects/ArSpecTwin/frontend/src/api/generated/api.generated.ts) | 经 `python -m scripts.generate_openapi_types` 同步 OpenAPI 类型 |
+| L1 | [atomic_dataset_solver.py](../src/arspectwin/kinetics/atomic_dataset_solver.py) | 抽出 `_assemble_radiative_matrix(..., escape_factors=None)` ；新增 `include_radiative: bool = True` |
+| L1 | [dcms_boundary.py](../src/arspectwin/kinetics/dcms_boundary.py) | `DCMSBoundarySpec`、`compute_bohm_ion_wall_loss_s`、`mewe_escape_factor`、`build_wall_recycling_processes`、`solve_atomic_kinetic_dataset_open_boundary` |
+| L2 | [self_absorption.py](../src/arspectwin/spectra/self_absorption.py) | 向量化 `voigt_slab_escape_factor` |
+| L6 | [cr_research.py](../src/arspectwin/simulate/cr_research.py) | 新增可选 `boundary`、`forward.transfer`、`transfer_summary`、`boundary_diagnostics`；条件身份标签 `open-boundary-v1` 与状态 `OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE` ；`truncation_passed=None` 等不继承闭合 0D 域 |
+| 后端 | [cr_research_archive.py](../backend/cr_research_archive.py) | `_validate_bound_identity` 同步将 `result.input.boundary is not None` 计入 `has_state_ext` |
+| CLI | [core.py](../src/arspectwin/cli_commands/core.py) | `cr-research` 新增 `--ion-loss-length-m`、`--ion-wall-loss-s`、`--metastable-wall-loss-s`、`--escape-mode`、`--escape-length-m`、`--transfer` |
+| 前端类型 | [api.generated.ts](../frontend/src/api/generated/api.generated.ts) | 经 `python -m scripts.generate_openapi_types` 同步 OpenAPI 类型 |
 
 默认请求（ `boundary=None, forward.transfer=None` ）不改变任何计算路径、身份哈希或 JSON 序列化字段（均声明 `exclude_if=lambda value: value is None` ）。`uniform_slab_grid_v1` 要求 `forward.policy='physical_voigt_v1'` 且受 300,000 区间上限约束；宽波段 `200–1100 nm` 推荐 `uniform_slab_isolated_v1` 。
 
@@ -86,7 +86,7 @@ $$
 - **壁损失主导价态翻转**：由 `S0` 至 `S1` ， `Ar II` 从 `91.09%` 降至 `7.01×10⁻⁶` ，主谱线由 Ar II 蓝区切回 `Ar I 811.75 / 912.55 / 763.72 nm` ，连续谱/线辐射比从 `1.76%` 降至 `3.32×10⁻⁸` 。
 - **自洽辐射陷获抬升共振态**：`S2` 中 `effective_tau0_1s4 = 65.62` （ $\beta = 0.0381$ ）、 `effective_tau0_1s2 = 248.71` （ $\beta = 0.0140$ ）， $n_{4\mathrm{s,res}}$ 升高 **36.6×**（ $1.42 \times 10^{12} \to 5.21 \times 10^{13}\ \mathrm{m^{-3}}$ ）， `750.59 nm` 增强 `+31.4%` ， `811.75 nm` 增强 `+9.3%` 。
 - **均匀平板自吸收**：`S3` 下 `750.59 nm` 保持光学薄（ $\tau_0 = 2.91 \times 10^{-4}$ ， $T = 0.9999$ ）， `811.75 nm` 衰减 `4.9%` （ `2.5 eV` 时衰减 `18.6%` ）， `763.72 nm` 衰减 `2.2%` ， `912.55 nm` 衰减 `1.8%` 。全谱（含 VUV 共振线）薄辐射 `111.09 → 1.97 W m⁻² sr⁻¹` （最大 $\tau_0 = 497.42$ ， `60` 条线 $\tau_0 > 0.1$ ， `16,806` 条负光深反转线钳制为无增益并显式计数）； `200–1100 nm` 带内总辐射 `0.3780 → 0.3738 W m⁻² sr⁻¹` （ `-1.11%` ）。
-- 矩阵归一化残差均在 $10^{-26}\text{–}10^{-22}$ 量级，总密度相对误差 $\le 6.6 \times 10^{-16}$ 。
+- 矩阵归一化残差均在 $10^{-26}\text{–}10^{-22}$ 量级，总密度相对误差 $\le 9.9 \times 10^{-16}$ 。
 
 ### 4.2 12 工况 $T_{\mathrm{e}} \times L_{\mathrm{eff}}$ 扫参（ `S3` 模式）
 
@@ -130,7 +130,7 @@ $$
 - `ruff check --no-cache .`：通过（0 错误）。
 - `mypy src backend`：通过（573 个源文件，0 错误）。
 - `python -m scripts.audit_package_imports --check`：通过（V0.3 与 L0–L6 边界无违规）。
-- `pytest` 定向（9 个测试文件，含 `test_r410_dcms_open_boundary.py` 5 项、Check 11 OpenAPI、Check 13 重复守卫及全部 19 项架构检查）：**89 passed**，1 warning（34.57 s）。
+- `pytest` 定向（9 个测试文件，含 `test_r410_dcms_open_boundary.py` 8 项、Check 11 OpenAPI、Check 13 重复守卫及全部 19 项架构检查）：**92 passed**，1 warning（35.55 s）。
 - `python -m arspectwin.verify`：全栈通过（Ruff、`mypy` 573 文件、48 项后端测试、`oxlint` 0/0、`tsc -b && vite build`）。
 - `npm --prefix frontend run test`：**45 passed**，0 failed。
 - CLI 冒烟验证：退出码 `0` ，输出 `OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE` 、 `82,655` 线。
@@ -166,8 +166,8 @@ $env:PYTHONPATH = ''
 | --- | --- | --- |
 | `outputs/r4-10/dcms-study/summary.json` | 121,372 | `c1d248a4bd07aed63b2e9f2b723923bb208887b470851145e4ffdbeb8317fa93` |
 | `outputs/r4-10/dcms-study/dcms_te2p0_leff0p02_source_spectrum.csv` | 9,725,899 | `86efc7274e8e18e28be1e339a481fd1512da3b9a1c7ee6e94f2d6722b23c92f4` |
-| `outputs/r4-10/dcms-study/dcms_te2p0_leff0p02_result.json` | 42,341,716 | `7c3e221db9bbcdee1a066ee89160e8acb3e655449e2b979ed09718809ad6cf33` |
-| `outputs/r4-10/cli-smoke.json` | 39,095,164 | `6133d6d5aeac5a0102843e74732d1f56a348036b7802a82e85aae42691a1701a` |
+| `outputs/r4-10/dcms-study/dcms_te2p0_leff0p02_result.json` | 42,341,720 | `95a47d5a90980bae8fb1848e91e63f36549f9fc3242875bada266efba26d64ce` |
+| `outputs/r4-10/cli-smoke.json` | 39,095,171 | `ec3a3e1bd2585350b52d06d267f476148ea42aa6bee284744718b49bcfcd079c` |
 
 ## 6. 局限性与第二阶段建议
 

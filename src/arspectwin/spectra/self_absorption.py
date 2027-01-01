@@ -76,7 +76,15 @@ def voigt_slab_escape_factor(
     lorentz = pos & (sigma_flat == 0.0)
     if np.any(lorentz):
         half_tau = 0.5 * tau_flat[lorentz]
-        out_flat[lorentz] = np.clip(ive(0, half_tau) + ive(1, half_tau), 0.0, 1.0)
+        asymp = half_tau >= 1.0e8
+        vals = np.empty_like(half_tau)
+        if np.any(~asymp):
+            ht_lo = half_tau[~asymp]
+            vals[~asymp] = ive(0, ht_lo) + ive(1, ht_lo)
+        if np.any(asymp):
+            ht_hi = half_tau[asymp]
+            vals[asymp] = np.sqrt(2.0 / (math.pi * ht_hi)) * (1.0 - 1.0 / (8.0 * ht_hi))
+        out_flat[lorentz] = np.clip(vals, 0.0, 1.0)
 
     small = pos & (sigma_flat > 0.0) & (tau_flat < 1.0e-6)
     if np.any(small):

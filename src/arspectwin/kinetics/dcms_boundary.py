@@ -249,8 +249,8 @@ def solve_atomic_kinetic_dataset_open_boundary(
     trapping_rtol: float = 1.0e-6,
 ) -> dict[str, Any]:
     """Solve steady-state CR with nucleus-conserving wall recycling and optional trapping."""
-    if max_trapping_iterations < 1 or trapping_rtol <= 0.0:
-        raise ValueError("max_trapping_iterations >= 1 and trapping_rtol > 0 required")
+    if max_trapping_iterations < 1 or not math.isfinite(trapping_rtol) or trapping_rtol <= 0.0:
+        raise ValueError("max_trapping_iterations >= 1 and finite trapping_rtol > 0 required")
     self_consistent = boundary.escape_factor_mode in (
         "voigt_slab_self_consistent_v1",
         "mewe_self_consistent_v1",
@@ -304,6 +304,17 @@ def solve_atomic_kinetic_dataset_open_boundary(
             new_tau0: dict[str, float] = {}
             weight = 1.0 if iteration == 0 else 0.5
             for tid, (raw_beta, raw_tau0) in evaluated.items():
+                if (
+                    isinstance(raw_beta, bool)
+                    or isinstance(raw_tau0, bool)
+                    or not math.isfinite(raw_beta)
+                    or raw_beta < 0.0
+                    or not math.isfinite(raw_tau0)
+                ):
+                    raise ValueError(
+                        f"escape_evaluator returned invalid value for {tid}: "
+                        f"beta={raw_beta!r}, tau0={raw_tau0!r}"
+                    )
                 b_raw = float(min(1.0, max(1.0e-12, raw_beta)))
                 b_old = float(beta_map.get(tid, 1.0))
                 rel_b = abs(b_raw - b_old) / max(b_old, 1.0e-300)

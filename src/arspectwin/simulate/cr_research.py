@@ -68,7 +68,12 @@ from arspectwin.simulate.cr_model_registry import (
 )
 from arspectwin.spectra import integrate_pixels
 from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
-from arspectwin.spectra.cr_observables import KEY_LINES, thin_line_radiances
+from arspectwin.spectra.cr_observables import (
+    KEY_LINES,
+    band_radiance_sum,
+    key_line_radiances_checked,
+    thin_line_radiances,
+)
 from arspectwin.spectra.lines import line_centers_for_medium, voigt_profile
 from arspectwin.spectra.self_absorption import (
     signed_line_center_optical_depth,
@@ -1349,6 +1354,7 @@ def _apply_uniform_slab_grid_transfer(
         "window_tau0_by_transition": {
             label: tau0_by_id[tid] for label, tid in _SLAB_SUMMARY_LINES if tid in tau0_by_id
         },
+        "discrete_line_fields_transfer": "optically_thin",
         "simulation_assumption_only": True,
     }
 
@@ -1456,12 +1462,14 @@ def run_cr_research_spectrum(
     else:
         broadening_summary: dict[str, Any] | None = None
         pixel_x, expected, saturated = [], [], 0
+        thin_window_sum = 0.0
         if request.forward is not None and request.forward.policy == "physical_voigt_v1":
             wavelength, density, components, window, centers_nm, broadening_summary, observation = _render_source_voigt(
                 data, radiance, request,
                 neutral_ar_density_m3=n_ar1_solved,
                 electron_density_m3=float(metrics["ne_m3"]),
             )
+            thin_window_sum = window
             pixel_x, expected, saturated = observation
             if transfer_mode == "uniform_slab_grid_v1":
                 density, components, transfer_summary = _apply_uniform_slab_grid_transfer(
@@ -1476,6 +1484,7 @@ def run_cr_research_spectrum(
             wavelength, density, components, window, centers_nm = _render_source(
                 data, radiance, request, request.grid_intervals, decompose=True,
             )
+            thin_window_sum = window
         if request.optical_diagnostics is not None:
             diagnostics = _calculate_optical_diagnostics(
                 data, request, source_id, wavelength, metrics["populations_m3"], float(metrics["ne_m3"]),
@@ -1494,7 +1503,7 @@ def run_cr_research_spectrum(
             relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
             analytic_window_radiance_W_m2_sr=window,
             sampled_window_radiance_W_m2_sr=float(np.trapezoid(density, wavelength)),
-            out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - window),
+            out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - thin_window_sum),
             charge_neutrality_relative_error=metrics.get("charge_neutrality_relative_error"),
             broadening_summary=broadening_summary,
             transfer_summary=transfer_summary,
@@ -1525,7 +1534,11 @@ def run_cr_research_spectrum(
     if transfer_mode == "uniform_slab_isolated_v1":
         transfer_label = "Optically thick uniform-slab isolated-line self-absorption applied (simulation_assumption_only; gain clamped to zero)."
     elif transfer_mode == "uniform_slab_grid_v1":
-        transfer_label = "Optically thick uniform-slab pointwise Voigt self-absorption applied (simulation_assumption_only; gain clamped to zero)."
+        transfer_label = (
+            "Optically thick uniform-slab pointwise Voigt self-absorption applied to gridded spectra "
+            "and detector counts (simulation_assumption_only; gain clamped to zero; discrete line "
+            "summary fields remain optically thin)."
+        )
     else:
         transfer_label = "Optically thin source"
     warnings = [
@@ -1617,9 +1630,34 @@ def run_cr_research_spectrum(
             "no Ar I/Ar III cross-charge closure is provided or claimed.",
         )
     row = match["matched_row"] or {}
-    key_metric = metrics.get("key_lines_W_m2_sr", {})
-    metric_status = metrics.get("metric_status", {})
-    key_status = metric_status.get("key_line_status", {}) if isinstance(metric_status, dict) else {}
+    if transfer_mode == "uniform_slab_isolated_v1":
+        visible_line_sum = band_radiance_sum(data, radiance, min_nm=300.0, max_nm=900.0)
+        full_line_sum = float(sum(radiance.values()))
+        key_metric, _missing_keys, key_reasons = key_line_radiances_checked(data, radiance)
+        key_status = {
+            name: ("defined" if name in key_metric else key_reasons.get(name, "missing"))
+            for name in KEY_LINES
+        }
+        visible_map = {
+            tr.transition_id: radiance[tr.transition_id]
+            for tr in data.snapshot.transitions
+            if 300.0 <= float(tr.wavelength_nm) <= 900.0
+        }
+        max_vis = max(visible_map.values()) if visible_map else 0.0
+        main_pairs = sorted(
+            ((tid, float(val)) for tid, val in visible_map.items() if val >= max_vis * 0.01),
+            key=lambda pair: -pair[1],
+        )[:10]
+        main_line_rows: list[dict[str, Any]] = [
+            {"transition_id": tid, "radiance_W_m2_sr": val} for tid, val in main_pairs
+        ]
+    else:
+        visible_line_sum = metrics["visible_NIR_300_900_line_sum_W_m2_sr"]
+        full_line_sum = metrics["full_band_line_sum_W_m2_sr"]
+        key_metric = metrics.get("key_lines_W_m2_sr", {})
+        metric_status = metrics.get("metric_status", {})
+        key_status = metric_status.get("key_line_status", {}) if isinstance(metric_status, dict) else {}
+        main_line_rows = metrics.get("main_lines", [])
     key_lines = [
         CRResearchKeyLine(
             name=name, transition_id=str(spec["transition_id"]),
@@ -1631,7 +1669,7 @@ def run_cr_research_spectrum(
     ]
     transition_by_id = {transition.transition_id: transition for transition in data.snapshot.transitions}
     main_lines: list[CRResearchMainLine] = []
-    for item in metrics.get("main_lines", []):
+    for item in main_line_rows:
         transition = transition_by_id.get(str(item.get("transition_id")))
         if transition is None:
             continue
@@ -1667,8 +1705,8 @@ def run_cr_research_spectrum(
         line_count=len(radiance), lines=lines, theory_wavelength_nm=theory_x,
         theory_radiance_W_m2_sr_nm=theory_y, instrument_pixel_nm=pixel_x,
         instrument_expected_counts=expected, instrument_saturated_pixels=saturated,
-        visible_line_radiance_W_m2_sr=metrics["visible_NIR_300_900_line_sum_W_m2_sr"],
-        full_line_radiance_W_m2_sr=metrics["full_band_line_sum_W_m2_sr"],
+        visible_line_radiance_W_m2_sr=visible_line_sum,
+        full_line_radiance_W_m2_sr=full_line_sum,
         key_lines=key_lines, main_lines=main_lines, model_scope=model_scope,
         license_access=_license_for_entry(entry),
         timings_s={"asset_load": model.load_s, "solve_and_metrics": solve_s,
