@@ -12,6 +12,11 @@ import type {
 } from '../types/crResearch.ts'
 import type { SpectrumPeakMarker } from '../components/spectrum/SpectrumChart.tsx'
 
+export function slabTransfer(result: CRResearchResult) {
+  const transfer = result.input.forward?.transfer
+  return transfer === 'uniform_slab_grid_v1' || transfer === 'uniform_slab_isolated_v1' ? transfer : null
+}
+
 export const CR_DEFAULT_DRAFT: CRDraft = {
   forward_mode: 'source',
   model_id: '',

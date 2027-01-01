@@ -17,6 +17,7 @@ import {
   modelById,
   peaksFromResult,
   recommendedCRModelId,
+  slabTransfer,
   validateCRDraft,
 } from '../../utils/crResearch.ts'
 import {
@@ -66,6 +67,8 @@ export function CRSimulationWorkspace({
 
   const selectedModel = modelById(cr.catalog, cr.selected_model_id)
   const result = cr.result
+  const slab = result ? slabTransfer(result) : null
+  const legacySlabEmissivity = slab !== null && !result?.forward?.emissivity_basis
   const resultModel = result ? modelById(cr.catalog, result.model_id) : null
   const resultModelMissing = result !== null && resultModel === null
   const groups = useMemo(() => groupCRModels(cr.catalog?.models ?? []), [cr.catalog])
@@ -81,7 +84,7 @@ export function CRSimulationWorkspace({
     : peaksFromResult(result), [result])
   const saving = cr.save_status.status === 'saving'
   const chartModes: ChartMode[] = ['source']
-  if (result?.forward?.emissivity_W_m3_sr_nm) chartModes.push('emissivity')
+  if (result?.forward?.emissivity_W_m3_sr_nm && !legacySlabEmissivity) chartModes.push('emissivity')
   if (result?.forward?.relative_to_total_peak) chartModes.push('relative')
   if (result?.forward) chartModes.push('species')
   if (result?.lines?.some((line) => line.vacuum_center_nm != null)) chartModes.push('sticks')
@@ -692,7 +695,7 @@ export function CRSimulationWorkspace({
                   <SpectrumChart
                     x={result.theory_wavelength_nm}
                     series={[
-                      { name: '理论源谱（真空）', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' },
+                      { name: slab ? '出射光谱（真空）' : '理论源谱（真空）', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' },
                       ...(canOverlay && comparison ? [{ name: `已保留 · ${comparison.model_id}`,
                         data: comparison.theory_radiance_W_m2_sr_nm, color: '#a14511', dash: '5 3' }] : []),
                     ]}
@@ -705,7 +708,7 @@ export function CRSimulationWorkspace({
                   />
                 ) : activeChart === 'emissivity' ? (
                   <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
-                    series={[{ name: '体发射系数（与光程无关）', data: result.forward?.emissivity_W_m3_sr_nm ?? [], color: '#0f766e' }]}
+                    series={[{ name: '本征体发射系数', data: result.forward?.emissivity_W_m3_sr_nm ?? [], color: '#0f766e' }]}
                     xLabel="真空波长 / nm" yLabel="体发射系数 / W·m⁻³·sr⁻¹·nm⁻¹" ariaLabel="体发射系数谱" />
                 ) : activeChart === 'continuum' && continuum ? (
                   <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}

@@ -12,6 +12,7 @@ import json
 import re
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from shutil import rmtree
@@ -434,26 +435,27 @@ def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchI
     )
 
 
-def _normalize_json_numbers(value: Any) -> Any:
-    """Fold V8 shortest-decimal JSON ints (< 1e21) to float64 so browser round-trips match."""
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, float):
-        return 0.0 if value == 0.0 else value
-    if isinstance(value, int):
-        if abs(value) >= 10**21:
-            return value
-        num = float(value)
-        return 0.0 if num == 0.0 else num
-    if isinstance(value, dict):
-        return {k: _normalize_json_numbers(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_normalize_json_numbers(item) for item in value]
-    return value
+def _matches_browser_submission(submitted: Any, authoritative: Any) -> bool:
+    """Accept integer JSON spelling of an authoritative float without rounding submitted integers."""
+    if type(submitted) is int and type(authoritative) is float:
+        # Browser JSON uses fixed-point spelling for integral numbers below 1e21.
+        return abs(submitted) < 10**21 and Decimal(str(authoritative)) == submitted
+    if type(submitted) is not type(authoritative):
+        return False
+    if isinstance(submitted, dict):
+        return submitted.keys() == authoritative.keys() and all(
+            _matches_browser_submission(value, authoritative[key]) for key, value in submitted.items()
+        )
+    if isinstance(submitted, list):
+        return len(submitted) == len(authoritative) and all(
+            _matches_browser_submission(a, b) for a, b in zip(submitted, authoritative, strict=True)
+        )
+    return bool(submitted == authoritative)
 
 
 def compare_results(
-    archived: CRResearchResult, recomputed: CRResearchResult, *, replay_archive: bool = False,
+    archived: CRResearchResult, recomputed: CRResearchResult, *,
+    replay_archive: bool = False, browser_submission: bool = False,
 ) -> CRResearchVerifyResponse:
     """Compare archived and recomputed results by identity, numerical output, quality and provenance."""
     left = archived.model_dump(mode="json")
@@ -475,7 +477,9 @@ def compare_results(
             # R4.1 stored neither derivative. An explicit null or a partially
             # written pair in a newer archive must still fail exact replication.
             right_value = {name: value for name, value in right_value.items() if name not in _R42_EMISSIVITY_FIELDS}
-        if _canonical_bytes(_normalize_json_numbers(left_value)) == _canonical_bytes(_normalize_json_numbers(right_value)):
+        if _canonical_bytes(left_value) == _canonical_bytes(right_value) or (
+            browser_submission and _matches_browser_submission(left_value, right_value)
+        ):
             continue
         if key in _IDENTITY_FIELDS:
             mismatches["identity"].append(key)
