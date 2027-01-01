@@ -168,7 +168,7 @@ def _study_44_anomalies(loaded: LoadedCRResearchModel) -> dict[str, Any]:
         if raw_rows:
             raw0 = raw_rows[0]
             acc = str(raw0.get("Acc", ""))
-            if acc in ("B+", "B", "C+", "C", "A", "A+"):
+            if acc in ("B+", "B", "C+", "C"):
                 rep_bc[tid] = nist_a
             ek_str = str(raw0.get("Ek(eV)", "")).strip()
             if ek_str:

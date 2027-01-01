@@ -435,10 +435,14 @@ def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchI
 
 
 def _normalize_json_numbers(value: Any) -> Any:
-    """Canonicalize JSON numbers to IEEE-754 float so V8 JSON round-trips match Python floats."""
+    """Fold V8 shortest-decimal JSON ints (< 1e21) to float64 so browser round-trips match."""
     if isinstance(value, bool):
         return value
-    if isinstance(value, (int, float)):
+    if isinstance(value, float):
+        return 0.0 if value == 0.0 else value
+    if isinstance(value, int):
+        if abs(value) >= 10**21:
+            return value
         num = float(value)
         return 0.0 if num == 0.0 else num
     if isinstance(value, dict):

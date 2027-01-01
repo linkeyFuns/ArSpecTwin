@@ -10,6 +10,7 @@ import {
 import type { CRModelCatalog, CRNormalizedRequest, CRResearchRequest, CRResearchResult } from '../src/types/crResearch.ts'
 import {
   CR_DEFAULT_DRAFT,
+  draftFromRequest,
   draftMatchesRequest,
   gridIntervalsFor,
   groupCRModels,
@@ -1112,5 +1113,18 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
       requestEquals(openVal.request!, { ...openVal.request!, boundary: undefined }),
       false,
     )
+
+    // Minimal boundary omitting metastable_wall_loss_s hydrates to backend default '0'.
+    const minimalReq: CRResearchRequest = {
+      ...openVal.request!,
+      boundary: {
+        ion_loss_mode: 'bohm_unmagnetized_ref_v1',
+        effective_loss_length_m: 0.02,
+        escape_factor_mode: 'voigt_slab_self_consistent_v1',
+      },
+    }
+    const hydrated = draftFromRequest(minimalReq)
+    assert.equal(hydrated.metastable_wall_loss_s, '0')
+    assert.equal(draftMatchesRequest(hydrated, minimalReq), true)
   })
 })
