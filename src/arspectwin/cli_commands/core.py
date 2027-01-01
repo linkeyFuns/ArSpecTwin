@@ -49,9 +49,12 @@ def cr_research(
     no_natural: bool = False,
     ion_loss_length_m: float | None = None,
     ion_wall_loss_s: float | None = None,
+    sheath_edge_factor: float = 0.5,
     metastable_wall_loss_s: float = 0.0,
     escape_mode: str = "none",
     escape_length_m: float | None = None,
+    hot_electron_fraction: float = 0.0,
+    hot_electron_te: float | None = None,
     transfer: str | None = None,
     request_file: Annotated[
         Path | None, typer.Option(help="Use this complete JSON request instead of scalar options."),
@@ -89,9 +92,12 @@ def cr_research(
             if (
                 ion_loss_length_m is not None
                 or ion_wall_loss_s is not None
+                or sheath_edge_factor != 0.5
                 or metastable_wall_loss_s != 0.0
                 or escape_mode != "none"
                 or escape_length_m is not None
+                or hot_electron_fraction != 0.0
+                or hot_electron_te is not None
             ):
                 if ion_loss_length_m is not None:
                     ion_loss_mode = "bohm_unmagnetized_ref_v1"
@@ -103,9 +109,12 @@ def cr_research(
                     "ion_loss_mode": ion_loss_mode,
                     "effective_loss_length_m": ion_loss_length_m,
                     "ion_wall_loss_s": ion_wall_loss_s,
+                    "sheath_edge_factor": sheath_edge_factor,
                     "metastable_wall_loss_s": metastable_wall_loss_s,
                     "escape_factor_mode": escape_mode,
                     "escape_length_m": escape_length_m,
+                    "hot_electron_fraction": hot_electron_fraction,
+                    "hot_electron_temperature_eV": hot_electron_te,
                 }
             request = CRResearchRequest.model_validate({
                 "model_id": model_id, "mode": mode, "te_eV": te,

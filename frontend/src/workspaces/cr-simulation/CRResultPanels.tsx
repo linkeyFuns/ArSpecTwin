@@ -33,6 +33,12 @@ export function CRResultContext({
           <span>仪器 FWHM {input.instrument_fwhm_nm ?? 0.2} nm · 像素 {input.pixel_count ?? 2048}</span>
         )}
         <span>{input.include_lines ? '含完整模型跃迁表' : '未请求完整模型跃迁表'}</span>
+        {input.boundary && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">DCMS 开放边界</span>}
+        {input.forward?.transfer && input.forward.transfer !== 'optically_thin' && (
+          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
+            传输：{input.forward.transfer}
+          </span>
+        )}
       </div>
       {resultModelMissing && (
         <p className="mt-1 text-amber-900">结果引用的模型 {result.model_id} 不在当前注册表目录中；未使用当前选中模型替代其质量状态。</p>
@@ -205,6 +211,62 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
           自然线宽={String(result.forward.broadening_summary.natural_width_model)} ·
           斯塔克={String(result.forward.broadening_summary.stark_model_tag)}
         </p>
+      )}
+      {result.boundary_diagnostics && (
+        <div className="rounded border border-amber-200 bg-amber-50/60 p-2 text-[11px]" data-testid="cr-boundary-diagnostics">
+          <p className="font-medium text-amber-950">DCMS 开放边界诊断（simulation_assumption_only）</p>
+          <p className="mt-1 font-mono text-[11px] leading-5 text-slate-800">
+            模式={String(result.boundary_diagnostics.ion_loss_mode)} ·
+            ν(Ar II)={Number(result.boundary_diagnostics.ion_wall_loss_ar2_s).toExponential(3)} s⁻¹ ·
+            ν(Ar III)={Number(result.boundary_diagnostics.ion_wall_loss_ar3_s).toExponential(3)} s⁻¹ ·
+            n_i/n_e={Number(result.boundary_diagnostics.charge_balance_ratio_ni_over_ne).toFixed(4)}
+          </p>
+          <p className="font-mono text-[11px] leading-5 text-slate-800">
+            陷获={String(result.boundary_diagnostics.escape_factor_mode)} ·
+            迭代={String(result.boundary_diagnostics.trapping_iterations)} ·
+            收敛={String(result.boundary_diagnostics.trapping_converged)} ·
+            β(1s4)={Number(result.boundary_diagnostics.effective_beta_1s4).toFixed(4)} ·
+            β(1s2)={Number(result.boundary_diagnostics.effective_beta_1s2).toFixed(4)} ·
+            陷获跃迁={String(result.boundary_diagnostics.trapped_transition_count)}
+          </p>
+          {result.boundary_diagnostics.hot_electron_fraction != null && (
+            <p className="font-mono text-[11px] leading-5 text-slate-800">
+              双麦克斯韦：f_hot={String(result.boundary_diagnostics.hot_electron_fraction)} ·
+              Te,hot={String(result.boundary_diagnostics.hot_electron_temperature_eV)} eV ·
+              Te,Bohm,eff={Number(result.boundary_diagnostics.effective_bohm_te_eV).toFixed(4)} eV
+            </p>
+          )}
+        </div>
+      )}
+      {result.forward?.transfer_summary && (
+        <div className="space-y-1.5 rounded border border-amber-200 bg-amber-50/60 p-2 text-[11px]" data-testid="cr-transfer-summary">
+          <p className="font-medium text-amber-950">
+            自吸收传输摘要（{String(result.forward.transfer_summary.transfer_mode)}，simulation_assumption_only）
+          </p>
+          <p className="font-mono text-[11px] text-slate-800">
+            max τ0={Number(result.forward.transfer_summary.max_line_center_optical_depth).toFixed(4)} ·
+            光学厚线(&gt;0.1)={String(result.forward.transfer_summary.optically_thick_line_count)} ·
+            反转钳制={String(result.forward.transfer_summary.inverted_line_count)}
+          </p>
+          {result.forward.transfer_summary.key_line_transmission != null && (
+            <table className="w-full text-left font-mono text-[10px]">
+              <thead className="text-slate-600">
+                <tr><th className="py-0.5">关键线</th><th className="py-0.5">τ0</th><th className="py-0.5">透射率 T</th></tr>
+              </thead>
+              <tbody className="divide-y divide-amber-200/60">
+                {Object.entries(
+                  result.forward.transfer_summary.key_line_transmission as Record<string, Record<string, number>>,
+                ).map(([name, info]) => (
+                  <tr key={name}>
+                    <td className="py-0.5">{name}</td>
+                    <td className="py-0.5">{Number(info.tau0).toExponential(3)}</td>
+                    <td className="py-0.5">{Number(info.transmission).toFixed(5)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       )}
       <p>真空波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 光程 {result.input.los_m ?? '—'} m</p>
       {result.forward && (

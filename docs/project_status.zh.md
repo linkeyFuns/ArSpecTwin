@@ -4,9 +4,9 @@
 
 更新：2027-01-01（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
-## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
+## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演（闭合收尾）
 
-在分支 `codex/r4-10-dcms-open-boundary`（基线 `04f486e`，本地提交待审查，不推送）新增显式可选的 L1 核守恒壁损失/再循环与自洽辐射陷获（`dcms_boundary.py`，经回调保持 L1 零依赖 L2/L6）、L2 向量化 `voigt_slab_escape_factor` 及 L6 均匀平板自吸收传输（`uniform_slab_isolated_v1` / `uniform_slab_grid_v1`），并同步 CLI 参数、归档身份校验与 OpenAPI 类型。DCMS 工况（ $p = 0.55\ \mathrm{Pa}$ 、 $T_{\mathrm{g}} = 400\ \mathrm{K}$ 、 $n_{\mathrm{e}} = 5 \times 10^{16}\ \mathrm{m^{-3}}$ ）四阶段消融与 12 工况扫参均收敛， `2.0 eV` 下主谱线恢复为 `Ar I 811.75 / 912.55 / 763.72 nm` ，窄窗 Voigt 网格核验一致性达 `7.3 ppm` （ `811.75 nm` ）与 `0.0125%` （ `750.59 nm` ）；44 条高置信度 NIST 差异线中 25 条占 `200–1100 nm` 带内总辐射 `12.57%` 。默认模型与闭合 0D 输出零改动；所有新增选项均标记 `simulation_assumption_only=True` 。[R4.10 第一阶段报告](R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)
+在分支 `codex/r4-10-dcms-open-boundary`（基线 `04f486e`，阶段一 `7243b67`/`c9375e4` 已获独立 `APPROVE`，未推送）完成 R4.10 闭合收尾：新增 opt-in 双麦克斯韦 EEDF（调和平均 Bohm 有效温度）与 CLI 标志、同步 OpenAPI 与 React Web 工作台（折叠面板/一键预设/只读诊断与传输摘要），修复前端 `boundaryEquals` 与后端 `compare_results` 的 V8 大数整数往返 422（不改动摘要哈希）；Playwright Chromium E2E `3 passed / 1 skipped`（含开放边界 DCMS 保存与重载），第二资产根新进程归档复算 `0cae47547dae` 五项全通过。物理研究闭合 `F019` 根因（低密度 `RR/CI = 1,100.1` 属正常辐射主导， `F019→T07` 仅 `1.60%` ，DCMS 下 `0.0001` ），量化 44 条高置信度 NIST 差异线使 `415–455 nm` 蓝区下调 `56.25%` （不改冻结资产），并给出磁化约束准中性交叉点（ `2.0 eV` `1.533% Bohm` 、 `2.5 eV` `10.31% Bohm` ）与双麦克斯韦扫参及氩 CR 适用域矩阵。默认模型与闭合 0D 输出零改动；所有新增选项均标记 `simulation_assumption_only=True` 。[R4.10 闭合报告](R4_10_CLOSURE_REPORT.zh.md) · [第一阶段报告](R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)
 
 ## R4.9.4 / R4.9.4a 综合氩研究候选与交付收口
 

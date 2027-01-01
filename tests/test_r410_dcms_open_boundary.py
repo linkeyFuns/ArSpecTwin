@@ -39,7 +39,11 @@ from arspectwin.simulate.cr_research import (
 )
 from arspectwin.spectra.self_absorption import voigt_slab_escape_factor
 from arspectwin.spectra.transfer import propagate_uniform_slab_on_grid
-from backend.cr_research_archive import _validate_bound_identity
+from backend.cr_research_archive import (
+    _validate_bound_identity,
+    _validate_mcelroy_node,
+    compare_results,
+)
 
 
 def _gaussian_escape_series(tau0: float, n_terms: int = 80) -> float:
@@ -195,12 +199,16 @@ def test_voigt_slab_escape_factor_matches_gaussian_and_lorentz_analytical_limits
     # Non-gain contract: negative tau0 returns 1.0.
     assert voigt_slab_escape_factor(-0.5, 1.0e-12, 1.0e-13) == pytest.approx(1.0)
 
-    # Pure Lorentz asymptotic regime above ive NaN threshold (~2.2e9).
+    # Pure Lorentz asymptotic regime above ive NaN threshold (~2.2e9), plus switch continuity.
     extreme_taus = np.array([2.0e8, 3.0e9, 1.0e10])
     got_extreme = voigt_slab_escape_factor(extreme_taus, 0.0, 1.0e-12)
     expected_extreme = np.sqrt(4.0 / (math.pi * extreme_taus)) * (1.0 - 1.0 / (4.0 * extreme_taus))
     assert np.all(np.isfinite(got_extreme))
     assert np.allclose(got_extreme, expected_extreme, rtol=1.0e-10)
+    below_sw = float(voigt_slab_escape_factor(2.0e8 * (1.0 - 1.0e-6), 0.0, 1.0e-12))
+    above_sw = float(voigt_slab_escape_factor(2.0e8 * (1.0 + 1.0e-6), 0.0, 1.0e-12))
+    assert below_sw > above_sw
+    assert (below_sw - above_sw) / below_sw == pytest.approx(1.0e-6, rel=1.0e-2)
 
 
 def test_open_boundary_analytical_two_state_balance_and_conservation() -> None:
@@ -385,18 +393,22 @@ def test_picard_rejects_invalid_escape_values_and_nonconvergence() -> None:
         (0.5, float("nan")),
         (-0.1, 1.0),
         (float("inf"), 1.0),
+        (True, 1.0),
+        (np.bool_(True), 1.0),
+        (0.5, np.bool_(False)),
     ):
         with pytest.raises(ValueError, match="escape_evaluator returned invalid value"):
             solve_atomic_kinetic_dataset_open_boundary(
                 ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
                 escape_evaluator=lambda _p, bp=bad_pair: {"rad:ArI:T03->ArI:T01": bp},
             )
-    with pytest.raises(ValueError, match="finite trapping_rtol"):
-        solve_atomic_kinetic_dataset_open_boundary(
-            ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
-            escape_evaluator=lambda _p: {"rad:ArI:T03->ArI:T01": (0.5, 1.0)},
-            trapping_rtol=float("nan"),
-        )
+    for bad_rtol in (float("nan"), True, np.bool_(True)):
+        with pytest.raises(ValueError, match="finite trapping_rtol"):
+            solve_atomic_kinetic_dataset_open_boundary(
+                ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
+                escape_evaluator=lambda _p: {"rad:ArI:T03->ArI:T01": (0.5, 1.0)},
+                trapping_rtol=bad_rtol,  # type: ignore[arg-type]
+            )
     toggle = {"i": 0}
 
     def oscillating(_p: dict[str, float]) -> dict[str, tuple[float, float]]:
@@ -430,6 +442,30 @@ def test_cli_rejects_negative_metastable_and_standalone_escape_length(tmp_path: 
     )
     assert res_b.exit_code == 1
     assert "escape_length_m" in res_b.output
+
+    out_c = tmp_path / "standalone_esc_pos.json"
+    res_c = runner.invoke(
+        app,
+        ["cr-research", "--escape-length-m", "0.02", "--out", str(out_c)],
+    )
+    assert res_c.exit_code == 1
+    assert "forbids escape_length_m" in res_c.output
+
+    out_d = tmp_path / "sheath_bad.json"
+    res_d = runner.invoke(
+        app,
+        ["cr-research", "--sheath-edge-factor", "1.5", "--out", str(out_d)],
+    )
+    assert res_d.exit_code == 1
+    assert "sheath_edge_factor" in res_d.output
+
+    out_e = tmp_path / "hot_missing_te.json"
+    res_e = runner.invoke(
+        app,
+        ["cr-research", "--hot-electron-fraction", "0.05", "--out", str(out_e)],
+    )
+    assert res_e.exit_code == 1
+    assert "hot_electron_temperature_eV" in res_e.output
 
 
 def test_uniform_slab_isolated_and_grid_summary_consistency() -> None:
@@ -563,3 +599,159 @@ def test_uniform_slab_isolated_and_grid_summary_consistency() -> None:
     )
     assert any("discrete line summary fields remain optically thin" in w for w in res_grid.warnings)
     _validate_bound_identity(res_grid)
+
+
+def test_bi_maxwellian_analytical_blend_bohm_and_validation() -> None:
+    src = _synthetic_source()
+    levels = (
+        AtomicLevel(
+            level_id="ArI:T01", species="ArI", display_name="g", energy_eV=0.0,
+            degeneracy=1, source_id="syn-r410", configuration="3p6",
+        ),
+        AtomicLevel(
+            level_id="ArII:T01", species="ArII", display_name="ion", energy_eV=15.7596,
+            degeneracy=4, source_id="syn-r410", configuration="3p5",
+        ),
+    )
+    snap = AtomicSnapshot(
+        schema_version="1.0.0", snapshot_id="syn-bi", sources=(src,),
+        levels=levels, transitions=(),
+    )
+    k_iz_b, k_iz_h = 1.0e-17, 1.0e-14
+    alpha_b, alpha_h = 2.0e-18, 5.0e-19
+    procs = (
+        KineticProcess(
+            process_id="iz:1", kind="ionization", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArII:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(2.0, 4.5), values=(k_iz_b, k_iz_h),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="rr:1", kind="recombination", recombination_mechanism="radiative",
+            quantity="maxwellian_rate", from_level_id="ArII:T01", to_level_id="ArI:T01",
+            unit="m3/s", axis="electron_temperature_eV", grid_eV=(2.0, 4.5),
+            values=(alpha_b, alpha_h), source_id="syn-r410",
+        ),
+    )
+    species = (
+        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
+        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
+    )
+    ds = AtomicKineticDataset(
+        schema_version="atomic-kinetics/1", origin="synthetic",
+        snapshot=snap, species=species, processes=procs,
+    )
+    f_h, t_b, t_h, l_eff, ne, total = 0.05, 2.0, 4.5, 0.02, 5.0e16, 1.0e20
+    spec = DCMSBoundarySpec(
+        ion_loss_mode="bohm_unmagnetized_ref_v1",
+        effective_loss_length_m=l_eff,
+        sheath_edge_factor=0.5,
+        hot_electron_fraction=f_h,
+        hot_electron_temperature_eV=t_h,
+    )
+    solved = solve_atomic_kinetic_dataset_open_boundary(
+        ds, te_eV=t_b, ne_m3=ne, total_ar_m3=total, boundary=spec,
+    )
+    t_eff = 1.0 / ((1.0 - f_h) / t_b + f_h / t_h)
+    nu_eff = compute_bohm_ion_wall_loss_s(
+        t_eff, effective_loss_length_m=l_eff, sheath_edge_factor=0.5,
+    )
+    k_bi = (1.0 - f_h) * k_iz_b + f_h * k_iz_h
+    a_bi = (1.0 - f_h) * alpha_b + f_h * alpha_h
+    expected_ratio = (ne * k_bi) / (ne * a_bi + nu_eff)
+    pop = solved["population_m3"]
+    assert (pop["ArII:T01"] / pop["ArI:T01"]) == pytest.approx(expected_ratio, rel=1.0e-12)
+    bd = solved["boundary_diagnostics"]
+    assert bd["hot_electron_fraction"] == pytest.approx(f_h)
+    assert bd["hot_electron_temperature_eV"] == pytest.approx(t_h)
+    assert bd["effective_bohm_te_eV"] == pytest.approx(t_eff, rel=1.0e-12)
+    assert bd["tbr_linear_blend_approx"] is True
+
+    # Default hot_electron_fraction=0.0 omits bi-Maxwellian keys from spec & diagnostics.
+    default_spec = DCMSBoundarySpec(
+        ion_loss_mode="bohm_unmagnetized_ref_v1", effective_loss_length_m=l_eff,
+    )
+    assert "hot_electron_fraction" not in default_spec.model_dump()
+    assert "hot_electron_temperature_eV" not in default_spec.model_dump()
+
+    # Validation rejections.
+    with pytest.raises(ValueError, match="requires hot_electron_temperature_eV"):
+        DCMSBoundarySpec(
+            ion_loss_mode="none", hot_electron_fraction=0.05,
+        )
+    with pytest.raises(ValueError, match="requires hot_electron_fraction > 0"):
+        DCMSBoundarySpec(
+            ion_loss_mode="none", hot_electron_temperature_eV=4.5,
+        )
+    with pytest.raises(ValueError, match="should be less than 1"):
+        DCMSBoundarySpec(
+            ion_loss_mode="none", hot_electron_fraction=1.0, hot_electron_temperature_eV=4.5,
+        )
+    with pytest.raises(ValueError, match="must exceed bulk te_eV"):
+        CRResearchRequest(
+            model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=ne,
+            boundary=DCMSBoundarySpec(
+                ion_loss_mode="none", hot_electron_fraction=0.05, hot_electron_temperature_eV=2.0,
+            ),
+        )
+    # Archive McElroy node validation rejects off-node hot_electron_temperature_eV.
+    mc_req = CRResearchRequest(
+        model_id="crv13_mcelroy45_r494_integrated_research_candidate",
+        mode="fixed_ne", te_eV=2.0, ne_m3=ne,
+        boundary=DCMSBoundarySpec(
+            ion_loss_mode="none", hot_electron_fraction=0.05, hot_electron_temperature_eV=3.1,
+        ),
+    )
+    with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
+        _validate_mcelroy_node(mc_req)
+
+
+def test_archive_compare_results_tolerates_js_integer_float_roundtrip() -> None:
+    ds = _synthetic_three_state_trapping_dataset()
+    entry = {
+        **get_model_entry(load_registry(), "crv12_306state"),
+        "state_roles": {
+            "low_state_ids": ["ArI:T01", "ArI:T03"],
+            "explicit_high_state_ids": [],
+            "high_superlevel_state_ids": [],
+        },
+        "temperature_bounds_eV": [1.0, 4.0],
+    }
+    loaded = LoadedCRResearchModel(entry, ds, "synthetic-unit", 0.0)
+    req = CRResearchRequest(
+        model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=5e16, total_ar_m3=1e20,
+        gas_temperature_K=400.0, min_nm=700.0, max_nm=710.0,
+        forward=CRForwardOptions(policy="thin_gaussian_v1", observe=False),
+        boundary=DCMSBoundarySpec(
+            ion_loss_mode="bohm_unmagnetized_ref_v1", effective_loss_length_m=0.02,
+            metastable_wall_loss_s=1000.0,
+        ),
+    )
+    res_py = run_cr_research_spectrum(req, loaded=loaded)
+    assert res_py.boundary_diagnostics is not None
+    # Simulate browser V8 JSON.stringify dropping ".0" on 1000.0 and printing
+    # numbers in [1, 1e21) as shortest-decimal integers (e.g. 9.95908445955489e+19).
+    bd_js = {
+        **res_py.boundary_diagnostics,
+        "metastable_wall_loss_s": 1000,
+        "ion_wall_loss_flux_m3_s": 99590844595548900000,
+    }
+    res_py_big = res_py.model_copy(
+        update={
+            "boundary_diagnostics": {
+                **res_py.boundary_diagnostics,
+                "ion_wall_loss_flux_m3_s": 9.95908445955489e+19,
+            },
+        },
+    )
+    res_js = res_py.model_copy(update={"boundary_diagnostics": bd_js})
+    ver = compare_results(res_js, res_py_big)
+    assert ver.verified is True
+    assert ver.numerical_matched is True
+    # Real numerical or bool changes must still be rejected.
+    bd_bad = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 1001}
+    res_bad = res_py.model_copy(update={"boundary_diagnostics": bd_bad})
+    assert compare_results(res_bad, res_py).verified is False
+    bd_bool = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": True}
+    res_bool = res_py.model_copy(update={"boundary_diagnostics": bd_bool})
+    assert compare_results(res_bool, res_py).verified is False
