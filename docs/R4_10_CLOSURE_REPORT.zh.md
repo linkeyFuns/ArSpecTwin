@@ -93,7 +93,7 @@
 2. **修复前端 `requestEquals` 误判**：改为逐字段归一化 `boundaryEquals` ，避免后端补齐默认 `trapping_scope: 'ar1_ground_and_4s'` 后触发「后端返回结果与请求不一致」。
 3. **修复 V8 JSON 大数往返 HTTP 422**：ECMAScript `Number::toString` 将 `[1, 10^21)` 内的浮点（如 `9.95908445955489e+19`、`4.217221219103619e+19`）输出为无指数整数，Python `json.loads` 解析为 `int` 后与 `float` 字节不等。在 `backend/cr_research_archive.py` 的 `compare_results` 比较路径新增 `_normalize_json_numbers` 统一规整为 IEEE-754 `float64` （不修改 `_canonical_bytes`/`_digest` 哈希，仍严格拒绝布尔与真实数值篡改）。
 4. **跨进程第二资产根归档复算**：`outputs/r4-10/closure-study/archive-replay-r410.json`（双麦克斯韦 `Te=2.0, Th=4.5, f_hot=0.03` + 自洽陷获 + `uniform_slab_isolated_v1` ， `run_id = 0cae47547dae` ）：`verified=true`、`identity_matched=true`、`numerical_matched=true`、`quality_matched=true`、`provenance_matched=true` ， `result_content_sha256 = 7215b363e468188c5c9071f1e662c986565e662669847a7254bf17542d09aabc` 。
-5. **Playwright 真实 Chromium E2E**：以 `crv13_mcelroy45_r494_integrated_research_candidate` 实测 `r3_1_cr_workflow.spec.ts` ：**3 passed / 1 skipped**（默认工作区 51.6 s、高级工作区 557 ms、开放边界 DCMS 计算/诊断/保存/重载 55.9 s）。
+5. **Playwright 真实 Chromium E2E**：以 `crv13_mcelroy45_r494_integrated_research_candidate` 实测 `r3_1_cr_workflow.spec.ts` ：**3 passed / 1 skipped**（默认工作区 51.6 s、高级工作区 557 ms、开放边界 DCMS 计算/诊断/保存与 `GET` 详情回读 55.9 s）。
 
 ## 6. 氩 CR 正演适用域与可信度矩阵（当前 R4.10 研究基线）
 

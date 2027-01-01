@@ -222,7 +222,8 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     sheath_edge_factor: numberToInput(input.boundary?.sheath_edge_factor ?? 0.5),
     ion_wall_loss_s: input.boundary?.ion_wall_loss_s != null
       ? numberToInput(input.boundary.ion_wall_loss_s) : '10000',
-    metastable_wall_loss_s: numberToInput(input.boundary?.metastable_wall_loss_s ?? 1000),
+    metastable_wall_loss_s: input.boundary != null
+      ? numberToInput(input.boundary.metastable_wall_loss_s ?? 0) : '1000',
     escape_factor_mode: input.boundary?.escape_factor_mode ?? 'none',
     escape_length_m: input.boundary?.escape_length_m != null
       ? numberToInput(input.boundary.escape_length_m) : '',

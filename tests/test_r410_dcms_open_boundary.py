@@ -755,3 +755,10 @@ def test_archive_compare_results_tolerates_js_integer_float_roundtrip() -> None:
     bd_bool = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": True}
     res_bool = res_py.model_copy(update={"boundary_diagnostics": bd_bool})
     assert compare_results(res_bool, res_py).verified is False
+    # Huge JSON ints (>= 1e21) stay exact without OverflowError.
+    bd_huge_a = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 10**400}
+    bd_huge_b = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 10**400 + 1}
+    assert compare_results(
+        res_py.model_copy(update={"boundary_diagnostics": bd_huge_a}),
+        res_py.model_copy(update={"boundary_diagnostics": bd_huge_b}),
+    ).verified is False
