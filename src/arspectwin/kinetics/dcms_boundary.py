@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Annotated, Any, Literal
 
 import numpy as np
@@ -71,6 +72,12 @@ class DCMSBoundarySpec(StrictModel):
         default=None, exclude_if=lambda value: value is None,
     )
     trapping_scope: Literal["vuv_resonance_4s", "ar1_ground_and_4s"] = "ar1_ground_and_4s"
+    hot_electron_fraction: Annotated[float, Field(ge=0.0, lt=1.0, allow_inf_nan=False)] = Field(
+        default=0.0, exclude_if=lambda value: value == 0.0,
+    )
+    hot_electron_temperature_eV: (
+        Annotated[float, Field(gt=0.0, allow_inf_nan=False)] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def validate_boundary_spec(self) -> DCMSBoundarySpec:
@@ -109,6 +116,10 @@ class DCMSBoundarySpec(StrictModel):
                 )
             if self.escape_factor_mode == "none" and self.escape_length_m is not None:
                 raise ValueError("escape_factor_mode='none' forbids escape_length_m")
+        if self.hot_electron_fraction > 0.0 and self.hot_electron_temperature_eV is None:
+            raise ValueError("hot_electron_fraction > 0 requires hot_electron_temperature_eV")
+        if self.hot_electron_fraction == 0.0 and self.hot_electron_temperature_eV is not None:
+            raise ValueError("hot_electron_temperature_eV requires hot_electron_fraction > 0")
         return self
 
 
@@ -121,18 +132,18 @@ def compute_bohm_ion_wall_loss_s(
 ) -> float:
     """Return unmagnetized cold-ion Bohm loss frequency h_L * sqrt(Z) * u_B / L_eff (s^-1)."""
     if (
-        isinstance(effective_loss_length_m, bool)
+        isinstance(effective_loss_length_m, (bool, np.bool_))
         or not math.isfinite(effective_loss_length_m)
         or effective_loss_length_m <= 0.0
     ):
         raise ValueError("effective_loss_length_m must be finite and positive")
     if (
-        isinstance(sheath_edge_factor, bool)
+        isinstance(sheath_edge_factor, (bool, np.bool_))
         or not math.isfinite(sheath_edge_factor)
         or not 0.0 < sheath_edge_factor <= 1.0
     ):
         raise ValueError("sheath_edge_factor must be in (0, 1]")
-    if isinstance(charge, bool) or charge < 1:
+    if isinstance(charge, (bool, np.bool_)) or charge < 1:
         raise ValueError("ion charge must be an integer >= 1")
     u_bohm = cold_ion_bohm_speed(te_eV, ARGON_MASS_KG)
     return float(sheath_edge_factor * math.sqrt(float(charge)) * u_bohm / effective_loss_length_m)
@@ -140,7 +151,7 @@ def compute_bohm_ion_wall_loss_s(
 
 def mewe_escape_factor(tau0: float) -> float:
     """Return Mewe (1967) / Boffard et al. (2009) escape factor for line-center tau0."""
-    if isinstance(tau0, bool) or not math.isfinite(tau0):
+    if isinstance(tau0, (bool, np.bool_)) or not math.isfinite(tau0):
         raise ValueError(f"tau0 must be finite: {tau0}")
     if tau0 <= 0.0:
         return 1.0
@@ -249,7 +260,13 @@ def solve_atomic_kinetic_dataset_open_boundary(
     trapping_rtol: float = 1.0e-6,
 ) -> dict[str, Any]:
     """Solve steady-state CR with nucleus-conserving wall recycling and optional trapping."""
-    if max_trapping_iterations < 1 or not math.isfinite(trapping_rtol) or trapping_rtol <= 0.0:
+    if (
+        isinstance(max_trapping_iterations, (bool, np.bool_))
+        or max_trapping_iterations < 1
+        or isinstance(trapping_rtol, (bool, np.bool_))
+        or not math.isfinite(trapping_rtol)
+        or trapping_rtol <= 0.0
+    ):
         raise ValueError("max_trapping_iterations >= 1 and finite trapping_rtol > 0 required")
     self_consistent = boundary.escape_factor_mode in (
         "voigt_slab_self_consistent_v1",
@@ -265,7 +282,41 @@ def solve_atomic_kinetic_dataset_open_boundary(
             dataset, te_eV, temperature_policy=temperature_policy, include_radiative=False,
         )
     )
-    wall_procs, wall_summary = build_wall_recycling_processes(dataset, te_eV, boundary)
+    f_hot = float(boundary.hot_electron_fraction)
+    te_bohm_eff = float(te_eV)
+    if f_hot > 0.0:
+        assert boundary.hot_electron_temperature_eV is not None
+        hot_te = float(boundary.hot_electron_temperature_eV)
+        hot_state_ids, hot_components, hot_diag, hot_evaluations = (
+            _dataset_component_matrices_with_diagnostics(
+                dataset, hot_te, temperature_policy=temperature_policy, include_radiative=False,
+            )
+        )
+        if hot_state_ids != state_ids:
+            raise ValueError("bi-Maxwellian hot component state ordering mismatch")
+        components = {
+            unit: (1.0 - f_hot) * components[unit] + f_hot * hot_components[unit]
+            for unit in ("s-1", "m3/s", "m6/s")
+        }
+        evaluations = [
+            replace(
+                ev_b,
+                coefficient_si=(1.0 - f_hot) * ev_b.coefficient_si + f_hot * ev_h.coefficient_si,
+                interpolation="bi_maxwellian_linear_blend",
+            )
+            for ev_b, ev_h in zip(evaluations, hot_evaluations, strict=True)
+        ]
+        eval_diagnostics = {
+            **eval_diagnostics,
+            "on_all_nodes": (
+                bool(eval_diagnostics.get("on_all_nodes"))
+                and bool(hot_diag.get("on_all_nodes"))
+            ),
+            "bi_maxwellian_hot_fraction": f_hot,
+            "bi_maxwellian_hot_te_eV": hot_te,
+        }
+        te_bohm_eff = 1.0 / ((1.0 - f_hot) / float(te_eV) + f_hot / hot_te)
+    wall_procs, wall_summary = build_wall_recycling_processes(dataset, te_bohm_eff, boundary)
     zero = np.zeros((len(state_ids), len(state_ids)), dtype=np.float64)
     wall_matrix = assemble_rate_matrix(state_ids, wall_procs).matrix_s if wall_procs else zero
     collisional_matrix = _dataset_matrix(components, ne_m3) + wall_matrix
@@ -305,8 +356,8 @@ def solve_atomic_kinetic_dataset_open_boundary(
             weight = 1.0 if iteration == 0 else 0.5
             for tid, (raw_beta, raw_tau0) in evaluated.items():
                 if (
-                    isinstance(raw_beta, bool)
-                    or isinstance(raw_tau0, bool)
+                    isinstance(raw_beta, (bool, np.bool_))
+                    or isinstance(raw_tau0, (bool, np.bool_))
                     or not math.isfinite(raw_beta)
                     or raw_beta < 0.0
                     or not math.isfinite(raw_tau0)
@@ -376,7 +427,7 @@ def solve_atomic_kinetic_dataset_open_boundary(
     )
     packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
     packaged["rate_evaluations"] = evaluations
-    packaged["boundary_diagnostics"] = {
+    boundary_diag: dict[str, Any] = {
         "policy": boundary.policy,
         "ion_loss_mode": boundary.ion_loss_mode,
         "ion_wall_loss_ar2_s": wall_summary["ion_wall_loss_ar2_s"],
@@ -408,4 +459,11 @@ def solve_atomic_kinetic_dataset_open_boundary(
         "trapped_transition_count": int(sum(1 for val in beta_map.values() if val < 0.99)),
         "simulation_assumption_only": True,
     }
+    if f_hot > 0.0:
+        assert boundary.hot_electron_temperature_eV is not None
+        boundary_diag["hot_electron_fraction"] = f_hot
+        boundary_diag["hot_electron_temperature_eV"] = float(boundary.hot_electron_temperature_eV)
+        boundary_diag["effective_bohm_te_eV"] = float(te_bohm_eff)
+        boundary_diag["tbr_linear_blend_approx"] = True
+    packaged["boundary_diagnostics"] = boundary_diag
     return packaged

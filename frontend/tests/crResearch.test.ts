@@ -979,4 +979,138 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(h.getState().crResearch.result?.observation_identity, immediateResult.observation_identity)
     assert.equal(h.getState().crResearch.status, 'valid')
   })
+
+  it('validates R4.10 DCMS open-boundary, slab transfer, and bi-Maxwellian draft contracts', () => {
+    const catalog = catalogFixture()
+    const baseModel = modelById(catalog, 'crv12_306state')!
+    const mcModel = modelById(catalog, MC45)!
+
+    // Default draft omits boundary and transfer.
+    const defaultVal = validateCRDraft({ ...CR_DEFAULT_DRAFT, model_id: 'crv12_306state' }, baseModel)
+    assert.equal(defaultVal.valid, true)
+    assert.equal('boundary' in defaultVal.request!, false)
+    assert.equal(defaultVal.request!.forward?.transfer, undefined)
+
+    // Happy path: open-boundary + self-consistent trapping + uniform_slab_isolated_v1.
+    const openDraft = {
+      ...CR_DEFAULT_DRAFT,
+      model_id: 'crv12_306state',
+      mode: 'fixed_ne' as const,
+      te_eV: '2',
+      ne_m3: '5e16',
+      density_input_mode: 'pressure' as const,
+      pressure_Pa: '0.55',
+      gas_temperature_K: '400',
+      min_nm: '200',
+      max_nm: '1100',
+      open_boundary_enabled: true,
+      ion_loss_mode: 'bohm_unmagnetized_ref_v1' as const,
+      effective_loss_length_m: '0.02',
+      sheath_edge_factor: '0.5',
+      metastable_wall_loss_s: '1000',
+      escape_factor_mode: 'voigt_slab_self_consistent_v1' as const,
+      transfer_mode: 'uniform_slab_isolated_v1' as const,
+    }
+    const openVal = validateCRDraft(openDraft, baseModel)
+    assert.equal(openVal.valid, true, JSON.stringify(openVal.issues))
+    assert.equal(openVal.request!.boundary?.ion_loss_mode, 'bohm_unmagnetized_ref_v1')
+    assert.equal(openVal.request!.boundary?.escape_factor_mode, 'voigt_slab_self_consistent_v1')
+    assert.equal(openVal.request!.forward?.transfer, 'uniform_slab_isolated_v1')
+    assert.equal('hot_electron_fraction' in openVal.request!.boundary!, false)
+    assert.equal(draftMatchesRequest(openDraft, openVal.request!), true)
+    assert.equal(requestEquals(openVal.request!, { ...openVal.request! }), true)
+    // Backend populates default trapping_scope/hot_electron_fraction and may reorder keys.
+    const backendEchoBoundary = {
+      trapping_scope: 'ar1_ground_and_4s' as const,
+      hot_electron_fraction: 0,
+      escape_factor_mode: 'voigt_slab_self_consistent_v1' as const,
+      metastable_wall_loss_s: 1000,
+      sheath_edge_factor: 0.5,
+      effective_loss_length_m: 0.02,
+      ion_loss_mode: 'bohm_unmagnetized_ref_v1' as const,
+      policy: 'dcms_open_boundary_v1' as const,
+    }
+    const echoedReq = { ...openVal.request!, boundary: backendEchoBoundary }
+    assert.equal(requestEquals(openVal.request!, echoedReq), true)
+    assert.deepEqual(
+      resultPlanIssues(openVal.request!, resultFor(echoedReq), baseModel),
+      [],
+    )
+
+    // Rejects quasineutral with open boundary.
+    const qnVal = validateCRDraft({ ...openDraft, mode: 'quasineutral' }, baseModel)
+    assert.equal(qnVal.valid, false)
+    assert.ok(qnVal.issues.some((issue) => issue.message.includes('fixed_ne')))
+
+    // Rejects missing Tg for self-consistent trapping in density mode.
+    const noTgVal = validateCRDraft(
+      { ...openDraft, density_input_mode: 'density', gas_temperature_K: '' },
+      baseModel,
+    )
+    assert.equal(noTgVal.valid, false)
+    assert.ok(noTgVal.issues.some((issue) => issue.field === 'gas_temperature_K'))
+
+    // Rejects uniform_slab_grid_v1 without physical_voigt_v1.
+    const gridNoVoigt = validateCRDraft(
+      { ...openDraft, transfer_mode: 'uniform_slab_grid_v1', line_policy: 'thin_gaussian_v1' },
+      baseModel,
+    )
+    assert.equal(gridNoVoigt.valid, false)
+    assert.ok(gridNoVoigt.issues.some((issue) => issue.message.includes('uniform_slab_grid_v1')))
+
+    // Bi-Maxwellian validation & McElroy node enforcement.
+    const badHotTe = validateCRDraft(
+      { ...openDraft, hot_electron_fraction: '0.05', hot_electron_temperature_eV: '2' },
+      baseModel,
+    )
+    assert.equal(badHotTe.valid, false)
+    assert.ok(badHotTe.issues.some((issue) => issue.field === 'hot_electron_temperature_eV'))
+
+    const offNodeHot = validateCRDraft(
+      {
+        ...openDraft,
+        model_id: MC45,
+        hot_electron_fraction: '0.05',
+        hot_electron_temperature_eV: '3.1',
+      },
+      mcModel,
+    )
+    assert.equal(offNodeHot.valid, false)
+    assert.ok(offNodeHot.issues.some((issue) => issue.message.includes('冻结节点')))
+
+    const goodBi = validateCRDraft(
+      {
+        ...openDraft,
+        model_id: MC45,
+        hot_electron_fraction: '0.05',
+        hot_electron_temperature_eV: '4.5',
+      },
+      mcModel,
+    )
+    assert.equal(goodBi.valid, true, JSON.stringify(goodBi.issues))
+    assert.equal(goodBi.request!.boundary?.hot_electron_fraction, 0.05)
+    assert.equal(goodBi.request!.boundary?.hot_electron_temperature_eV, 4.5)
+    assert.equal(draftMatchesRequest(
+      {
+        ...openDraft,
+        model_id: MC45,
+        hot_electron_fraction: '0.05',
+        hot_electron_temperature_eV: '4.5',
+      },
+      goodBi.request!,
+    ), true)
+
+    // sharedConditionsMatch distinguishes boundary and transfer changes.
+    assert.equal(
+      sharedConditionsMatch(
+        sharedConditionsFromRequest(openVal.request!),
+        sharedConditionsFromRequest(defaultVal.request!),
+      ),
+      false,
+    )
+    assert.equal(
+      requestEquals(openVal.request!, { ...openVal.request!, boundary: undefined }),
+      false,
+    )
+  })
 })

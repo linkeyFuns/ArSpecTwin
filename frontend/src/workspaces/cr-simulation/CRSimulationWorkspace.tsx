@@ -350,6 +350,199 @@ export function CRSimulationWorkspace({
                     )}
                   </div>
 
+                  <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2" data-testid="dcms-boundary-panel">
+                    <summary className="cursor-pointer text-xs font-medium text-slate-700">DCMS 开放边界与自吸收（研究假设）</summary>
+                    <div className="mt-2 space-y-2 text-xs">
+                      <button
+                        type="button"
+                        className="workbench-secondary w-full px-2 py-1 text-[11px]"
+                        onClick={() => controller.editCRDraft({
+                          mode: 'fixed_ne',
+                          te_eV: '2',
+                          ne_m3: '5e16',
+                          density_input_mode: 'pressure',
+                          pressure_Pa: '0.55',
+                          gas_temperature_K: '400',
+                          pressure_eos: 'heavy_ideal_gas',
+                          los_m: '0.05',
+                          min_nm: '200',
+                          max_nm: '1100',
+                          forward_mode: 'source',
+                          line_policy: 'thin_gaussian_v1',
+                          open_boundary_enabled: true,
+                          ion_loss_mode: 'bohm_unmagnetized_ref_v1',
+                          effective_loss_length_m: '0.02',
+                          sheath_edge_factor: '0.5',
+                          metastable_wall_loss_s: '1000',
+                          escape_factor_mode: 'voigt_slab_self_consistent_v1',
+                          escape_length_m: '',
+                          hot_electron_fraction: '0',
+                          transfer_mode: 'uniform_slab_isolated_v1',
+                        })}
+                      >
+                        载入典型 DCMS 氩工况（0.55 Pa, 400 K, 2.0 eV）
+                      </button>
+                      <label className="flex items-center gap-1.5 text-slate-800">
+                        <input
+                          name="open_boundary_enabled"
+                          type="checkbox"
+                          checked={cr.draft.open_boundary_enabled}
+                          onChange={(event) => patch('open_boundary_enabled', event.target.checked)}
+                        />
+                        启用核守恒壁损失与辐射陷获
+                      </label>
+                      <Field label="自吸收辐射传输">
+                        <select
+                          name="transfer_mode"
+                          value={cr.draft.transfer_mode}
+                          onChange={(event) => patch('transfer_mode', event.target.value)}
+                          className="workbench-input block w-full"
+                        >
+                          <option value="optically_thin">光学薄（默认）</option>
+                          <option value="uniform_slab_isolated_v1">均匀平板隔离线（宽波段）</option>
+                          <option value="uniform_slab_grid_v1">均匀平板逐点 Voigt（窄窗）</option>
+                        </select>
+                      </Field>
+                      {cr.draft.density_input_mode !== 'pressure'
+                        && cr.draft.line_policy !== 'physical_voigt_v1'
+                        && (cr.draft.transfer_mode !== 'optically_thin'
+                          || (cr.draft.open_boundary_enabled && (
+                            cr.draft.escape_factor_mode === 'voigt_slab_self_consistent_v1'
+                            || cr.draft.escape_factor_mode === 'mewe_self_consistent_v1'
+                          ))) && (
+                          <Field label="气体温度 Tg（K）">
+                            <input
+                              name="gas_temperature_K"
+                              type="number"
+                              step="any"
+                              min="1"
+                              value={cr.draft.gas_temperature_K}
+                              onChange={(event) => patch('gas_temperature_K', event.target.value)}
+                              className="workbench-input block w-full"
+                            />
+                          </Field>
+                        )}
+                      {cr.draft.open_boundary_enabled && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <Field label="离子壁损失模型">
+                            <select
+                              name="ion_loss_mode"
+                              value={cr.draft.ion_loss_mode}
+                              onChange={(event) => patch('ion_loss_mode', event.target.value)}
+                              className="workbench-input block w-full"
+                            >
+                              <option value="bohm_unmagnetized_ref_v1">Bohm 参考</option>
+                              <option value="explicit_frequency">显式频率</option>
+                              <option value="none">关闭</option>
+                            </select>
+                          </Field>
+                          <Field label="4s 亚稳态壁淬灭（s⁻¹）">
+                            <input
+                              name="metastable_wall_loss_s"
+                              type="number"
+                              step="any"
+                              min="0"
+                              value={cr.draft.metastable_wall_loss_s}
+                              onChange={(event) => patch('metastable_wall_loss_s', event.target.value)}
+                              className="workbench-input block w-full"
+                            />
+                          </Field>
+                          {cr.draft.ion_loss_mode === 'bohm_unmagnetized_ref_v1' && (
+                            <>
+                              <Field label="损失长度 Leff（m）">
+                                <input
+                                  name="effective_loss_length_m"
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  value={cr.draft.effective_loss_length_m}
+                                  onChange={(event) => patch('effective_loss_length_m', event.target.value)}
+                                  className="workbench-input block w-full"
+                                />
+                              </Field>
+                              <Field label="鞘边系数 hL">
+                                <input
+                                  name="sheath_edge_factor"
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  max="1"
+                                  value={cr.draft.sheath_edge_factor}
+                                  onChange={(event) => patch('sheath_edge_factor', event.target.value)}
+                                  className="workbench-input block w-full"
+                                />
+                              </Field>
+                            </>
+                          )}
+                          {cr.draft.ion_loss_mode === 'explicit_frequency' && (
+                            <Field label="离子壁损失频率（s⁻¹）">
+                              <input
+                                name="ion_wall_loss_s"
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={cr.draft.ion_wall_loss_s}
+                                onChange={(event) => patch('ion_wall_loss_s', event.target.value)}
+                                className="workbench-input block w-full"
+                              />
+                            </Field>
+                          )}
+                          <Field label="辐射陷获逃逸模式">
+                            <select
+                              name="escape_factor_mode"
+                              value={cr.draft.escape_factor_mode}
+                              onChange={(event) => patch('escape_factor_mode', event.target.value)}
+                              className="workbench-input block w-full"
+                            >
+                              <option value="none">关闭</option>
+                              <option value="voigt_slab_self_consistent_v1">自洽 Voigt 平板</option>
+                              <option value="mewe_self_consistent_v1">自洽 Mewe</option>
+                            </select>
+                          </Field>
+                          {(cr.draft.escape_factor_mode === 'voigt_slab_self_consistent_v1'
+                            || cr.draft.escape_factor_mode === 'mewe_self_consistent_v1') && (
+                            <Field label="逃逸长度 Lesc（m，留空=L/2）">
+                              <input
+                                name="escape_length_m"
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={cr.draft.escape_length_m}
+                                onChange={(event) => patch('escape_length_m', event.target.value)}
+                                className="workbench-input block w-full"
+                              />
+                            </Field>
+                          )}
+                          <Field label="热电子份额 f_hot">
+                            <input
+                              name="hot_electron_fraction"
+                              type="number"
+                              step="any"
+                              min="0"
+                              max="0.99"
+                              value={cr.draft.hot_electron_fraction}
+                              onChange={(event) => patch('hot_electron_fraction', event.target.value)}
+                              className="workbench-input block w-full"
+                            />
+                          </Field>
+                          {Number(cr.draft.hot_electron_fraction) > 0 && (
+                            <Field label="热电子温度 Te,hot（eV）">
+                              <input
+                                name="hot_electron_temperature_eV"
+                                type="number"
+                                step="any"
+                                min="0.01"
+                                value={cr.draft.hot_electron_temperature_eV}
+                                onChange={(event) => patch('hot_electron_temperature_eV', event.target.value)}
+                                className="workbench-input block w-full"
+                              />
+                            </Field>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </details>
+
                   <details className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
                     <summary className="cursor-pointer text-xs font-medium text-slate-700">仪器模拟与输出选项</summary>
                     <label className="mt-2 flex items-center gap-1 text-xs">

@@ -194,6 +194,11 @@ class CRResearchRequest(StrictModel):
                 and self.gas_temperature_K is None
             ):
                 raise ValueError("self-consistent radiation trapping requires gas_temperature_K")
+            if (
+                self.boundary.hot_electron_temperature_eV is not None
+                and self.boundary.hot_electron_temperature_eV <= self.te_eV
+            ):
+                raise ValueError("hot_electron_temperature_eV must exceed bulk te_eV")
         if self.forward is not None and self.forward.transfer in (
             "uniform_slab_isolated_v1", "uniform_slab_grid_v1",
         ):
@@ -1388,6 +1393,15 @@ def run_cr_research_spectrum(
                 f"electron temperature {float(request.te_eV):g} eV outside hard domain [{lo:g}, {hi:g}] eV "
                 f"for model {request.model_id}"
             )
+        if (
+            request.boundary is not None
+            and request.boundary.hot_electron_temperature_eV is not None
+            and not lo <= float(request.boundary.hot_electron_temperature_eV) <= hi
+        ):
+            raise ValueError(
+                f"hot electron temperature {float(request.boundary.hot_electron_temperature_eV):g} eV "
+                f"outside hard domain [{lo:g}, {hi:g}] eV for model {request.model_id}"
+            )
     temp_policy = _effective_temperature_policy(request)
     is_continuous_te = temp_policy in CONTINUOUS_TEMPERATURE_POLICIES
     is_open_boundary = request.boundary is not None
@@ -1551,6 +1565,12 @@ def run_cr_research_spectrum(
             "Open-boundary DCMS research candidate: nucleus-conserving wall recycling and/or "
             "radiation trapping applied (simulation_assumption_only; does not inherit closed-0D domain)."
         )
+        if request.boundary is not None and request.boundary.hot_electron_fraction > 0.0:
+            warnings.append(
+                "Bi-Maxwellian EEDF linear rate superposition applied "
+                "(simulation_assumption_only; three-body recombination uses approximate linear blend "
+                "and Bohm speed uses harmonic-mean effective electron temperature)."
+            )
     pixel_spacing_nm = (request.max_nm - request.min_nm) / request.pixel_count
     if source_id is None or instrument_id is not None:
         warnings.append("Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.")

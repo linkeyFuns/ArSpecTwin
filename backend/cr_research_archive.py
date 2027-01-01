@@ -277,14 +277,17 @@ def _validate_mcelroy_node(request: CRResearchRequest) -> None:
         return
     if request.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES:
         return
-    te = float(request.te_eV)
-    index = round((te - 1.0) / 0.25)
-    node = 1.0 + 0.25 * index
-    if not 0 <= index <= 14 or abs(te - node) > 1e-9:
-        raise ValueError(
-            f"electron temperature {te:g} eV is not a verified McElroy temperature node "
-            f"({MCELROY_TEMPERATURE_POLICY})"
-        )
+    temps = [float(request.te_eV)]
+    if request.boundary is not None and request.boundary.hot_electron_temperature_eV is not None:
+        temps.append(float(request.boundary.hot_electron_temperature_eV))
+    for te in temps:
+        index = round((te - 1.0) / 0.25)
+        node = 1.0 + 0.25 * index
+        if not 0 <= index <= 14 or abs(te - node) > 1e-9:
+            raise ValueError(
+                f"electron temperature {te:g} eV is not a verified McElroy temperature node "
+                f"({MCELROY_TEMPERATURE_POLICY})"
+            )
 
 
 def _validate_result_identity(result: CRResearchResult) -> None:
@@ -320,6 +323,15 @@ def _validate_result_identity(result: CRResearchResult) -> None:
             raise ValueError(
                 f"electron temperature {float(result.input.te_eV):g} eV outside hard domain "
                 f"[{lo:g}, {hi:g}] eV for model {result.model_id}"
+            )
+        if (
+            result.input.boundary is not None
+            and result.input.boundary.hot_electron_temperature_eV is not None
+            and not lo <= float(result.input.boundary.hot_electron_temperature_eV) <= hi
+        ):
+            raise ValueError(
+                f"hot electron temperature {float(result.input.boundary.hot_electron_temperature_eV):g} eV "
+                f"outside hard domain [{lo:g}, {hi:g}] eV for model {result.model_id}"
             )
     _validate_mcelroy_node(result.input)
     _validate_bound_identity(result)
@@ -422,6 +434,20 @@ def _identity_snapshot(result: CRResearchResult | dict[str, Any]) -> CRResearchI
     )
 
 
+def _normalize_json_numbers(value: Any) -> Any:
+    """Canonicalize JSON numbers to IEEE-754 float so V8 JSON round-trips match Python floats."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        num = float(value)
+        return 0.0 if num == 0.0 else num
+    if isinstance(value, dict):
+        return {k: _normalize_json_numbers(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_normalize_json_numbers(item) for item in value]
+    return value
+
+
 def compare_results(
     archived: CRResearchResult, recomputed: CRResearchResult, *, replay_archive: bool = False,
 ) -> CRResearchVerifyResponse:
@@ -445,7 +471,7 @@ def compare_results(
             # R4.1 stored neither derivative. An explicit null or a partially
             # written pair in a newer archive must still fail exact replication.
             right_value = {name: value for name, value in right_value.items() if name not in _R42_EMISSIVITY_FIELDS}
-        if _canonical_bytes(left_value) == _canonical_bytes(right_value):
+        if _canonical_bytes(_normalize_json_numbers(left_value)) == _canonical_bytes(_normalize_json_numbers(right_value)):
             continue
         if key in _IDENTITY_FIELDS:
             mismatches["identity"].append(key)

@@ -2,7 +2,9 @@
 
 ## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
 
-- 第一阶段本地完成，待全新独立只读复审。分支 `codex/r4-10-dcms-open-boundary` 基于 `04f486e`（不推送，PR #91/#92 CI 全绿待负责人按序合并）。新增 L1 `dcms_boundary.py`（核守恒 Bohm/显式壁损失再循环与对数阻尼自洽辐射陷获，经回调解耦 L2/L6）、L2 向量化 `voigt_slab_escape_factor`、L6 显式可选 `boundary`/`forward.transfer`（`uniform_slab_isolated_v1` / `uniform_slab_grid_v1`）、`cr_research_archive.py` 身份同步、CLI 参数与 OpenAPI 类型；默认请求零改动且不继承闭合 0D 域。消融与 12 工况扫参（`p=0.55 Pa, T_g=400 K, ne=5e16 m^-3`）全部收敛；`2.0 eV` 下 `Ar II` 由 `91.09%` 降至 `7.71e-6`、主线回到 `811.75/912.55/763.72 nm`、`tau0(811.75)=0.1445`（`T=0.9510`），窄窗 Voigt 网格交叉核验一致性 7.3 ppm（`811.75 nm`）/ 0.0125%（`750.59 nm`）；44 条高置信度 NIST 异常中 25 条占带内总辐射 `12.57%`。`ruff`、`mypy`（573 文件）、边界审计、定向 pytest **89 passed**、`arspectwin.verify`、前端单测 **45 passed** 与 CLI 冒烟均通过。详见 [R4.10 第一阶段报告](docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)。
+- **闭合收尾本地完成，待全新独立只读复审**（分支 `codex/r4-10-dcms-open-boundary`，基线 `04f486e`，阶段一 `7243b67` / `c9375e4` 已获独立 `APPROVE`；未推送，PR #91/#92 CI 全绿待按序合并）。
+- 工程闭环：闭合阶段一审查建议（`bool`/`np.bool_` 与开关连续性）；新增 opt-in 双麦克斯韦 EEDF（调和平均 Bohm 有效温度）与 CLI 标志；同步 OpenAPI；完成 React Web 工作台 DCMS 折叠面板、一键工况预设、诊断/自吸收摘要展示；修复前端 `requestEquals`（`boundaryEquals`）与后端 `compare_results` 的 V8 大数整数往返 422（`_normalize_json_numbers`）；跨资产根归档复算 `0cae47547dae` 五项全通过；Playwright Chromium E2E `3 passed / 1 skipped`（含开放边界 DCMS 保存重载）。
+- 专项物理闭合：`F019` 根因确认为正常辐射主导（闭合 0D `sum(A)/(ne*k_iz)=13,877.3`、`RR/CI=1,100.1`、`F019->T07` 仅 `1.60%`、DCMS 下 `RR/CI=0.0001`、邻近 `3d` 态 `alpha_RR/g` 一致）；44 条高置信度 NIST 异常内存敏感度使 `415–455 nm` 蓝区下调 `56.25%`（25 条高评级子集 `56.48%`）、`200–1100 nm` 总量 `-4.03%`（待对齐能级/波长并获负责人批准）；磁化约束在 `2.0 eV` `1.533% Bohm` / `2.5 eV` `10.31% Bohm` 达到准中性，双麦克斯韦 `f_hot=10%` 抬升 `1.5 eV` `ni/ne` 约 250×（`TBR/wall <= 2.24e-8`）。详见 [R4.10 闭合报告](docs/R4_10_CLOSURE_REPORT.zh.md) 与 [第一阶段报告](docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)。
 
 ## R4.9 最小可信 Ar I/Ar II CR 闭环
 

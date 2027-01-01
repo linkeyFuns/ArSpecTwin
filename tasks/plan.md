@@ -12,8 +12,18 @@
 | P1 | DCMS 消融、扫参与辐射异常权重 | 完成 `S0–S3` 消融、12 工况 `Te x L_eff` 扫参、窄窗 Voigt 网格交叉核验与 44 条高置信度 NIST 异常辐射占比审计，导出 CSV 与 `summary.json`。 |
 
 - 审批边界。全部新功能严格 opt-in（`research_only=True`、`simulation_assumption_only=True`），不改冻结模型、默认 `crv12_306state`、门禁及 `EXP-AR-v1.0.0`；分支本地提交不推送。
-- 已完成。代码、测试、`r410_dcms_source_study.py` 与报告 [R4.10 第一阶段报告](../docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md) 完成；`ruff`、`mypy` 573 文件、边界检查、定向 89 项、`arspectwin.verify`、前端 45 项与 CLI 冒烟均通过。
-- 待办。全新独立只读会话审查固定本地提交；PR #91 → PR #92 由负责人按序合并后再决定 R4.10 推送及第二阶段（44 条异常辐射核准、`F019` 回流与双麦克斯韦 EEDF / 磁化约束系数）。
+- 已完成（第一阶段 `7243b67` / `c9375e4` 获独立只读复审 `APPROVE`）。[R4.10 第一阶段报告](../docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)。
+
+### R4.10 闭合收尾：双麦克斯韦 EEDF、Web 工作台闭环与专项物理归因（起点 `c9375e4`）
+
+| 优先级 | 工作包 | 验收 |
+| --- | --- | --- |
+| P0 | 双麦克斯韦 EEDF 与审查建议收口 | `bool`/`np.bool_` 与开关连续性防护；opt-in `hot_electron_fraction`/`hot_electron_temperature_eV` 与调和平均 Bohm；默认键省略零漂移；CLI/归档/OpenAPI 同步。 |
+| P0 | Web 工作台与 E2E 闭环 | React 面板/一键预设/只读诊断面板；修复 `boundaryEquals` 与 V8 大数整数往返 422；Playwright Chromium 3 passed / 1 skipped；跨资产根归档复算 `0cae47547dae` 五项全通过。 |
+| P1 | `F019` 归因与 44 异常敏感度 | 确认 `F019` 为正常辐射主导（`sum(A)/(ne*k_iz)=13,877.3`、`RR/CI=1,100.1`、DCMS `0.0001`）；量化 44/25 条 NIST 差异线使 `415–455 nm` 蓝区降 `56.25%`/`56.48%`（仅内存对照，不改冻结资产）。 |
+| P1 | 磁化约束、双温扫参与适用域矩阵 | 定位 `2.0/2.5 eV` 准中性约束点（`1.533%`/`10.31% Bohm`），完成 `f_hot=0..10%` 扫参（`TBR/wall <= 2.24e-8`）并固化 [R4.10 闭合报告](../docs/R4_10_CLOSURE_REPORT.zh.md)。 |
+
+- 待办。全新独立只读复审最终本地提交；待负责人按 `PR #91 → PR #92` 顺序合并后再决定推送 `codex/r4-10-dcms-open-boundary`、44 条辐射异常正式替换审批与 R5 实验反演规划。
 
 ## R4.9 最小可信 Ar I/Ar II CR 闭环
 

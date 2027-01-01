@@ -281,3 +281,56 @@ test('advanced workspace preserves legacy tools without duplicate CR entry and s
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(2)
 })
+
+test('open-boundary DCMS calculation, diagnostics, archive save and reload', async ({ page, request }) => {
+  const catalog = await (await request.get(`${virtual}/coupled-cr/models`)).json()
+  const candidates = fixedNeCandidates(catalog).filter(
+    (model) => supportsTe(model, 2.0) && model.model_id !== 'crv13_mcelroy250_internal_ar2',
+  )
+  const requestedModel = process.env.ARSPECTWIN_E2E_CR_MODEL
+  const model = requestedModel
+    ? candidates.find((item) => item.model_id === requestedModel)
+    : candidates.find((item) => item.model_id === 'crv12_306state') ?? candidates[0]
+  if (!model) throw new Error(`open-boundary DCMS E2E model unavailable: ${requestedModel ?? 'default'}`)
+
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.locator('select[name="model"]').selectOption(model.model_id)
+  await page.getByText('DCMS 开放边界与自吸收（研究假设）', { exact: true }).click()
+  await page.getByRole('button', { name: '载入典型 DCMS 氩工况（0.55 Pa, 400 K, 2.0 eV）' }).click()
+  await page.locator('input[name="min"]').fill('740')
+  await page.locator('input[name="max"]').fill('825')
+
+  const responsePromise = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === researchPath && response.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  const response = await responsePromise
+  expect(response.ok(), `open-boundary DCMS request returned HTTP ${response.status()}`).toBe(true)
+
+  await expect(page.getByRole('heading', { name: '氩 CR 理论光谱', exact: true })).toBeVisible()
+  await expect(page.getByTestId('cr-result-context')).toContainText('DCMS 开放边界')
+  await expect(page.getByTestId('cr-result-context')).toContainText('uniform_slab_isolated_v1')
+  await page.getByRole('button', { name: '求解与仪器诊断', exact: true }).click()
+  await expect(page.getByTestId('cr-boundary-diagnostics')).toBeVisible()
+  await expect(page.getByTestId('cr-boundary-diagnostics')).toContainText('voigt_slab_self_consistent_v1')
+  await expect(page.getByTestId('cr-transfer-summary')).toBeVisible()
+  await expect(page.getByTestId('cr-transfer-summary')).toContainText('uniform_slab_isolated_v1')
+
+  const savePromise = page.waitForResponse(
+    (res) => new URL(res.url()).pathname === `${researchPath}/runs` && res.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: '保存到结果', exact: true }).click()
+  const saveRes = await savePromise
+  expect(saveRes.ok(), `open-boundary save returned HTTP ${saveRes.status()}`).toBe(true)
+  const bannerText = await page.getByText(/已完整归档到受控本地运行目录：/).innerText()
+  const match = bannerText.match(/[0-9a-f]{12}/)
+  expect(match, `missing 12-hex run_id in save banner: ${bannerText}`).not.toBeNull()
+  const savedRunId = match![0]
+  const detailRes = await request.get(`${researchPath}/runs/${savedRunId}`)
+  expect(detailRes.ok(), `GET /runs/${savedRunId} returned HTTP ${detailRes.status()}`).toBe(true)
+  const detail = await detailRes.json()
+  expect(detail.result.input.boundary.escape_factor_mode).toBe('voigt_slab_self_consistent_v1')
+  expect(detail.result.boundary_diagnostics.trapping_converged).toBe(true)
+  expect(detail.result.forward.transfer_summary.transfer_mode).toBe('uniform_slab_isolated_v1')
+})

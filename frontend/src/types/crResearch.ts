@@ -53,6 +53,17 @@ export interface CRDraft {
   exposure_s: string
   conversion_counts_m2_sr_per_joule: string
   include_lines: boolean
+  open_boundary_enabled: boolean
+  ion_loss_mode: 'none' | 'explicit_frequency' | 'bohm_unmagnetized_ref_v1'
+  effective_loss_length_m: string
+  sheath_edge_factor: string
+  ion_wall_loss_s: string
+  metastable_wall_loss_s: string
+  escape_factor_mode: 'none' | 'explicit' | 'voigt_slab_self_consistent_v1' | 'mewe_self_consistent_v1'
+  escape_length_m: string
+  hot_electron_fraction: string
+  hot_electron_temperature_eV: string
+  transfer_mode: 'optically_thin' | 'uniform_slab_isolated_v1' | 'uniform_slab_grid_v1'
 }
 
 export type CRArchiveSummary = ApiResponse<'GET /api/scene-lab/virtual/coupled-cr/research/runs'>['runs'][number]
