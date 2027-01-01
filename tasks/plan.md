@@ -27,6 +27,8 @@
 
 当前只读基线复核基于 `outputs/r4-9-4/integrated-r494a/radiative-audit.json`，文件 SHA-256 与 R4.9.4a 报告一致。从保存的两列能隙重新计算 4,219 条差异，各阈值计数与报告一致，最大 1.0926351 eV 的两条分支均落在约 81–82 nm。已有 ADF11 与 ADF15 应继续在相同密度定义、跃迁、过程及归一化下独立比较，避免把总 CR 辐射直接当作激发光子发射系数。 [R4.9.4 报告](../docs/R4_9_4_INTEGRATED_CANDIDATE.zh.md) · [OPEN-ADAS ADF15 过程定义](https://open.adas.ac.uk/adf15.php)
 
+585 态数据的 Ar I、Ar II 与 Ar III 各以本价态的基态为零点。直接相减得到的 1,210 条电离能隙中有 1,201 条为负。在只读账本中使用累计电离能偏移后，全部能隙为正，最小 0.03978 eV。对应 Bohm 参考与近准中性灵敏度两组工况，原子内能账本归一化残差分别为 `4.04e-17`、`4.13e-15`。证据保存在 `outputs/r4-11/ledger-d9befb4/atomic-ledger-common-zero.json`。后续须独立核对具有原始数据的通道阈值并补齐电子弹性能损及壁通量。 [NIST 氩电离能](https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ar&units=1)
+
 接手建议：R4.11 账本与预测模式，起点为 #93 合入后的 `main`｜Codex Desktop｜`gpt-6.2-sol`，可用性和实际 ID 由接手者核实｜high、可写研究实现｜复用现有粒子矩阵与跨入口服务，优先量化缺失能量过程｜交付独立解析算例、固定密度回归、真实节点功率账本、数据与模型身份。完成后由全新只读会话核对物理假设、残差和数据准入证据。
 
 ## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演

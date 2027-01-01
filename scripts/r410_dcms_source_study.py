@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import Any
 
 from arspectwin.atomic.data_hub.registry import sha256_file
@@ -23,7 +24,7 @@ EXPECTED_DATASET_SHA256 = "eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be
 EXPECTED_ANOMALY_SHA256 = "ecdc07b9265fda43ad1b3d1efdca1175d8163b8f8762939f92c5cfbc3a413272"
 ASSET_ROOT = Path("outputs/r4-9-4/asset-root")
 ANOMALY_PATH = Path("outputs/r4-9-3/nist-and-coronal-recheck.json")
-OUT_DIR = Path("outputs/r4-10/dcms-study")
+OUT_ROOT = Path("outputs/r4-10")
 
 DCMS_PRESSURE_PA = 0.55
 DCMS_TG_K = 400.0
@@ -104,12 +105,12 @@ def _export_spectrum_csv(result: CRResearchResult, path: Path) -> None:
     emissivity = result.forward.emissivity_W_m3_sr_nm or zeros
     ar1 = result.forward.species_radiance_W_m2_sr_nm.get("ArI", zeros)
     ar2 = result.forward.species_radiance_W_m2_sr_nm.get("ArII", zeros)
-    with path.open("w", encoding="utf-8", newline="") as handle:
+    with path.open("x", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow([
             "wavelength_nm",
             "emergent_radiance_W_m2_sr_nm",
-            "emergent_emissivity_W_m3_sr_nm",
+            "intrinsic_emissivity_W_m3_sr_nm",
             "ArI_radiance_W_m2_sr_nm",
             "ArII_radiance_W_m2_sr_nm",
             "continuum_ff_W_m2_sr_nm",
@@ -196,7 +197,9 @@ def _make_req(
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(mkdtemp(prefix="dcms-study-", dir=OUT_ROOT))
+    print(f"Writing R4.10 source study to {output_dir}", flush=True)
     loaded = load_cr_research_model(MODEL_ID, asset_root=ASSET_ROOT)
     if loaded.entry["dataset_sha256"] != EXPECTED_DATASET_SHA256:
         raise ValueError("R4.9.4 dataset SHA-256 mismatch")
@@ -235,9 +238,9 @@ def main() -> None:
                 canonical_s3 = res
 
     assert canonical_s3 is not None
-    csv_path = OUT_DIR / "dcms_te2p0_leff0p02_source_spectrum.csv"
+    csv_path = output_dir / "dcms_te2p0_leff0p02_source_spectrum.csv"
     _export_spectrum_csv(canonical_s3, csv_path)
-    (OUT_DIR / "dcms_te2p0_leff0p02_result.json").write_text(
+    (output_dir / "dcms_te2p0_leff0p02_result.json").write_text(
         canonical_s3.model_dump_json() + "\n", encoding="utf-8",
     )
 
@@ -322,7 +325,7 @@ def main() -> None:
         "research_only": True,
         "simulation_assumption_only": True,
     }
-    summary_path = OUT_DIR / "summary.json"
+    summary_path = output_dir / "summary.json"
     summary_text = json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
     summary_path.write_text(summary_text, encoding="utf-8")
     print(f"Wrote {summary_path} (SHA-256: {sha256_file(summary_path)})")

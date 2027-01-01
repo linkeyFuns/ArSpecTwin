@@ -481,9 +481,15 @@ class CRForwardSpectrum(StrictModel):
     )
     peak_normalization_W_m2_sr_nm: FiniteFloat
     relative_to_total_peak: list[FiniteFloat] | None
-    analytic_window_radiance_W_m2_sr: FiniteFloat
-    sampled_window_radiance_W_m2_sr: FiniteFloat
-    out_of_window_line_radiance_W_m2_sr: FiniteFloat
+    analytic_window_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Line-profile integral over the window; optically thin for grid slab transfer.",
+    )
+    sampled_window_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Integral of the returned sampled spectrum, after transfer where enabled.",
+    )
+    out_of_window_line_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Outside-window line radiance on the discrete-line basis, optically thin for grid slab transfer.",
+    )
     charge_neutrality_relative_error: FiniteFloat | None
     broadening_summary: dict[str, Any] | None = Field(
         default=None, exclude_if=lambda value: value is None,

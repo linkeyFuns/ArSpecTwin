@@ -280,7 +280,8 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
         <p>{slab ? '出射窗口积分' : '窗口积分辐亮度'} {(slab === 'uniform_slab_grid_v1'
           ? result.forward.sampled_window_radiance_W_m2_sr
           : result.forward.analytic_window_radiance_W_m2_sr).toExponential(4)} W·m⁻²·sr⁻¹ ·
-          窗口外 {result.forward.out_of_window_line_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹</p>
+          {slab === 'uniform_slab_grid_v1' ? '窗外光学薄线辐亮度' : slab ? '窗外孤立线出射辐亮度' : '窗外辐亮度'}{' '}
+          {result.forward.out_of_window_line_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹</p>
       )}
       {result.timings_s && Object.keys(result.timings_s).length > 0 && (
         <details className="rounded border border-slate-200 bg-slate-50 p-2">

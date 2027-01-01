@@ -162,6 +162,8 @@ $env:PYTHONPATH = ''
 
 ### 5.3 本地产物清单（未入库 `outputs/r4-10/` ）
 
+重新执行上述脚本会创建 `outputs/r4-10/dcms-study-<运行后缀>/` 并打印实际路径。下表登记整改前的历史产物。
+
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
 | `outputs/r4-10/dcms-study/summary.json` | 121,372 | `c1d248a4bd07aed63b2e9f2b723923bb208887b470851145e4ffdbeb8317fa93` |
