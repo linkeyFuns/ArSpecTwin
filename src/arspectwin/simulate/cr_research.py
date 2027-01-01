@@ -475,6 +475,10 @@ class CRForwardSpectrum(StrictModel):
     species_emissivity_W_m3_sr_nm: dict[str, list[FiniteFloat]] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+    emissivity_basis: Literal["intrinsic"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="For slab results, distinguishes intrinsic emissivity from legacy path-normalized radiance.",
+    )
     peak_normalization_W_m2_sr_nm: FiniteFloat
     relative_to_total_peak: list[FiniteFloat] | None
     analytic_window_radiance_W_m2_sr: FiniteFloat
@@ -769,9 +773,11 @@ def _render_source_voigt(
     *,
     neutral_ar_density_m3: float,
     electron_density_m3: float,
+    intrinsic_radiance_by_id: dict[str, float] | None = None,
 ) -> tuple[
     NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]],
     float, dict[str, float], dict[str, Any], tuple[list[float], list[float], int],
+    NDArray[np.float64], dict[str, NDArray[np.float64]],
 ]:
     assert request.forward is not None and request.gas_temperature_K is not None
     lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
@@ -809,6 +815,23 @@ def _render_source_voigt(
         for t, center in zip(transitions, centers, strict=True) if lo_m <= center <= hi_m
     }
     wavelength, density, components, window, omitted = _sample_voigt_band(lo_m, hi_m, prepared)
+    intrinsic_density, intrinsic_components = density, components
+    if intrinsic_radiance_by_id is not None:
+        thin_power = np.asarray([intrinsic_radiance_by_id[t.transition_id] for t in transitions])
+        thin_prepared = [
+            (species, center, sigma, gamma, thin_power[line_species == species])
+            for species, center, sigma, gamma, _ in prepared
+        ]
+        # Both curves share a grid that passes each curve's own Voigt area check.
+        while True:
+            intrinsic_x, intrinsic_density, intrinsic_components, _, _ = _sample_voigt_band(
+                lo_m, hi_m, thin_prepared, minimum_intervals=len(wavelength) - 1,
+            )
+            if len(intrinsic_x) == len(wavelength):
+                break
+            wavelength, density, components, window, omitted = _sample_voigt_band(
+                lo_m, hi_m, prepared, minimum_intervals=len(intrinsic_x) - 1,
+            )
     combined_summary = dict(broadened.summary)
     combined_summary["grid_intervals"] = len(wavelength) - 1
     combined_summary["window_integration_method"] = "voigt_window_area_v1"
@@ -841,17 +864,20 @@ def _render_source_voigt(
         )
     else:
         observation = ([], [], 0)
-    return wavelength, density, components, window, centers_nm, combined_summary, observation
+    return (
+        wavelength, density, components, window, centers_nm, combined_summary, observation,
+        intrinsic_density, intrinsic_components,
+    )
 
 
 _VoigtLines = tuple[str, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]
 
 
 def _sample_voigt_band(
-    low: float, high: float, prepared: list[_VoigtLines],
+    low: float, high: float, prepared: list[_VoigtLines], *, minimum_intervals: int = 2,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]], float, float]:
     """Sample the Voigt sum with an explicit per-species omitted area budget."""
-    intervals = 2
+    intervals = minimum_intervals
     budget_fraction = 1e-10
     sampling_tolerance = 2e-4
     band_power = omitted_power = 0.0
@@ -1196,7 +1222,7 @@ def _apply_uniform_slab_isolated_transfer(
     *,
     neutral_ar_density_m3: float,
     electron_density_m3: float,
-) -> tuple[dict[str, float], dict[str, float], dict[str, Any]]:
+) -> tuple[dict[str, float], dict[str, Any]]:
     assert request.forward is not None and request.gas_temperature_K is not None
     levels = {level.level_id: level for level in data.snapshot.levels}
     inc_nat = request.forward.include_natural is not False
@@ -1257,8 +1283,9 @@ def _apply_uniform_slab_isolated_transfer(
         for label, tid in _SLAB_SUMMARY_LINES
         if tid in emergent
     }
-    return emergent, theta_by_id, {
+    return emergent, {
         "transfer_mode": "uniform_slab_isolated_v1",
+        "discrete_line_fields_transfer": "emergent_isolated_line",
         "thin_full_line_radiance_W_m2_sr": float(sum(thin_radiance.values())),
         "emergent_full_line_radiance_W_m2_sr": float(sum(emergent.values())),
         "max_line_center_optical_depth": float(max_tau0),
@@ -1360,6 +1387,7 @@ def _apply_uniform_slab_grid_transfer(
             label: tau0_by_id[tid] for label, tid in _SLAB_SUMMARY_LINES if tid in tau0_by_id
         },
         "discrete_line_fields_transfer": "optically_thin",
+        "analytic_window_radiance_basis": "optically_thin",
         "simulation_assumption_only": True,
     }
 
@@ -1454,13 +1482,13 @@ def run_cr_research_spectrum(
         raise ValueError("CR numerical solution failed validation: missing solver acceptance")
     require_solution_acceptance(acceptance, mode=request.mode)
     start = time.perf_counter()
-    radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
+    thin_radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
+    radiance = thin_radiance
     transfer_mode = request.forward.transfer if request.forward is not None else None
     transfer_summary: dict[str, Any] | None = None
-    theta_by_id: dict[str, float] | None = None
     n_ar1_solved = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
     if transfer_mode == "uniform_slab_isolated_v1":
-        radiance, theta_by_id, transfer_summary = _apply_uniform_slab_isolated_transfer(
+        radiance, transfer_summary = _apply_uniform_slab_isolated_transfer(
             data, request, radiance, metrics["populations_m3"],
             neutral_ar_density_m3=n_ar1_solved,
             electron_density_m3=float(metrics["ne_m3"]),
@@ -1478,10 +1506,14 @@ def run_cr_research_spectrum(
         pixel_x, expected, saturated = [], [], 0
         thin_window_sum = 0.0
         if request.forward is not None and request.forward.policy == "physical_voigt_v1":
-            wavelength, density, components, window, centers_nm, broadening_summary, observation = _render_source_voigt(
+            (
+                wavelength, density, components, window, centers_nm, broadening_summary, observation,
+                intrinsic_density, intrinsic_components,
+            ) = _render_source_voigt(
                 data, radiance, request,
                 neutral_ar_density_m3=n_ar1_solved,
                 electron_density_m3=float(metrics["ne_m3"]),
+                intrinsic_radiance_by_id=thin_radiance if transfer_mode == "uniform_slab_isolated_v1" else None,
             )
             thin_window_sum = window
             pixel_x, expected, saturated = observation
@@ -1491,7 +1523,6 @@ def run_cr_research_spectrum(
                     neutral_ar_density_m3=n_ar1_solved,
                     electron_density_m3=float(metrics["ne_m3"]),
                 )
-                window = float(np.trapezoid(density, wavelength))
                 if instrument_id is not None:
                     pixel_x, expected, saturated = _observe_source(wavelength, density, request)
         else:
@@ -1499,6 +1530,11 @@ def run_cr_research_spectrum(
                 data, radiance, request, request.grid_intervals, decompose=True,
             )
             thin_window_sum = window
+            intrinsic_density, intrinsic_components = density, components
+            if transfer_mode == "uniform_slab_isolated_v1":
+                _, intrinsic_density, intrinsic_components, _, _ = _render_source(
+                    data, thin_radiance, request, request.grid_intervals, decompose=True,
+                )
         if request.optical_diagnostics is not None:
             diagnostics = _calculate_optical_diagnostics(
                 data, request, source_id, wavelength, metrics["populations_m3"], float(metrics["ne_m3"]),
@@ -1509,10 +1545,11 @@ def run_cr_research_spectrum(
             source_identity=source_id,
             instrument_identity=instrument_id,
             species_radiance_W_m2_sr_nm={key: (value * 1e-9).tolist() for key, value in components.items()},
-            emissivity_W_m3_sr_nm=(density / request.los_m * 1e-9).tolist(),
+            emissivity_W_m3_sr_nm=(intrinsic_density / request.los_m * 1e-9).tolist(),
             species_emissivity_W_m3_sr_nm={
-                key: (value / request.los_m * 1e-9).tolist() for key, value in components.items()
+                key: (value / request.los_m * 1e-9).tolist() for key, value in intrinsic_components.items()
             },
+            emissivity_basis="intrinsic" if transfer_summary is not None else None,
             peak_normalization_W_m2_sr_nm=peak * 1e-9,
             relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
             analytic_window_radiance_W_m2_sr=window,
@@ -1532,8 +1569,6 @@ def run_cr_research_spectrum(
             pixel_x, expected, saturated = _observe_source(wavelength, density, request)
         if request.include_lines:
             emission = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=1.0)
-            if theta_by_id is not None:
-                emission = {tid: val * theta_by_id[tid] for tid, val in emission.items()}
             species = {level.level_id: level.species for level in data.snapshot.levels}
     lines = None if not request.include_lines else [
         CRResearchLine(

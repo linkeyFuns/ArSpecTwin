@@ -329,6 +329,11 @@ def test_escape_factor_explicit_and_picard_self_consistent() -> None:
         large_beta = large["boundary_diagnostics"]["effective_beta_1s4"]
         small_beta = small["boundary_diagnostics"]["effective_beta_1s4"]
         assert large_beta < small_beta
+        assert large_beta == large["radiative_escape_factors"]["rad:ArI:T03->ArI:T01"]
+        populations = large["population_m3"]
+        excitation_per_upper_s = ne * 1.0e-16 * populations["ArI:T01"] / populations["ArI:T03"]
+        recovered_beta = (excitation_per_upper_s - ne * k_de) / a_val
+        assert large_beta == pytest.approx(recovered_beta, rel=1.0e-12)
 
 
 def test_cr_research_open_boundary_identity_isolation_and_archive_validation() -> None:
@@ -581,7 +586,9 @@ def test_uniform_slab_isolated_and_grid_summary_consistency() -> None:
         },
     )
     res_thin_voigt = run_cr_research_spectrum(req_thin_voigt, loaded=loaded)
-    assert res_thin_voigt.forward is not None
+    assert res_thin_voigt.forward is not None and res_thin_voigt.lines is not None
+    assert res_iso.forward.emissivity_basis == "intrinsic"
+    assert res_iso.lines[0].emission_W_m3_sr == res_thin_voigt.lines[0].emission_W_m3_sr
     req_grid = req_iso.model_copy(
         update={
             "forward": CRForwardOptions(
@@ -591,9 +598,36 @@ def test_uniform_slab_isolated_and_grid_summary_consistency() -> None:
     )
     res_grid = run_cr_research_spectrum(req_grid, loaded=loaded)
     assert res_grid.forward is not None and res_grid.forward.transfer_summary is not None
+    assert res_grid.lines is not None
     gs = res_grid.forward.transfer_summary
     assert gs["discrete_line_fields_transfer"] == "optically_thin"
     assert gs["emergent_window_radiance_W_m2_sr"] < gs["thin_window_radiance_W_m2_sr"]
+    assert res_grid.lines[0].radiance_W_m2_sr == res_thin_voigt.lines[0].radiance_W_m2_sr
+    assert (
+        res_grid.forward.analytic_window_radiance_W_m2_sr
+        == res_thin_voigt.forward.analytic_window_radiance_W_m2_sr
+    )
+    assert res_grid.forward.sampled_window_radiance_W_m2_sr == gs[
+        "emergent_window_radiance_W_m2_sr"
+    ]
+    for slab in (res_iso, res_grid):
+        assert slab.forward is not None
+        assert slab.theory_wavelength_nm == res_thin_voigt.theory_wavelength_nm
+        assert slab.forward.emissivity_W_m3_sr_nm == res_thin_voigt.forward.emissivity_W_m3_sr_nm
+        assert (
+            slab.forward.species_emissivity_W_m3_sr_nm
+            == res_thin_voigt.forward.species_emissivity_W_m3_sr_nm
+        )
+        assert max(slab.theory_radiance_W_m2_sr_nm) < max(res_thin_voigt.theory_radiance_W_m2_sr_nm)
+    gaussian = CRForwardOptions(
+        policy="thin_gaussian_v1", observe=False, transfer="uniform_slab_isolated_v1",
+    )
+    gaussian_req = req_iso.model_copy(update={"forward": gaussian})
+    short = run_cr_research_spectrum(gaussian_req, loaded=loaded)
+    long = run_cr_research_spectrum(gaussian_req.model_copy(update={"los_m": 0.1}), loaded=loaded)
+    assert short.forward is not None and long.forward is not None
+    assert long.forward.emissivity_W_m3_sr_nm == short.forward.emissivity_W_m3_sr_nm
+    assert max(long.theory_radiance_W_m2_sr_nm) < 2 * max(short.theory_radiance_W_m2_sr_nm)
     assert res_grid.forward.out_of_window_line_radiance_W_m2_sr == pytest.approx(
         res_thin_voigt.forward.out_of_window_line_radiance_W_m2_sr, rel=1.0e-12,
     )
@@ -745,20 +779,27 @@ def test_archive_compare_results_tolerates_js_integer_float_roundtrip() -> None:
         },
     )
     res_js = res_py.model_copy(update={"boundary_diagnostics": bd_js})
-    ver = compare_results(res_js, res_py_big)
+    assert not compare_results(res_js, res_py_big, replay_archive=True).verified
+    ver = compare_results(res_js, res_py_big, browser_submission=True)
     assert ver.verified is True
     assert ver.numerical_matched is True
     # Real numerical or bool changes must still be rejected.
     bd_bad = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 1001}
     res_bad = res_py.model_copy(update={"boundary_diagnostics": bd_bad})
-    assert compare_results(res_bad, res_py).verified is False
+    assert compare_results(res_bad, res_py, browser_submission=True).verified is False
     bd_bool = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": True}
     res_bool = res_py.model_copy(update={"boundary_diagnostics": bd_bool})
-    assert compare_results(res_bool, res_py).verified is False
+    assert compare_results(res_bool, res_py, browser_submission=True).verified is False
+    res_next_int = res_js.model_copy(update={"boundary_diagnostics": {
+        **bd_js, "ion_wall_loss_flux_m3_s": bd_js["ion_wall_loss_flux_m3_s"] + 1,
+    }})
+    assert not compare_results(res_next_int, res_js, browser_submission=True).verified
+    assert not compare_results(res_next_int, res_py_big, browser_submission=True).verified
     # Huge JSON ints (>= 1e21) stay exact without OverflowError.
     bd_huge_a = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 10**400}
     bd_huge_b = {**res_py.boundary_diagnostics, "metastable_wall_loss_s": 10**400 + 1}
     assert compare_results(
         res_py.model_copy(update={"boundary_diagnostics": bd_huge_a}),
         res_py.model_copy(update={"boundary_diagnostics": bd_huge_b}),
+        browser_submission=True,
     ).verified is False

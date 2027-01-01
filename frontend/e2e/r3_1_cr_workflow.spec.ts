@@ -1,7 +1,8 @@
-import { expect, test, type Page, type Response } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page, type Response } from '@playwright/test'
 
 const virtual = '/api/scene-lab/virtual'
 const researchPath = `${virtual}/coupled-cr/research`
+const dcmsFixtureModel = 'synthetic_dcms_e2e'
 const workspaces = ['氩 CR 模拟', '参数扫描与模型对照', '光谱分析', '数据与结果', '系统与高级功能']
 
 type CatalogModel = {
@@ -282,16 +283,10 @@ test('advanced workspace preserves legacy tools without duplicate CR entry and s
   expect(overflow).toBeLessThanOrEqual(2)
 })
 
-test('open-boundary DCMS calculation, diagnostics, archive save and reload', async ({ page, request }) => {
+async function exerciseOpenBoundaryDcms(page: Page, request: APIRequestContext, requestedModel: string) {
   const catalog = await (await request.get(`${virtual}/coupled-cr/models`)).json()
-  const candidates = fixedNeCandidates(catalog).filter(
-    (model) => supportsTe(model, 2.0) && model.model_id !== 'crv13_mcelroy250_internal_ar2',
-  )
-  const requestedModel = process.env.ARSPECTWIN_E2E_CR_MODEL
-  const model = requestedModel
-    ? candidates.find((item) => item.model_id === requestedModel)
-    : candidates.find((item) => item.model_id === 'crv12_306state') ?? candidates[0]
-  if (!model) throw new Error(`open-boundary DCMS E2E model unavailable: ${requestedModel ?? 'default'}`)
+  const model = fixedNeCandidates(catalog).find((item) => item.model_id === requestedModel && supportsTe(item, 2.0))
+  if (!model) throw new Error(`open-boundary DCMS E2E model unavailable: ${requestedModel}`)
 
   await page.goto('/')
   await expect(page.getByText('后端已连接')).toBeVisible()
@@ -332,5 +327,22 @@ test('open-boundary DCMS calculation, diagnostics, archive save and reload', asy
   const detail = await detailRes.json()
   expect(detail.result.input.boundary.escape_factor_mode).toBe('voigt_slab_self_consistent_v1')
   expect(detail.result.boundary_diagnostics.trapping_converged).toBe(true)
+  expect(detail.result.boundary_diagnostics.effective_beta_1s4).toBeLessThan(1)
+  expect(detail.result.forward.emissivity_basis).toBe('intrinsic')
   expect(detail.result.forward.transfer_summary.transfer_mode).toBe('uniform_slab_isolated_v1')
+  const replay = await request.post(`${researchPath}/runs/${savedRunId}/verify`, { timeout: 120_000 })
+  expect(replay.ok(), await replay.text()).toBe(true)
+  expect(await replay.json()).toMatchObject({ verified: true, provenance_matched: true })
+}
+
+test('open-boundary DCMS calculation, diagnostics and archive replay (synthetic fixture)', async ({ page, request }) => {
+  await exerciseOpenBoundaryDcms(page, request, dcmsFixtureModel)
+})
+
+test('open-boundary DCMS calculation, diagnostics and archive replay (local research model)', async ({ page, request }) => {
+  const modelId = process.env.ARSPECTWIN_E2E_CR_MODEL
+  test.skip(!modelId, 'requires an explicit local research model and matching asset root')
+  expect(modelId).not.toBe(dcmsFixtureModel)
+  test.setTimeout(240_000)
+  await exerciseOpenBoundaryDcms(page, request, modelId!)
 })

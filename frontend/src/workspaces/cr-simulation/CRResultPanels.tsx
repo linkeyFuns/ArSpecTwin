@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { CRModelInfo, CRResearchResult } from '../../types/crResearch.ts'
 import { CRResultStatusStrip } from '../../components/cr/CRStatus.tsx'
 import { MetricCard } from '../../components/shared/StatusBanner.tsx'
-import { CR_CHECK_LABELS, CR_MODE_LABELS, CR_STATUS_LABELS, numberToInput } from '../../utils/crResearch.ts'
+import { CR_CHECK_LABELS, CR_MODE_LABELS, CR_STATUS_LABELS, numberToInput, slabTransfer } from '../../utils/crResearch.ts'
 
 export function CRResultContext({
   result,
@@ -54,6 +54,7 @@ export function CRResultContext({
 }
 
 export function CRResultSummary({ result }: { result: CRResearchResult }) {
+  const slab = slabTransfer(result)
   const fractionKeys = result.model_scope === 'internal_ar2_fixed_density_comparison' ? ['ArII'] : ['ArI', 'ArII', 'ArIII']
   const windowLines = useMemo(() => {
     if (!result.forward || !result.lines) return null
@@ -73,7 +74,9 @@ export function CRResultSummary({ result }: { result: CRResearchResult }) {
         ))}
       </div>
       <div>
-        <h4 className="font-semibold text-slate-800">关键谱线</h4>
+        <h4 className="font-semibold text-slate-800">
+          关键谱线{slab === 'uniform_slab_grid_v1' ? '（光学薄）' : slab ? '（孤立线出射）' : ''}
+        </h4>
         {(result.key_lines ?? []).length > 0 ? (
           <ul className="mt-1 divide-y divide-slate-100 rounded-md border border-slate-200">
             {(result.key_lines ?? []).map((line) => (
@@ -170,6 +173,7 @@ export function CRResultQuality({ result, model }: { result: CRResearchResult; m
 }
 
 export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
+  const slab = slabTransfer(result)
   return (
     <div className="space-y-3 text-xs">
       <div className="grid gap-2 sm:grid-cols-3">
@@ -243,6 +247,9 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
           <p className="font-medium text-amber-950">
             自吸收传输摘要（{String(result.forward.transfer_summary.transfer_mode)}，simulation_assumption_only）
           </p>
+          {slab === 'uniform_slab_grid_v1' && (
+            <p>出射谱按整条波长网格传输，逐线辐亮度和棒谱采用光学薄口径。</p>
+          )}
           <p className="font-mono text-[11px] text-slate-800">
             max τ0={Number(result.forward.transfer_summary.max_line_center_optical_depth).toFixed(4)} ·
             光学厚线(&gt;0.1)={String(result.forward.transfer_summary.optically_thick_line_count)} ·
@@ -270,7 +277,9 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
       )}
       <p>真空波长窗口：{result.input.min_nm ?? '—'}–{result.input.max_nm ?? '—'} nm · 光程 {result.input.los_m ?? '—'} m</p>
       {result.forward && (
-        <p>窗口积分辐亮度 {result.forward.analytic_window_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹ ·
+        <p>{slab ? '出射窗口积分' : '窗口积分辐亮度'} {(slab === 'uniform_slab_grid_v1'
+          ? result.forward.sampled_window_radiance_W_m2_sr
+          : result.forward.analytic_window_radiance_W_m2_sr).toExponential(4)} W·m⁻²·sr⁻¹ ·
           窗口外 {result.forward.out_of_window_line_radiance_W_m2_sr.toExponential(4)} W·m⁻²·sr⁻¹</p>
       )}
       {result.timings_s && Object.keys(result.timings_s).length > 0 && (

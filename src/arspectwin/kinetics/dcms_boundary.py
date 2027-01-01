@@ -384,7 +384,6 @@ def solve_atomic_kinetic_dataset_open_boundary(
             else:
                 max_rel_pop_change = math.inf
 
-            beta_map = next_beta
             tau0_map = new_tau0
             prev_pop = pop
             if (
@@ -394,6 +393,7 @@ def solve_atomic_kinetic_dataset_open_boundary(
             ):
                 converged = True
                 break
+            beta_map = next_beta
         if not converged:
             raise ValueError(
                 f"self-consistent radiation trapping did not converge in {max_trapping_iterations} "
@@ -427,6 +427,7 @@ def solve_atomic_kinetic_dataset_open_boundary(
     )
     packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
     packaged["rate_evaluations"] = evaluations
+    packaged["radiative_escape_factors"] = beta_map
     boundary_diag: dict[str, Any] = {
         "policy": boundary.policy,
         "ion_loss_mode": boundary.ion_loss_mode,

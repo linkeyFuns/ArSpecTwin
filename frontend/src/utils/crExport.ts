@@ -1,4 +1,5 @@
 import type { CRResearchResult, CRSavedRun } from '../types/crResearch.ts'
+import { slabTransfer } from './crResearch.ts'
 
 export function saveFile(name: string, content: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }))
@@ -51,11 +52,16 @@ export function downloadCRPopulationsCsv(result: CRResearchResult): void {
 }
 
 export function downloadCRLinesCsv(result: CRResearchResult): void {
+  const slab = slabTransfer(result)
+  const radiance = slab === 'uniform_slab_isolated_v1' ? 'emergent_isolated_radiance_W_m2_sr'
+    : slab === 'uniform_slab_grid_v1' ? 'optically_thin_radiance_W_m2_sr' : 'radiance_W_m2_sr'
+  const emission = slab === 'uniform_slab_isolated_v1' && !result.forward?.emissivity_basis
+    ? 'emergent_radiance_per_path_W_m3_sr' : 'emission_W_m3_sr'
   saveCsvForResult(
     result,
     'lines',
     ['transition_id', 'upper_level_id', 'lower_level_id', 'wavelength_nm', 'wavelength_medium',
-      'einstein_a_s', 'radiance_W_m2_sr', 'emission_W_m3_sr', 'vacuum_center_in_window_nm', 'species'],
+      'einstein_a_s', radiance, emission, 'vacuum_center_in_window_nm', 'species'],
     (result.lines ?? []).map((line) => [
       line.transition_id,
       line.upper_level_id,
@@ -72,15 +78,19 @@ export function downloadCRLinesCsv(result: CRResearchResult): void {
 }
 
 export function downloadCRSourceCsv(result: CRResearchResult): void {
+  const slab = slabTransfer(result)
+  const legacySlab = slab !== null && !result.forward?.emissivity_basis
+  const radiance = slab ? 'emergent_radiance_W_m2_sr_nm' : 'radiance_W_m2_sr_nm'
+  const emission = legacySlab ? 'emergent_radiance_per_path_W_m3_sr_nm' : 'emissivity_W_m3_sr_nm'
   const components = Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
   const continuum = result.optical_diagnostics?.continuum
   const emComponents = Object.entries(result.forward?.species_emissivity_W_m3_sr_nm ?? {})
   saveCsvForResult(
     result,
     'source',
-    ['vacuum_wavelength_nm', 'radiance_W_m2_sr_nm', 'emissivity_W_m3_sr_nm', 'relative_to_total_peak',
+    ['vacuum_wavelength_nm', radiance, emission, 'relative_to_total_peak',
       ...components.map(([species]) => `${species}_W_m2_sr_nm`),
-      ...emComponents.map(([species]) => `${species}_W_m3_sr_nm`),
+      ...emComponents.map(([species]) => `${species}${legacySlab ? '_emergent_radiance_per_path' : ''}_W_m3_sr_nm`),
       ...(continuum ? ['free_free_W_m2_sr_nm', 'approximate_free_bound_W_m2_sr_nm'] : [])],
     result.theory_wavelength_nm.map((nm, index) => [
       nm, result.theory_radiance_W_m2_sr_nm[index],

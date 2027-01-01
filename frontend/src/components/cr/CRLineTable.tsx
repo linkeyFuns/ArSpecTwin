@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import type { CRResearchResult } from '../../types/crResearch.ts'
+import { slabTransfer } from '../../utils/crResearch.ts'
 
 type LineRow = NonNullable<CRResearchResult['lines']>[number]
 
@@ -32,6 +33,11 @@ function defaultFilters(key: string, result: CRResearchResult): LineFilterState 
 }
 
 export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: CRLineTableProps) {
+  const slab = slabTransfer(result)
+  const lineRadianceLabel = slab === 'uniform_slab_isolated_v1' ? '孤立线出射辐亮度' : '光学薄辐亮度'
+  const emissionLabel = slab === 'uniform_slab_isolated_v1' && !result.forward?.emissivity_basis
+    ? '出射辐亮度 / 光程（旧归档）'
+    : '本征体发射系数'
   const filterKey = `${result.observation_identity}:${result.input.min_nm ?? ''}:${result.input.max_nm ?? ''}`
   const [storedFilters, setStoredFilters] = useState<LineFilterState>(() => defaultFilters(filterKey, result))
   const filters = storedFilters.key === filterKey ? storedFilters : defaultFilters(filterKey, result)
@@ -153,8 +159,8 @@ export function CRLineTable({ result, limit = 60, title = '模型跃迁表' }: C
               <th className="px-2 py-1.5">上态 / 下态</th>
               <th className="px-2 py-1.5">目录波长 (nm) / 介质</th>
               <th className="px-2 py-1.5">A (s⁻¹)</th>
-              <th className="px-2 py-1.5">辐射亮度 (W m⁻² sr⁻¹)</th>
-              {result.forward && <th className="px-2 py-1.5">体发射系数 (W m⁻³ sr⁻¹)</th>}
+              <th className="px-2 py-1.5">{lineRadianceLabel} (W m⁻² sr⁻¹)</th>
+              {result.forward && <th className="px-2 py-1.5">{emissionLabel} (W m⁻³ sr⁻¹)</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-mono">

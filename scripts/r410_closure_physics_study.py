@@ -31,6 +31,9 @@ from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
     LoadedCRResearchModel,
+    _build_escape_evaluator,
+    _effective_temperature_policy,
+    _resolve_total_ar_density,
     load_cr_research_model,
     run_cr_research_spectrum,
 )
@@ -314,8 +317,18 @@ def _study_f019(loaded: LoadedCRResearchModel) -> dict[str, Any]:
         escape_factor_mode="voigt_slab_self_consistent_v1",
         escape_length_m=DEFAULT_ESC_M,
     )
-    res_dcms = run_cr_research_spectrum(_dcms_req(2.0, dcms_bound), loaded=loaded)
-    f019_dcms = _decompose_level(ds, res_dcms.populations_m3, 2.0, DCMS_NE_M3, "ArI:AKD82_F019")
+    request = _dcms_req(2.0, dcms_bound)
+    temperature_policy = _effective_temperature_policy(request)
+    total, _ = _resolve_total_ar_density(request, ds, temperature_policy)
+    solved = solve_atomic_kinetic_dataset_open_boundary(
+        ds, te_eV=request.te_eV, ne_m3=DCMS_NE_M3, total_ar_m3=total, boundary=dcms_bound,
+        temperature_policy=temperature_policy,
+        escape_evaluator=_build_escape_evaluator(ds, request, ne_m3=DCMS_NE_M3),
+    )
+    f019_dcms = _decompose_level(
+        ds, solved["population_m3"], 2.0, DCMS_NE_M3, "ArI:AKD82_F019",
+        escape_map=solved["radiative_escape_factors"],
+    )
 
     # Sibling 3d RR comparison from ArII:T01 at 1.0 eV
     rr_siblings = []
