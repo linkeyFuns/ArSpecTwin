@@ -10,12 +10,14 @@ import numpy as np
 import pytest
 from scipy.special import ive
 from scipy.special import voigt_profile as scipy_voigt_profile
+from typer.testing import CliRunner
 
 from arspectwin.atomic.kinetic_data import (
     AtomicKineticDataset,
     KineticProcess,
     KineticSpecies,
 )
+from arspectwin.cli_commands.apps import app
 from arspectwin.kinetics.bohm_reference import cold_ion_bohm_speed
 from arspectwin.kinetics.dcms_boundary import (
     ARGON_MASS_KG,
@@ -193,6 +195,13 @@ def test_voigt_slab_escape_factor_matches_gaussian_and_lorentz_analytical_limits
     # Non-gain contract: negative tau0 returns 1.0.
     assert voigt_slab_escape_factor(-0.5, 1.0e-12, 1.0e-13) == pytest.approx(1.0)
 
+    # Pure Lorentz asymptotic regime above ive NaN threshold (~2.2e9).
+    extreme_taus = np.array([2.0e8, 3.0e9, 1.0e10])
+    got_extreme = voigt_slab_escape_factor(extreme_taus, 0.0, 1.0e-12)
+    expected_extreme = np.sqrt(4.0 / (math.pi * extreme_taus)) * (1.0 - 1.0 / (4.0 * extreme_taus))
+    assert np.all(np.isfinite(got_extreme))
+    assert np.allclose(got_extreme, expected_extreme, rtol=1.0e-10)
+
 
 def test_open_boundary_analytical_two_state_balance_and_conservation() -> None:
     k_iz, alpha_rr, nu_wall = 1.0e-15, 1.0e-18, 5.0e4
@@ -361,3 +370,196 @@ def test_cr_research_open_boundary_identity_isolation_and_archive_validation() -
     assert res_open.forward.transfer_summary["transfer_mode"] == "uniform_slab_isolated_v1"
     _validate_bound_identity(res_thin)
     _validate_bound_identity(res_open)
+
+
+def test_picard_rejects_invalid_escape_values_and_nonconvergence() -> None:
+    ds = _synthetic_three_state_trapping_dataset()
+    spec = DCMSBoundarySpec(
+        ion_loss_mode="explicit_frequency",
+        ion_wall_loss_s=1.0e4,
+        escape_factor_mode="voigt_slab_self_consistent_v1",
+        escape_length_m=0.02,
+    )
+    for bad_pair in (
+        (float("nan"), 1.0),
+        (0.5, float("nan")),
+        (-0.1, 1.0),
+        (float("inf"), 1.0),
+    ):
+        with pytest.raises(ValueError, match="escape_evaluator returned invalid value"):
+            solve_atomic_kinetic_dataset_open_boundary(
+                ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
+                escape_evaluator=lambda _p, bp=bad_pair: {"rad:ArI:T03->ArI:T01": bp},
+            )
+    with pytest.raises(ValueError, match="finite trapping_rtol"):
+        solve_atomic_kinetic_dataset_open_boundary(
+            ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
+            escape_evaluator=lambda _p: {"rad:ArI:T03->ArI:T01": (0.5, 1.0)},
+            trapping_rtol=float("nan"),
+        )
+    toggle = {"i": 0}
+
+    def oscillating(_p: dict[str, float]) -> dict[str, tuple[float, float]]:
+        toggle["i"] += 1
+        val = 0.05 if toggle["i"] % 2 else 0.95
+        return {"rad:ArI:T03->ArI:T01": (val, 10.0)}
+
+    with pytest.raises(ValueError, match="did not converge"):
+        solve_atomic_kinetic_dataset_open_boundary(
+            ds, te_eV=2.0, ne_m3=5.0e16, total_ar_m3=1.0e20, boundary=spec,
+            escape_evaluator=oscillating, max_trapping_iterations=4,
+        )
+
+
+def test_cli_rejects_negative_metastable_and_standalone_escape_length(tmp_path: Any) -> None:
+    import arspectwin.cli_commands.core  # noqa: F401
+
+    runner = CliRunner()
+    out_a = tmp_path / "neg_meta.json"
+    res_a = runner.invoke(
+        app,
+        ["cr-research", "--metastable-wall-loss-s", "-1.0", "--out", str(out_a)],
+    )
+    assert res_a.exit_code == 1
+    assert "metastable_wall_loss_s" in res_a.output
+
+    out_b = tmp_path / "standalone_esc.json"
+    res_b = runner.invoke(
+        app,
+        ["cr-research", "--escape-length-m", "-0.01", "--out", str(out_b)],
+    )
+    assert res_b.exit_code == 1
+    assert "escape_length_m" in res_b.output
+
+
+def test_uniform_slab_isolated_and_grid_summary_consistency() -> None:
+    src = _synthetic_source()
+    levels = (
+        AtomicLevel(
+            level_id="ArI:T01", species="ArI", display_name="g", energy_eV=0.0,
+            degeneracy=1, source_id="syn-r410", configuration="3s2.3p6",
+        ),
+        AtomicLevel(
+            level_id="ArI:T02", species="ArI", display_name="1s5", energy_eV=11.548,
+            degeneracy=5, source_id="syn-r410", configuration="3p5.4s1",
+        ),
+        AtomicLevel(
+            level_id="ArI:T07", species="ArI", display_name="2p9", energy_eV=13.076,
+            degeneracy=7, source_id="syn-r410", configuration="3p5.4p1",
+        ),
+        AtomicLevel(
+            level_id="ArII:T01", species="ArII", display_name="ion", energy_eV=15.7596,
+            degeneracy=4, source_id="syn-r410", configuration="3p5",
+        ),
+    )
+    tr_811 = Transition(
+        transition_id="rad:ArI:T07->ArI:T02",
+        upper_level_id="ArI:T07", lower_level_id="ArI:T02",
+        wavelength_nm=811.754227, wavelength_medium="vacuum", wavelength_kind="ritz",
+        einstein_a_s=3.31e7, source_id="syn-r410",
+    )
+    snap = AtomicSnapshot(
+        schema_version="1.0.0", snapshot_id="syn-811", sources=(src,),
+        levels=levels, transitions=(tr_811,),
+    )
+    procs = (
+        KineticProcess(
+            process_id="exc:g->m", kind="excitation", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArI:T02", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-14, 1.0e-14),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="deexc:m->g", kind="deexcitation", quantity="maxwellian_rate",
+            from_level_id="ArI:T02", to_level_id="ArI:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-15, 1.0e-15),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="exc:m->p", kind="excitation", quantity="maxwellian_rate",
+            from_level_id="ArI:T02", to_level_id="ArI:T07", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-13, 1.0e-13),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="iz:g->ion", kind="ionization", quantity="maxwellian_rate",
+            from_level_id="ArI:T01", to_level_id="ArII:T01", unit="m3/s",
+            axis="electron_temperature_eV", grid_eV=(1.0, 4.0), values=(1.0e-16, 1.0e-16),
+            source_id="syn-r410",
+        ),
+        KineticProcess(
+            process_id="rr:ion->g", kind="recombination", recombination_mechanism="radiative",
+            quantity="maxwellian_rate", from_level_id="ArII:T01", to_level_id="ArI:T01",
+            unit="m3/s", axis="electron_temperature_eV", grid_eV=(1.0, 4.0),
+            values=(1.0e-18, 1.0e-18), source_id="syn-r410",
+        ),
+    )
+    species = (
+        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
+        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
+    )
+    ds = AtomicKineticDataset(
+        schema_version="atomic-kinetics/1", origin="synthetic",
+        snapshot=snap, species=species, processes=procs,
+    )
+    entry = {
+        **get_model_entry(load_registry(), "crv12_306state"),
+        "state_roles": {
+            "low_state_ids": ["ArI:T01", "ArI:T02", "ArI:T07"],
+            "explicit_high_state_ids": [],
+            "high_superlevel_state_ids": [],
+        },
+        "temperature_bounds_eV": [1.0, 4.0],
+    }
+    loaded = LoadedCRResearchModel(entry, ds, "synthetic-unit", 0.0)
+    boundary = DCMSBoundarySpec(
+        ion_loss_mode="explicit_frequency", ion_wall_loss_s=1.0e4,
+    )
+    req_iso = CRResearchRequest(
+        model_id="crv12_306state", mode="fixed_ne", te_eV=2.0, ne_m3=5e16, total_ar_m3=1e20,
+        gas_temperature_K=400.0, los_m=0.05, min_nm=811.35, max_nm=812.15,
+        forward=CRForwardOptions(
+            policy="physical_voigt_v1", observe=False, transfer="uniform_slab_isolated_v1",
+        ),
+        boundary=boundary,
+    )
+    res_iso = run_cr_research_spectrum(req_iso, loaded=loaded)
+    assert res_iso.lines is not None and res_iso.forward is not None
+    assert res_iso.forward.transfer_summary is not None
+    line_rad = res_iso.lines[0].radiance_W_m2_sr
+    kl_811 = next(k for k in res_iso.key_lines if k.name == "ArI_811p75")
+    assert kl_811.radiance_W_m2_sr == pytest.approx(line_rad, rel=1.0e-12)
+    assert res_iso.main_lines[0].radiance_W_m2_sr == pytest.approx(line_rad, rel=1.0e-12)
+    assert res_iso.visible_line_radiance_W_m2_sr == pytest.approx(line_rad, rel=1.0e-12)
+    assert res_iso.full_line_radiance_W_m2_sr == pytest.approx(line_rad, rel=1.0e-12)
+    assert res_iso.full_line_radiance_W_m2_sr == pytest.approx(
+        res_iso.forward.transfer_summary["emergent_full_line_radiance_W_m2_sr"], rel=1.0e-12,
+    )
+    assert line_rad < res_iso.forward.transfer_summary["thin_full_line_radiance_W_m2_sr"]
+
+    req_thin_voigt = req_iso.model_copy(
+        update={
+            "forward": CRForwardOptions(
+                policy="physical_voigt_v1", observe=False, transfer="optically_thin",
+            ),
+        },
+    )
+    res_thin_voigt = run_cr_research_spectrum(req_thin_voigt, loaded=loaded)
+    assert res_thin_voigt.forward is not None
+    req_grid = req_iso.model_copy(
+        update={
+            "forward": CRForwardOptions(
+                policy="physical_voigt_v1", observe=False, transfer="uniform_slab_grid_v1",
+            ),
+        },
+    )
+    res_grid = run_cr_research_spectrum(req_grid, loaded=loaded)
+    assert res_grid.forward is not None and res_grid.forward.transfer_summary is not None
+    gs = res_grid.forward.transfer_summary
+    assert gs["discrete_line_fields_transfer"] == "optically_thin"
+    assert gs["emergent_window_radiance_W_m2_sr"] < gs["thin_window_radiance_W_m2_sr"]
+    assert res_grid.forward.out_of_window_line_radiance_W_m2_sr == pytest.approx(
+        res_thin_voigt.forward.out_of_window_line_radiance_W_m2_sr, rel=1.0e-12,
+    )
+    assert any("discrete line summary fields remain optically thin" in w for w in res_grid.warnings)
+    _validate_bound_identity(res_grid)
