@@ -1,0 +1,400 @@
+"""Opt-in L1 DCMS open-boundary wall recycling and radiation-trapping CR solver.
+
+Strict L0-L6 boundary: this L1 module never imports ``arspectwin.spectra`` (L2) or
+``arspectwin.simulate`` (L6). Self-consistent optical-depth escape factors are
+injected via the ``escape_evaluator`` callback from L6 orchestration.
+
+All outputs are ``simulation_assumption_only`` research diagnostics; they do not
+inherit closed-0D truncation applicability or constitute experimental validation.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Mapping
+from typing import Annotated, Any, Literal
+
+import numpy as np
+from pydantic import Field, model_validator
+from scipy.constants import atomic_mass
+
+from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.kinetics.atomic_dataset_solver import (
+    _assemble_radiative_matrix,
+    _charge_density,
+    _dataset_component_matrices_with_diagnostics,
+    _dataset_matrix,
+    _package_solution,
+    _solve_condition_matrix,
+)
+from arspectwin.kinetics.bohm_reference import cold_ion_bohm_speed
+from arspectwin.kinetics.continuous_temperature import TemperatureEvaluationPolicy
+from arspectwin.kinetics.system import RateProcess, assemble_rate_matrix
+from arspectwin.schemas import StrictModel
+
+ARGON_ATOMIC_MASS_U = 39.948
+ARGON_MASS_KG = ARGON_ATOMIC_MASS_U * float(atomic_mass)
+GROUND_STATE_ID = "ArI:T01"
+DEFAULT_RESONANCE_1S4_ID = "rad:ArI:T03->ArI:T01"
+DEFAULT_RESONANCE_1S2_ID = "rad:ArI:T05->ArI:T01"
+METASTABLE_4S_IDS = ("ArI:T02", "ArI:T04")
+LOWER_TRAPPING_LEVEL_IDS = frozenset({"ArI:T01", "ArI:T02", "ArI:T03", "ArI:T04", "ArI:T05"})
+
+EscapeEvaluator = Callable[[Mapping[str, float]], Mapping[str, tuple[float, float]]]
+
+
+class DCMSBoundarySpec(StrictModel):
+    """Explicit opt-in wall-loss/recycling and escape-factor assumptions for DCMS."""
+
+    policy: Literal["dcms_open_boundary_v1"] = "dcms_open_boundary_v1"
+    ion_loss_mode: Literal["none", "explicit_frequency", "bohm_unmagnetized_ref_v1"] = (
+        "bohm_unmagnetized_ref_v1"
+    )
+    ion_wall_loss_s: Annotated[float, Field(ge=0.0, allow_inf_nan=False)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    effective_loss_length_m: Annotated[float, Field(gt=0.0, allow_inf_nan=False)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    sheath_edge_factor: Annotated[float, Field(gt=0.0, le=1.0, allow_inf_nan=False)] = 0.5
+    metastable_wall_loss_s: Annotated[float, Field(ge=0.0, allow_inf_nan=False)] = 0.0
+    escape_factor_mode: Literal[
+        "none", "explicit", "voigt_slab_self_consistent_v1", "mewe_self_consistent_v1"
+    ] = "none"
+    beta_1s4: Annotated[float, Field(gt=0.0, le=1.0, allow_inf_nan=False)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    beta_1s2: Annotated[float, Field(gt=0.0, le=1.0, allow_inf_nan=False)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    escape_length_m: Annotated[float, Field(gt=0.0, allow_inf_nan=False)] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    trapping_scope: Literal["vuv_resonance_4s", "ar1_ground_and_4s"] = "ar1_ground_and_4s"
+
+    @model_validator(mode="after")
+    def validate_boundary_spec(self) -> DCMSBoundarySpec:
+        if self.ion_loss_mode == "none":
+            if self.ion_wall_loss_s is not None or self.effective_loss_length_m is not None:
+                raise ValueError(
+                    "ion_loss_mode='none' forbids ion_wall_loss_s and effective_loss_length_m"
+                )
+        elif self.ion_loss_mode == "explicit_frequency":
+            if self.ion_wall_loss_s is None or self.effective_loss_length_m is not None:
+                raise ValueError(
+                    "ion_loss_mode='explicit_frequency' requires ion_wall_loss_s "
+                    "and forbids effective_loss_length_m"
+                )
+        elif (
+            self.ion_loss_mode == "bohm_unmagnetized_ref_v1"
+            and (self.effective_loss_length_m is None or self.ion_wall_loss_s is not None)
+        ):
+            raise ValueError(
+                "ion_loss_mode='bohm_unmagnetized_ref_v1' requires effective_loss_length_m "
+                "and forbids ion_wall_loss_s"
+            )
+
+        if self.escape_factor_mode == "explicit":
+            if self.beta_1s4 is None and self.beta_1s2 is None:
+                raise ValueError(
+                    "escape_factor_mode='explicit' requires at least one of beta_1s4 or beta_1s2"
+                )
+            if self.escape_length_m is not None:
+                raise ValueError("escape_factor_mode='explicit' forbids escape_length_m")
+        else:
+            if self.beta_1s4 is not None or self.beta_1s2 is not None:
+                raise ValueError(
+                    f"escape_factor_mode={self.escape_factor_mode!r} forbids explicit "
+                    "beta_1s4 / beta_1s2"
+                )
+            if self.escape_factor_mode == "none" and self.escape_length_m is not None:
+                raise ValueError("escape_factor_mode='none' forbids escape_length_m")
+        return self
+
+
+def compute_bohm_ion_wall_loss_s(
+    te_eV: float,
+    *,
+    effective_loss_length_m: float,
+    sheath_edge_factor: float = 0.5,
+    charge: int = 1,
+) -> float:
+    """Return unmagnetized cold-ion Bohm loss frequency h_L * sqrt(Z) * u_B / L_eff (s^-1)."""
+    if (
+        isinstance(effective_loss_length_m, bool)
+        or not math.isfinite(effective_loss_length_m)
+        or effective_loss_length_m <= 0.0
+    ):
+        raise ValueError("effective_loss_length_m must be finite and positive")
+    if (
+        isinstance(sheath_edge_factor, bool)
+        or not math.isfinite(sheath_edge_factor)
+        or not 0.0 < sheath_edge_factor <= 1.0
+    ):
+        raise ValueError("sheath_edge_factor must be in (0, 1]")
+    if isinstance(charge, bool) or charge < 1:
+        raise ValueError("ion charge must be an integer >= 1")
+    u_bohm = cold_ion_bohm_speed(te_eV, ARGON_MASS_KG)
+    return float(sheath_edge_factor * math.sqrt(float(charge)) * u_bohm / effective_loss_length_m)
+
+
+def mewe_escape_factor(tau0: float) -> float:
+    """Return Mewe (1967) / Boffard et al. (2009) escape factor for line-center tau0."""
+    if isinstance(tau0, bool) or not math.isfinite(tau0):
+        raise ValueError(f"tau0 must be finite: {tau0}")
+    if tau0 <= 0.0:
+        return 1.0
+    value = (2.0 - math.exp(-1.0e-3 * tau0)) / (1.0 + tau0)
+    return float(min(1.0, max(1.0e-300, value)))
+
+
+def _ion_loss_frequency(te_eV: float, spec: DCMSBoundarySpec, charge: int) -> float:
+    if spec.ion_loss_mode == "none":
+        return 0.0
+    if spec.ion_loss_mode == "explicit_frequency":
+        assert spec.ion_wall_loss_s is not None
+        return float(spec.ion_wall_loss_s * math.sqrt(float(charge)))
+    assert spec.effective_loss_length_m is not None
+    return compute_bohm_ion_wall_loss_s(
+        te_eV,
+        effective_loss_length_m=spec.effective_loss_length_m,
+        sheath_edge_factor=spec.sheath_edge_factor,
+        charge=charge,
+    )
+
+
+def build_wall_recycling_processes(
+    dataset: AtomicKineticDataset,
+    te_eV: float,
+    spec: DCMSBoundarySpec,
+) -> tuple[tuple[RateProcess, ...], dict[str, Any]]:
+    """Build nucleus-conserving wall-loss/recycling RateProcess entries returning to ArI:T01."""
+    species_charge = {sp.species_id: int(sp.charge) for sp in dataset.species}
+    level_ids = {level.level_id for level in dataset.snapshot.levels}
+    processes: list[RateProcess] = []
+    ion_freqs_by_charge: dict[int, float] = {}
+    ion_state_ids: list[str] = []
+
+    if spec.ion_loss_mode != "none":
+        for level in dataset.snapshot.levels:
+            charge = species_charge.get(level.species, 0)
+            if charge < 1:
+                continue
+            freq = _ion_loss_frequency(te_eV, spec, charge)
+            ion_freqs_by_charge[charge] = freq
+            if freq > 0.0:
+                ion_state_ids.append(level.level_id)
+                processes.append(
+                    RateProcess(
+                        process_id=f"dcms_wall:{level.level_id}->{GROUND_STATE_ID}",
+                        from_state=level.level_id,
+                        to_state=GROUND_STATE_ID,
+                        rate_s=freq,
+                        process_group="dcms_wall_ion_recycling",
+                        process_type="wall_recycling",
+                    )
+                )
+
+    metastable_count = 0
+    if spec.metastable_wall_loss_s > 0.0:
+        for sid in METASTABLE_4S_IDS:
+            if sid in level_ids:
+                metastable_count += 1
+                processes.append(
+                    RateProcess(
+                        process_id=f"dcms_wall:{sid}->{GROUND_STATE_ID}",
+                        from_state=sid,
+                        to_state=GROUND_STATE_ID,
+                        rate_s=float(spec.metastable_wall_loss_s),
+                        process_group="dcms_wall_metastable_quenching",
+                        process_type="wall_recycling",
+                    )
+                )
+
+    if processes and GROUND_STATE_ID not in level_ids:
+        raise ValueError(f"wall recycling requires neutral ground level {GROUND_STATE_ID}")
+
+    ar2_freq = ion_freqs_by_charge.get(1, _ion_loss_frequency(te_eV, spec, 1))
+    ar3_freq = ion_freqs_by_charge.get(2, _ion_loss_frequency(te_eV, spec, 2))
+    return tuple(processes), {
+        "ion_wall_loss_ar2_s": float(ar2_freq),
+        "ion_wall_loss_ar3_s": float(ar3_freq),
+        "metastable_wall_loss_s": float(spec.metastable_wall_loss_s),
+        "wall_process_count": len(processes),
+        "metastable_wall_process_count": metastable_count,
+        "ion_wall_state_ids": ion_state_ids,
+        "ion_freqs_by_charge": ion_freqs_by_charge,
+    }
+
+
+def _explicit_escape_map(boundary: DCMSBoundarySpec) -> dict[str, float]:
+    factors: dict[str, float] = {}
+    if boundary.beta_1s4 is not None:
+        factors[DEFAULT_RESONANCE_1S4_ID] = float(boundary.beta_1s4)
+    if boundary.beta_1s2 is not None:
+        factors[DEFAULT_RESONANCE_1S2_ID] = float(boundary.beta_1s2)
+    return factors
+
+
+def solve_atomic_kinetic_dataset_open_boundary(
+    dataset: AtomicKineticDataset,
+    *,
+    te_eV: float,
+    ne_m3: float,
+    total_ar_m3: float,
+    boundary: DCMSBoundarySpec,
+    temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
+    escape_evaluator: EscapeEvaluator | None = None,
+    max_trapping_iterations: int = 30,
+    trapping_rtol: float = 1.0e-6,
+) -> dict[str, Any]:
+    """Solve steady-state CR with nucleus-conserving wall recycling and optional trapping."""
+    if max_trapping_iterations < 1 or trapping_rtol <= 0.0:
+        raise ValueError("max_trapping_iterations >= 1 and trapping_rtol > 0 required")
+    self_consistent = boundary.escape_factor_mode in (
+        "voigt_slab_self_consistent_v1",
+        "mewe_self_consistent_v1",
+    )
+    if self_consistent and escape_evaluator is None:
+        raise ValueError(
+            f"escape_factor_mode={boundary.escape_factor_mode!r} requires escape_evaluator"
+        )
+
+    state_ids, components, eval_diagnostics, evaluations = (
+        _dataset_component_matrices_with_diagnostics(
+            dataset, te_eV, temperature_policy=temperature_policy, include_radiative=False,
+        )
+    )
+    wall_procs, wall_summary = build_wall_recycling_processes(dataset, te_eV, boundary)
+    zero = np.zeros((len(state_ids), len(state_ids)), dtype=np.float64)
+    wall_matrix = assemble_rate_matrix(state_ids, wall_procs).matrix_s if wall_procs else zero
+    collisional_matrix = _dataset_matrix(components, ne_m3) + wall_matrix
+
+    beta_map: dict[str, float] = (
+        _explicit_escape_map(boundary) if boundary.escape_factor_mode == "explicit" else {}
+    )
+    tau0_map: dict[str, float] = {}
+    iterations = 1
+    converged = True
+    max_rel_pop_change = 0.0
+
+    if not self_consistent:
+        rad_matrix = _assemble_radiative_matrix(dataset, state_ids, escape_factors=beta_map or None)
+        matrix = collisional_matrix + rad_matrix
+        solved = _solve_condition_matrix(matrix, state_ids, total_ar_m3)
+    else:
+        assert escape_evaluator is not None
+        prev_pop: np.ndarray | None = None
+        converged = False
+        solved = {}
+        matrix = collisional_matrix
+        for iteration in range(max_trapping_iterations):
+            iterations = iteration + 1
+            rad_matrix = _assemble_radiative_matrix(
+                dataset, state_ids, escape_factors=beta_map or None,
+            )
+            matrix = collisional_matrix + rad_matrix
+            solved = _solve_condition_matrix(matrix, state_ids, total_ar_m3)
+            pop = np.asarray(solved["population_array_m3"], dtype=np.float64)
+            pop_map = {sid: float(pop[i]) for i, sid in enumerate(state_ids)}
+            evaluated = escape_evaluator(pop_map)
+
+            max_rel_beta_change = 0.0
+            next_beta: dict[str, float] = {}
+            new_tau0: dict[str, float] = {}
+            weight = 1.0 if iteration == 0 else 0.5
+            for tid, (raw_beta, raw_tau0) in evaluated.items():
+                b_raw = float(min(1.0, max(1.0e-12, raw_beta)))
+                b_old = float(beta_map.get(tid, 1.0))
+                rel_b = abs(b_raw - b_old) / max(b_old, 1.0e-300)
+                if rel_b > max_rel_beta_change:
+                    max_rel_beta_change = rel_b
+                b_new = math.exp(
+                    (1.0 - weight) * math.log(max(b_old, 1.0e-12))
+                    + weight * math.log(b_raw)
+                )
+                next_beta[tid] = float(min(1.0, max(1.0e-12, b_new)))
+                new_tau0[tid] = float(raw_tau0)
+
+            if prev_pop is not None:
+                denom = np.maximum(prev_pop, 1.0e-12 * float(total_ar_m3))
+                max_rel_pop_change = float(np.max(np.abs(pop - prev_pop) / denom))
+            else:
+                max_rel_pop_change = math.inf
+
+            beta_map = next_beta
+            tau0_map = new_tau0
+            prev_pop = pop
+            if (
+                iteration >= 1
+                and max_rel_pop_change <= trapping_rtol
+                and max_rel_beta_change <= trapping_rtol
+            ):
+                converged = True
+                break
+        if not converged:
+            raise ValueError(
+                f"self-consistent radiation trapping did not converge in {max_trapping_iterations} "
+                f"iterations (max_rel_pop_change={max_rel_pop_change:.3e})"
+            )
+
+    pop_final = np.asarray(solved["population_array_m3"], dtype=np.float64)
+    species_charge = {sp.species_id: int(sp.charge) for sp in dataset.species}
+    charge_by_id = {
+        lv.level_id: species_charge.get(lv.species, 0) for lv in dataset.snapshot.levels
+    }
+    ion_wall_loss_flux = 0.0
+    if boundary.ion_loss_mode != "none":
+        freqs_by_charge = wall_summary["ion_freqs_by_charge"]
+        for i, sid in enumerate(state_ids):
+            z = charge_by_id.get(sid, 0)
+            if z >= 1:
+                ion_wall_loss_flux += float(pop_final[i]) * float(freqs_by_charge.get(z, 0.0))
+
+    charge_density = _charge_density(dataset, pop_final)
+    packaged = _package_solution(
+        dataset,
+        state_ids,
+        matrix,
+        solved,
+        te_eV=te_eV,
+        ne_m3=ne_m3,
+        total_ar_m3=total_ar_m3,
+        mode="fixed_ne",
+        charge_neutrality_relative_error=None,
+    )
+    packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
+    packaged["rate_evaluations"] = evaluations
+    packaged["boundary_diagnostics"] = {
+        "policy": boundary.policy,
+        "ion_loss_mode": boundary.ion_loss_mode,
+        "ion_wall_loss_ar2_s": wall_summary["ion_wall_loss_ar2_s"],
+        "ion_wall_loss_ar3_s": wall_summary["ion_wall_loss_ar3_s"],
+        "metastable_wall_loss_s": wall_summary["metastable_wall_loss_s"],
+        "wall_process_count": wall_summary["wall_process_count"],
+        "charge_balance_ratio_ni_over_ne": float(charge_density / max(float(ne_m3), 1.0e-300)),
+        "ion_wall_loss_flux_m3_s": float(ion_wall_loss_flux),
+        "escape_factor_mode": boundary.escape_factor_mode,
+        "trapping_scope": boundary.trapping_scope,
+        "trapping_iterations": int(iterations),
+        "trapping_converged": bool(converged),
+        "trapping_max_rel_pop_change": float(
+            0.0 if not math.isfinite(max_rel_pop_change) else max_rel_pop_change
+        ),
+        "effective_beta_1s4": float(beta_map.get(DEFAULT_RESONANCE_1S4_ID, 1.0)),
+        "effective_beta_1s2": float(beta_map.get(DEFAULT_RESONANCE_1S2_ID, 1.0)),
+        "effective_tau0_1s4": (
+            float(tau0_map[DEFAULT_RESONANCE_1S4_ID])
+            if DEFAULT_RESONANCE_1S4_ID in tau0_map
+            else None
+        ),
+        "effective_tau0_1s2": (
+            float(tau0_map[DEFAULT_RESONANCE_1S2_ID])
+            if DEFAULT_RESONANCE_1S2_ID in tau0_map
+            else None
+        ),
+        "min_escape_factor": float(min(beta_map.values(), default=1.0)),
+        "trapped_transition_count": int(sum(1 for val in beta_map.values() if val < 0.99)),
+        "simulation_assumption_only": True,
+    }
+    return packaged

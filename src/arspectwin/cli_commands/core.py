@@ -47,6 +47,12 @@ def cr_research(
     include_stark: bool = False,
     no_vdw: bool = False,
     no_natural: bool = False,
+    ion_loss_length_m: float | None = None,
+    ion_wall_loss_s: float | None = None,
+    metastable_wall_loss_s: float = 0.0,
+    escape_mode: str = "none",
+    escape_length_m: float | None = None,
+    transfer: str | None = None,
     request_file: Annotated[
         Path | None, typer.Option(help="Use this complete JSON request instead of scalar options."),
     ] = None,
@@ -69,7 +75,7 @@ def cr_research(
             request = CRResearchRequest.model_validate_json(request_file.read_bytes())
         else:
             forward_payload = None
-            if source_only or observe or line_policy != "thin_gaussian_v1":
+            if source_only or observe or line_policy != "thin_gaussian_v1" or transfer is not None:
                 is_voigt = line_policy == "physical_voigt_v1"
                 forward_payload = CRForwardOptions.model_validate({
                     "policy": line_policy,
@@ -77,7 +83,29 @@ def cr_research(
                     "include_natural": (not no_natural) if is_voigt else None,
                     "include_van_der_waals": (not no_vdw) if is_voigt else None,
                     "include_stark": include_stark if is_voigt else None,
+                    "transfer": transfer,
                 })
+            boundary_payload = None
+            if (
+                ion_loss_length_m is not None
+                or ion_wall_loss_s is not None
+                or metastable_wall_loss_s > 0.0
+                or escape_mode != "none"
+            ):
+                if ion_loss_length_m is not None:
+                    ion_loss_mode = "bohm_unmagnetized_ref_v1"
+                elif ion_wall_loss_s is not None:
+                    ion_loss_mode = "explicit_frequency"
+                else:
+                    ion_loss_mode = "none"
+                boundary_payload = {
+                    "ion_loss_mode": ion_loss_mode,
+                    "effective_loss_length_m": ion_loss_length_m,
+                    "ion_wall_loss_s": ion_wall_loss_s,
+                    "metastable_wall_loss_s": metastable_wall_loss_s,
+                    "escape_factor_mode": escape_mode,
+                    "escape_length_m": escape_length_m,
+                }
             request = CRResearchRequest.model_validate({
                 "model_id": model_id, "mode": mode, "te_eV": te,
                 "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
@@ -90,6 +118,7 @@ def cr_research(
                 "gas_temperature_K": gas_temp_k,
                 "pressure_Pa": pressure_pa,
                 "pressure_eos": pressure_eos,
+                "boundary": boundary_payload,
             })
         result = run_cr_research_spectrum(request, asset_root=asset_root)
         payload = result.model_dump_json() + "\n"

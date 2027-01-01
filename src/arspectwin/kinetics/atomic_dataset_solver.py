@@ -59,11 +59,43 @@ def _dataset_component_matrices(
     return state_ids, matrices
 
 
+def _assemble_radiative_matrix(
+    dataset: AtomicKineticDataset,
+    state_ids: tuple[str, ...],
+    escape_factors: Mapping[str, float] | None = None,
+) -> np.ndarray:
+    items: list[RateProcess] = []
+    for transition in dataset.snapshot.transitions:
+        evaluation = evaluate_radiative_rate(transition)
+        rate_s = evaluation.coefficient_si
+        if escape_factors is not None and transition.transition_id in escape_factors:
+            factor = float(escape_factors[transition.transition_id])
+            if not np.isfinite(factor) or not 0.0 < factor <= 1.0:
+                raise ValueError(
+                    f"escape factor for {transition.transition_id} must be in (0, 1]: {factor}"
+                )
+            rate_s *= factor
+        items.append(
+            RateProcess(
+                process_id=transition.transition_id,
+                from_state=transition.upper_level_id,
+                to_state=transition.lower_level_id,
+                rate_s=rate_s,
+                process_group="atomic_kinetic_dataset_radiative",
+                process_type="radiative",
+            )
+        )
+    if not items:
+        return np.zeros((len(state_ids), len(state_ids)), dtype=np.float64)
+    return assemble_rate_matrix(state_ids, tuple(items)).matrix_s
+
+
 def _dataset_component_matrices_with_diagnostics(
     dataset: AtomicKineticDataset,
     te_eV: float,
     *,
     temperature_policy: TemperatureEvaluationPolicy = "frozen_default",
+    include_radiative: bool = True,
 ) -> tuple[tuple[str, ...], dict[str, np.ndarray], dict[str, Any], list[Any]]:
     levels = {level.level_id: level for level in dataset.snapshot.levels}
     state_ids = tuple(levels.keys())
@@ -85,23 +117,13 @@ def _dataset_component_matrices_with_diagnostics(
                 process_type=process.kind,
             )
         )
-    for transition in dataset.snapshot.transitions:
-        evaluation = evaluate_radiative_rate(transition)
-        buckets["s-1"].append(
-            RateProcess(
-                process_id=transition.transition_id,
-                from_state=transition.upper_level_id,
-                to_state=transition.lower_level_id,
-                rate_s=evaluation.coefficient_si,
-                process_group="atomic_kinetic_dataset_radiative",
-                process_type="radiative",
-            )
-        )
     zero = np.zeros((len(state_ids), len(state_ids)), dtype=np.float64)
     matrices = {
         unit: assemble_rate_matrix(state_ids, tuple(items)).matrix_s if items else zero.copy()
         for unit, items in buckets.items()
     }
+    if include_radiative and dataset.snapshot.transitions:
+        matrices["s-1"] = matrices["s-1"] + _assemble_radiative_matrix(dataset, state_ids)
     return state_ids, matrices, eval_diagnostics, evaluations
 
 
