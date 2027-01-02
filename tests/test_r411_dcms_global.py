@@ -140,7 +140,7 @@ def test_analytic_density_power_and_retained_bracket_status(model: LoadedCRResea
     )
     assert [point.status for point in result.points] == [
         "closed",
-        "closed",
+        "no_charge_bracket",
         "no_charge_bracket",
         "fixed_density",
     ]
@@ -153,12 +153,18 @@ def test_analytic_density_power_and_retained_bracket_status(model: LoadedCRResea
     assert mismatch.status == "power_mismatch"
     assert mismatch.power_residual_W == pytest.approx(required_W)
     # At N=8e17 the analytical ratio only reaches one in the zero-density limit.
-    near_vacuum = request_at([{"te_eV": 2, "density_bracket_m3": [1e10, 1e16]}], None)
+    near_vacuum = request_at(
+        [{"te_eV": 2, "density_bracket_m3": [lower, 1e16]} for lower in (1, 10, 1e10)],
+        None,
+    )
     near_vacuum = near_vacuum.model_copy(update={"pressure_Pa": Boltzmann * 400 * 8e17})
-    no_root = run_dcms_global(near_vacuum, loaded=model).points[0]
-    assert no_root.status == "no_charge_bracket"
-    assert no_root.bracket_charge_relative_residuals is not None
-    assert -1e-6 < no_root.bracket_charge_relative_residuals[0] < 0
+    no_roots = run_dcms_global(near_vacuum, loaded=model).points
+    for no_root in no_roots:
+        assert no_root.status == "no_charge_bracket"
+        assert no_root.ne_m3 is None
+        assert no_root.bracket_charge_relative_residuals is not None
+        assert abs(no_root.bracket_charge_relative_residuals[0]) < 1e-6
+    assert all(point.reason and "unresolved" in point.reason for point in no_roots[:2])
     with pytest.raises(ValueError, match="frozen"):
         request_at([{"te_eV": 1.3, "ne_m3": 1e17}], None)
     with pytest.raises(ValueError, match="greater than 0"):

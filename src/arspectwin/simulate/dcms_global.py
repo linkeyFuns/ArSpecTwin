@@ -36,6 +36,7 @@ from arspectwin.spectra.broadening import AR_I_IONIZATION_EV, AR_II_IONIZATION_E
 MODEL_ID: Final = "crv13_mcelroy45_r494_integrated_research_candidate"
 SCHEMA_VERSION: Final = "dcms-global/1"
 TEMPERATURE_NODES = tuple(1 + 0.25 * index for index in range(15))
+CHARGE_SIGN_FLOOR = 1e-8
 Positive = Annotated[FiniteFloat, Field(gt=0, strict=True)]
 Nonnegative = Annotated[FiniteFloat, Field(ge=0, strict=True)]
 Reference = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\S")]
@@ -214,18 +215,20 @@ def _node(
                 values[log_ne] = charge_residual_at_density(exp(log_ne))
             return values[log_ne]
 
-        if left == 0.0:
-            ne = lo_ne
-        elif right == 0.0:
-            ne = hi_ne
-        elif copysign(1.0, left) == copysign(1.0, right):
+        if min(abs(left), abs(right)) <= CHARGE_SIGN_FLOOR:
+            return DCMSNodeResult(
+                te_eV=node.te_eV,
+                status="no_charge_bracket",
+                reason=f"endpoint charge sign unresolved (floor {CHARGE_SIGN_FLOOR:g})",
+                bracket_charge_relative_residuals=bracket_residuals,
+            )
+        if copysign(1.0, left) == copysign(1.0, right):
             return DCMSNodeResult(
                 te_eV=node.te_eV,
                 status="no_charge_bracket",
                 bracket_charge_relative_residuals=bracket_residuals,
             )
-        else:
-            ne = exp(brentq(charge_at, lo, hi, xtol=1e-8, maxiter=48))
+        ne = exp(brentq(charge_at, lo, hi, xtol=1e-8, maxiter=48))
     assert ne is not None
     state, total = solve(ne)
     offsets = {0: 0.0, 1: AR_I_IONIZATION_EV, 2: AR_I_IONIZATION_EV + AR_II_IONIZATION_EV}
