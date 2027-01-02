@@ -102,6 +102,13 @@ class DCMSGlobalRequest(StrictModel):
         hot = self.boundary.hot_electron_temperature_eV
         if hot is not None and hot not in TEMPERATURE_NODES:
             raise ValueError("hot electron temperature must be a frozen R4.9.4 node")
+        if (
+            self.pressure_eos == "two_temperature_ideal_gas"
+            and self.boundary.hot_electron_fraction > 0
+        ):
+            raise ValueError(
+                "two_temperature_ideal_gas requires a single electron component in DCMS global"
+            )
         return self
 
 
@@ -189,22 +196,28 @@ def _node(
     bracket_residuals = None
     ne = node.ne_m3
     if node.density_bracket_m3 is not None:
-        values: dict[float, float] = {}
+        lo_ne, hi_ne = node.density_bracket_m3
+        lo, hi = log(lo_ne), log(hi_ne)
+
+        def charge_residual_at_density(density: float) -> float:
+            trial, _ = solve(density)
+            return float(trial["boundary_diagnostics"]["charge_balance_ratio_ni_over_ne"]) - 1.0
+
+        left, right = bracket_residuals = (
+            charge_residual_at_density(lo_ne),
+            charge_residual_at_density(hi_ne),
+        )
+        values = {lo: left, hi: right}
 
         def charge_at(log_ne: float) -> float:
             if log_ne not in values:
-                trial, _ = solve(exp(log_ne))
-                values[log_ne] = (
-                    float(trial["boundary_diagnostics"]["charge_balance_ratio_ni_over_ne"]) - 1.0
-                )
+                values[log_ne] = charge_residual_at_density(exp(log_ne))
             return values[log_ne]
 
-        lo, hi = map(log, node.density_bracket_m3)
-        left, right = bracket_residuals = (charge_at(lo), charge_at(hi))
-        if abs(left) <= 1e-6:
-            ne = node.density_bracket_m3[0]
-        elif abs(right) <= 1e-6:
-            ne = node.density_bracket_m3[1]
+        if left == 0.0:
+            ne = lo_ne
+        elif right == 0.0:
+            ne = hi_ne
         elif copysign(1.0, left) == copysign(1.0, right):
             return DCMSNodeResult(
                 te_eV=node.te_eV,
@@ -292,8 +305,8 @@ def _node(
         relative_power = abs(residual) / (abs(required) + power.absorbed_power_W or 1.0)
         if node.density_bracket_m3 is not None:
             status = (
-                    "closed"
-                    if required >= 0 and abs(residual) <= power.power_tolerance_W
+                "closed"
+                if required >= 0 and abs(residual) <= power.power_tolerance_W
                 else "power_mismatch"
             )
     spectrum = (

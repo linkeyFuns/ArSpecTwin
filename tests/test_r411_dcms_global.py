@@ -152,10 +152,22 @@ def test_analytic_density_power_and_retained_bracket_status(model: LoadedCRResea
     mismatch = run_dcms_global(request_at([bracket], required_W * 2), loaded=model).points[0]
     assert mismatch.status == "power_mismatch"
     assert mismatch.power_residual_W == pytest.approx(required_W)
+    # At N=8e17 the analytical ratio only reaches one in the zero-density limit.
+    near_vacuum = request_at([{"te_eV": 2, "density_bracket_m3": [1e10, 1e16]}], None)
+    near_vacuum = near_vacuum.model_copy(update={"pressure_Pa": Boltzmann * 400 * 8e17})
+    no_root = run_dcms_global(near_vacuum, loaded=model).points[0]
+    assert no_root.status == "no_charge_bracket"
+    assert no_root.bracket_charge_relative_residuals is not None
+    assert -1e-6 < no_root.bracket_charge_relative_residuals[0] < 0
     with pytest.raises(ValueError, match="frozen"):
         request_at([{"te_eV": 1.3, "ne_m3": 1e17}], None)
     with pytest.raises(ValueError, match="greater than 0"):
         request_at([{"te_eV": 2, "density_bracket_m3": [0, 1e17]}], None)
+    request = request_at([{"te_eV": 2, "ne_m3": 1e17}], None).model_dump(mode="json")
+    request["boundary"].update(hot_electron_fraction=0.1, hot_electron_temperature_eV=4.5)
+    DCMSGlobalRequest.model_validate(request)
+    with pytest.raises(ValueError, match="single electron component"):
+        DCMSGlobalRequest.model_validate({**request, "pressure_eos": "two_temperature_ideal_gas"})
 
 
 def test_cli_api_parity_without_optional_power(

@@ -2,13 +2,26 @@
 
 import csv
 import json
+from math import fsum
 from pathlib import Path
 from tempfile import mkdtemp
 from typing import Any
 
-from arspectwin.atomic.data_hub.registry import sha256_file
-from arspectwin.simulate.cr_research import load_cr_research_model
-from arspectwin.simulate.dcms_global import MODEL_ID, DCMSGlobalRequest, run_dcms_global
+from scipy.constants import c as speed_of_light
+from scipy.constants import h as planck_h
+
+from arspectwin.atomic.io import read_verified_bytes
+from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.simulate.cr_research import (
+    _group_transitions_with_vacuum_centers,
+    load_cr_research_model,
+)
+from arspectwin.simulate.dcms_global import (
+    MODEL_ID,
+    DCMSGlobalRequest,
+    DCMSGlobalResult,
+    run_dcms_global,
+)
 
 ASSET_ROOT = Path("outputs/r4-9-4/asset-root")
 OUT_ROOT = Path("outputs/r4-11")
@@ -20,11 +33,8 @@ NIST_SHA = "ecdc07b9265fda43ad1b3d1efdca1175d8163b8f8762939f92c5cfbc3a413272"
 
 def atomic_audit() -> dict[str, Any]:
     """Rank supplied source-linked candidates without modifying atomic data."""
-    for path, expected in ((FAC_AUDIT, FAC_SHA), (NIST_AUDIT, NIST_SHA)):
-        if sha256_file(path) != expected:
-            raise ValueError(f"atomic audit identity mismatch: {path.as_posix()}")
-    fac = json.loads(FAC_AUDIT.read_bytes())
-    nist = json.loads(NIST_AUDIT.read_bytes())["anomalies"]
+    fac = json.loads(read_verified_bytes(FAC_AUDIT, FAC_SHA)[0])
+    nist = json.loads(read_verified_bytes(NIST_AUDIT, NIST_SHA)[0])["anomalies"]
     gaps = sorted(fac, key=lambda row: abs(row["gap_delta_eV"]), reverse=True)
     return {
         "fac_audit_sha256": FAC_SHA,
@@ -37,6 +47,67 @@ def atomic_audit() -> dict[str, Any]:
         "top_vuv_energy_gaps": [row for row in gaps if row["candidate_wavelength_nm"] < 200][:20],
         "nist_branch_comparisons": nist,
         "numerical_replacements": 0,
+    }
+
+
+def atomic_weighted_priorities(
+    data: AtomicKineticDataset,
+    reference: DCMSGlobalResult,
+    audit: dict[str, Any],
+) -> dict[str, Any]:
+    """Rank audited line candidates by thin photon power on the reference populations."""
+    point = reference.points[0]
+    if point.spectrum is None:
+        raise ValueError("the weighted atomic audit needs a successful reference spectrum")
+    pops = point.spectrum.populations_m3
+    powers = {
+        line.transition_id: (
+            float(center) * 1e9,
+            pops[line.upper_level_id]
+            * line.einstein_a_s
+            * planck_h
+            * speed_of_light
+            / float(center),
+        )
+        for lines, centers in _group_transitions_with_vacuum_centers(data)
+        for line, center in zip(lines, centers, strict=True)
+    }
+
+    def rank(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        scope = sorted(
+            (row for row in rows if row["transition_id"] in powers),
+            key=lambda row: powers[row["transition_id"]][1],
+            reverse=True,
+        )[:15]
+        return [
+            {
+                "transition_id": row["transition_id"],
+                "vacuum_nm": powers[row["transition_id"]][0],
+                "optically_thin_power_W_m3": powers[row["transition_id"]][1],
+                **{
+                    key: row[key]
+                    for key in ("gap_delta_eV", "status", "upper_e1_fingerprint_cosine")
+                    if key in row
+                },
+            }
+            for row in scope
+        ]
+
+    fac = json.loads(read_verified_bytes(FAC_AUDIT, FAC_SHA)[0])
+    vuv_discrepancies = [
+        row
+        for row in fac
+        if abs(row["gap_delta_eV"]) > 0.01 and powers[row["transition_id"]][0] < 200
+    ]
+    return {
+        "condition_identity": reference.condition_identity,
+        "dataset_sha256": reference.dataset_sha256,
+        "scope": "prioritization using optically thin line power for the R4.11 "
+        "reference population; no numerical replacements",
+        "all_bound_bound_thin_W_m3": fsum(rate for _, rate in powers.values()),
+        "escaping_bound_bound_W_m3": point.escaping_bound_bound_photon_power_W_m3,
+        "vuv_gap_outliers_ranked_by_power": rank(vuv_discrepancies),
+        "nist_comparisons_ranked_by_power": rank(audit["nist_branch_comparisons"]),
     }
 
 
@@ -89,6 +160,12 @@ def main() -> None:
         (output / filename).write_text(result.model_dump_json(), encoding="utf-8")
         point = result.points[0]
         spec = point.spectrum
+        if name == "reference" and spec is not None:
+            priorities = atomic_weighted_priorities(model.dataset, result, audit)
+            (output / "atomic-weighted-priorities.json").write_text(
+                json.dumps(priorities, indent=2, allow_nan=False),
+                encoding="utf-8",
+            )
         lines = {line.name: line.radiance_W_m2_sr for line in spec.key_lines} if spec else {}
         transfer = spec.forward.transfer_summary if spec and spec.forward else None
         depths = transfer.get("key_line_transmission", {}) if transfer else {}
