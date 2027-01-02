@@ -468,7 +468,7 @@ export function createCRResearchController(
           if (plan.axis === 'ne_m3' && result.input.ne_m3 !== value) {
             issues.push(`结果 ne=${result.input.ne_m3} 与计划扫描值 ${value} 不一致`)
           }
-          if (request.mode === 'fixed_ne' && request.ne_m3 !== null) {
+          if ((request.mode === 'fixed_ne' || request.mode === 'specified_state') && request.ne_m3 !== null) {
             const expectedNe = request.ne_m3
             const relative = Math.abs(result.ne_m3 - expectedNe) / Math.max(1, Math.abs(expectedNe))
             if (!(relative <= 1e-12)) issues.push('固定电子密度求解返回的 ne_m3 与请求不一致')

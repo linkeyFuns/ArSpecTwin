@@ -25,7 +25,7 @@ from arspectwin.kinetics.system import (
 
 
 def require_solution_acceptance(
-    acceptance: Mapping[str, object], *, mode: Literal["fixed_ne", "quasineutral"],
+    acceptance: Mapping[str, object], *, mode: Literal["fixed_ne", "quasineutral", "specified_state"],
 ) -> None:
     """Require explicit results for every applicable steady-state check."""
     required = (
@@ -39,7 +39,9 @@ def require_solution_acceptance(
         if name not in acceptance:
             failed.append(f"{name} (missing)")
         elif acceptance[name] is not True and not (
-            name == "charge_neutrality_ok" and mode == "fixed_ne" and acceptance[name] is None
+            name == "charge_neutrality_ok"
+            and mode in ("fixed_ne", "specified_state")
+            and acceptance[name] is None
         ):
             failed.append(name)
     failed.extend(name for name, value in acceptance.items() if name not in required and value is False)

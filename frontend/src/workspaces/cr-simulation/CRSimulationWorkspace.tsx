@@ -62,6 +62,7 @@ export function CRSimulationWorkspace({
   const { state, controller } = useWorkbench()
   const cr = state.crResearch
   const [chartMode, setChartMode] = useState<ChartMode>('source')
+  const [speciesView, setSpeciesView] = useState<'all' | 'mixed' | 'ArI' | 'ArII' | 'ArIII'>('all')
   const [comparison, setComparison] = useState<CRResearchResult | null>(null)
   const [resultTab, setResultTab] = useState<ResultTab>('fractions')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
@@ -222,10 +223,18 @@ export function CRSimulationWorkspace({
                   )}
 
                   <div className="grid grid-cols-2 gap-2">
-                    <Field label="电子密度模式">
+                    <Field label="求解模式">
                       <select name="mode" value={cr.draft.mode} onChange={(event) => patch('mode', event.target.value)} className="workbench-input block w-full">
                         {(Object.keys(CR_MODE_LABELS) as Array<keyof typeof CR_MODE_LABELS>).map((mode) => (
-                          <option key={mode} value={mode} disabled={selectedModel ? !selectedModel.supported_modes.includes(mode) : false}>
+                          <option
+                            key={mode}
+                            value={mode}
+                            disabled={
+                              mode === 'specified_state'
+                                ? !selectedModel?.supports_specified_state
+                                : (selectedModel ? !selectedModel.supported_modes.includes(mode) : false)
+                            }
+                          >
                             {CR_MODE_LABELS[mode]}
                           </option>
                         ))}
@@ -261,13 +270,30 @@ export function CRSimulationWorkspace({
                       </select>
                     </Field>
 
-                    {cr.draft.mode === 'fixed_ne' && (
+                    {(cr.draft.mode === 'fixed_ne' || cr.draft.mode === 'specified_state') && (
                       <Field label="电子密度 ne（m⁻³）">
                         <input name="ne" type="number" step="any" min="1" value={cr.draft.ne_m3}
                           onChange={(event) => patch('ne_m3', event.target.value)} className="workbench-input block w-full" />
                       </Field>
                     )}
 
+                    {cr.draft.mode === 'specified_state' ? (
+                      <>
+                        <Field label="Ar I 数密度（m⁻³）">
+                          <input name="species_ar1_m3" type="number" step="any" min="0" value={cr.draft.species_ar1_m3}
+                            onChange={(event) => patch('species_ar1_m3', event.target.value)} className="workbench-input block w-full" />
+                        </Field>
+                        <Field label="Ar II 数密度（m⁻³）">
+                          <input name="species_ar2_m3" type="number" step="any" min="0" value={cr.draft.species_ar2_m3}
+                            onChange={(event) => patch('species_ar2_m3', event.target.value)} className="workbench-input block w-full" />
+                        </Field>
+                        <Field label="Ar III 数密度（m⁻³）">
+                          <input name="species_ar3_m3" type="number" step="any" min="0" value={cr.draft.species_ar3_m3}
+                            onChange={(event) => patch('species_ar3_m3', event.target.value)} className="workbench-input block w-full" />
+                        </Field>
+                      </>
+                    ) : (
+                    <>
                     <Field label="密度输入方式">
                       <select name="density_input_mode" value={cr.draft.density_input_mode} onChange={(event) => patch('density_input_mode', event.target.value)} className="workbench-input block w-full">
                         <option value="density">直接指定数密度</option>
@@ -297,6 +323,8 @@ export function CRSimulationWorkspace({
                           </select>
                         </Field>
                       </>
+                    )}
+                    </>
                     )}
                   </div>
 
@@ -724,11 +752,34 @@ export function CRSimulationWorkspace({
                     series={[{ name: '总谱相对强度', data: result.forward?.relative_to_total_peak ?? [], color: '#184b54' }]}
                     yLabel="辐亮度 / 本窗口总谱峰值" ariaLabel="相对强度源谱" />
                 ) : activeChart === 'species' ? (
-                  <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
-                    series={Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {}).map(([name, data], index) => ({
-                      name, data, color: ['#184b54', '#a14511', '#5639a8'][index % 3],
-                    }))}
-                    yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹" ariaLabel="价态分谱" />
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-1 text-[11px]" role="group" aria-label="价态显示筛选">
+                      {(['all', 'mixed', 'ArI', 'ArII', 'ArIII'] as const)
+                        .filter((opt) => opt === 'all' || opt === 'mixed' || opt in (result.forward?.species_radiance_W_m2_sr_nm ?? {}))
+                        .map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            aria-pressed={speciesView === opt}
+                            className="workbench-task px-2 py-0.5 text-[11px]"
+                            onClick={() => setSpeciesView(opt)}
+                          >
+                            {opt === 'all' ? '全分谱' : opt === 'mixed' ? '混合总谱' : opt}
+                          </button>
+                        ))}
+                    </div>
+                    <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
+                      series={[
+                        ...(speciesView === 'mixed'
+                          ? [{ name: '混合总谱', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' }]
+                          : Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
+                              .filter(([name]) => speciesView === 'all' || speciesView === name)
+                              .map(([name, data], index) => ({
+                                name, data, color: ['#184b54', '#a14511', '#5639a8'][index % 3],
+                              }))),
+                      ]}
+                      yLabel="光谱辐射亮度 / W·m⁻²·sr⁻¹·nm⁻¹" ariaLabel="价态分谱" />
+                  </div>
                 ) : activeChart === 'sticks' ? (
                   <SpectrumChart x={[result.theory_wavelength_nm[0], ...sticks.map((line) => line.x), result.theory_wavelength_nm.at(-1)!]}
                     series={[{ name: '积分线辐亮度', data: [0, ...sticks.map((line) => line.y), 0], color: '#184b54' }]}
@@ -736,7 +787,15 @@ export function CRSimulationWorkspace({
                 ) : (
                   <SpectrumChart
                     x={result.instrument_pixel_nm}
-                    series={[{ name: '虚拟仪器期望计数（未标定）', data: result.instrument_expected_counts, color: '#c2410c' }]}
+                    series={[
+                      { name: '虚拟仪器总期望计数（未标定）', data: result.instrument_expected_counts, color: '#c2410c' },
+                      ...Object.entries(result.forward?.species_instrument_expected_counts ?? {}).map(([name, data], index) => ({
+                        name: `${name} 期望计数`,
+                        data,
+                        color: ['#184b54', '#7c2d12', '#5639a8'][index % 3],
+                        dash: '4 2',
+                      })),
+                    ]}
                     xLabel="真空像素中心 / nm"
                     yLabel="期望计数（未标定）"
                     physicalXAxis

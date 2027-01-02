@@ -46,6 +46,9 @@ from arspectwin.kinetics.dcms_boundary import (
     solve_atomic_kinetic_dataset_open_boundary,
 )
 from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
+from arspectwin.kinetics.specified_species_solver import (
+    solve_atomic_kinetic_dataset_specified_species,
+)
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.cr_broadening import (
     compute_cr_physical_broadening,
@@ -104,7 +107,10 @@ MCELROY_NODES_WARNING = (
     "其余过程沿用各自的速率表求值规则。"
 )
 Positive = Annotated[float, Field(gt=0, allow_inf_nan=False, strict=True)]
+Nonnegative = Annotated[float, Field(ge=0, allow_inf_nan=False, strict=True)]
 DEFAULT_SUPPORTED_MODES = ["fixed_ne", "quasineutral"]
+QUASINEUTRAL_RTOL = 1.0e-6
+NON_QUASINEUTRAL_COUPLED_CR_WARNING_PREFIX = "Coupled CR fixed_ne charge imbalance:"
 
 
 class _Condition(TypedDict):
@@ -145,10 +151,13 @@ class CRResearchRequest(StrictModel):
     """Electron conditions in eV and m⁻³, wavelength parameters in vacuum nm."""
 
     model_id: str = Field(min_length=1)
-    mode: Literal["fixed_ne", "quasineutral"] = "fixed_ne"
+    mode: Literal["fixed_ne", "quasineutral", "specified_state"] = "fixed_ne"
     te_eV: Positive = 2.0
     ne_m3: Positive | None = None
     total_ar_m3: Positive = 1e18
+    species_densities_m3: dict[Literal["ArI", "ArII", "ArIII"], Nonnegative] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     gas_temperature_K: Positive | None = Field(default=None, exclude_if=lambda value: value is None)
     pressure_Pa: Positive | None = Field(default=None, exclude_if=lambda value: value is None)
     pressure_eos: Literal["heavy_ideal_gas", "two_temperature_ideal_gas"] | None = Field(
@@ -177,8 +186,23 @@ class CRResearchRequest(StrictModel):
 
     @model_validator(mode="after")
     def check_conditions(self) -> CRResearchRequest:
-        if (self.mode == "fixed_ne") != (self.ne_m3 is not None):
-            raise ValueError("fixed_ne requires ne_m3; quasineutral derives ne_m3")
+        if self.mode == "specified_state":
+            if self.ne_m3 is None:
+                raise ValueError("specified_state requires ne_m3")
+            if not self.species_densities_m3:
+                raise ValueError("specified_state requires non-empty species_densities_m3")
+            if sum(float(value) for value in self.species_densities_m3.values()) <= 0.0:
+                raise ValueError("sum of species_densities_m3 must be > 0")
+            if self.pressure_Pa is not None or self.pressure_eos is not None:
+                raise ValueError(
+                    "specified_state forbids pressure_Pa and pressure_eos; "
+                    "specify species_densities_m3 directly"
+                )
+        else:
+            if (self.mode == "fixed_ne") != (self.ne_m3 is not None):
+                raise ValueError("fixed_ne requires ne_m3; quasineutral derives ne_m3")
+            if self.species_densities_m3 is not None:
+                raise ValueError("species_densities_m3 requires mode='specified_state'")
         if self.max_nm <= self.min_nm:
             raise ValueError("max_nm must be greater than min_nm")
         if self.pressure_Pa is not None and self.gas_temperature_K is None:
@@ -186,7 +210,13 @@ class CRResearchRequest(StrictModel):
         if self.forward is not None and self.forward.policy == "physical_voigt_v1" and self.gas_temperature_K is None:
             raise ValueError("physical_voigt_v1 requires gas_temperature_K for thermal Doppler broadening")
         if self.boundary is not None:
-            if self.mode != "fixed_ne":
+            if self.mode == "specified_state":
+                if self.boundary.ion_loss_mode != "none":
+                    raise ValueError(
+                        "specified_state forbids cross-charge ion wall recycling; "
+                        "set boundary.ion_loss_mode='none'"
+                    )
+            elif self.mode != "fixed_ne":
                 raise ValueError("open-boundary DCMS mode currently requires mode='fixed_ne'")
             if (
                 self.boundary.escape_factor_mode
@@ -308,6 +338,7 @@ class CRResearchModelInfo(StrictModel):
     temperature_bounds_eV: list[float] | None
     temperature_nodes_eV: list[float] | None
     supported_modes: list[str]
+    supports_specified_state: bool = False
     scientific_warnings: list[str]
     applicability_basis: str | None
     model_scope: str
@@ -454,6 +485,10 @@ def list_cr_research_models(
             temperature_bounds_eV=[float(bounds[0]), float(bounds[1])] if isinstance(bounds, (list, tuple)) and len(bounds) == 2 else None,
             temperature_nodes_eV=([round(1.0 + 0.25 * index, 2) for index in range(15)] if model_id in MCELROY_MODEL_IDS else None),
             supported_modes=supported_modes,
+            supports_specified_state=(
+                str(entry.get("model_scope", "full_coupled_cr")) == "full_coupled_cr"
+                and "fixed_ne" in supported_modes
+            ),
             scientific_warnings=[str(item) for item in entry.get("scientific_warnings", [])]
             + ([MCELROY_NODES_WARNING] if model_id in MCELROY_MODEL_IDS else []),
             applicability_basis=entry.get("applicability_basis"),
@@ -464,6 +499,72 @@ def list_cr_research_models(
         default_model_id=default_research_model_id(registry_path), models=models,
         standard_cases=standard_cr_cases(),
     )
+
+class CRSpeciesSpectralSummary(StrictModel):
+    species: str
+    number_density_m3: FiniteFloat
+    density_fraction: FiniteFloat
+    line_count_total: int
+    line_count_in_window: int
+    peak_emissivity_W_m3_sr_nm: FiniteFloat
+    peak_radiance_W_m2_sr_nm: FiniteFloat
+    peak_wavelength_nm: FiniteFloat | None
+    sampled_window_radiance_W_m2_sr: FiniteFloat
+    full_line_radiance_W_m2_sr: FiniteFloat
+    radiance_share_of_window: FiniteFloat | None
+    instrument_peak_counts: FiniteFloat | None = None
+    instrument_total_counts: FiniteFloat | None = None
+
+
+class CRQuantitySemantics(StrictModel):
+    intrinsic_emissivity_field: Literal["emissivity_W_m3_sr_nm"] = "emissivity_W_m3_sr_nm"
+    intrinsic_emissivity_unit: str = "W m^-3 sr^-1 nm^-1"
+    intrinsic_emissivity_basis: Literal["intrinsic_optically_thin"] = "intrinsic_optically_thin"
+    emergent_radiance_field: Literal["theory_radiance_W_m2_sr_nm"] = "theory_radiance_W_m2_sr_nm"
+    emergent_radiance_unit: str = "W m^-2 sr^-1 nm^-1"
+    emergent_radiance_transfer: Literal[
+        "optically_thin", "uniform_slab_isolated_v1", "uniform_slab_grid_v1"
+    ]
+    instrument_observed_field: Literal["instrument_expected_counts"] = "instrument_expected_counts"
+    instrument_observed_unit: str = "uncalibrated expected counts"
+    instrument_observed_computed: bool
+    discrete_line_radiance_basis: Literal["optically_thin", "emergent_isolated_line"]
+    species_components_additive: Literal[True] = True
+    available_species: list[str]
+
+
+class CRChargeBalanceDiagnostics(StrictModel):
+    forward_regime: Literal["specified_state", "coupled_cr_closed", "coupled_cr_open_boundary"]
+    electron_density_m3: FiniteFloat
+    ion_charge_density_m3: FiniteFloat
+    charge_density_residual_m3: FiniteFloat
+    charge_balance_ratio_ni_over_ne: FiniteFloat
+    charge_neutrality_relative_error: FiniteFloat
+    quasineutral_rtol: FiniteFloat = QUASINEUTRAL_RTOL
+    quasineutral_satisfied: bool
+    status: Literal[
+        "quasineutral_solved",
+        "quasineutral_satisfied",
+        "non_quasineutral_coupled_cr",
+        "non_quasineutral_specified_state",
+        "not_applicable_single_species_model",
+    ]
+    note: str
+
+
+class CRStateConstraintSummary(StrictModel):
+    forward_regime: Literal["specified_state", "coupled_cr_closed", "coupled_cr_open_boundary"]
+    mode: str
+    total_argon_density_m3: FiniteFloat
+    species_densities_m3: dict[str, FiniteFloat]
+    species_totals_externally_fixed: bool
+    cross_charge_processes_active: bool
+    excluded_cross_charge_process_count: int = 0
+    excluded_cross_charge_kinds: dict[str, int] = Field(default_factory=dict)
+    per_species_matrix_normalized_residual: dict[str, FiniteFloat] | None = None
+    per_species_density_relative_error: dict[str, FiniteFloat] | None = None
+    constraint_description: str
+
 
 class CRForwardSpectrum(StrictModel):
     source_identity: str
@@ -478,6 +579,15 @@ class CRForwardSpectrum(StrictModel):
     emissivity_basis: Literal["intrinsic"] | None = Field(
         default=None, exclude_if=lambda value: value is None,
         description="For slab results, distinguishes intrinsic emissivity from legacy path-normalized radiance.",
+    )
+    species_instrument_expected_counts: dict[str, list[FiniteFloat]] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    species_summary: dict[str, CRSpeciesSpectralSummary] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    quantity_semantics: CRQuantitySemantics | None = Field(
+        default=None, exclude_if=lambda value: value is None,
     )
     peak_normalization_W_m2_sr_nm: FiniteFloat
     relative_to_total_peak: list[FiniteFloat] | None
@@ -580,6 +690,27 @@ class CRResearchResult(StrictModel):
     boundary_diagnostics: dict[str, Any] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+    charge_balance: CRChargeBalanceDiagnostics | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    state_constraint: CRStateConstraintSummary | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+
+@dataclass(frozen=True)
+class PrecomputedCRState:
+    """Verified CR steady-state solution handed into spectrum synthesis without re-solving."""
+
+    dataset_sha256: str
+    mode: str
+    te_eV: float
+    ne_m3: float
+    total_ar_m3: float
+    temperature_policy: TemperatureEvaluationPolicy
+    boundary_json: str | None
+    solved: Mapping[str, Any]
+    state_conversion: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -657,10 +788,8 @@ def _render_source(
     return wavelength, density, components, window_radiance, centers_nm
 
 
-def _observe_source(
-    wavelength: NDArray[np.float64], density: NDArray[np.float64], request: CRResearchRequest,
-) -> tuple[list[float], list[float], int]:
-    instrument = build_generic_silicon_oes_model(
+def _build_instrument_model(request: CRResearchRequest) -> Any:
+    return build_generic_silicon_oes_model(
         exposure_s=request.exposure_s,
         conversion_counts_m2_sr_per_joule=request.conversion_counts_m2_sr_per_joule,
         ilsf_fwhm_m=request.instrument_fwhm_nm * 1e-9,
@@ -669,12 +798,42 @@ def _observe_source(
         pixel_count=request.pixel_count,
         adc_bits=32, wavelength_medium=WavelengthMedium.VACUUM,
     )
+
+
+def _observe_source(
+    wavelength: NDArray[np.float64], density: NDArray[np.float64], request: CRResearchRequest,
+) -> tuple[list[float], list[float], int]:
+    instrument = _build_instrument_model(request)
     obs = simulate_general_spectrometer(
         wavelength, density, instrument, wavelength_medium=WavelengthMedium.VACUUM,
     )
     return (
         (obs.pixel_centers_m * 1e9).tolist(), obs.expected_linear_counts.tolist(),
         int(np.count_nonzero(obs.saturated_mask)),
+    )
+
+
+def _observe_source_with_species(
+    wavelength: NDArray[np.float64],
+    density: NDArray[np.float64],
+    components: Mapping[str, NDArray[np.float64]],
+    request: CRResearchRequest,
+) -> tuple[list[float], list[float], int, dict[str, list[float]]]:
+    instrument = _build_instrument_model(request)
+    obs = simulate_general_spectrometer(
+        wavelength, density, instrument, wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    species_counts: dict[str, list[float]] = {}
+    for sp_key in sorted(components.keys()):
+        sp_obs = simulate_general_spectrometer(
+            wavelength, components[sp_key], instrument, wavelength_medium=WavelengthMedium.VACUUM,
+        )
+        species_counts[sp_key] = sp_obs.expected_linear_counts.tolist()
+    return (
+        (obs.pixel_centers_m * 1e9).tolist(),
+        obs.expected_linear_counts.tolist(),
+        int(np.count_nonzero(obs.saturated_mask)),
+        species_counts,
     )
 
 
@@ -782,7 +941,7 @@ def _render_source_voigt(
     intrinsic_radiance_by_id: dict[str, float] | None = None,
 ) -> tuple[
     NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]],
-    float, dict[str, float], dict[str, Any], tuple[list[float], list[float], int],
+    float, dict[str, float], dict[str, Any], tuple[list[float], list[float], int, dict[str, list[float]]],
     NDArray[np.float64], dict[str, NDArray[np.float64]],
 ]:
     assert request.forward is not None and request.gas_temperature_K is not None
@@ -851,16 +1010,23 @@ def _render_source_voigt(
             (species, center, np.hypot(sigma, ilsf_sigma_m), gamma, power)
             for species, center, sigma, gamma, power in prepared
         ]
-        obs_x, obs_y, _, obs_area, obs_omitted = _sample_voigt_band(lo_m, hi_m, convolved)
+        obs_x, obs_y, obs_components, obs_area, obs_omitted = _sample_voigt_band(lo_m, hi_m, convolved)
         edges = np.linspace(lo_m, hi_m, request.pixel_count + 1)
+        scale = request.exposure_s * request.conversion_counts_m2_sr_per_joule
         integrated = integrate_pixels(obs_x, obs_y, edges)
-        expected = integrated * request.exposure_s * request.conversion_counts_m2_sr_per_joule
+        expected = integrated * scale
+        species_expected = {
+            sp_key: (integrate_pixels(obs_x, obs_components[sp_key], edges) * scale).tolist()
+            for sp_key in sorted(obs_components.keys())
+        }
         saturated = digitize_array_counts(
             expected, full_well_counts=2**32 - 1, adc_bits=32, nonlinearity_curvature=0.0,
         )
         observation = (
             ((edges[1:] + edges[:-1]) * 0.5e9).tolist(),
-            expected.tolist(), int(np.count_nonzero(saturated.saturated_mask)),
+            expected.tolist(),
+            int(np.count_nonzero(saturated.saturated_mask)),
+            species_expected,
         )
         combined_summary.update(
             observation_grid_intervals=len(obs_x) - 1,
@@ -869,7 +1035,7 @@ def _render_source_voigt(
             observation_sampled_window_radiance_W_m2_sr=float(np.sum(integrated)),
         )
     else:
-        observation = ([], [], 0)
+        observation = ([], [], 0, {})
     return (
         wavelength, density, components, window, centers_nm, combined_summary, observation,
         intrinsic_density, intrinsic_components,
@@ -943,18 +1109,35 @@ def _sample_voigt_band(
 
 def _cr_condition_identity(request: CRResearchRequest, dataset_sha256: str, *, legacy_rounded: bool) -> str:
     temp_policy = _effective_temperature_policy(request)
+    is_specified = request.mode == "specified_state" or request.species_densities_m3 is not None
     has_state_ext = (
         request.gas_temperature_K is not None
         or request.pressure_Pa is not None
         or request.pressure_eos is not None
         or request.boundary is not None
+        or is_specified
     )
     if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
+        resolved_total = (
+            float(sum(float(v) for v in request.species_densities_m3.values()))
+            if is_specified and request.species_densities_m3 is not None
+            else request.total_ar_m3
+        )
         exact_state: list[Any] = [
             request.model_id, dataset_sha256, temp_policy, request.mode,
-            request.te_eV, request.ne_m3, request.total_ar_m3,
+            request.te_eV, request.ne_m3, resolved_total,
         ]
-        if has_state_ext:
+        if is_specified and request.species_densities_m3 is not None:
+            sp_map = {str(k): float(v) for k, v in request.species_densities_m3.items()}
+            exact_state.append(
+                [[sp, sp_map.get(sp, 0.0)] for sp in ("ArI", "ArII", "ArIII")]
+            )
+        if (
+            request.gas_temperature_K is not None
+            or request.pressure_Pa is not None
+            or request.pressure_eos is not None
+            or request.boundary is not None
+        ):
             exact_state.extend([request.gas_temperature_K, request.pressure_Pa, request.pressure_eos])
         if request.boundary is not None:
             exact_state.append(request.boundary.model_dump(mode="json"))
@@ -964,7 +1147,13 @@ def _cr_condition_identity(request: CRResearchRequest, dataset_sha256: str, *, l
                 and request.boundary.escape_length_m is None
             ):
                 exact_state.append(request.los_m)
-        if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES:
+        if is_specified:
+            tag = (
+                "continuous-te-specified-state-v1"
+                if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES
+                else "specified-state-v1"
+            )
+        elif temp_policy in CONTINUOUS_TEMPERATURE_POLICIES:
             tag = "continuous-te-state-v1"
         elif request.boundary is not None:
             tag = "open-boundary-v1"
@@ -1398,9 +1587,227 @@ def _apply_uniform_slab_grid_transfer(
     }
 
 
+def _build_charge_balance_diagnostics(
+    data: AtomicKineticDataset,
+    *,
+    populations: Mapping[str, float],
+    ne_m3: float,
+    mode: str,
+    model_scope: str,
+    is_open_boundary: bool,
+) -> CRChargeBalanceDiagnostics:
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    species_density: dict[str, float] = {sp.species_id: 0.0 for sp in data.species}
+    for level_id, pop in populations.items():
+        sp_id = levels[level_id].species
+        species_density[sp_id] = species_density.get(sp_id, 0.0) + float(pop)
+    ion_charge = float(sum(float(sp.charge) * species_density.get(sp.species_id, 0.0) for sp in data.species))
+    ne_val = float(ne_m3)
+    residual = ion_charge - ne_val
+    ratio = ion_charge / max(ne_val, 1.0e-300)
+    rel_err = abs(residual) / max(ne_val, 1.0e-300)
+    satisfied = rel_err <= QUASINEUTRAL_RTOL
+    is_specified = mode == "specified_state"
+    regime: Literal["specified_state", "coupled_cr_closed", "coupled_cr_open_boundary"] = (
+        "specified_state"
+        if is_specified
+        else ("coupled_cr_open_boundary" if is_open_boundary else "coupled_cr_closed")
+    )
+    if model_scope != "full_coupled_cr":
+        status: Literal[
+            "quasineutral_solved",
+            "quasineutral_satisfied",
+            "non_quasineutral_coupled_cr",
+            "non_quasineutral_specified_state",
+            "not_applicable_single_species_model",
+        ] = "not_applicable_single_species_model"
+        note = "Single-species internal comparison model does not provide cross-charge neutrality."
+    elif mode == "quasineutral":
+        status = "quasineutral_solved"
+        note = "Electron density solved self-consistently to satisfy quasineutrality."
+    elif is_specified:
+        status = "quasineutral_satisfied" if satisfied else "non_quasineutral_specified_state"
+        note = (
+            "Externally specified species densities satisfy quasineutrality within tolerance."
+            if satisfied
+            else "Externally specified species densities do not match ne_m3 within tolerance."
+        )
+    else:
+        status = "quasineutral_satisfied" if satisfied else "non_quasineutral_coupled_cr"
+        note = (
+            "Coupled CR fixed_ne solution satisfies quasineutrality within tolerance."
+            if satisfied
+            else (
+                "Coupled CR fixed_ne solution violates quasineutrality; "
+                "do not treat it as a self-consistent discharge condition."
+            )
+        )
+    return CRChargeBalanceDiagnostics(
+        forward_regime=regime,
+        electron_density_m3=ne_val,
+        ion_charge_density_m3=ion_charge,
+        charge_density_residual_m3=residual,
+        charge_balance_ratio_ni_over_ne=ratio,
+        charge_neutrality_relative_error=rel_err,
+        quasineutral_rtol=QUASINEUTRAL_RTOL,
+        quasineutral_satisfied=satisfied,
+        status=status,
+        note=note,
+    )
+
+
+def _build_state_constraint_summary(
+    data: AtomicKineticDataset,
+    *,
+    populations: Mapping[str, float],
+    total_ar_m3: float,
+    mode: str,
+    model_scope: str,
+    is_open_boundary: bool,
+    specified_diag: Mapping[str, Any] | None,
+) -> CRStateConstraintSummary:
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    densities: dict[str, float] = {sp.species_id: 0.0 for sp in data.species}
+    for level_id, pop in populations.items():
+        sp_id = levels[level_id].species
+        densities[sp_id] = densities.get(sp_id, 0.0) + float(pop)
+    is_specified = mode == "specified_state"
+    regime: Literal["specified_state", "coupled_cr_closed", "coupled_cr_open_boundary"] = (
+        "specified_state"
+        if is_specified
+        else ("coupled_cr_open_boundary" if is_open_boundary else "coupled_cr_closed")
+    )
+    if is_specified:
+        assert specified_diag is not None
+        excluded_count = int(specified_diag["excluded_cross_charge_process_count"])
+        excluded_kinds = {str(k): int(v) for k, v in specified_diag["excluded_cross_charge_kinds"].items()}
+        per_res = {str(k): float(v) for k, v in specified_diag["per_species_matrix_normalized_residual"].items()}
+        per_err = {str(k): float(v) for k, v in specified_diag["per_species_density_relative_error"].items()}
+        return CRStateConstraintSummary(
+            forward_regime=regime,
+            mode=mode,
+            total_argon_density_m3=float(total_ar_m3),
+            species_densities_m3={k: float(v) for k, v in sorted(densities.items())},
+            species_totals_externally_fixed=True,
+            cross_charge_processes_active=False,
+            excluded_cross_charge_process_count=excluded_count,
+            excluded_cross_charge_kinds=excluded_kinds,
+            per_species_matrix_normalized_residual=per_res,
+            per_species_density_relative_error=per_err,
+            constraint_description=(
+                "Each charge-state density is fixed externally; cross-charge ionization and "
+                "recombination processes are decoupled and only intra-species level balance is solved."
+            ),
+        )
+    if model_scope != "full_coupled_cr":
+        return CRStateConstraintSummary(
+            forward_regime=regime,
+            mode=mode,
+            total_argon_density_m3=float(total_ar_m3),
+            species_densities_m3={k: float(v) for k, v in sorted(densities.items())},
+            species_totals_externally_fixed=True,
+            cross_charge_processes_active=False,
+            excluded_cross_charge_process_count=0,
+            excluded_cross_charge_kinds={},
+            per_species_matrix_normalized_residual=None,
+            per_species_density_relative_error=None,
+            constraint_description=(
+                "Single-species internal comparison model: the target species total density is "
+                "fixed externally with no cross-charge ionization/recombination closure."
+            ),
+        )
+    return CRStateConstraintSummary(
+        forward_regime=regime,
+        mode=mode,
+        total_argon_density_m3=float(total_ar_m3),
+        species_densities_m3={k: float(v) for k, v in sorted(densities.items())},
+        species_totals_externally_fixed=False,
+        cross_charge_processes_active=True,
+        excluded_cross_charge_process_count=0,
+        excluded_cross_charge_kinds={},
+        per_species_matrix_normalized_residual=None,
+        per_species_density_relative_error=None,
+        constraint_description=(
+            "Coupled cross-charge CR system solves species fractions and internal level populations "
+            "jointly under total argon nucleus conservation."
+            if not is_open_boundary
+            else (
+                "Coupled cross-charge CR system with open-boundary wall recycling and/or radiation "
+                "trapping solves species fractions and internal populations under nucleus conservation."
+            )
+        ),
+    )
+
+
+def _build_species_spectral_summary(
+    data: AtomicKineticDataset,
+    *,
+    wavelength: NDArray[np.float64],
+    components: Mapping[str, NDArray[np.float64]],
+    intrinsic_components: Mapping[str, NDArray[np.float64]],
+    radiance_by_id: Mapping[str, float],
+    centers_nm: Mapping[str, float],
+    populations: Mapping[str, float],
+    fractions: Mapping[str, float],
+    total_ar_m3: float,
+    los_m: float,
+    species_expected_counts: Mapping[str, list[float]] | None,
+) -> dict[str, CRSpeciesSpectralSummary]:
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    species_order = sorted(components.keys())
+    line_total_count: dict[str, int] = {sp: 0 for sp in species_order}
+    line_window_count: dict[str, int] = {sp: 0 for sp in species_order}
+    full_line_rad: dict[str, float] = {sp: 0.0 for sp in species_order}
+    for tr in data.snapshot.transitions:
+        sp = levels[tr.upper_level_id].species
+        if sp not in line_total_count:
+            continue
+        line_total_count[sp] += 1
+        full_line_rad[sp] += float(radiance_by_id.get(tr.transition_id, 0.0))
+        if tr.transition_id in centers_nm:
+            line_window_count[sp] += 1
+    sampled_by_sp = {sp: float(np.trapezoid(components[sp], wavelength)) for sp in species_order}
+    total_sampled = float(sum(sampled_by_sp.values()))
+    densities_by_sp: dict[str, float] = {sp: 0.0 for sp in species_order}
+    for lv_id, pop in populations.items():
+        sp = levels[lv_id].species
+        if sp in densities_by_sp:
+            densities_by_sp[sp] += float(pop)
+    summaries: dict[str, CRSpeciesSpectralSummary] = {}
+    for sp in species_order:
+        rad_arr = components[sp] * 1e-9
+        em_arr = intrinsic_components[sp] / los_m * 1e-9
+        peak_em = float(em_arr.max()) if em_arr.size else 0.0
+        if rad_arr.size:
+            peak_idx = int(np.argmax(rad_arr))
+            peak_rad = float(rad_arr[peak_idx])
+            peak_wl = float(wavelength[peak_idx] * 1e9) if peak_rad > 0.0 else None
+        else:
+            peak_rad = 0.0
+            peak_wl = None
+        inst_arr = species_expected_counts.get(sp) if species_expected_counts is not None else None
+        summaries[sp] = CRSpeciesSpectralSummary(
+            species=sp,
+            number_density_m3=densities_by_sp[sp],
+            density_fraction=float(fractions.get(sp, densities_by_sp[sp] / max(total_ar_m3, 1.0e-300))),
+            line_count_total=line_total_count[sp],
+            line_count_in_window=line_window_count[sp],
+            peak_emissivity_W_m3_sr_nm=peak_em,
+            peak_radiance_W_m2_sr_nm=peak_rad,
+            peak_wavelength_nm=peak_wl,
+            sampled_window_radiance_W_m2_sr=sampled_by_sp[sp],
+            full_line_radiance_W_m2_sr=full_line_rad[sp],
+            radiance_share_of_window=(sampled_by_sp[sp] / total_sampled if total_sampled > 0.0 else None),
+            instrument_peak_counts=(float(max(inst_arr, default=0.0)) if inst_arr is not None else None),
+            instrument_total_counts=(float(sum(inst_arr)) if inst_arr is not None else None),
+        )
+    return summaries
+
+
 def run_cr_research_spectrum(
     request: CRResearchRequest, *, asset_root: Path | str | None = None,
     registry_path: Path | None = None, loaded: LoadedCRResearchModel | None = None,
+    precomputed_state: PrecomputedCRState | None = None,
 ) -> CRResearchResult:
     """Return source radiance, virtual detector expectation and model-bound quality status."""
     model = loaded or load_cr_research_model(
@@ -1409,12 +1816,20 @@ def run_cr_research_spectrum(
     entry, data = model.entry, model.dataset
     if request.model_id != entry["model_id"]:
         raise ValueError("loaded research model does not match the requested model id")
+    model_scope = str(entry.get("model_scope", "full_coupled_cr"))
     supported_modes = [str(value) for value in entry.get("supported_modes", DEFAULT_SUPPORTED_MODES)]
-    if request.optical_diagnostics is not None and entry.get("model_scope", "full_coupled_cr") != "full_coupled_cr":
+    is_specified_state = request.mode == "specified_state"
+    if request.optical_diagnostics is not None and model_scope != "full_coupled_cr":
         raise ValueError("optical diagnostics require a full coupled argon CR model")
-    if request.boundary is not None and entry.get("model_scope", "full_coupled_cr") != "full_coupled_cr":
+    if request.boundary is not None and model_scope != "full_coupled_cr":
         raise ValueError("open-boundary DCMS mode requires a full coupled argon CR model")
-    if request.mode not in supported_modes:
+    if is_specified_state:
+        if model_scope != "full_coupled_cr" or "fixed_ne" not in supported_modes:
+            raise ValueError(
+                f"mode 'specified_state' is not supported for model {request.model_id}; "
+                "requires a full coupled argon CR model supporting fixed_ne"
+            )
+    elif request.mode not in supported_modes:
         raise ValueError(
             f"mode {request.mode!r} is not supported for model {request.model_id}; "
             f"supported modes: {', '.join(supported_modes)}"
@@ -1439,15 +1854,127 @@ def run_cr_research_spectrum(
     temp_policy = _effective_temperature_policy(request)
     is_continuous_te = temp_policy in CONTINUOUS_TEMPERATURE_POLICIES
     is_open_boundary = request.boundary is not None
-    resolved_total_ar_m3, state_conversion = _resolve_total_ar_density(request, data, temp_policy)
-    identity = _Condition(
-        mode=request.mode, te_eV=request.te_eV, ne_m3=request.ne_m3,
-        total_ar_m3=resolved_total_ar_m3,
-    )
-    match = match_condition(entry, **identity)
+    if is_specified_state:
+        assert request.species_densities_m3 is not None
+        resolved_total_ar_m3 = float(sum(float(v) for v in request.species_densities_m3.values()))
+        state_conversion: dict[str, Any] | None = None
+        match: dict[str, Any] = {
+            "applicability_status": "SPECIFIED_STATE_INTERNAL_CR_FORWARD",
+            "applicability_basis": "externally_specified_species_densities_decoupled_internal_cr",
+            "truncation_passed": None,
+            "adjacent_update_passed": None,
+            "observed_truncation_differences": None,
+            "observed_net_flux_abs_differences_m3_s": None,
+            "matched_row": None,
+            "in_primary_applicability_domain": False,
+            "scanned_condition": False,
+        }
+    else:
+        resolved_total_ar_m3, state_conversion = _resolve_total_ar_density(request, data, temp_policy)
+        identity = _Condition(
+            mode=request.mode, te_eV=request.te_eV, ne_m3=request.ne_m3,
+            total_ar_m3=resolved_total_ar_m3,
+        )
+        match = match_condition(entry, **identity)
     start = time.perf_counter()
     boundary_diagnostics: dict[str, Any] | None = None
-    if request.boundary is not None:
+    specified_diag: dict[str, Any] | None = None
+    expected_boundary_json = request.boundary.model_dump_json() if request.boundary is not None else None
+    if precomputed_state is not None:
+        if (
+            precomputed_state.dataset_sha256 != str(entry["dataset_sha256"])
+            or precomputed_state.mode != request.mode
+            or not math.isclose(precomputed_state.te_eV, float(request.te_eV), rel_tol=0.0, abs_tol=0.0)
+            or (
+                request.ne_m3 is not None
+                and not math.isclose(precomputed_state.ne_m3, float(request.ne_m3), rel_tol=0.0, abs_tol=0.0)
+            )
+            or precomputed_state.temperature_policy != temp_policy
+            or precomputed_state.boundary_json != expected_boundary_json
+            or not math.isclose(precomputed_state.total_ar_m3, resolved_total_ar_m3, rel_tol=1e-12, abs_tol=0.0)
+        ):
+            raise ValueError("precomputed_state does not match requested model, state, policy, or boundary")
+        solved = precomputed_state.solved
+        if (
+            solved.get("mode") != request.mode
+            or not math.isclose(float(solved["te_eV"]), precomputed_state.te_eV, rel_tol=0.0, abs_tol=0.0)
+            or not math.isclose(float(solved["ne_m3"]), precomputed_state.ne_m3, rel_tol=0.0, abs_tol=0.0)
+            or not math.isclose(float(solved["total_ar_m3"]), precomputed_state.total_ar_m3, rel_tol=1e-12, abs_tol=0.0)
+        ):
+            raise ValueError("precomputed_state payload does not match its declared metadata")
+        if precomputed_state.state_conversion is not None:
+            state_conversion = precomputed_state.state_conversion
+        if request.boundary is not None:
+            raw_bd = solved.get("boundary_diagnostics")
+            if not isinstance(raw_bd, dict):
+                raise ValueError("precomputed_state missing boundary_diagnostics for open-boundary request")
+            boundary_diagnostics = dict(raw_bd)
+        if is_specified_state:
+            raw_sd = solved.get("specified_state_diagnostics")
+            if not isinstance(raw_sd, dict):
+                raise ValueError("precomputed_state missing specified_state_diagnostics")
+            assert request.species_densities_m3 is not None
+            resolved_sd = raw_sd.get("resolved_species_densities_m3", {})
+            req_sp_map: dict[str, float] = {
+                str(k): float(v) for k, v in request.species_densities_m3.items()
+            }
+            known_sp_ids = {sp.species_id for sp in data.species}
+            for k_str, v_flt in req_sp_map.items():
+                if k_str not in known_sp_ids and v_flt > 0.0:
+                    raise ValueError(f"unknown species in species_densities_m3: {k_str}")
+            for sp in data.species:
+                expected_sp_d = req_sp_map.get(sp.species_id, 0.0)
+                if not math.isclose(float(resolved_sd.get(sp.species_id, -1.0)), expected_sp_d, rel_tol=1e-12, abs_tol=0.0):
+                    raise ValueError("precomputed_state species_densities_m3 does not match request")
+            specified_diag = dict(raw_sd)
+        metrics = compute_cr_metrics(
+            data,
+            solved,
+            model_state_roles(entry, data),
+            los_m=request.los_m,
+            temperature_policy=temp_policy,
+            process_flux_source_id=entry.get("process_flux_source_id"),
+        )
+        metrics["temperature_evaluation_diagnostics"] = solved.get("temperature_evaluation_diagnostics")
+    elif is_specified_state:
+        assert request.ne_m3 is not None and request.species_densities_m3 is not None
+        escape_eval = (
+            _build_escape_evaluator(data, request, ne_m3=float(request.ne_m3))
+            if (
+                request.boundary is not None
+                and request.boundary.escape_factor_mode
+                in ("voigt_slab_self_consistent_v1", "mewe_self_consistent_v1")
+                and float(request.species_densities_m3.get("ArI", 0.0)) > 0.0
+            )
+            else None
+        )
+        known_sp_ids = {sp.species_id for sp in data.species}
+        solver_sp_map = {
+            str(k): float(v)
+            for k, v in request.species_densities_m3.items()
+            if str(k) in known_sp_ids or float(v) > 0.0
+        }
+        solved = solve_atomic_kinetic_dataset_specified_species(
+            data,
+            te_eV=request.te_eV,
+            ne_m3=float(request.ne_m3),
+            species_densities_m3=solver_sp_map,
+            temperature_policy=temp_policy,
+            boundary=request.boundary,
+            escape_evaluator=escape_eval,
+        )
+        specified_diag = solved.get("specified_state_diagnostics")
+        boundary_diagnostics = solved.get("boundary_diagnostics")
+        metrics = compute_cr_metrics(
+            data,
+            solved,
+            model_state_roles(entry, data),
+            los_m=request.los_m,
+            temperature_policy=temp_policy,
+            process_flux_source_id=entry.get("process_flux_source_id"),
+        )
+        metrics["temperature_evaluation_diagnostics"] = solved.get("temperature_evaluation_diagnostics")
+    elif request.boundary is not None:
         assert request.ne_m3 is not None
         escape_eval = (
             _build_escape_evaluator(data, request, ne_m3=float(request.ne_m3))
@@ -1492,7 +2019,13 @@ def run_cr_research_spectrum(
     radiance = thin_radiance
     transfer_mode = request.forward.transfer if request.forward is not None else None
     transfer_summary: dict[str, Any] | None = None
-    n_ar1_solved = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
+    n_ar1_solved = float(
+        sum(
+            float(metrics["populations_m3"].get(lv.level_id, 0.0))
+            for lv in data.snapshot.levels
+            if lv.species == "ArI"
+        )
+    )
     if transfer_mode == "uniform_slab_isolated_v1":
         radiance, transfer_summary = _apply_uniform_slab_isolated_transfer(
             data, request, radiance, metrics["populations_m3"],
@@ -1510,6 +2043,7 @@ def run_cr_research_spectrum(
     else:
         broadening_summary: dict[str, Any] | None = None
         pixel_x, expected, saturated = [], [], 0
+        species_expected: dict[str, list[float]] = {}
         thin_window_sum = 0.0
         if request.forward is not None and request.forward.policy == "physical_voigt_v1":
             (
@@ -1522,7 +2056,7 @@ def run_cr_research_spectrum(
                 intrinsic_radiance_by_id=thin_radiance if transfer_mode == "uniform_slab_isolated_v1" else None,
             )
             thin_window_sum = window
-            pixel_x, expected, saturated = observation
+            pixel_x, expected, saturated, species_expected = observation
             if transfer_mode == "uniform_slab_grid_v1":
                 density, components, transfer_summary = _apply_uniform_slab_grid_transfer(
                     data, request, wavelength, density, components, metrics["populations_m3"],
@@ -1530,7 +2064,9 @@ def run_cr_research_spectrum(
                     electron_density_m3=float(metrics["ne_m3"]),
                 )
                 if instrument_id is not None:
-                    pixel_x, expected, saturated = _observe_source(wavelength, density, request)
+                    pixel_x, expected, saturated, species_expected = _observe_source_with_species(
+                        wavelength, density, components, request,
+                    )
         else:
             wavelength, density, components, window, centers_nm = _render_source(
                 data, radiance, request, request.grid_intervals, decompose=True,
@@ -1541,12 +2077,57 @@ def run_cr_research_spectrum(
                 _, intrinsic_density, intrinsic_components, _, _ = _render_source(
                     data, thin_radiance, request, request.grid_intervals, decompose=True,
                 )
+            if instrument_id is not None:
+                if (
+                    request.forward is not None
+                    and request.forward.policy == "thin_gaussian_v1"
+                    and request.instrument_grid_intervals != request.grid_intervals
+                ):
+                    obs_wl, obs_density, obs_components, _, _ = _render_source(
+                        data, radiance, request, request.instrument_grid_intervals, decompose=True,
+                    )
+                    pixel_x, expected, saturated, species_expected = _observe_source_with_species(
+                        obs_wl, obs_density, obs_components, request,
+                    )
+                else:
+                    pixel_x, expected, saturated, species_expected = _observe_source_with_species(
+                        wavelength, density, components, request,
+                    )
         if request.optical_diagnostics is not None:
             diagnostics = _calculate_optical_diagnostics(
                 data, request, source_id, wavelength, metrics["populations_m3"], float(metrics["ne_m3"]),
             )
         theory_x, theory_y = (wavelength * 1e9).tolist(), (density * 1e-9).tolist()
         peak = float(density.max())
+        effective_transfer: Literal[
+            "optically_thin", "uniform_slab_isolated_v1", "uniform_slab_grid_v1"
+        ] = (
+            transfer_mode
+            if transfer_mode in ("uniform_slab_isolated_v1", "uniform_slab_grid_v1")
+            else "optically_thin"
+        )
+        discrete_basis: Literal["optically_thin", "emergent_isolated_line"] = (
+            "emergent_isolated_line" if transfer_mode == "uniform_slab_isolated_v1" else "optically_thin"
+        )
+        species_summary = _build_species_spectral_summary(
+            data,
+            wavelength=wavelength,
+            components=components,
+            intrinsic_components=intrinsic_components,
+            radiance_by_id=radiance,
+            centers_nm=centers_nm,
+            populations=metrics["populations_m3"],
+            fractions=metrics["fractions"],
+            total_ar_m3=resolved_total_ar_m3,
+            los_m=request.los_m,
+            species_expected_counts=species_expected if instrument_id is not None else None,
+        )
+        quantity_semantics = CRQuantitySemantics(
+            emergent_radiance_transfer=effective_transfer,
+            instrument_observed_computed=instrument_id is not None,
+            discrete_line_radiance_basis=discrete_basis,
+            available_species=sorted(components.keys()),
+        )
         forward = CRForwardSpectrum(
             source_identity=source_id,
             instrument_identity=instrument_id,
@@ -1556,6 +2137,9 @@ def run_cr_research_spectrum(
                 key: (value / request.los_m * 1e-9).tolist() for key, value in intrinsic_components.items()
             },
             emissivity_basis="intrinsic" if transfer_summary is not None else None,
+            species_instrument_expected_counts=species_expected if instrument_id is not None else None,
+            species_summary=species_summary,
+            quantity_semantics=quantity_semantics,
             peak_normalization_W_m2_sr_nm=peak * 1e-9,
             relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
             analytic_window_radiance_W_m2_sr=window,
@@ -1565,14 +2149,6 @@ def run_cr_research_spectrum(
             broadening_summary=broadening_summary,
             transfer_summary=transfer_summary,
         )
-        if instrument_id is not None and broadening_summary is None:
-            if (
-                request.forward is not None
-                and request.forward.policy == "thin_gaussian_v1"
-                and request.instrument_grid_intervals != request.grid_intervals
-            ):
-                wavelength, density, _, _, _ = _render_source(data, radiance, request, request.instrument_grid_intervals)
-            pixel_x, expected, saturated = _observe_source(wavelength, density, request)
         if request.include_lines:
             emission = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=1.0)
             species = {level.level_id: level.species for level in data.snapshot.levels}
@@ -1638,7 +2214,48 @@ def run_cr_research_spectrum(
         )
     elif request.model_id in MCELROY_MODEL_IDS:
         warnings.append(MCELROY_NODES_WARNING)
-    if is_open_boundary:
+    charge_balance = _build_charge_balance_diagnostics(
+        data,
+        populations=metrics["populations_m3"],
+        ne_m3=float(metrics["ne_m3"]),
+        mode=request.mode,
+        model_scope=model_scope,
+        is_open_boundary=is_open_boundary,
+    )
+    state_constraint = _build_state_constraint_summary(
+        data,
+        populations=metrics["populations_m3"],
+        total_ar_m3=resolved_total_ar_m3,
+        mode=request.mode,
+        model_scope=model_scope,
+        is_open_boundary=is_open_boundary,
+        specified_diag=specified_diag,
+    )
+    if is_specified_state:
+        assert specified_diag is not None
+        warnings.append(
+            "Specified-state internal CR forward: species densities are externally fixed and "
+            f"{specified_diag['excluded_cross_charge_process_count']} cross-charge processes were decoupled; "
+            f"n_i/n_e={charge_balance.charge_balance_ratio_ni_over_ne:.4g}, "
+            f"relative error={charge_balance.charge_neutrality_relative_error:.3e}."
+        )
+    elif charge_balance.status == "non_quasineutral_coupled_cr":
+        warnings.append(
+            f"{NON_QUASINEUTRAL_COUPLED_CR_WARNING_PREFIX} "
+            f"n_i/n_e={charge_balance.charge_balance_ratio_ni_over_ne:.4g}, "
+            f"relative error={charge_balance.charge_neutrality_relative_error:.3e} "
+            f"(exceeds rtol={charge_balance.quasineutral_rtol:g}); "
+            "do not treat this fixed_ne run as a quasineutral discharge condition."
+        )
+    if is_specified_state:
+        applicability_status = "SPECIFIED_STATE_INTERNAL_CR_FORWARD"
+        applicability_basis = "externally_specified_species_densities_decoupled_internal_cr"
+        temperature_evaluation_label = (
+            temp_policy if is_continuous_te else (
+                MCELROY_TEMPERATURE_POLICY if request.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+            )
+        )
+    elif is_open_boundary:
         assert request.boundary is not None
         applicability_status = "OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE"
         applicability_basis = f"open_boundary:{request.boundary.policy}"
@@ -1666,6 +2283,7 @@ def run_cr_research_spectrum(
         or request.pressure_Pa is not None
         or request.pressure_eos is not None
         or is_open_boundary
+        or is_specified_state
     )
     resolved_condition_identity = (
         _cr_condition_identity(request, entry["dataset_sha256"], legacy_rounded=True)
@@ -1674,17 +2292,16 @@ def run_cr_research_spectrum(
             model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
         )
     )
-    if not is_continuous_te and not is_open_boundary and not match["in_primary_applicability_domain"]:
+    if not is_specified_state and not is_continuous_te and not is_open_boundary and not match["in_primary_applicability_domain"]:
         warnings.append(
             "Restricted, exploratory, or unverified condition; no high-confidence diagnosis.",
         )
-    if not is_continuous_te and not is_open_boundary and match["observed_truncation_differences"] is not None:
+    if not is_specified_state and not is_continuous_te and not is_open_boundary and match["observed_truncation_differences"] is not None:
         warnings.append(
             "Truncation differences are empirical comparisons, not mathematical error bounds.",
         )
-    elif not is_continuous_te and not is_open_boundary and not match["scanned_condition"]:
+    elif not is_specified_state and not is_continuous_te and not is_open_boundary and not match["scanned_condition"]:
         warnings.append("No model-bound truncation comparison at this condition.")
-    model_scope = str(entry.get("model_scope", "full_coupled_cr"))
     if model_scope == "internal_ar2_fixed_density_comparison":
         warnings.append(
             "Internal Ar II fixed-density comparison only: total_ar_m3 is the fixed Ar II density; "
@@ -1705,10 +2322,14 @@ def run_cr_research_spectrum(
             if 300.0 <= float(tr.wavelength_nm) <= 900.0
         }
         max_vis = max(visible_map.values()) if visible_map else 0.0
-        main_pairs = sorted(
-            ((tid, float(val)) for tid, val in visible_map.items() if val >= max_vis * 0.01),
-            key=lambda pair: -pair[1],
-        )[:10]
+        main_pairs = (
+            sorted(
+                ((tid, float(val)) for tid, val in visible_map.items() if val >= max_vis * 0.01),
+                key=lambda pair: -pair[1],
+            )[:10]
+            if max_vis > 0.0
+            else []
+        )
         main_line_rows: list[dict[str, Any]] = [
             {"transition_id": tid, "radiance_W_m2_sr": val} for tid, val in main_pairs
         ]
@@ -1742,7 +2363,7 @@ def run_cr_research_spectrum(
             wavelength_medium=transition.wavelength_medium,
             radiance_W_m2_sr=float(item["radiance_W_m2_sr"]),
         ))
-    no_closed_domain = is_continuous_te or is_open_boundary
+    no_closed_domain = is_continuous_te or is_open_boundary or is_specified_state
     return CRResearchResult(
         model_id=request.model_id, model_version=entry["version_label"],
         dataset_sha256=entry["dataset_sha256"], dataset_schema_version=data.schema_version,
@@ -1777,4 +2398,6 @@ def run_cr_research_spectrum(
         optical_diagnostics=diagnostics,
         process_fluxes_m3_s=metrics.get("selected_process_fluxes_m3_s"),
         boundary_diagnostics=boundary_diagnostics,
+        charge_balance=charge_balance,
+        state_constraint=state_constraint,
     )

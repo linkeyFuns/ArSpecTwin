@@ -8,6 +8,8 @@ PR #91 与 #92 已合入 `main@6543fe6`。R4.10 的 [PR #93](https://github.com/
 
 R4.11 已在独立分支实现固定密度账本和冻结温度节点的准中性搜索，CLI、REST、浏览器共用服务。585 态真实候选的 2.0 eV 算例找到准中性正密度根，独立指定的吸收功率超差。详见 [R4.11 模型与复算](R4_11_DCMS_GLOBAL.zh.md)。
 
+R4.13 已在本地分支 `codex/r4-13-forward-core-convergence`（起点 `main@8ace34b`，PR #93–#95 已合入主线）完成 Milestone M1 第 1 轮正演核心收敛：交付 L1 指定粒子状态内部 CR 求解器、双正演模式（ `specified_state` 与耦合 CR）统一输入契约、顶层电荷平衡残差与非准中性告警、三层光谱物理量语义及分物种虚拟仪器期望计数，并修复 `dcms_global.py` 单状态布居–光谱一致性（585 态实测 `max_species_density_rel_diff = 0.0` ）。仍为研究候选（未推送、未实验验证）。详见 [R4.13 报告](R4_13_FORWARD_CORE_CONVERGENCE.zh.md)。
+
 R4.12 已在本地分支 `codex/r4-12-dcms-self-consistent` 交付 `dcms-global/2` 自洽 $(T_{\mathrm{e}}, \ln n_{\mathrm{e}})$ 求解器、L1 物理驱动能损与磁化圆柱输运模型、P2 过程组完整性守卫、NIST 精化独立研究候选、288 组多因素扫描（141 组闭合）与 `PVDPlasmaTwin` 纯文件跨项目真实联动，全部三套 Voigt 陷获代表工况均已闭合，雅可比条件数 `80,352.02`。仍为研究假设（未推送、未注册、未实验验证）。详见 [R4.12 报告](R4_12_DCMS_SELF_CONSISTENT.zh.md)。
 
 ## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演（闭合收尾历史记录）
