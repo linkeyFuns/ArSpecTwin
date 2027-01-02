@@ -1,5 +1,11 @@
 <!-- R3.2 history archive index -->
 
+## R4.13 纯氩光谱正演核心收敛（Milestone M1 第 1 轮）
+
+- **本地代码与 585 态实测完成，待全量门禁收口与独立只读复审（未推送）**。分支 `codex/r4-13-forward-core-convergence`（基线 `main@8ace34b`，PR #93–#95 已按序合并并清理旧分支）。
+- 交付 L1 `specified_species_solver.py`（显式解耦 3,438 条跨价态过程、逐非零物种校验块残差 `<= 1e-8` 与守恒 `<= 1e-10`）；统一 `CRResearchRequest` 双正演模式（`specified_state` 与 `fixed_ne`/`quasineutral`）；全模式输出 `charge_balance` 与 `state_constraint`（非准中性 `fixed_ne` 强制告警）；`CRForwardSpectrum` 区分本征体发射系数、出射辐亮度与分物种虚拟仪器期望计数（三层叠加误差 `<= 1.59e-15`）；修复 `dcms_global.py` 单状态移交（`classical_collisional_v1` 实测 `max_species_density_rel_diff = 0.0`）；同步 CLI、归档向后兼容、OpenAPI 与前端最小工作台。
+- 585 态真实候选验证位于本地 `outputs/r4-13/run-b04d4831/`（含 `coupled_open_dcms_2p0eV` 归档回读复算 `b9eeaf7908d6` 五项全 `true` 与光程不变性 `2.67e-16`）。冻结模型、默认 `crv12_306state` 与既有门禁未改。详见 [R4.13 报告](docs/R4_13_FORWARD_CORE_CONVERGENCE.zh.md)。
+
 ## R4.12 自洽 DCMS 放电求解、物理能损模型与跨项目联动
 
 - **本地研究与工程验证完成（未推送、待独立只读复审）**。分支 `codex/r4-12-dcms-self-consistent`（基线 `08b5735`）。交付 `dcms-global/2` 联合 $(T_{\mathrm{e}}, \ln n_{\mathrm{e}})$ 求解器（保留 `dcms-global/1` 兼容）、零近似局部锚点分支跟踪、L1 物理能损与磁化圆柱输运模型（Puech LXCat 本地 SHA-256 核验、浮动鞘层及 Hobbs–Wesson 极限、Kramers、热复合俘获、`secondary_power_source` 防重计）、P2 账本过程组完整性守卫（含 `collisional_mixing`）。

@@ -42,6 +42,7 @@ export function sharedConditionsFromRequest(request: CRNormalizedRequest): CRSha
     boundary: request.boundary,
     mode: request.mode,
     ne_m3: request.ne_m3,
+    ...(request.species_densities_m3 != null ? { species_densities_m3: request.species_densities_m3 } : {}),
     total_ar_m3: request.total_ar_m3,
     los_m: request.los_m,
     min_nm: request.min_nm,

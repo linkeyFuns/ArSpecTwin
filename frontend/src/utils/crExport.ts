@@ -104,11 +104,20 @@ export function downloadCRSourceCsv(result: CRResearchResult): void {
 }
 
 export function downloadCRInstrumentCsv(result: CRResearchResult): void {
+  const speciesCounts = Object.entries(result.forward?.species_instrument_expected_counts ?? {})
   saveCsvForResult(
     result,
     'instrument',
-    ['vacuum_pixel_center_nm', 'expected_uncalibrated_count'],
-    result.instrument_pixel_nm.map((nm, index) => [nm, result.instrument_expected_counts[index]]),
+    [
+      'vacuum_pixel_center_nm',
+      'expected_uncalibrated_count',
+      ...speciesCounts.map(([species]) => `${species}_expected_uncalibrated_count`),
+    ],
+    result.instrument_pixel_nm.map((nm, index) => [
+      nm,
+      result.instrument_expected_counts[index],
+      ...speciesCounts.map(([, values]) => values[index]),
+    ]),
   )
 }
 

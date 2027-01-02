@@ -81,6 +81,18 @@ def cr_research(
     te: Annotated[float, typer.Option(help="Electron temperature in eV.")] = 2.0,
     ne: Annotated[float | None, typer.Option(help="Electron number density in m^-3.")] = None,
     total: Annotated[float, typer.Option(help="Total argon number density in m^-3.")] = 1e18,
+    n_ar1: Annotated[
+        float | None,
+        typer.Option(help="Specified Ar I density in m^-3 (specified_state mode)."),
+    ] = None,
+    n_ar2: Annotated[
+        float | None,
+        typer.Option(help="Specified Ar II density in m^-3 (specified_state mode)."),
+    ] = None,
+    n_ar3: Annotated[
+        float | None,
+        typer.Option(help="Specified Ar III density in m^-3 (specified_state mode)."),
+    ] = None,
     los_m: float = 0.05,
     min_nm: float = 300.0,
     max_nm: float = 900.0,
@@ -168,10 +180,28 @@ def cr_research(
                     "hot_electron_fraction": hot_electron_fraction,
                     "hot_electron_temperature_eV": hot_electron_te,
                 }
+            species_densities_payload: dict[str, float] | None = None
+            if n_ar1 is not None or n_ar2 is not None or n_ar3 is not None:
+                species_densities_payload = {}
+                if n_ar1 is not None:
+                    species_densities_payload["ArI"] = n_ar1
+                if n_ar2 is not None:
+                    species_densities_payload["ArII"] = n_ar2
+                if n_ar3 is not None:
+                    species_densities_payload["ArIII"] = n_ar3
+            resolved_total_arg = (
+                float(sum(species_densities_payload.values()))
+                if mode == "specified_state"
+                and species_densities_payload
+                and sum(species_densities_payload.values()) > 0.0
+                else total
+            )
             request = CRResearchRequest.model_validate({
                 "model_id": model_id, "mode": mode, "te_eV": te,
                 "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
-                "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
+                "total_ar_m3": resolved_total_arg,
+                "species_densities_m3": species_densities_payload,
+                "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
                 "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
                 "exposure_s": exposure_s, "pixel_count": pixel_count,
                 "include_lines": not without_lines,

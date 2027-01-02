@@ -26,7 +26,23 @@ export function CRResultContext({
         <span>{CR_MODE_LABELS[input.mode ?? 'fixed_ne']}</span>
         <span>Te={numberToInput(input.te_eV ?? 2)} eV</span>
         <span>ne={result.ne_m3.toExponential(6)} m⁻³（求解返回）</span>
-        <span>{densityLabel}={numberToInput(input.total_ar_m3 ?? 1e18)} m⁻³</span>
+        <span>
+          {densityLabel}={numberToInput(
+            input.mode === 'specified_state'
+              ? (result.state_constraint?.total_argon_density_m3 ?? input.total_ar_m3 ?? 1e18)
+              : (input.total_ar_m3 ?? 1e18),
+          )} m⁻³
+        </span>
+        {input.mode === 'specified_state' && input.species_densities_m3 && (
+          <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-900">
+            外部固定价态：{Object.entries(input.species_densities_m3).map(([sp, val]) => `${sp}=${Number(val).toExponential(2)}`).join(' · ')}
+          </span>
+        )}
+        {result.charge_balance?.status === 'non_quasineutral_coupled_cr' && (
+          <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-900" data-testid="cr-non-quasineutral-badge">
+            非准中性 n_i/n_e={result.charge_balance.charge_balance_ratio_ni_over_ne.toExponential(3)}
+          </span>
+        )}
         <span>波段 {input.min_nm ?? 300}–{input.max_nm ?? 900} nm</span>
         <span>源谱 σ {input.gaussian_sigma_nm ?? 0.05} nm · 光程 {input.los_m ?? 0.05} m</span>
         {result.instrument_pixel_nm.length > 0 && (
@@ -201,6 +217,79 @@ export function CRResultDiagnostics({ result }: { result: CRResearchResult }) {
           ? 'McElroy 表节点（无离网格插值）'
           : result.temperature_evaluation
       }</p>
+      {result.charge_balance && (
+        <div
+          className={`rounded border p-2 text-[11px] ${
+            result.charge_balance.status === 'non_quasineutral_coupled_cr'
+              ? 'border-red-200 bg-red-50/70 text-red-950'
+              : 'border-slate-200 bg-slate-50 text-slate-800'
+          }`}
+          data-testid="cr-charge-balance"
+        >
+          <p className="font-medium">
+            电荷平衡与准中性诊断（{result.charge_balance.forward_regime} · {result.charge_balance.status}）
+          </p>
+          <p className="mt-0.5 font-mono text-[11px]">
+            n_i/n_e={result.charge_balance.charge_balance_ratio_ni_over_ne.toExponential(4)} ·
+            相对残差={result.charge_balance.charge_neutrality_relative_error.toExponential(3)} ·
+            电荷差={result.charge_balance.charge_density_residual_m3.toExponential(3)} m⁻³ ·
+            满足({result.charge_balance.quasineutral_rtol})={String(result.charge_balance.quasineutral_satisfied)}
+          </p>
+          <p className="mt-0.5 text-[10px] opacity-90">{result.charge_balance.note}</p>
+        </div>
+      )}
+      {result.state_constraint && (
+        <div className="rounded border border-teal-200 bg-teal-50/60 p-2 text-[11px] text-teal-950" data-testid="cr-state-constraint">
+          <p className="font-medium">
+            状态约束（外部固定价态={String(result.state_constraint.species_totals_externally_fixed)} ·
+            跨价态活跃={String(result.state_constraint.cross_charge_processes_active)}）
+          </p>
+          <p className="mt-0.5 text-[10px]">{result.state_constraint.constraint_description}</p>
+          {(result.state_constraint.excluded_cross_charge_process_count ?? 0) > 0 && (
+            <p className="mt-0.5 font-mono text-[10px]">
+              已解耦跨价态过程数：{result.state_constraint.excluded_cross_charge_process_count}
+            </p>
+          )}
+        </div>
+      )}
+      {result.forward?.quantity_semantics && (
+        <div className="rounded border border-slate-200 bg-slate-50 p-2 text-[11px]" data-testid="cr-quantity-semantics">
+          <p className="font-medium">三层光谱物理量语义</p>
+          <p className="mt-0.5 text-[10px] text-slate-700">
+            本征体发射系数：{result.forward.quantity_semantics.intrinsic_emissivity_unit}（{result.forward.quantity_semantics.intrinsic_emissivity_basis}） ·
+            出射辐亮度：{result.forward.quantity_semantics.emergent_radiance_unit}（{result.forward.quantity_semantics.emergent_radiance_transfer}） ·
+            虚拟仪器：{result.forward.quantity_semantics.instrument_observed_unit}（{result.forward.quantity_semantics.instrument_observed_computed ? '已计算' : '未计算'}） ·
+            离散谱线表：{result.forward.quantity_semantics.discrete_line_radiance_basis}
+          </p>
+        </div>
+      )}
+      {result.forward?.species_summary && (
+        <div className="rounded border border-slate-200 p-2 text-[11px]" data-testid="cr-species-summary">
+          <p className="mb-1 font-medium">分物种光谱汇总</p>
+          <table className="w-full text-left font-mono text-[10px]">
+            <thead className="text-slate-600">
+              <tr>
+                <th className="py-0.5">价态</th>
+                <th className="py-0.5">份额</th>
+                <th className="py-0.5">窗内线数</th>
+                <th className="py-0.5">窗口占比</th>
+                <th className="py-0.5">峰位 (nm)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {Object.values(result.forward.species_summary).map((row) => (
+                <tr key={row.species}>
+                  <td className="py-0.5">{row.species}</td>
+                  <td className="py-0.5">{row.density_fraction.toExponential(2)}</td>
+                  <td className="py-0.5">{row.line_count_in_window}/{row.line_count_total}</td>
+                  <td className="py-0.5">{row.radiance_share_of_window == null ? '—' : `${(row.radiance_share_of_window * 100).toFixed(2)}%`}</td>
+                  <td className="py-0.5">{row.peak_wavelength_nm == null ? '—' : row.peak_wavelength_nm.toFixed(3)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {result.state_conversion && (
         <p className="rounded border border-slate-200 bg-slate-50 p-2 text-[11px]">
           <span className="font-medium">气压换算（{String(result.state_conversion.pressure_eos)}）：</span>

@@ -83,12 +83,15 @@ def compute_cr_metrics(
         evaluations = cached_evals
     else:
         evaluations, _eval_diag = evaluate_dataset_processes(dataset, te, policy=temperature_policy)
+    is_specified_state = solved.get("mode") == "specified_state"
     for process, evaluation in zip(dataset.processes, evaluations, strict=True):
+        frm, to = process.from_level_id, process.to_level_id
+        if is_specified_state and levels[idx[frm]].species != levels[idx[to]].species:
+            continue
         rate_s = evaluation.per_second(ne)
-        f = rate_s * float(populations[idx[process.from_level_id]])
+        f = rate_s * float(populations[idx[frm]])
         if process_flux_source_id is not None and process.source_id == process_flux_source_id:
             selected_process_fluxes[process.process_id] = f
-        frm, to = process.from_level_id, process.to_level_id
         if process.kind == "recombination":
             if process.recombination_mechanism == "radiative" and frm in ("ArII:T01", "ArII:T02") and levels[idx[to]].species == "ArI":
                 flux["RR_total"] += f
@@ -155,13 +158,13 @@ def compute_cr_metrics(
     main_lines: list[dict[str, Any]] = [
         {"transition_id": tid, "radiance_W_m2_sr": float(rad)}
         for tid, rad in visible.items() if rad >= max_vis * 0.01
-    ] if visible else []
+    ] if (visible and max_vis > 0.0) else []
     if not visible:
         undefined_metrics.append("visible_NIR_300_900_line_sum_W_m2_sr:no_visible_lines")
     main_lines.sort(key=lambda row: -float(row["radiance_W_m2_sr"]))
     main_lines = main_lines[:10]
     survival: dict[str, Any] = {}
-    if high_idx and sum(rr_by_state.values()) > 0:
+    if not is_specified_state and high_idx and sum(rr_by_state.values()) > 0:
         q_matrix = matrix[np.ix_(high_idx, high_idx)]
         ar2_set = set(ar2_idx)
         low_set_idx = set(low_idx)

@@ -43,6 +43,7 @@ from arspectwin.simulate.cr_research import (
     CRResearchRequest,
     CRResearchResult,
     LoadedCRResearchModel,
+    PrecomputedCRState,
     _build_escape_evaluator,
     _group_transitions_with_vacuum_centers,
     _resolve_total_ar_density,
@@ -976,13 +977,23 @@ def _node(
             if required >= 0 and abs(residual) <= resolved_power.power_tolerance_W
             else "power_mismatch"
         )
-    spectrum = (
-        None
-        if request.spectrum == "none"
-        else run_cr_research_spectrum(
-            _condition_request(request, node.te_eV, ne, temp_policy), loaded=loaded
+    spectrum = None
+    if request.spectrum != "none":
+        cr_input = _condition_request(request, node.te_eV, ne, temp_policy)
+        spectrum = run_cr_research_spectrum(
+            cr_input,
+            loaded=loaded,
+            precomputed_state=PrecomputedCRState(
+                dataset_sha256=str(loaded.entry["dataset_sha256"]),
+                mode=cr_input.mode,
+                te_eV=node.te_eV,
+                ne_m3=ne,
+                total_ar_m3=total,
+                temperature_policy=temp_policy,
+                boundary_json=request.boundary.model_dump_json(),
+                solved=state,
+            ),
         )
-    )
     is_v2 = request.schema_version == SCHEMA_VERSION_V2
     return DCMSNodeResult(
         te_eV=node.te_eV,
@@ -1369,13 +1380,23 @@ def solve_dcms_joint_balance(
         )
         if rel_q > spec.charge_rtol or abs(residual) > tol_w or required < 0.0:
             return None
-        spectrum = (
-            None
-            if request.spectrum == "none"
-            else run_cr_research_spectrum(
-                _condition_request(request, te_star, ne_star, temp_policy), loaded=loaded
+        spectrum = None
+        if request.spectrum != "none":
+            cr_input = _condition_request(request, te_star, ne_star, temp_policy)
+            spectrum = run_cr_research_spectrum(
+                cr_input,
+                loaded=loaded,
+                precomputed_state=PrecomputedCRState(
+                    dataset_sha256=str(loaded.entry["dataset_sha256"]),
+                    mode=cr_input.mode,
+                    te_eV=te_star,
+                    ne_m3=ne_star,
+                    total_ar_m3=total,
+                    temperature_policy=temp_policy,
+                    boundary_json=request.boundary.model_dump_json(),
+                    solved=state,
+                ),
             )
-        )
         return DCMSJointSolution(
             branch_type=branch,
             te_eV=te_star,

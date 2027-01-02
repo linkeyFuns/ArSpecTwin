@@ -1126,5 +1126,92 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     const hydrated = draftFromRequest(minimalReq)
     assert.equal(hydrated.metastable_wall_loss_s, '0')
     assert.equal(draftMatchesRequest(hydrated, minimalReq), true)
+
+    // Omitting boundary falls back to default '1000'.
+    const noBoundaryHydrated = draftFromRequest({ ...openVal.request!, boundary: undefined })
+    assert.equal(noBoundaryHydrated.metastable_wall_loss_s, '1000')
+    assert.equal(noBoundaryHydrated.open_boundary_enabled, false)
+  })
+
+  it('validates and round-trips specified_state species densities cleanly', () => {
+    const baseModel = modelEntry({
+      model_id: 'crv12_306state',
+      version_label: 'CR 306',
+      role: 'current_research_candidate',
+      supports_specified_state: true,
+    }) as CRModelInfo
+    const internalModel = modelEntry({
+      model_id: MC250,
+      model_scope: 'internal_ar2_fixed_density_comparison',
+      supported_modes: ['fixed_ne'],
+      supports_specified_state: false,
+    }) as CRModelInfo
+    const specDraft = {
+      ...CR_DEFAULT_DRAFT,
+      model_id: baseModel.model_id,
+      mode: 'specified_state' as const,
+      te_eV: '2.5',
+      ne_m3: '5e16',
+      species_ar1_m3: '9.95e19',
+      species_ar2_m3: '5e16',
+      species_ar3_m3: '0',
+      forward_mode: 'observe' as const,
+    }
+    const ok = validateCRDraft(specDraft, baseModel)
+    assert.equal(ok.valid, true, JSON.stringify(ok.issues))
+    assert.deepEqual(ok.request!.species_densities_m3, { ArI: 9.95e19, ArII: 5e16, ArIII: 0 })
+    assert.equal(ok.request!.mode, 'specified_state')
+    assert.equal(draftMatchesRequest(draftFromRequest(ok.request!), ok.request!), true)
+    assert.equal(
+      requestEquals(ok.request!, {
+        ...ok.request!,
+        species_densities_m3: { ArI: 9.9e19, ArII: 1e17, ArIII: 0 },
+      }),
+      false,
+    )
+    const zeroSum = validateCRDraft(
+      { ...specDraft, species_ar1_m3: '0', species_ar2_m3: '0', species_ar3_m3: '0' },
+      baseModel,
+    )
+    assert.equal(zeroSum.valid, false)
+    const rejectedPressure = validateCRDraft(
+      { ...specDraft, density_input_mode: 'pressure' },
+      baseModel,
+    )
+    assert.equal(rejectedPressure.valid, false)
+    const rejectedIonLoss = validateCRDraft(
+      { ...specDraft, open_boundary_enabled: true, ion_loss_mode: 'bohm_unmagnetized_ref_v1' },
+      baseModel,
+    )
+    assert.equal(rejectedIonLoss.valid, false)
+    const rejectedInternal = validateCRDraft(specDraft, internalModel)
+    assert.equal(rejectedInternal.valid, false)
+
+    // Sparse specified_state requests hydrate omitted species to '0', not non-zero defaults.
+    const pureAr2Req: CRResearchRequest = {
+      ...ok.request!,
+      species_densities_m3: { ArII: 1e16 },
+    }
+    const pureAr2Draft = draftFromRequest(pureAr2Req)
+    assert.equal(pureAr2Draft.species_ar1_m3, '0')
+    assert.equal(pureAr2Draft.species_ar2_m3, '10000000000000000')
+    assert.equal(pureAr2Draft.species_ar3_m3, '0')
+    assert.equal(draftMatchesRequest(pureAr2Draft, pureAr2Req), true)
+
+    const pureAr1Req: CRResearchRequest = {
+      ...ok.request!,
+      species_densities_m3: { ArI: 9.95e19 },
+    }
+    const pureAr1Draft = draftFromRequest(pureAr1Req)
+    assert.equal(pureAr1Draft.species_ar1_m3, '99500000000000000000')
+    assert.equal(pureAr1Draft.species_ar2_m3, '0')
+    assert.equal(pureAr1Draft.species_ar3_m3, '0')
+    assert.equal(draftMatchesRequest(pureAr1Draft, pureAr1Req), true)
+
+    // Unused total_ar_m3 does not cause requestEquals mismatch for specified_state.
+    assert.equal(
+      requestEquals(ok.request!, { ...ok.request!, total_ar_m3: 1e18 }),
+      true,
+    )
   })
 })

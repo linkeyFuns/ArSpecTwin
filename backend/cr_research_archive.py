@@ -31,6 +31,7 @@ from arspectwin.schemas import StrictModel
 from arspectwin.simulate.cr_model_registry import condition_identity, get_model_entry, load_registry
 from arspectwin.simulate.cr_research import (
     MCELROY_MODEL_IDS,
+    NON_QUASINEUTRAL_COUPLED_CR_WARNING_PREFIX,
     CRResearchKeyLine,
     CRResearchRequest,
     CRResearchResult,
@@ -68,6 +69,10 @@ _QUALITY_FIELDS = (
 )
 _EXCLUDED_FIELDS = {"timings_s"}
 _R42_EMISSIVITY_FIELDS = {"emissivity_W_m3_sr_nm", "species_emissivity_W_m3_sr_nm"}
+_R413_RESULT_FIELDS = frozenset({"charge_balance", "state_constraint"})
+_R413_FORWARD_FIELDS = frozenset({
+    "species_instrument_expected_counts", "species_summary", "quantity_semantics",
+})
 _MANIFEST_RESULT_FIELDS = (
     "model_id", "model_version", "dataset_sha256", "dataset_schema_version",
     "snapshot_id", "source_versions", "asset_resolution_mode", "condition_identity",
@@ -315,7 +320,12 @@ def _validate_result_identity(result: CRResearchResult) -> None:
     if result.input.model_id != result.model_id:
         raise ValueError("result input model id does not match result model id")
     supported_modes = [str(value) for value in entry.get("supported_modes", ["fixed_ne", "quasineutral"])]
-    if result.input.mode not in supported_modes:
+    if result.input.mode == "specified_state":
+        if expected_scope != "full_coupled_cr" or "fixed_ne" not in supported_modes:
+            raise ValueError(
+                f"mode 'specified_state' is not supported for model {result.model_id}"
+            )
+    elif result.input.mode not in supported_modes:
         raise ValueError(f"mode {result.input.mode!r} is not supported for model {result.model_id}")
     hard_bounds = entry.get("temperature_bounds_eV")
     if isinstance(hard_bounds, (list, tuple)) and len(hard_bounds) == 2:
@@ -342,7 +352,7 @@ def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: boo
     """Verify identity using archived inputs so a newer registry cannot invalidate old runs."""
     if result.input.model_id != result.model_id:
         raise ValueError("result input model id does not match result model id")
-    if result.input.mode == "fixed_ne" and result.ne_m3 != result.input.ne_m3:
+    if result.input.mode in ("fixed_ne", "specified_state") and result.ne_m3 != result.input.ne_m3:
         raise ValueError("fixed electron density differs from the archived input")
     require_solution_acceptance(result.solver_acceptance, mode=result.input.mode)
     expected_observation, source_id, instrument_id = cr_spectrum_identities(result.input, result.dataset_sha256)
@@ -382,6 +392,8 @@ def _validate_bound_identity(result: CRResearchResult, *, allow_legacy_read: boo
         or result.input.pressure_Pa is not None
         or result.input.pressure_eos is not None
         or result.input.boundary is not None
+        or result.input.mode == "specified_state"
+        or result.input.species_densities_m3 is not None
     )
     if result.input.temperature_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
         expected_condition = _cr_condition_identity(
@@ -464,19 +476,46 @@ def compare_results(
     mismatches: dict[str, list[str]] = {
         "identity": [], "numerical": [], "quality": [], "provenance": [],
     }
+    is_pre_r413_result = (
+        replay_archive
+        and archived.input.mode != "specified_state"
+        and _R413_RESULT_FIELDS.isdisjoint(archived.model_fields_set)
+    )
     for key in keys:
+        if is_pre_r413_result and key in _R413_RESULT_FIELDS:
+            continue
         left_value = left.get(key)
         right_value = right.get(key)
         if (
-            replay_archive and key == "forward" and archived.input.forward is not None
-            and archived.input.forward.policy == "thin_gaussian_v1"
+            is_pre_r413_result
+            and key == "warnings"
+            and isinstance(right_value, list)
+        ):
+            right_value = [
+                item for item in right_value
+                if not (isinstance(item, str) and item.startswith(NON_QUASINEUTRAL_COUPLED_CR_WARNING_PREFIX))
+            ]
+        if (
+            replay_archive and key == "forward"
             and archived.forward is not None
-            and _R42_EMISSIVITY_FIELDS.isdisjoint(archived.forward.model_fields_set)
             and isinstance(left_value, dict) and isinstance(right_value, dict)
         ):
-            # R4.1 stored neither derivative. An explicit null or a partially
-            # written pair in a newer archive must still fail exact replication.
-            right_value = {name: value for name, value in right_value.items() if name not in _R42_EMISSIVITY_FIELDS}
+            drop_forward_fields: set[str] = set()
+            if (
+                archived.input.forward is not None
+                and archived.input.forward.policy == "thin_gaussian_v1"
+                and _R42_EMISSIVITY_FIELDS.isdisjoint(archived.forward.model_fields_set)
+            ):
+                # R4.1 stored neither derivative. An explicit null or a partially
+                # written pair in a newer archive must still fail exact replication.
+                drop_forward_fields.update(_R42_EMISSIVITY_FIELDS)
+            if (
+                is_pre_r413_result
+                and _R413_FORWARD_FIELDS.isdisjoint(archived.forward.model_fields_set)
+            ):
+                drop_forward_fields.update(_R413_FORWARD_FIELDS)
+            if drop_forward_fields:
+                right_value = {name: value for name, value in right_value.items() if name not in drop_forward_fields}
         if _canonical_bytes(left_value) == _canonical_bytes(right_value) or (
             browser_submission and _matches_browser_submission(left_value, right_value)
         ):

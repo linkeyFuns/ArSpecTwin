@@ -1,5 +1,22 @@
 # 阶段计划（活跃窗口：R2–R4）
 
+## R4.13 正演核心收敛（Milestone M1 第 1 轮，起点 `8ace34b`）
+
+目标：收敛为稳定、自洽、跨入口一致的纯氩理论光谱正演核心，明确区分指定粒子状态正演与耦合 CR 正演，完整支持 Ar I、Ar II 及混合光谱三层物理量输出，并消除 `dcms_global.py` 的重复求解漂移。暂缓 R4.14（NIST 候选准入/100 组验证）、R4.15（产品化改版）、反演/ML、金属物种、HiPIMS 与实验标定。
+
+| 工作包 | 状态 | 验收 |
+| --- | --- | --- |
+| WP1 L1 指定状态内部 CR 求解器 | 已验证 | 新增 `specified_species_solver.py`（严格 L1）；显式解耦跨价态过程并报告计数与类别（585 态 3,438 条）；逐非零物种校验块残差 `<= 1.56e-22` 与守恒 `<= 6.58e-16`；禁止 `ion_loss_mode != 'none'` 与 `pressure_Pa`；支持 Ar I 内部自洽陷获与双麦克斯韦。 |
+| WP2 统一状态契约、电荷残差与三层语义 | 已验证 | `CRResearchRequest` 支持 `specified_state` 与既有 `fixed_ne`/`quasineutral`；全模式输出 `charge_balance` 与 `state_constraint`（非准中性 `fixed_ne` 明确告警）；`CRForwardSpectrum` 区分本征体发射系数、出射辐亮度、虚拟仪器期望计数及分物种叠加恒等式（误差 `<= 1.59e-15`）。 |
+| WP3 单状态一致性 | 已验证 | `run_cr_research_spectrum` 支持严格校验的 `precomputed_state`；`dcms_global.py` 直接传入已求解态，消除 `classical_collisional_v1` 重复求解漂移（`max_species_density_rel_diff = 0.0`）。 |
+| WP4 CLI、归档兼容、OpenAPI 与前端同步 | 已验证 | CLI 支持 `--mode specified_state --n-ar1/--n-ar2/--n-ar3`；`cr_research_archive.py` 兼容预 R4.13 历史归档回放；OpenAPI 重新生成（19/19 架构检查过）；前端支持 `specified_state`、分谱切换与诊断展示（单测 47 passed、Playwright 20 passed / 8 skipped）。 |
+| WP5 定向回归与 585 态实测 | 已验证 | 新增 `tests/test_r413_forward_core.py` 与 `scripts/r413_forward_core_verify.py`，实测纯 Ar I、纯 Ar II、混合 DCMS、开放边界归档复算 `b9eeaf7908d6`、窄窗网格自吸收与 `dcms-global/2` 单状态一致，产物保存至本地 `outputs/r4-13/run-b04d4831/`。 |
+| WP6 门禁、文档与独立审查 | 进行中 | Ruff、`mypy`、包导入与架构检查、定向 pytest、`arspectwin.verify`、前端 lint/test/build、干净 CI 全套 Playwright、教材/GFM 检查全过；待本地提交后全新只读会话复审至 `APPROVE (Critical: 0 / Required: 0)`。 |
+
+边界：不改动冻结模型、默认 `crv12_306state`、`configs/models/*`、`data/manifests/*`、`.gitattributes` 或 `EXP-AR-v1.0.0`；仅本地提交，不推送、不合并。
+
+接手建议：R4.13 固定本地提交（分支 `codex/r4-13-forward-core-convergence`）｜Antigravity `research` 子智能体（备选 Codex Desktop `gpt-6.2-sol`，可用性与实际 ID 由接手者核实）｜全新独立只读、high｜独立核对解耦内部 CR 数学正确性、分物种线性叠加、三层物理量语义、单状态一致与历史归档兼容｜输出固定差异审查结论（Critical/Required/Suggestion）、门禁复核与产物哈希核验。
+
 ## R4.12 自洽 DCMS 放电求解、物理能损模型与跨项目联动（起点 `08b5735`）
 
 | 工作包 | 状态 | 验收 |

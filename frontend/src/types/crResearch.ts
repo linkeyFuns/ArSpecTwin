@@ -4,7 +4,7 @@ export type CRModelCatalog = ApiResponse<'GET /api/scene-lab/virtual/coupled-cr/
 export type CRModelInfo = CRModelCatalog['models'][number]
 export type CRResearchRequest = ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/research'>
 export type CRResearchResult = ApiResponse<'POST /api/scene-lab/virtual/coupled-cr/research'>
-export type CRResearchMode = 'fixed_ne' | 'quasineutral'
+export type CRResearchMode = 'fixed_ne' | 'quasineutral' | 'specified_state'
 export interface CRNormalizedRequest extends CRResearchRequest {
   model_id: string
   mode: CRResearchMode
@@ -33,6 +33,9 @@ export interface CRDraft {
   te_eV: string
   ne_m3: string
   total_ar_m3: string
+  species_ar1_m3: string
+  species_ar2_m3: string
+  species_ar3_m3: string
   density_input_mode: 'density' | 'pressure'
   gas_temperature_K: string
   pressure_Pa: string

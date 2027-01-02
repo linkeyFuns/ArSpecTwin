@@ -24,6 +24,9 @@ export const CR_DEFAULT_DRAFT: CRDraft = {
   te_eV: '1.5',
   ne_m3: '1e18',
   total_ar_m3: '1e18',
+  species_ar1_m3: '9.95e19',
+  species_ar2_m3: '5e16',
+  species_ar3_m3: '0',
   density_input_mode: 'density',
   gas_temperature_K: '600',
   pressure_Pa: '10',
@@ -88,6 +91,7 @@ export const CR_STATUS_LABELS: Record<string, string> = {
   CONTINUOUS_TE_RESEARCH_CANDIDATE_ONNODE: '连续温度研究候选（节点）',
   CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID: '连续温度研究候选（离网格）',
   OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE: 'DCMS 开放边界研究候选（含假设）',
+  SPECIFIED_STATE_INTERNAL_CR_FORWARD: '指定状态内部分布正演',
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '无模型专属适用域证据',
   HISTORICAL_MODEL_UPDATE_ONLY: '历史模型（仅更新记录）',
 }
@@ -102,6 +106,7 @@ export const CR_AVAILABILITY_LABELS: Record<CRModelInfo['availability'], string>
 export const CR_MODE_LABELS: Record<CRResearchMode, string> = {
   fixed_ne: '固定电子密度',
   quasineutral: '准中性',
+  specified_state: '指定粒子状态',
 }
 
 export const CR_CHECK_LABELS: Record<string, string> = {
@@ -175,7 +180,10 @@ export function numberToInput(value: number): string {
 export function adjustDraftForModel(draft: CRDraft, model: CRModelInfo | null): CRDraft {
   if (!model) return { ...draft, model_id: '' }
   const supported = model.supported_modes.length > 0 ? model.supported_modes : ['fixed_ne', 'quasineutral']
-  const mode = supported.includes(draft.mode) ? draft.mode : (supported.includes('fixed_ne') ? 'fixed_ne' : 'quasineutral')
+  const supportsSpecified = Boolean(model.supports_specified_state)
+  const mode: CRResearchMode = draft.mode === 'specified_state' && supportsSpecified
+    ? 'specified_state'
+    : (supported.includes(draft.mode) ? draft.mode : (supported.includes('fixed_ne') ? 'fixed_ne' : 'quasineutral'))
   let te = draft.te_eV
   if (model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
     const numeric = Number(te)
@@ -198,6 +206,12 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     te_eV: numberToInput(input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV),
     ne_m3: numberToInput(input.ne_m3 ?? 1e18),
     total_ar_m3: numberToInput(input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3),
+    species_ar1_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArI ?? 0) : '9.95e19',
+    species_ar2_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArII ?? 0) : '5e16',
+    species_ar3_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArIII ?? 0) : '0',
     density_input_mode: input.pressure_Pa != null ? 'pressure' : 'density',
     gas_temperature_K: numberToInput(input.gas_temperature_K ?? 600),
     pressure_Pa: numberToInput(input.pressure_Pa ?? 10),
@@ -313,7 +327,12 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       message: `当前模型资产不可用（${model.availability_detail}）。请先在数据包/资产根恢复对应模型，系统不会静默回退旧模型。`,
     })
   }
-  if (!model.supported_modes.includes(draft.mode)) {
+  const isSpecifiedState = draft.mode === 'specified_state'
+  if (isSpecifiedState) {
+    if (!model.supports_specified_state) {
+      issues.push({ field: 'mode', message: `模型 ${model.model_id} 不支持指定粒子状态正演（需支持 fixed_ne 的全耦合氩模型）。` })
+    }
+  } else if (!model.supported_modes.includes(draft.mode)) {
     issues.push({ field: 'mode', message: `模型 ${model.model_id} 不支持 ${CR_MODE_LABELS[draft.mode]}。` })
   }
   const te = parseNumber(draft, 'te_eV', '电子温度 Te', issues, { exclusiveMin: true, min: 0 })
@@ -340,16 +359,39 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       warnings.push(`电子温度 ${te} eV 超出已扫描证据域 ${model.temperature_domain_eV[0]}–${model.temperature_domain_eV[1]} eV，运行将标记为受限/探索性。`)
     }
   }
-  const ne = draft.mode === 'fixed_ne'
+  const ne = draft.mode === 'fixed_ne' || isSpecifiedState
     ? parseNumber(draft, 'ne_m3', '电子密度 ne', issues, { exclusiveMin: true, min: 0 })
     : null
-  const total = parseNumber(
-    draft,
-    'total_ar_m3',
-    model.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度' : '总氩密度',
-    issues,
-    { exclusiveMin: true, min: 0 },
-  )
+  const spAr1 = isSpecifiedState
+    ? parseNumber(draft, 'species_ar1_m3', 'Ar I 密度', issues, { min: 0 })
+    : null
+  const spAr2 = isSpecifiedState
+    ? parseNumber(draft, 'species_ar2_m3', 'Ar II 密度', issues, { min: 0 })
+    : null
+  const spAr3 = isSpecifiedState
+    ? (draft.species_ar3_m3.trim() === ''
+      ? 0
+      : parseNumber(draft, 'species_ar3_m3', 'Ar III 密度', issues, { min: 0 }))
+    : null
+  if (isSpecifiedState) {
+    if (spAr1 !== null && spAr2 !== null && spAr3 !== null && spAr1 + spAr2 + spAr3 <= 0) {
+      issues.push({ field: 'species_ar1_m3', message: '指定粒子状态模式下 Ar I/II/III 密度之和必须大于 0。' })
+    }
+    if (draft.density_input_mode === 'pressure') {
+      issues.push({ field: 'density_input_mode', message: '指定粒子状态模式不支持气压换算，请直接填写各价态数密度。' })
+    }
+  }
+  const total = isSpecifiedState
+    ? (spAr1 !== null && spAr2 !== null && spAr3 !== null && spAr1 + spAr2 + spAr3 > 0
+      ? spAr1 + spAr2 + spAr3
+      : null)
+    : parseNumber(
+        draft,
+        'total_ar_m3',
+        model.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度' : '总氩密度',
+        issues,
+        { exclusiveMin: true, min: 0 },
+      )
   const minNm = parseNumber(draft, 'min_nm', '真空波段下限', issues, { min: 200, max: 1100 })
   const maxNm = parseNumber(draft, 'max_nm', '真空波段上限', issues, { min: 200, max: 1100 })
   if (minNm !== null && maxNm !== null && maxNm <= minNm) {
@@ -376,11 +418,11 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
     draft.transfer_mode === 'uniform_slab_isolated_v1'
     || draft.transfer_mode === 'uniform_slab_grid_v1'
   )
-  const needsGasTemp = draft.density_input_mode === 'pressure' || isVoigt || isSelfConsistentTrapping || isSlabTransfer
+  const needsGasTemp = (!isSpecifiedState && draft.density_input_mode === 'pressure') || isVoigt || isSelfConsistentTrapping || isSlabTransfer
   const gasTemp = needsGasTemp
     ? parseNumber(draft, 'gas_temperature_K', '气体温度 Tg', issues, { exclusiveMin: true, min: 0 })
     : null
-  const pressurePa = draft.density_input_mode === 'pressure'
+  const pressurePa = !isSpecifiedState && draft.density_input_mode === 'pressure'
     ? parseNumber(draft, 'pressure_Pa', '气压 p', issues, { exclusiveMin: true, min: 0 })
     : null
   if (draft.transfer_mode !== 'optically_thin') {
@@ -399,7 +441,9 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   let hotFrac: number | null = null
   let hotTe: number | null = null
   if (draft.open_boundary_enabled) {
-    if (draft.mode !== 'fixed_ne') {
+    if (isSpecifiedState && draft.ion_loss_mode !== 'none') {
+      issues.push({ field: 'ion_loss_mode', message: '指定粒子状态模式禁止跨价态离子壁回流，请将离子壁损失设为“关闭”。' })
+    } else if (!isSpecifiedState && draft.mode !== 'fixed_ne') {
       issues.push({ field: 'mode', message: 'DCMS 开放边界模式当前仅支持固定电子密度（fixed_ne）。' })
     }
     if (model.model_scope !== 'full_coupled_cr') {
@@ -476,13 +520,17 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
   }
   if (issues.length > 0 || te === null || total === null || minNm === null || maxNm === null || los === null
     || pixels === null || fwhm === null || sigma === null || exposure === null || conversion === null
-    || (draft.mode === 'fixed_ne' && ne === null)
+    || ((draft.mode === 'fixed_ne' || isSpecifiedState) && ne === null)
+    || (isSpecifiedState && (spAr1 === null || spAr2 === null || spAr3 === null))
     || (needsGasTemp && gasTemp === null)
-    || (draft.density_input_mode === 'pressure' && pressurePa === null)) {
+    || (!isSpecifiedState && draft.density_input_mode === 'pressure' && pressurePa === null)) {
     return {
       valid: false, issues, warnings, request: null,
       grid_intervals: gridIntervals, grid_points: gridIntervals === null ? null : gridIntervals + 1,
     }
+  }
+  if (isSpecifiedState) {
+    warnings.push('指定粒子状态模式：各价态总数由外部固定，跨价态电离/复合过程已解耦，仅求解价态内部能级分布。')
   }
   return {
     valid: true,
@@ -492,10 +540,13 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       model_id: model.model_id,
       mode: draft.mode,
       te_eV: te,
-      ne_m3: draft.mode === 'fixed_ne' ? ne : null,
+      ne_m3: draft.mode === 'fixed_ne' || isSpecifiedState ? ne : null,
       total_ar_m3: total,
+      ...(isSpecifiedState && spAr1 !== null && spAr2 !== null && spAr3 !== null ? {
+        species_densities_m3: { ArI: spAr1, ArII: spAr2, ArIII: spAr3 },
+      } : {}),
       ...(needsGasTemp && gasTemp !== null ? { gas_temperature_K: gasTemp } : {}),
-      ...(draft.density_input_mode === 'pressure' && pressurePa !== null ? {
+      ...(!isSpecifiedState && draft.density_input_mode === 'pressure' && pressurePa !== null ? {
         pressure_Pa: pressurePa,
         pressure_eos: draft.pressure_eos,
       } : {}),
@@ -560,7 +611,7 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
     model_id: input.model_id,
     mode,
     te_eV: input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV,
-    ne_m3: mode === 'fixed_ne' ? (input.ne_m3 ?? null) : null,
+    ne_m3: mode === 'fixed_ne' || mode === 'specified_state' ? (input.ne_m3 ?? null) : null,
     total_ar_m3: input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3,
     los_m: input.los_m ?? CR_REQUEST_DEFAULTS.los_m,
     min_nm: input.min_nm ?? CR_REQUEST_DEFAULTS.min_nm,
@@ -572,6 +623,7 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
       ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
     pixel_count: input.pixel_count ?? CR_REQUEST_DEFAULTS.pixel_count,
     include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
+    ...(input.species_densities_m3 != null ? { species_densities_m3: input.species_densities_m3 } : {}),
     ...(input.gas_temperature_K != null ? { gas_temperature_K: input.gas_temperature_K } : {}),
     ...(input.pressure_Pa != null ? { pressure_Pa: input.pressure_Pa } : {}),
     ...(input.pressure_eos != null ? { pressure_eos: input.pressure_eos } : {}),
@@ -593,7 +645,16 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   const request = normalizeRequest(input)
   if (draft.model_id !== request.model_id || draft.mode !== request.mode) return false
   if (!sameNumber(Number(draft.te_eV), request.te_eV)) return false
-  if (request.mode === 'fixed_ne' && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
+  if ((request.mode === 'fixed_ne' || request.mode === 'specified_state') && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
+  if (request.mode === 'specified_state') {
+    const sp = request.species_densities_m3
+    const ar1Draft = draft.species_ar1_m3.trim() === '' ? 0 : Number(draft.species_ar1_m3)
+    const ar2Draft = draft.species_ar2_m3.trim() === '' ? 0 : Number(draft.species_ar2_m3)
+    const ar3Draft = draft.species_ar3_m3.trim() === '' ? 0 : Number(draft.species_ar3_m3)
+    if (!sameNumber(ar1Draft, sp?.ArI ?? 0)) return false
+    if (!sameNumber(ar2Draft, sp?.ArII ?? 0)) return false
+    if (!sameNumber(ar3Draft, sp?.ArIII ?? 0)) return false
+  }
   if (draft.continuum_diagnostic !== (input.optical_diagnostics?.continuum ?? false)
     || draft.line_depth_diagnostic !== (input.optical_diagnostics?.signed_line_depth ?? false)) return false
   if (draft.temperature_policy !== (input.temperature_policy ?? 'frozen_default')) return false
@@ -641,7 +702,7 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
     || draft.transfer_mode === 'uniform_slab_isolated_v1'
     || draft.transfer_mode === 'uniform_slab_grid_v1'
   if (needsTg && !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K)) return false
-  return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
+  return (request.mode === 'specified_state' || sameNumber(Number(draft.total_ar_m3), request.total_ar_m3))
     && draft.forward_mode === (request.forward ? (request.forward.observe ? 'observe' : 'source') : 'legacy')
     && sameNumber(Number(draft.min_nm), request.min_nm)
     && sameNumber(Number(draft.max_nm), request.max_nm)
@@ -704,7 +765,14 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
     && a.mode === b.mode
     && sameNumber(a.te_eV, b.te_eV)
     && sameNumber(a.ne_m3, b.ne_m3)
-    && sameNumber(a.total_ar_m3, b.total_ar_m3)
+    && (a.mode === 'specified_state'
+      ? (sameNumber(a.species_densities_m3?.ArI ?? 0, b.species_densities_m3?.ArI ?? 0)
+        && sameNumber(a.species_densities_m3?.ArII ?? 0, b.species_densities_m3?.ArII ?? 0)
+        && sameNumber(a.species_densities_m3?.ArIII ?? 0, b.species_densities_m3?.ArIII ?? 0))
+      : (sameNumber(a.species_densities_m3?.ArI ?? null, b.species_densities_m3?.ArI ?? null)
+        && sameNumber(a.species_densities_m3?.ArII ?? null, b.species_densities_m3?.ArII ?? null)
+        && sameNumber(a.species_densities_m3?.ArIII ?? null, b.species_densities_m3?.ArIII ?? null)))
+    && (a.mode === 'specified_state' || sameNumber(a.total_ar_m3, b.total_ar_m3))
     && sameNumber(a.los_m, b.los_m)
     && sameNumber(a.min_nm, b.min_nm)
     && sameNumber(a.max_nm, b.max_nm)
