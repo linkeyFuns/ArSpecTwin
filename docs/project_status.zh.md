@@ -8,6 +8,8 @@ PR #91 与 #92 已合入 `main@6543fe6`。R4.10 的 [PR #93](https://github.com/
 
 R4.11 已在独立分支实现固定密度账本和冻结温度节点的准中性搜索，CLI、REST、浏览器共用服务。585 态真实候选的 2.0 eV 算例找到准中性正密度根，独立指定的吸收功率超差。详见 [R4.11 模型与复算](R4_11_DCMS_GLOBAL.zh.md)。
 
+R4.12 已在本地分支 `codex/r4-12-dcms-self-consistent` 交付 `dcms-global/2` 自洽 $(T_{\mathrm{e}}, \ln n_{\mathrm{e}})$ 求解器、L1 物理驱动能损与磁化圆柱输运模型、P2 过程组完整性守卫、NIST 精化独立研究候选、288 组多因素扫描（141 组闭合）与 `PVDPlasmaTwin` 纯文件跨项目真实联动，全部三套 Voigt 陷获代表工况均已闭合，雅可比条件数 `80,352.02`。仍为研究假设（未推送、未注册、未实验验证）。详见 [R4.12 报告](R4_12_DCMS_SELF_CONSISTENT.zh.md)。
+
 ## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演（闭合收尾历史记录）
 
 在分支 `codex/r4-10-dcms-open-boundary`（基线 `04f486e`，阶段一 `7243b67`/`c9375e4` 已获独立 `APPROVE`，未推送）完成 R4.10 闭合收尾：新增 opt-in 双麦克斯韦 EEDF（调和平均 Bohm 有效温度）与 CLI 标志、同步 OpenAPI 与 React Web 工作台（折叠面板/一键预设/只读诊断与传输摘要），修复前端 `boundaryEquals` 与后端 `compare_results` 的 V8 大数整数往返 422（不改动摘要哈希）；Playwright Chromium E2E `3 passed / 1 skipped`（含开放边界 DCMS 保存与重载），第二资产根新进程归档复算 `0cae47547dae` 五项全通过。物理研究闭合 `F019` 根因（低密度 `RR/CI = 1,100.1` 属正常辐射主导， `F019→T07` 仅 `1.60%` ，DCMS 下 `0.0001` ），量化 44 条高置信度 NIST 差异线使 `415–455 nm` 蓝区下调 `56.25%` （不改冻结资产），并给出磁化约束准中性交叉点（ `2.0 eV` `1.533% Bohm` 、 `2.5 eV` `10.31% Bohm` ）与双麦克斯韦扫参及氩 CR 适用域矩阵。默认模型与闭合 0D 输出零改动；所有新增选项均标记 `simulation_assumption_only=True` 。[R4.10 闭合报告](R4_10_CLOSURE_REPORT.zh.md) · [第一阶段报告](R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)

@@ -9,7 +9,7 @@ test('loads the DCMS global request and displays the real backend ledger', async
   await page.getByText('DCMS 零维粒子与能量账本', { exact: true }).click()
   const response = page.waitForResponse((reply) => reply.request().method() === 'POST'
     && new URL(reply.url()).pathname === '/api/scene-lab/virtual/coupled-cr/dcms-global')
-  await page.getByLabel('DCMS 请求 JSON（dcms-global/1）').setInputFiles({
+  await page.getByLabel('DCMS 请求 JSON（dcms-global/1 或 /2）').setInputFiles({
     name: 'request.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
       schema_version: 'dcms-global/1', model_id: model, pressure_Pa: 0.55, gas_temperature_K: 400,
       pressure_eos: 'heavy_ideal_gas', transport_reference: 'R4.10 illustrative Bohm wall reference',

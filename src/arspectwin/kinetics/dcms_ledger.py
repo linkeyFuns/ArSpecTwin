@@ -11,6 +11,20 @@ from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.rate_evaluation import RateEvaluation
 from arspectwin.kinetics.system import RateProcess
 
+KNOWN_LEDGER_PROCESS_GROUPS: frozenset[str] = frozenset({
+    "excitation",
+    "deexcitation",
+    "collisional_mixing",
+    "ionization",
+    "three_body",
+    "radiative",
+    "dielectronic",
+    "effective",
+    "bound_bound",
+    "dcms_wall_ion_recycling",
+    "dcms_wall_metastable_quenching",
+})
+
 
 @dataclass(frozen=True)
 class DCMSLedger:
@@ -22,6 +36,9 @@ class DCMSLedger:
     atomic_energy_relative_residual: float
     charge_density_m3: float
     recombination_flux_m3_s: dict[str, float]
+    process_groups_present: tuple[str, ...] = ()
+    unaccounted_process_groups: tuple[str, ...] = ()
+    ledger_process_groups_complete: bool = True
 
 
 def dcms_ledger(
@@ -77,6 +94,10 @@ def dcms_ledger(
         add(wall.process_group, wall.from_state, wall.to_state, wall.rate_s)
     energy = {key: fsum(values) for key, values in by_energy.items()}
     residual = fsum(energy.values())
+    present_groups = tuple(sorted(energy))
+    unaccounted_groups = tuple(
+        group for group in present_groups if group not in KNOWN_LEDGER_PROCESS_GROUPS
+    )
     return DCMSLedger(
         species_residual_m3_s={key: fsum(values) for key, values in by_species.items()},
         nucleus_residual_m3_s=fsum(value for values in by_species.values() for value in values),
@@ -88,4 +109,7 @@ def dcms_ledger(
             charge[species[key]] * value for key, value in populations_m3.items()
         ),
         recombination_flux_m3_s={key: fsum(values) for key, values in captured.items()},
+        process_groups_present=present_groups,
+        unaccounted_process_groups=unaccounted_groups,
+        ledger_process_groups_complete=len(unaccounted_groups) == 0,
     )

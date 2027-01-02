@@ -1,5 +1,11 @@
 <!-- R3.2 history archive index -->
 
+## R4.12 自洽 DCMS 放电求解、物理能损模型与跨项目联动
+
+- **本地研究与工程验证完成（未推送、待独立只读复审）**。分支 `codex/r4-12-dcms-self-consistent`（基线 `08b5735`）。交付 `dcms-global/2` 联合 $(T_{\mathrm{e}}, \ln n_{\mathrm{e}})$ 求解器（保留 `dcms-global/1` 兼容）、零近似局部锚点分支跟踪、L1 物理能损与磁化圆柱输运模型（Puech LXCat 本地 SHA-256 核验、浮动鞘层及 Hobbs–Wesson 极限、Kramers、热复合俘获、`secondary_power_source` 防重计）、P2 账本过程组完整性守卫（含 `collisional_mixing`）。
+- 585 态 Voigt 陷获代表工况全部闭合（`cyl_B003_20W_voigt` 3.647 eV / $7.332 \times 10^{16}\ \mathrm{m^{-3}}$ 、`unmag_bohm_50W_voigt` 3.123 eV / $1.497 \times 10^{17}\ \mathrm{m^{-3}}$ 、`r411_842_1W_voigt` 1.992 eV / $5.667 \times 10^{16}\ \mathrm{m^{-3}}$ ）；多因素参数域 288 组中有效闭合 **141 组**（47/96 放电；0.2 Pa 因超 4.5 eV 诚实无解），局部雅可比条件数 **`80,352.02`**。
+- 独立研究候选 `crv13_mcelroy45_r412_nist_refined_candidate`（3 个 `5p` 态、10 条 `Aki`、1,252 条波长、4 态交叉拒绝）使 415–455 nm 蓝区下调 `20.59%`、`ne` 仅移 `+0.064%`；68 条 `FAC82→T01` 确认 `+1.09263 eV` 偏移。`PVDPlasmaTwin` 纯文件桥接（1.0 Pa, 20 W）正演一致、无损保留 `Ar++` 侧车并实现 Voigt 自洽闭合（3.133 eV / $8.455 \times 10^{16}\ \mathrm{m^{-3}}$ ）。详见 [R4.12 报告](docs/R4_12_DCMS_SELF_CONSISTENT.zh.md)。
+
 ## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演
 
 - **PR #93 审查整改已通过本地验证，待远端 CI 与新提交独立复审**。PR #91、#92 已按序合入 `main@6543fe6`。#93 的原始前端 CI 缺可用模型，现由测试服务器注册合成夹具，真实 585 态模型保留专项浏览器验证。光谱口径、求解器逃逸因子报告和归档数值比较已整改。详见 [闭合报告](docs/R4_10_CLOSURE_REPORT.zh.md#pr-93-审查整改2027-01-02)。
