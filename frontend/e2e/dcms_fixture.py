@@ -180,7 +180,7 @@ def _install_dcms_joint_fixture(directory: Path, registry_file: Path) -> None:
         "dataset_sha256": hashlib.sha256(content).hexdigest(),
         "level_count": 2,
         "ar1_level_count": 1,
-        "supported_modes": ["fixed_ne"],
+        "supported_modes": ["dcms_global_only"],
         "temperature_bounds_eV": [1.0, 4.5],
         "state_roles": {"low_state_ids": [ground]},
         "evidence_status": "synthetic_software_test_only",
