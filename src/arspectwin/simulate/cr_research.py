@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -14,6 +15,7 @@ from typing import Annotated, Any, Literal, TypedDict
 import numpy as np
 from numpy.typing import NDArray
 from pydantic import Field, FiniteFloat, model_validator
+from scipy.constants import c as speed_of_light
 from scipy.constants import e as elementary_charge
 from scipy.constants import k as boltzmann_k
 from scipy.optimize import brentq
@@ -34,6 +36,15 @@ from arspectwin.kinetics.continuous_temperature import (
     CONTINUOUS_TEMPERATURE_POLICIES,
     TemperatureEvaluationPolicy,
 )
+from arspectwin.kinetics.dcms_boundary import (
+    DEFAULT_RESONANCE_1S2_ID,
+    DEFAULT_RESONANCE_1S4_ID,
+    LOWER_TRAPPING_LEVEL_IDS,
+    DCMSBoundarySpec,
+    EscapeEvaluator,
+    mewe_escape_factor,
+    solve_atomic_kinetic_dataset_open_boundary,
+)
 from arspectwin.kinetics.rate_evaluation import MCELROY_TEMPERATURE_POLICY
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.cr_broadening import (
@@ -42,7 +53,7 @@ from arspectwin.simulate.cr_broadening import (
     voigt_fwhm_estimate,
     voigt_window_fraction,
 )
-from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
+from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, compute_cr_metrics, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
     condition_identity,
@@ -57,9 +68,18 @@ from arspectwin.simulate.cr_model_registry import (
 )
 from arspectwin.spectra import integrate_pixels
 from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
-from arspectwin.spectra.cr_observables import KEY_LINES, thin_line_radiances
+from arspectwin.spectra.cr_observables import (
+    KEY_LINES,
+    band_radiance_sum,
+    key_line_radiances_checked,
+    thin_line_radiances,
+)
 from arspectwin.spectra.lines import line_centers_for_medium, voigt_profile
-from arspectwin.spectra.self_absorption import signed_line_center_optical_depth
+from arspectwin.spectra.self_absorption import (
+    signed_line_center_optical_depth,
+    voigt_slab_escape_factor,
+)
+from arspectwin.spectra.transfer import propagate_uniform_slab_on_grid
 
 DEFAULT_CR_MODEL_ID = "crv12_306state"
 M10_MODEL_ID = "crv13_m10_explicit_560"
@@ -105,6 +125,9 @@ class CRForwardOptions(StrictModel):
     extra_lorentz_hwhm_nm: Annotated[float, Field(ge=0.0, le=5.0)] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+    transfer: Literal["optically_thin", "uniform_slab_isolated_v1", "uniform_slab_grid_v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class CROpticalDiagnosticOptions(StrictModel):
@@ -148,6 +171,9 @@ class CRResearchRequest(StrictModel):
     optical_diagnostics: CROpticalDiagnosticOptions | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+    boundary: DCMSBoundarySpec | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     @model_validator(mode="after")
     def check_conditions(self) -> CRResearchRequest:
@@ -159,6 +185,27 @@ class CRResearchRequest(StrictModel):
             raise ValueError("pressure_Pa requires gas_temperature_K for ideal-gas density conversion")
         if self.forward is not None and self.forward.policy == "physical_voigt_v1" and self.gas_temperature_K is None:
             raise ValueError("physical_voigt_v1 requires gas_temperature_K for thermal Doppler broadening")
+        if self.boundary is not None:
+            if self.mode != "fixed_ne":
+                raise ValueError("open-boundary DCMS mode currently requires mode='fixed_ne'")
+            if (
+                self.boundary.escape_factor_mode
+                in ("voigt_slab_self_consistent_v1", "mewe_self_consistent_v1")
+                and self.gas_temperature_K is None
+            ):
+                raise ValueError("self-consistent radiation trapping requires gas_temperature_K")
+            if (
+                self.boundary.hot_electron_temperature_eV is not None
+                and self.boundary.hot_electron_temperature_eV <= self.te_eV
+            ):
+                raise ValueError("hot_electron_temperature_eV must exceed bulk te_eV")
+        if self.forward is not None and self.forward.transfer in (
+            "uniform_slab_isolated_v1", "uniform_slab_grid_v1",
+        ):
+            if self.gas_temperature_K is None:
+                raise ValueError("uniform-slab self-absorption transfer requires gas_temperature_K")
+            if self.forward.transfer == "uniform_slab_grid_v1" and self.forward.policy != "physical_voigt_v1":
+                raise ValueError("uniform_slab_grid_v1 requires forward.policy='physical_voigt_v1'")
         if self.forward is None or self.forward.policy == "thin_gaussian_v1":
             if self.grid_intervals > 300_000:
                 raise ValueError("wavelength grid exceeds 300000 intervals; narrow the band")
@@ -428,13 +475,26 @@ class CRForwardSpectrum(StrictModel):
     species_emissivity_W_m3_sr_nm: dict[str, list[FiniteFloat]] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+    emissivity_basis: Literal["intrinsic"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="For slab results, distinguishes intrinsic emissivity from legacy path-normalized radiance.",
+    )
     peak_normalization_W_m2_sr_nm: FiniteFloat
     relative_to_total_peak: list[FiniteFloat] | None
-    analytic_window_radiance_W_m2_sr: FiniteFloat
-    sampled_window_radiance_W_m2_sr: FiniteFloat
-    out_of_window_line_radiance_W_m2_sr: FiniteFloat
+    analytic_window_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Line-profile integral over the window; optically thin for grid slab transfer.",
+    )
+    sampled_window_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Integral of the returned sampled spectrum, after transfer where enabled.",
+    )
+    out_of_window_line_radiance_W_m2_sr: FiniteFloat = Field(
+        description="Outside-window line radiance on the discrete-line basis, optically thin for grid slab transfer.",
+    )
     charge_neutrality_relative_error: FiniteFloat | None
     broadening_summary: dict[str, Any] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    transfer_summary: dict[str, Any] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
 
@@ -516,6 +576,9 @@ class CRResearchResult(StrictModel):
     process_fluxes_m3_s: dict[str, FiniteFloat] | None = Field(
         default=None, exclude_if=lambda value: value is None,
         description="Directed event rates in m^-3 s^-1 for the candidate's new processes.",
+    )
+    boundary_diagnostics: dict[str, Any] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
     )
 
 
@@ -716,9 +779,11 @@ def _render_source_voigt(
     *,
     neutral_ar_density_m3: float,
     electron_density_m3: float,
+    intrinsic_radiance_by_id: dict[str, float] | None = None,
 ) -> tuple[
     NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]],
     float, dict[str, float], dict[str, Any], tuple[list[float], list[float], int],
+    NDArray[np.float64], dict[str, NDArray[np.float64]],
 ]:
     assert request.forward is not None and request.gas_temperature_K is not None
     lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
@@ -756,6 +821,23 @@ def _render_source_voigt(
         for t, center in zip(transitions, centers, strict=True) if lo_m <= center <= hi_m
     }
     wavelength, density, components, window, omitted = _sample_voigt_band(lo_m, hi_m, prepared)
+    intrinsic_density, intrinsic_components = density, components
+    if intrinsic_radiance_by_id is not None:
+        thin_power = np.asarray([intrinsic_radiance_by_id[t.transition_id] for t in transitions])
+        thin_prepared = [
+            (species, center, sigma, gamma, thin_power[line_species == species])
+            for species, center, sigma, gamma, _ in prepared
+        ]
+        # Both curves share a grid that passes each curve's own Voigt area check.
+        while True:
+            intrinsic_x, intrinsic_density, intrinsic_components, _, _ = _sample_voigt_band(
+                lo_m, hi_m, thin_prepared, minimum_intervals=len(wavelength) - 1,
+            )
+            if len(intrinsic_x) == len(wavelength):
+                break
+            wavelength, density, components, window, omitted = _sample_voigt_band(
+                lo_m, hi_m, prepared, minimum_intervals=len(intrinsic_x) - 1,
+            )
     combined_summary = dict(broadened.summary)
     combined_summary["grid_intervals"] = len(wavelength) - 1
     combined_summary["window_integration_method"] = "voigt_window_area_v1"
@@ -788,17 +870,20 @@ def _render_source_voigt(
         )
     else:
         observation = ([], [], 0)
-    return wavelength, density, components, window, centers_nm, combined_summary, observation
+    return (
+        wavelength, density, components, window, centers_nm, combined_summary, observation,
+        intrinsic_density, intrinsic_components,
+    )
 
 
 _VoigtLines = tuple[str, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]
 
 
 def _sample_voigt_band(
-    low: float, high: float, prepared: list[_VoigtLines],
+    low: float, high: float, prepared: list[_VoigtLines], *, minimum_intervals: int = 2,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], dict[str, NDArray[np.float64]], float, float]:
     """Sample the Voigt sum with an explicit per-species omitted area budget."""
-    intervals = 2
+    intervals = minimum_intervals
     budget_fraction = 1e-10
     sampling_tolerance = 2e-4
     band_power = omitted_power = 0.0
@@ -862,15 +947,29 @@ def _cr_condition_identity(request: CRResearchRequest, dataset_sha256: str, *, l
         request.gas_temperature_K is not None
         or request.pressure_Pa is not None
         or request.pressure_eos is not None
+        or request.boundary is not None
     )
     if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES or has_state_ext:
-        exact_state = [
+        exact_state: list[Any] = [
             request.model_id, dataset_sha256, temp_policy, request.mode,
             request.te_eV, request.ne_m3, request.total_ar_m3,
         ]
         if has_state_ext:
             exact_state.extend([request.gas_temperature_K, request.pressure_Pa, request.pressure_eos])
-        tag = "continuous-te-state-v1" if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES else "state-ext-v1"
+        if request.boundary is not None:
+            exact_state.append(request.boundary.model_dump(mode="json"))
+            if (
+                request.boundary.escape_factor_mode
+                in ("voigt_slab_self_consistent_v1", "mewe_self_consistent_v1")
+                and request.boundary.escape_length_m is None
+            ):
+                exact_state.append(request.los_m)
+        if temp_policy in CONTINUOUS_TEMPERATURE_POLICIES:
+            tag = "continuous-te-state-v1"
+        elif request.boundary is not None:
+            tag = "open-boundary-v1"
+        else:
+            tag = "state-ext-v1"
         return sha256(json.dumps([tag, exact_state], separators=(",", ":")).encode()).hexdigest()
     state_id = condition_identity(
         model_id=request.model_id, dataset_sha256=dataset_sha256, mode=request.mode,
@@ -902,6 +1001,14 @@ def _cr_spectrum_identities(
     if request.forward.policy == "physical_voigt_v1":
         source_key.extend([
             "voigt_window_area_v1", request.gas_temperature_K,
+            request.forward.include_natural,
+            request.forward.include_van_der_waals,
+            request.forward.include_stark,
+            request.forward.extra_lorentz_hwhm_nm,
+        ])
+    if request.forward.transfer is not None and request.forward.transfer != "optically_thin":
+        source_key.extend([
+            request.forward.transfer, request.gas_temperature_K,
             request.forward.include_natural,
             request.forward.include_van_der_waals,
             request.forward.include_stark,
@@ -1007,6 +1114,290 @@ def _calculate_optical_diagnostics(
     )
 
 
+_SLAB_SUMMARY_LINES: tuple[tuple[str, str], ...] = (
+    ("ArI_811p75", "rad:ArI:T07->ArI:T02"),
+    ("ArI_750p59", "rad:ArI:T15->ArI:T05"),
+    ("ArI_763p72", "rad:ArI:T10->ArI:T02"),
+    ("ArI_912p55", "rad:ArI:T06->ArI:T02"),
+    ("ArII_434p93", "rad:ArII:T27->ArII:T08"),
+    ("ArII_480p74", "rad:ArII:T24->ArII:T08"),
+)
+
+
+def _group_transitions_with_vacuum_centers(
+    data: AtomicKineticDataset,
+    predicate: Any | None = None,
+) -> list[tuple[Any, NDArray[np.float64]]]:
+    groups: list[tuple[Any, NDArray[np.float64]]] = []
+    for medium in WavelengthMedium:
+        selected = [
+            tr for tr in data.snapshot.transitions
+            if tr.wavelength_medium is medium and (predicate is None or predicate(tr))
+        ]
+        if not selected:
+            continue
+        centers, _ = line_centers_for_medium(selected, WavelengthMedium.VACUUM)
+        groups.append((selected, centers))
+    return groups
+
+
+def _build_escape_evaluator(
+    data: AtomicKineticDataset,
+    request: CRResearchRequest,
+    *,
+    ne_m3: float,
+) -> EscapeEvaluator:
+    assert request.boundary is not None and request.gas_temperature_K is not None
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    ar1_ids = [lv.level_id for lv in data.snapshot.levels if lv.species == "ArI"]
+    if request.boundary.trapping_scope == "vuv_resonance_4s":
+        allowed = {DEFAULT_RESONANCE_1S4_ID, DEFAULT_RESONANCE_1S2_ID}
+        groups = _group_transitions_with_vacuum_centers(data, lambda tr: tr.transition_id in allowed)
+    else:
+        groups = _group_transitions_with_vacuum_centers(
+            data,
+            lambda tr: (
+                levels[tr.upper_level_id].species == "ArI"
+                and tr.lower_level_id in LOWER_TRAPPING_LEVEL_IDS
+            ),
+        )
+    escape_length_m = (
+        float(request.boundary.escape_length_m)
+        if request.boundary.escape_length_m is not None
+        else 0.5 * float(request.los_m)
+    )
+    use_voigt = request.boundary.escape_factor_mode == "voigt_slab_self_consistent_v1"
+    fwd = request.forward
+    inc_nat = True if fwd is None or fwd.include_natural is None else fwd.include_natural
+    inc_vdw = True if fwd is None or fwd.include_van_der_waals is None else fwd.include_van_der_waals
+    inc_stark = False if fwd is None or fwd.include_stark is None else fwd.include_stark
+    extra_nm = 0.0 if fwd is None or fwd.extra_lorentz_hwhm_nm is None else fwd.extra_lorentz_hwhm_nm
+    tg_k = float(request.gas_temperature_K)
+
+    prepared = [
+        (
+            selected,
+            centers,
+            np.asarray([tr.einstein_a_s for tr in selected], dtype=np.float64),
+            np.asarray(
+                [levels[tr.upper_level_id].degeneracy / levels[tr.lower_level_id].degeneracy for tr in selected],
+                dtype=np.float64,
+            ),
+        )
+        for selected, centers in groups
+    ]
+
+    def evaluator(pop_map: Mapping[str, float]) -> dict[str, tuple[float, float]]:
+        neutral = sum(float(pop_map.get(sid, 0.0)) for sid in ar1_ids)
+        result: dict[str, tuple[float, float]] = {}
+        for selected, centers, a_vals, weight_ratio in prepared:
+            widths = compute_cr_physical_broadening(
+                data, selected, centers,
+                gas_temperature_K=tg_k,
+                neutral_ar_density_m3=neutral,
+                electron_density_m3=ne_m3,
+                electron_temperature_eV=request.te_eV,
+                include_natural=inc_nat,
+                include_van_der_waals=inc_vdw,
+                include_stark=inc_stark,
+                extra_lorentz_hwhm_nm=extra_nm,
+            )
+            tau0 = signed_line_center_optical_depth(
+                centers, a_vals,
+                np.asarray([pop_map.get(tr.lower_level_id, 0.0) for tr in selected], dtype=np.float64),
+                np.asarray([pop_map.get(tr.upper_level_id, 0.0) for tr in selected], dtype=np.float64),
+                weight_ratio, widths.sigma_m, widths.gamma_m, escape_length_m,
+            )
+            if use_voigt:
+                betas = voigt_slab_escape_factor(tau0, widths.sigma_m, widths.gamma_m)
+                for tr, beta_val, tau_val in zip(selected, betas, tau0, strict=True):
+                    result[tr.transition_id] = (float(beta_val), float(tau_val))
+            else:
+                for tr, tau_val in zip(selected, tau0, strict=True):
+                    result[tr.transition_id] = (mewe_escape_factor(float(tau_val)), float(tau_val))
+        return result
+
+    return evaluator
+
+
+def _apply_uniform_slab_isolated_transfer(
+    data: AtomicKineticDataset,
+    request: CRResearchRequest,
+    thin_radiance: Mapping[str, float],
+    populations: Mapping[str, float],
+    *,
+    neutral_ar_density_m3: float,
+    electron_density_m3: float,
+) -> tuple[dict[str, float], dict[str, Any]]:
+    assert request.forward is not None and request.gas_temperature_K is not None
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    inc_nat = request.forward.include_natural is not False
+    inc_vdw = request.forward.include_van_der_waals is not False
+    inc_stark = request.forward.include_stark is True
+    extra_nm = request.forward.extra_lorentz_hwhm_nm or 0.0
+    emergent = dict(thin_radiance)
+    theta_by_id: dict[str, float] = {}
+    tau0_by_id: dict[str, float] = {}
+    max_tau0 = 0.0
+    thick_count = 0
+    inverted_count = 0
+    for selected, centers in _group_transitions_with_vacuum_centers(data):
+        widths = compute_cr_physical_broadening(
+            data, selected, centers,
+            gas_temperature_K=request.gas_temperature_K,
+            neutral_ar_density_m3=neutral_ar_density_m3,
+            electron_density_m3=electron_density_m3,
+            electron_temperature_eV=request.te_eV,
+            include_natural=inc_nat,
+            include_van_der_waals=inc_vdw,
+            include_stark=inc_stark,
+            extra_lorentz_hwhm_nm=extra_nm,
+        )
+        tau0 = signed_line_center_optical_depth(
+            centers,
+            np.asarray([tr.einstein_a_s for tr in selected], dtype=np.float64),
+            np.asarray([populations[tr.lower_level_id] for tr in selected], dtype=np.float64),
+            np.asarray([populations[tr.upper_level_id] for tr in selected], dtype=np.float64),
+            np.asarray(
+                [levels[tr.upper_level_id].degeneracy / levels[tr.lower_level_id].degeneracy for tr in selected],
+                dtype=np.float64,
+            ),
+            widths.sigma_m, widths.gamma_m, request.los_m,
+        )
+        thetas = voigt_slab_escape_factor(tau0, widths.sigma_m, widths.gamma_m)
+        for tr, tau_val, theta_val in zip(selected, tau0, thetas, strict=True):
+            t_f = float(tau_val)
+            th_f = float(theta_val)
+            tau0_by_id[tr.transition_id] = t_f
+            theta_by_id[tr.transition_id] = th_f
+            emergent[tr.transition_id] = float(thin_radiance[tr.transition_id]) * th_f
+            if t_f > max_tau0:
+                max_tau0 = t_f
+            if t_f > 0.1:
+                thick_count += 1
+            if t_f < 0.0:
+                inverted_count += 1
+
+    key_transmission = {
+        label: {
+            "transition_id": tid,
+            "tau0": tau0_by_id[tid],
+            "transmission": theta_by_id[tid],
+            "thin_radiance_W_m2_sr": float(thin_radiance[tid]),
+            "emergent_radiance_W_m2_sr": float(emergent[tid]),
+        }
+        for label, tid in _SLAB_SUMMARY_LINES
+        if tid in emergent
+    }
+    return emergent, {
+        "transfer_mode": "uniform_slab_isolated_v1",
+        "discrete_line_fields_transfer": "emergent_isolated_line",
+        "thin_full_line_radiance_W_m2_sr": float(sum(thin_radiance.values())),
+        "emergent_full_line_radiance_W_m2_sr": float(sum(emergent.values())),
+        "max_line_center_optical_depth": float(max_tau0),
+        "optically_thick_line_count": thick_count,
+        "inverted_line_count": inverted_count,
+        "key_line_transmission": key_transmission,
+        "simulation_assumption_only": True,
+    }
+
+
+def _apply_uniform_slab_grid_transfer(
+    data: AtomicKineticDataset,
+    request: CRResearchRequest,
+    wavelength_m: NDArray[np.float64],
+    thin_density: NDArray[np.float64],
+    components: Mapping[str, NDArray[np.float64]],
+    populations: Mapping[str, float],
+    *,
+    neutral_ar_density_m3: float,
+    electron_density_m3: float,
+) -> tuple[NDArray[np.float64], dict[str, NDArray[np.float64]], dict[str, Any]]:
+    assert request.forward is not None and request.gas_temperature_K is not None
+    lo_m, hi_m = request.min_nm * 1e-9, request.max_nm * 1e-9
+    margin_m = 2.0e-9
+    levels = {level.level_id: level for level in data.snapshot.levels}
+    inc_nat = request.forward.include_natural is not False
+    inc_vdw = request.forward.include_van_der_waals is not False
+    inc_stark = request.forward.include_stark is True
+    extra_nm = request.forward.extra_lorentz_hwhm_nm or 0.0
+    tau_grid = np.zeros_like(wavelength_m, dtype=np.float64)
+    prefactor = request.los_m / (8.0 * math.pi * float(speed_of_light))
+    thick_count = 0
+    inverted_count = 0
+    max_tau0 = 0.0
+    tau0_by_id: dict[str, float] = {}
+    for selected, centers in _group_transitions_with_vacuum_centers(data):
+        mask = (centers >= lo_m - margin_m) & (centers <= hi_m + margin_m)
+        if not np.any(mask):
+            continue
+        sub_centers = centers[mask]
+        sub_tr = [selected[i] for i in np.flatnonzero(mask)]
+        widths = compute_cr_physical_broadening(
+            data, sub_tr, sub_centers,
+            gas_temperature_K=request.gas_temperature_K,
+            neutral_ar_density_m3=neutral_ar_density_m3,
+            electron_density_m3=electron_density_m3,
+            electron_temperature_eV=request.te_eV,
+            include_natural=inc_nat,
+            include_van_der_waals=inc_vdw,
+            include_stark=inc_stark,
+            extra_lorentz_hwhm_nm=extra_nm,
+        )
+        lower_n = np.asarray([populations[tr.lower_level_id] for tr in sub_tr], dtype=np.float64)
+        upper_n = np.asarray([populations[tr.upper_level_id] for tr in sub_tr], dtype=np.float64)
+        weight_ratio = np.asarray(
+            [levels[tr.upper_level_id].degeneracy / levels[tr.lower_level_id].degeneracy for tr in sub_tr],
+            dtype=np.float64,
+        )
+        a_vals = np.asarray([tr.einstein_a_s for tr in sub_tr], dtype=np.float64)
+        tau0 = signed_line_center_optical_depth(
+            sub_centers, a_vals, lower_n, upper_n, weight_ratio,
+            widths.sigma_m, widths.gamma_m, request.los_m,
+        )
+        pop_diff = weight_ratio * lower_n - upper_n
+        for tr, c_m, a_s, diff, s_m, g_m, t0 in zip(
+            sub_tr, sub_centers, a_vals, pop_diff, widths.sigma_m, widths.gamma_m, tau0, strict=True,
+        ):
+            t0_f = float(t0)
+            tau0_by_id[tr.transition_id] = t0_f
+            if t0_f > max_tau0:
+                max_tau0 = t0_f
+            if t0_f > 0.1:
+                thick_count += 1
+            if t0_f < 0.0:
+                inverted_count += 1
+                continue
+            if diff <= 0.0:
+                continue
+            tau_grid += (prefactor * float(c_m) ** 4 * float(a_s) * float(diff)) * render_voigt_line(
+                wavelength_m, float(c_m), float(s_m), float(g_m),
+            )
+
+    transfer = propagate_uniform_slab_on_grid(
+        wavelength_m, thin_density, tau_grid, wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    slab_factor = np.divide(-np.expm1(-tau_grid), tau_grid, out=np.ones_like(tau_grid), where=tau_grid > 0)
+    emergent_components = {key: value * slab_factor for key, value in components.items()}
+    thin_window = float(np.trapezoid(thin_density, wavelength_m))
+    emergent_window = float(np.trapezoid(transfer.emergent_spectral_radiance, wavelength_m))
+    return transfer.emergent_spectral_radiance, emergent_components, {
+        "transfer_mode": "uniform_slab_grid_v1",
+        "thin_window_radiance_W_m2_sr": thin_window,
+        "emergent_window_radiance_W_m2_sr": emergent_window,
+        "max_grid_optical_depth": float(np.max(tau_grid)) if tau_grid.size else 0.0,
+        "max_line_center_optical_depth": float(max_tau0),
+        "optically_thick_line_count": thick_count,
+        "inverted_line_count": inverted_count,
+        "window_tau0_by_transition": {
+            label: tau0_by_id[tid] for label, tid in _SLAB_SUMMARY_LINES if tid in tau0_by_id
+        },
+        "discrete_line_fields_transfer": "optically_thin",
+        "analytic_window_radiance_basis": "optically_thin",
+        "simulation_assumption_only": True,
+    }
+
+
 def run_cr_research_spectrum(
     request: CRResearchRequest, *, asset_root: Path | str | None = None,
     registry_path: Path | None = None, loaded: LoadedCRResearchModel | None = None,
@@ -1021,6 +1412,8 @@ def run_cr_research_spectrum(
     supported_modes = [str(value) for value in entry.get("supported_modes", DEFAULT_SUPPORTED_MODES)]
     if request.optical_diagnostics is not None and entry.get("model_scope", "full_coupled_cr") != "full_coupled_cr":
         raise ValueError("optical diagnostics require a full coupled argon CR model")
+    if request.boundary is not None and entry.get("model_scope", "full_coupled_cr") != "full_coupled_cr":
+        raise ValueError("open-boundary DCMS mode requires a full coupled argon CR model")
     if request.mode not in supported_modes:
         raise ValueError(
             f"mode {request.mode!r} is not supported for model {request.model_id}; "
@@ -1034,8 +1427,18 @@ def run_cr_research_spectrum(
                 f"electron temperature {float(request.te_eV):g} eV outside hard domain [{lo:g}, {hi:g}] eV "
                 f"for model {request.model_id}"
             )
+        if (
+            request.boundary is not None
+            and request.boundary.hot_electron_temperature_eV is not None
+            and not lo <= float(request.boundary.hot_electron_temperature_eV) <= hi
+        ):
+            raise ValueError(
+                f"hot electron temperature {float(request.boundary.hot_electron_temperature_eV):g} eV "
+                f"outside hard domain [{lo:g}, {hi:g}] eV for model {request.model_id}"
+            )
     temp_policy = _effective_temperature_policy(request)
     is_continuous_te = temp_policy in CONTINUOUS_TEMPERATURE_POLICIES
+    is_open_boundary = request.boundary is not None
     resolved_total_ar_m3, state_conversion = _resolve_total_ar_density(request, data, temp_policy)
     identity = _Condition(
         mode=request.mode, te_eV=request.te_eV, ne_m3=request.ne_m3,
@@ -1043,11 +1446,40 @@ def run_cr_research_spectrum(
     )
     match = match_condition(entry, **identity)
     start = time.perf_counter()
-    metrics = solve_and_measure(
-        data, roles=model_state_roles(entry, data), los_m=request.los_m,
-        temperature_policy=temp_policy, process_flux_source_id=entry.get("process_flux_source_id"),
-        **identity,
-    )
+    boundary_diagnostics: dict[str, Any] | None = None
+    if request.boundary is not None:
+        assert request.ne_m3 is not None
+        escape_eval = (
+            _build_escape_evaluator(data, request, ne_m3=float(request.ne_m3))
+            if request.boundary.escape_factor_mode
+            in ("voigt_slab_self_consistent_v1", "mewe_self_consistent_v1")
+            else None
+        )
+        solved = solve_atomic_kinetic_dataset_open_boundary(
+            data,
+            te_eV=request.te_eV,
+            ne_m3=float(request.ne_m3),
+            total_ar_m3=resolved_total_ar_m3,
+            boundary=request.boundary,
+            temperature_policy=temp_policy,
+            escape_evaluator=escape_eval,
+        )
+        boundary_diagnostics = solved.get("boundary_diagnostics")
+        metrics = compute_cr_metrics(
+            data,
+            solved,
+            model_state_roles(entry, data),
+            los_m=request.los_m,
+            temperature_policy=temp_policy,
+            process_flux_source_id=entry.get("process_flux_source_id"),
+        )
+        metrics["temperature_evaluation_diagnostics"] = solved.get("temperature_evaluation_diagnostics")
+    else:
+        metrics = solve_and_measure(
+            data, roles=model_state_roles(entry, data), los_m=request.los_m,
+            temperature_policy=temp_policy, process_flux_source_id=entry.get("process_flux_source_id"),
+            **identity,
+        )
     solve_s = time.perf_counter() - start
     eval_diag = metrics.get("temperature_evaluation_diagnostics") or {}
     on_all_nodes = eval_diag.get("on_all_nodes")
@@ -1056,7 +1488,17 @@ def run_cr_research_spectrum(
         raise ValueError("CR numerical solution failed validation: missing solver acceptance")
     require_solution_acceptance(acceptance, mode=request.mode)
     start = time.perf_counter()
-    radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
+    thin_radiance = thin_line_radiances(data, metrics["populations_m3"], line_of_sight_m=request.los_m)
+    radiance = thin_radiance
+    transfer_mode = request.forward.transfer if request.forward is not None else None
+    transfer_summary: dict[str, Any] | None = None
+    n_ar1_solved = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
+    if transfer_mode == "uniform_slab_isolated_v1":
+        radiance, transfer_summary = _apply_uniform_slab_isolated_transfer(
+            data, request, radiance, metrics["populations_m3"],
+            neutral_ar_density_m3=n_ar1_solved,
+            electron_density_m3=float(metrics["ne_m3"]),
+        )
     observation_id, source_id, instrument_id = cr_spectrum_identities(request, entry["dataset_sha256"])
     diagnostics = None
     forward = None
@@ -1068,18 +1510,37 @@ def run_cr_research_spectrum(
     else:
         broadening_summary: dict[str, Any] | None = None
         pixel_x, expected, saturated = [], [], 0
+        thin_window_sum = 0.0
         if request.forward is not None and request.forward.policy == "physical_voigt_v1":
-            n_ar1 = resolved_total_ar_m3 * float(metrics["fractions"].get("ArI", 0.0))
-            wavelength, density, components, window, centers_nm, broadening_summary, observation = _render_source_voigt(
+            (
+                wavelength, density, components, window, centers_nm, broadening_summary, observation,
+                intrinsic_density, intrinsic_components,
+            ) = _render_source_voigt(
                 data, radiance, request,
-                neutral_ar_density_m3=n_ar1,
+                neutral_ar_density_m3=n_ar1_solved,
                 electron_density_m3=float(metrics["ne_m3"]),
+                intrinsic_radiance_by_id=thin_radiance if transfer_mode == "uniform_slab_isolated_v1" else None,
             )
+            thin_window_sum = window
             pixel_x, expected, saturated = observation
+            if transfer_mode == "uniform_slab_grid_v1":
+                density, components, transfer_summary = _apply_uniform_slab_grid_transfer(
+                    data, request, wavelength, density, components, metrics["populations_m3"],
+                    neutral_ar_density_m3=n_ar1_solved,
+                    electron_density_m3=float(metrics["ne_m3"]),
+                )
+                if instrument_id is not None:
+                    pixel_x, expected, saturated = _observe_source(wavelength, density, request)
         else:
             wavelength, density, components, window, centers_nm = _render_source(
                 data, radiance, request, request.grid_intervals, decompose=True,
             )
+            thin_window_sum = window
+            intrinsic_density, intrinsic_components = density, components
+            if transfer_mode == "uniform_slab_isolated_v1":
+                _, intrinsic_density, intrinsic_components, _, _ = _render_source(
+                    data, thin_radiance, request, request.grid_intervals, decompose=True,
+                )
         if request.optical_diagnostics is not None:
             diagnostics = _calculate_optical_diagnostics(
                 data, request, source_id, wavelength, metrics["populations_m3"], float(metrics["ne_m3"]),
@@ -1090,17 +1551,19 @@ def run_cr_research_spectrum(
             source_identity=source_id,
             instrument_identity=instrument_id,
             species_radiance_W_m2_sr_nm={key: (value * 1e-9).tolist() for key, value in components.items()},
-            emissivity_W_m3_sr_nm=(density / request.los_m * 1e-9).tolist(),
+            emissivity_W_m3_sr_nm=(intrinsic_density / request.los_m * 1e-9).tolist(),
             species_emissivity_W_m3_sr_nm={
-                key: (value / request.los_m * 1e-9).tolist() for key, value in components.items()
+                key: (value / request.los_m * 1e-9).tolist() for key, value in intrinsic_components.items()
             },
+            emissivity_basis="intrinsic" if transfer_summary is not None else None,
             peak_normalization_W_m2_sr_nm=peak * 1e-9,
             relative_to_total_peak=(density / peak).tolist() if peak > 0 else None,
             analytic_window_radiance_W_m2_sr=window,
             sampled_window_radiance_W_m2_sr=float(np.trapezoid(density, wavelength)),
-            out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - window),
+            out_of_window_line_radiance_W_m2_sr=max(0.0, float(sum(radiance.values())) - thin_window_sum),
             charge_neutrality_relative_error=metrics.get("charge_neutrality_relative_error"),
             broadening_summary=broadening_summary,
+            transfer_summary=transfer_summary,
         )
         if instrument_id is not None and broadening_summary is None:
             if (
@@ -1123,11 +1586,32 @@ def run_cr_research_spectrum(
             species=species.get(t.upper_level_id),
         ) for t in data.snapshot.transitions
     ]
+    if transfer_mode == "uniform_slab_isolated_v1":
+        transfer_label = "Optically thick uniform-slab isolated-line self-absorption applied (simulation_assumption_only; gain clamped to zero)."
+    elif transfer_mode == "uniform_slab_grid_v1":
+        transfer_label = (
+            "Optically thick uniform-slab pointwise Voigt self-absorption applied to gridded spectra "
+            "and detector counts (simulation_assumption_only; gain clamped to zero; discrete line "
+            "summary fields remain optically thin)."
+        )
+    else:
+        transfer_label = "Optically thin source"
     warnings = [
-        ("Theory only. Optically thin source with physical intrinsic Voigt broadening."
+        (f"Theory only. {transfer_label} with physical intrinsic Voigt broadening."
          if request.forward and request.forward.policy == "physical_voigt_v1"
-         else "Theory only. Optically thin source with user-specified intrinsic Gaussian width."),
+         else f"Theory only. {transfer_label} with user-specified intrinsic Gaussian width."),
     ]
+    if is_open_boundary:
+        warnings.append(
+            "Open-boundary DCMS research candidate: nucleus-conserving wall recycling and/or "
+            "radiation trapping applied (simulation_assumption_only; does not inherit closed-0D domain)."
+        )
+        if request.boundary is not None and request.boundary.hot_electron_fraction > 0.0:
+            warnings.append(
+                "Bi-Maxwellian EEDF linear rate superposition applied "
+                "(simulation_assumption_only; three-body recombination uses approximate linear blend "
+                "and Bohm speed uses harmonic-mean effective electron temperature)."
+            )
     pixel_spacing_nm = (request.max_nm - request.min_nm) / request.pixel_count
     if source_id is None or instrument_id is not None:
         warnings.append("Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.")
@@ -1154,14 +1638,23 @@ def run_cr_research_spectrum(
         )
     elif request.model_id in MCELROY_MODEL_IDS:
         warnings.append(MCELROY_NODES_WARNING)
-    if is_continuous_te:
+    if is_open_boundary:
+        assert request.boundary is not None
+        applicability_status = "OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE"
+        applicability_basis = f"open_boundary:{request.boundary.policy}"
+        temperature_evaluation_label = (
+            temp_policy if is_continuous_te else (
+                MCELROY_TEMPERATURE_POLICY if request.model_id in MCELROY_MODEL_IDS else "legacy_rate_tables"
+            )
+        )
+    elif is_continuous_te:
         applicability_status = (
             "CONTINUOUS_TE_RESEARCH_CANDIDATE_ONNODE"
             if on_all_nodes
             else "CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID"
         )
         applicability_basis = f"continuous_temperature_candidate:{temp_policy}"
-        temperature_evaluation_label: str = temp_policy
+        temperature_evaluation_label = temp_policy
     else:
         applicability_status = match["applicability_status"]
         applicability_basis = match["applicability_basis"]
@@ -1172,6 +1665,7 @@ def run_cr_research_spectrum(
         request.gas_temperature_K is not None
         or request.pressure_Pa is not None
         or request.pressure_eos is not None
+        or is_open_boundary
     )
     resolved_condition_identity = (
         _cr_condition_identity(request, entry["dataset_sha256"], legacy_rounded=True)
@@ -1180,15 +1674,15 @@ def run_cr_research_spectrum(
             model_id=request.model_id, dataset_sha256=entry["dataset_sha256"], **identity,
         )
     )
-    if not is_continuous_te and not match["in_primary_applicability_domain"]:
+    if not is_continuous_te and not is_open_boundary and not match["in_primary_applicability_domain"]:
         warnings.append(
             "Restricted, exploratory, or unverified condition; no high-confidence diagnosis.",
         )
-    if not is_continuous_te and match["observed_truncation_differences"] is not None:
+    if not is_continuous_te and not is_open_boundary and match["observed_truncation_differences"] is not None:
         warnings.append(
             "Truncation differences are empirical comparisons, not mathematical error bounds.",
         )
-    elif not is_continuous_te and not match["scanned_condition"]:
+    elif not is_continuous_te and not is_open_boundary and not match["scanned_condition"]:
         warnings.append("No model-bound truncation comparison at this condition.")
     model_scope = str(entry.get("model_scope", "full_coupled_cr"))
     if model_scope == "internal_ar2_fixed_density_comparison":
@@ -1197,9 +1691,34 @@ def run_cr_research_spectrum(
             "no Ar I/Ar III cross-charge closure is provided or claimed.",
         )
     row = match["matched_row"] or {}
-    key_metric = metrics.get("key_lines_W_m2_sr", {})
-    metric_status = metrics.get("metric_status", {})
-    key_status = metric_status.get("key_line_status", {}) if isinstance(metric_status, dict) else {}
+    if transfer_mode == "uniform_slab_isolated_v1":
+        visible_line_sum = band_radiance_sum(data, radiance, min_nm=300.0, max_nm=900.0)
+        full_line_sum = float(sum(radiance.values()))
+        key_metric, _missing_keys, key_reasons = key_line_radiances_checked(data, radiance)
+        key_status = {
+            name: ("defined" if name in key_metric else key_reasons.get(name, "missing"))
+            for name in KEY_LINES
+        }
+        visible_map = {
+            tr.transition_id: radiance[tr.transition_id]
+            for tr in data.snapshot.transitions
+            if 300.0 <= float(tr.wavelength_nm) <= 900.0
+        }
+        max_vis = max(visible_map.values()) if visible_map else 0.0
+        main_pairs = sorted(
+            ((tid, float(val)) for tid, val in visible_map.items() if val >= max_vis * 0.01),
+            key=lambda pair: -pair[1],
+        )[:10]
+        main_line_rows: list[dict[str, Any]] = [
+            {"transition_id": tid, "radiance_W_m2_sr": val} for tid, val in main_pairs
+        ]
+    else:
+        visible_line_sum = metrics["visible_NIR_300_900_line_sum_W_m2_sr"]
+        full_line_sum = metrics["full_band_line_sum_W_m2_sr"]
+        key_metric = metrics.get("key_lines_W_m2_sr", {})
+        metric_status = metrics.get("metric_status", {})
+        key_status = metric_status.get("key_line_status", {}) if isinstance(metric_status, dict) else {}
+        main_line_rows = metrics.get("main_lines", [])
     key_lines = [
         CRResearchKeyLine(
             name=name, transition_id=str(spec["transition_id"]),
@@ -1211,7 +1730,7 @@ def run_cr_research_spectrum(
     ]
     transition_by_id = {transition.transition_id: transition for transition in data.snapshot.transitions}
     main_lines: list[CRResearchMainLine] = []
-    for item in metrics.get("main_lines", []):
+    for item in main_line_rows:
         transition = transition_by_id.get(str(item.get("transition_id")))
         if transition is None:
             continue
@@ -1223,6 +1742,7 @@ def run_cr_research_spectrum(
             wavelength_medium=transition.wavelength_medium,
             radiance_W_m2_sr=float(item["radiance_W_m2_sr"]),
         ))
+    no_closed_domain = is_continuous_te or is_open_boundary
     return CRResearchResult(
         model_id=request.model_id, model_version=entry["version_label"],
         dataset_sha256=entry["dataset_sha256"], dataset_schema_version=data.schema_version,
@@ -1234,11 +1754,11 @@ def run_cr_research_spectrum(
         input=request, applicability_status=applicability_status,
         applicability_basis=applicability_basis,
         temperature_evaluation=temperature_evaluation_label,
-        truncation_passed=None if is_continuous_te else match["truncation_passed"],
-        adjacent_update_passed=None if is_continuous_te else match["adjacent_update_passed"],
-        observed_truncation_differences=None if is_continuous_te else match["observed_truncation_differences"],
-        observed_net_flux_abs_differences_m3_s=None if is_continuous_te else match["observed_net_flux_abs_differences_m3_s"],
-        failed_criteria=[] if is_continuous_te else row.get("failed_criteria", []), warnings=warnings,
+        truncation_passed=None if no_closed_domain else match["truncation_passed"],
+        adjacent_update_passed=None if no_closed_domain else match["adjacent_update_passed"],
+        observed_truncation_differences=None if no_closed_domain else match["observed_truncation_differences"],
+        observed_net_flux_abs_differences_m3_s=None if no_closed_domain else match["observed_net_flux_abs_differences_m3_s"],
+        failed_criteria=[] if no_closed_domain else row.get("failed_criteria", []), warnings=warnings,
         ne_m3=metrics["ne_m3"], solver_acceptance=acceptance,
         full_matrix_normalized_residual=metrics["full_matrix_normalized_residual"],
         total_density_relative_error=metrics["total_density_relative_error"],
@@ -1246,8 +1766,8 @@ def run_cr_research_spectrum(
         line_count=len(radiance), lines=lines, theory_wavelength_nm=theory_x,
         theory_radiance_W_m2_sr_nm=theory_y, instrument_pixel_nm=pixel_x,
         instrument_expected_counts=expected, instrument_saturated_pixels=saturated,
-        visible_line_radiance_W_m2_sr=metrics["visible_NIR_300_900_line_sum_W_m2_sr"],
-        full_line_radiance_W_m2_sr=metrics["full_band_line_sum_W_m2_sr"],
+        visible_line_radiance_W_m2_sr=visible_line_sum,
+        full_line_radiance_W_m2_sr=full_line_sum,
         key_lines=key_lines, main_lines=main_lines, model_scope=model_scope,
         license_access=_license_for_entry(entry),
         timings_s={"asset_load": model.load_s, "solve_and_metrics": solve_s,
@@ -1256,4 +1776,5 @@ def run_cr_research_spectrum(
         state_conversion=state_conversion,
         optical_diagnostics=diagnostics,
         process_fluxes_m3_s=metrics.get("selected_process_fluxes_m3_s"),
+        boundary_diagnostics=boundary_diagnostics,
     )

@@ -1,7 +1,8 @@
-import { expect, test, type Page, type Response } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page, type Response } from '@playwright/test'
 
 const virtual = '/api/scene-lab/virtual'
 const researchPath = `${virtual}/coupled-cr/research`
+const dcmsFixtureModel = 'synthetic_dcms_e2e'
 const workspaces = ['氩 CR 模拟', '参数扫描与模型对照', '光谱分析', '数据与结果', '系统与高级功能']
 
 type CatalogModel = {
@@ -280,4 +281,68 @@ test('advanced workspace preserves legacy tools without duplicate CR entry and s
   await expect(page.getByRole('heading', { name: '氩 CR 模拟', exact: true })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(2)
+})
+
+async function exerciseOpenBoundaryDcms(page: Page, request: APIRequestContext, requestedModel: string) {
+  const catalog = await (await request.get(`${virtual}/coupled-cr/models`)).json()
+  const model = fixedNeCandidates(catalog).find((item) => item.model_id === requestedModel && supportsTe(item, 2.0))
+  if (!model) throw new Error(`open-boundary DCMS E2E model unavailable: ${requestedModel}`)
+
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.locator('select[name="model"]').selectOption(model.model_id)
+  await page.getByText('DCMS 开放边界与自吸收（研究假设）', { exact: true }).click()
+  await page.getByRole('button', { name: '载入典型 DCMS 氩工况（0.55 Pa, 400 K, 2.0 eV）' }).click()
+  await page.locator('input[name="min"]').fill('740')
+  await page.locator('input[name="max"]').fill('825')
+
+  const responsePromise = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === researchPath && response.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  const response = await responsePromise
+  expect(response.ok(), `open-boundary DCMS request returned HTTP ${response.status()}`).toBe(true)
+
+  await expect(page.getByRole('heading', { name: '氩 CR 理论光谱', exact: true })).toBeVisible()
+  await expect(page.getByTestId('cr-result-context')).toContainText('DCMS 开放边界')
+  await expect(page.getByTestId('cr-result-context')).toContainText('uniform_slab_isolated_v1')
+  await page.getByRole('button', { name: '求解与仪器诊断', exact: true }).click()
+  await expect(page.getByTestId('cr-boundary-diagnostics')).toBeVisible()
+  await expect(page.getByTestId('cr-boundary-diagnostics')).toContainText('voigt_slab_self_consistent_v1')
+  await expect(page.getByTestId('cr-transfer-summary')).toBeVisible()
+  await expect(page.getByTestId('cr-transfer-summary')).toContainText('uniform_slab_isolated_v1')
+
+  const savePromise = page.waitForResponse(
+    (res) => new URL(res.url()).pathname === `${researchPath}/runs` && res.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: '保存到结果', exact: true }).click()
+  const saveRes = await savePromise
+  expect(saveRes.ok(), `open-boundary save returned HTTP ${saveRes.status()}`).toBe(true)
+  const bannerText = await page.getByText(/已完整归档到受控本地运行目录：/).innerText()
+  const match = bannerText.match(/[0-9a-f]{12}/)
+  expect(match, `missing 12-hex run_id in save banner: ${bannerText}`).not.toBeNull()
+  const savedRunId = match![0]
+  const detailRes = await request.get(`${researchPath}/runs/${savedRunId}`)
+  expect(detailRes.ok(), `GET /runs/${savedRunId} returned HTTP ${detailRes.status()}`).toBe(true)
+  const detail = await detailRes.json()
+  expect(detail.result.input.boundary.escape_factor_mode).toBe('voigt_slab_self_consistent_v1')
+  expect(detail.result.boundary_diagnostics.trapping_converged).toBe(true)
+  expect(detail.result.boundary_diagnostics.effective_beta_1s4).toBeLessThan(1)
+  expect(detail.result.forward.emissivity_basis).toBe('intrinsic')
+  expect(detail.result.forward.transfer_summary.transfer_mode).toBe('uniform_slab_isolated_v1')
+  const replay = await request.post(`${researchPath}/runs/${savedRunId}/verify`, { timeout: 120_000 })
+  expect(replay.ok(), await replay.text()).toBe(true)
+  expect(await replay.json()).toMatchObject({ verified: true, provenance_matched: true })
+}
+
+test('open-boundary DCMS calculation, diagnostics and archive replay (synthetic fixture)', async ({ page, request }) => {
+  await exerciseOpenBoundaryDcms(page, request, dcmsFixtureModel)
+})
+
+test('open-boundary DCMS calculation, diagnostics and archive replay (local research model)', async ({ page, request }) => {
+  const modelId = process.env.ARSPECTWIN_E2E_CR_MODEL
+  test.skip(!modelId, 'requires an explicit local research model and matching asset root')
+  expect(modelId).not.toBe(dcmsFixtureModel)
+  test.setTimeout(240_000)
+  await exerciseOpenBoundaryDcms(page, request, modelId!)
 })

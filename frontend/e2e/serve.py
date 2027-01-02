@@ -12,10 +12,12 @@ from backend.main import app
 from backend.routers import run, scene_lab
 from backend.runs import PROJECT_ROOT
 from backend.virtual_lab import VirtualLabService
+from frontend.e2e.dcms_fixture import install_dcms_fixture
 
 
 def main() -> None:
     with TemporaryDirectory(prefix="arspectwin-browser-tests-") as temporary:
+        install_dcms_fixture(Path(temporary))
         service = VirtualLabService(PROJECT_ROOT, Path(temporary))
         run.virtual_lab_service = service
         scene_lab.virtual_lab_service = service

@@ -12,6 +12,11 @@ import type {
 } from '../types/crResearch.ts'
 import type { SpectrumPeakMarker } from '../components/spectrum/SpectrumChart.tsx'
 
+export function slabTransfer(result: CRResearchResult) {
+  const transfer = result.input.forward?.transfer
+  return transfer === 'uniform_slab_grid_v1' || transfer === 'uniform_slab_isolated_v1' ? transfer : null
+}
+
 export const CR_DEFAULT_DRAFT: CRDraft = {
   forward_mode: 'source',
   model_id: '',
@@ -39,6 +44,17 @@ export const CR_DEFAULT_DRAFT: CRDraft = {
   exposure_s: '0.01',
   conversion_counts_m2_sr_per_joule: '1000',
   include_lines: true,
+  open_boundary_enabled: false,
+  ion_loss_mode: 'bohm_unmagnetized_ref_v1',
+  effective_loss_length_m: '0.02',
+  sheath_edge_factor: '0.5',
+  ion_wall_loss_s: '10000',
+  metastable_wall_loss_s: '1000',
+  escape_factor_mode: 'none',
+  escape_length_m: '',
+  hot_electron_fraction: '0',
+  hot_electron_temperature_eV: '4.5',
+  transfer_mode: 'optically_thin',
 }
 
 export const CR_REQUEST_DEFAULTS = {
@@ -71,6 +87,7 @@ export const CR_STATUS_LABELS: Record<string, string> = {
   OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED: '域外探索',
   CONTINUOUS_TE_RESEARCH_CANDIDATE_ONNODE: '连续温度研究候选（节点）',
   CONTINUOUS_TE_RESEARCH_CANDIDATE_OFFGRID: '连续温度研究候选（离网格）',
+  OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE: 'DCMS 开放边界研究候选（含假设）',
   VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE: '无模型专属适用域证据',
   HISTORICAL_MODEL_UPDATE_ONLY: '历史模型（仅更新记录）',
 }
@@ -203,6 +220,22 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
       input.conversion_counts_m2_sr_per_joule ?? CR_REQUEST_DEFAULTS.conversion_counts_m2_sr_per_joule,
     ),
     include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
+    open_boundary_enabled: input.boundary != null,
+    ion_loss_mode: input.boundary?.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1',
+    effective_loss_length_m: input.boundary?.effective_loss_length_m != null
+      ? numberToInput(input.boundary.effective_loss_length_m) : '0.02',
+    sheath_edge_factor: numberToInput(input.boundary?.sheath_edge_factor ?? 0.5),
+    ion_wall_loss_s: input.boundary?.ion_wall_loss_s != null
+      ? numberToInput(input.boundary.ion_wall_loss_s) : '10000',
+    metastable_wall_loss_s: input.boundary != null
+      ? numberToInput(input.boundary.metastable_wall_loss_s ?? 0) : '1000',
+    escape_factor_mode: input.boundary?.escape_factor_mode ?? 'none',
+    escape_length_m: input.boundary?.escape_length_m != null
+      ? numberToInput(input.boundary.escape_length_m) : '',
+    hot_electron_fraction: numberToInput(input.boundary?.hot_electron_fraction ?? 0),
+    hot_electron_temperature_eV: input.boundary?.hot_electron_temperature_eV != null
+      ? numberToInput(input.boundary.hot_electron_temperature_eV) : '4.5',
+    transfer_mode: input.forward?.transfer ?? 'optically_thin',
   }
 }
 
@@ -329,13 +362,87 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
     : parseNumber(draft, 'conversion_counts_m2_sr_per_joule', '计数转换系数', issues, { exclusiveMin: true, min: 0 })
 
   const isVoigt = draft.forward_mode !== 'legacy' && draft.line_policy === 'physical_voigt_v1'
-  const needsGasTemp = draft.density_input_mode === 'pressure' || isVoigt
+  const isSelfConsistentTrapping = draft.open_boundary_enabled && (
+    draft.escape_factor_mode === 'voigt_slab_self_consistent_v1'
+    || draft.escape_factor_mode === 'mewe_self_consistent_v1'
+  )
+  const isSlabTransfer = draft.forward_mode !== 'legacy' && (
+    draft.transfer_mode === 'uniform_slab_isolated_v1'
+    || draft.transfer_mode === 'uniform_slab_grid_v1'
+  )
+  const needsGasTemp = draft.density_input_mode === 'pressure' || isVoigt || isSelfConsistentTrapping || isSlabTransfer
   const gasTemp = needsGasTemp
     ? parseNumber(draft, 'gas_temperature_K', '气体温度 Tg', issues, { exclusiveMin: true, min: 0 })
     : null
   const pressurePa = draft.density_input_mode === 'pressure'
     ? parseNumber(draft, 'pressure_Pa', '气压 p', issues, { exclusiveMin: true, min: 0 })
     : null
+  if (draft.transfer_mode !== 'optically_thin') {
+    if (draft.forward_mode === 'legacy') {
+      issues.push({ field: 'transfer_mode', message: '均匀平板自吸收传输需要显式源谱模式（非旧版）。' })
+    }
+    if (draft.transfer_mode === 'uniform_slab_grid_v1' && draft.line_policy !== 'physical_voigt_v1') {
+      issues.push({ field: 'transfer_mode', message: '逐点网格自吸收（uniform_slab_grid_v1）需要物理展宽 Voigt 线型。' })
+    }
+  }
+  let effLossLen: number | null = null
+  let sheathFactor: number | null = null
+  let ionWallFreq: number | null = null
+  let metaWallFreq: number | null = null
+  let escapeLen: number | null = null
+  let hotFrac: number | null = null
+  let hotTe: number | null = null
+  if (draft.open_boundary_enabled) {
+    if (draft.mode !== 'fixed_ne') {
+      issues.push({ field: 'mode', message: 'DCMS 开放边界模式当前仅支持固定电子密度（fixed_ne）。' })
+    }
+    if (model.model_scope !== 'full_coupled_cr') {
+      issues.push({ field: 'open_boundary_enabled', message: 'DCMS 开放边界模式需要全耦合氩 CR 模型。' })
+    }
+    if (draft.ion_loss_mode === 'bohm_unmagnetized_ref_v1') {
+      effLossLen = parseNumber(draft, 'effective_loss_length_m', '有效离子损失长度 Leff', issues, { exclusiveMin: true, min: 0 })
+      sheathFactor = parseNumber(draft, 'sheath_edge_factor', '鞘边系数 hL', issues, { exclusiveMin: true, min: 0, max: 1 })
+    } else if (draft.ion_loss_mode === 'explicit_frequency') {
+      ionWallFreq = parseNumber(draft, 'ion_wall_loss_s', '离子壁损失频率', issues, { min: 0 })
+    }
+    metaWallFreq = parseNumber(draft, 'metastable_wall_loss_s', '4s 亚稳态壁淬灭频率', issues, { min: 0 })
+    if (isSelfConsistentTrapping && draft.escape_length_m.trim() !== '') {
+      escapeLen = parseNumber(draft, 'escape_length_m', '陷获逃逸长度 Lesc', issues, { exclusiveMin: true, min: 0 })
+    }
+    if (draft.escape_factor_mode === 'explicit') {
+      issues.push({ field: 'escape_factor_mode', message: '显式逃逸因子 beta_1s4/beta_1s2 请通过 CLI --request-file 或 API 指定。' })
+    }
+    hotFrac = parseNumber(draft, 'hot_electron_fraction', '热电子份额 f_hot', issues, { min: 0, max: 0.999999999999 })
+    if (hotFrac !== null && hotFrac >= 1) {
+      issues.push({ field: 'hot_electron_fraction', message: '热电子份额 f_hot 必须小于 1。' })
+    }
+    if (hotFrac !== null && hotFrac > 0) {
+      hotTe = parseNumber(draft, 'hot_electron_temperature_eV', '热电子温度 Te,hot', issues, { exclusiveMin: true, min: 0 })
+      if (hotTe !== null) {
+        if (te !== null && hotTe <= te) {
+          issues.push({ field: 'hot_electron_temperature_eV', message: '热电子温度 Te,hot 必须高于主体电子温度 Te。' })
+        }
+        if (!isContinuousTe && model.temperature_nodes_eV && model.temperature_nodes_eV.length > 0) {
+          const hotNode = model.temperature_nodes_eV.find((value) => Math.abs(value - hotTe!) <= 1e-9)
+          if (hotNode === undefined) {
+            issues.push({
+              field: 'hot_electron_temperature_eV',
+              message: `热电子温度必须位于模型冻结节点（eV）：${model.temperature_nodes_eV.map((value) => value.toFixed(2)).join('、')}。`,
+            })
+          }
+        } else if (model.temperature_bounds_eV) {
+          const [lo, hi] = model.temperature_bounds_eV
+          if (hotTe < lo || hotTe > hi) {
+            issues.push({ field: 'hot_electron_temperature_eV', message: `热电子温度必须在模型硬温度界 ${lo}–${hi} eV 内。` })
+          }
+        }
+      }
+    }
+    warnings.push('DCMS 开放边界与辐射陷获属于研究假设（simulation_assumption_only），不继承闭合 0D 截断适用域。')
+    if (hotFrac !== null && hotFrac > 0) {
+      warnings.push('双麦克斯韦 EEDF 采用速率线性叠加（三体复合为近似线性混合，Bohm 速度使用调和平均有效温度）。')
+    }
+  }
   let gridIntervals: number | null = null
   if (minNm !== null && maxNm !== null && maxNm > minNm && sigma !== null && fwhm !== null && !isVoigt) {
     const observationIntervals = gridIntervalsFor(sigma, fwhm, minNm, maxNm)
@@ -399,6 +506,26 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
       conversion_counts_m2_sr_per_joule: conversion,
       pixel_count: pixels,
       include_lines: draft.include_lines,
+      ...(draft.open_boundary_enabled ? {
+        boundary: {
+          policy: 'dcms_open_boundary_v1',
+          ion_loss_mode: draft.ion_loss_mode,
+          ...(draft.ion_loss_mode === 'bohm_unmagnetized_ref_v1' && effLossLen !== null && sheathFactor !== null ? {
+            effective_loss_length_m: effLossLen,
+            sheath_edge_factor: sheathFactor,
+          } : {}),
+          ...(draft.ion_loss_mode === 'explicit_frequency' && ionWallFreq !== null ? {
+            ion_wall_loss_s: ionWallFreq,
+          } : {}),
+          metastable_wall_loss_s: metaWallFreq ?? 0,
+          escape_factor_mode: draft.escape_factor_mode,
+          ...(isSelfConsistentTrapping && escapeLen !== null ? { escape_length_m: escapeLen } : {}),
+          ...(hotFrac !== null && hotFrac > 0 && hotTe !== null ? {
+            hot_electron_fraction: hotFrac,
+            hot_electron_temperature_eV: hotTe,
+          } : {}),
+        },
+      } : {}),
       ...(draft.forward_mode === 'legacy' ? {} : {
         forward: isVoigt
           ? {
@@ -407,8 +534,13 @@ export function validateCRDraft(draft: CRDraft, model: CRModelInfo | null): CRDr
               include_natural: draft.include_natural,
               include_van_der_waals: draft.include_van_der_waals,
               include_stark: draft.include_stark,
+              ...(draft.transfer_mode !== 'optically_thin' ? { transfer: draft.transfer_mode } : {}),
             }
-          : { policy: 'thin_gaussian_v1', observe: draft.forward_mode === 'observe' },
+          : {
+              policy: 'thin_gaussian_v1',
+              observe: draft.forward_mode === 'observe',
+              ...(draft.transfer_mode !== 'optically_thin' ? { transfer: draft.transfer_mode } : {}),
+            },
       }),
     },
     grid_intervals: gridIntervals,
@@ -439,6 +571,7 @@ export function normalizeRequest(input: CRResearchRequest): CRNormalizedRequest 
     ...(input.pressure_eos != null ? { pressure_eos: input.pressure_eos } : {}),
     ...(input.temperature_policy != null ? { temperature_policy: input.temperature_policy } : {}),
     ...(input.optical_diagnostics ? { optical_diagnostics: input.optical_diagnostics } : {}),
+    ...(input.boundary ? { boundary: input.boundary } : {}),
     ...(input.forward ? { forward: input.forward } : {}),
   }
 }
@@ -471,6 +604,37 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
     || draft.include_van_der_waals !== (request.forward?.include_van_der_waals ?? true)
     || draft.include_stark !== (request.forward?.include_stark ?? false)
   )) return false
+  if (draft.transfer_mode !== (request.forward?.transfer ?? 'optically_thin')) return false
+  if (draft.open_boundary_enabled !== (input.boundary != null)) return false
+  if (input.boundary != null) {
+    const bd = input.boundary
+    if (draft.ion_loss_mode !== (bd.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1')) return false
+    if (draft.ion_loss_mode === 'bohm_unmagnetized_ref_v1' && (
+      !sameNumber(Number(draft.effective_loss_length_m), bd.effective_loss_length_m)
+      || !sameNumber(Number(draft.sheath_edge_factor), bd.sheath_edge_factor ?? 0.5)
+    )) return false
+    if (draft.ion_loss_mode === 'explicit_frequency' && (
+      !sameNumber(Number(draft.ion_wall_loss_s), bd.ion_wall_loss_s)
+    )) return false
+    if (!sameNumber(Number(draft.metastable_wall_loss_s), bd.metastable_wall_loss_s ?? 0)) return false
+    if (draft.escape_factor_mode !== (bd.escape_factor_mode ?? 'none')) return false
+    if ((bd.escape_factor_mode === 'voigt_slab_self_consistent_v1'
+      || bd.escape_factor_mode === 'mewe_self_consistent_v1') && (
+      (draft.escape_length_m.trim() === '' ? null : Number(draft.escape_length_m)) !== (bd.escape_length_m ?? null)
+    )) return false
+    const hotF = bd.hot_electron_fraction ?? 0
+    if (!sameNumber(Number(draft.hot_electron_fraction), hotF)) return false
+    if (hotF > 0 && !sameNumber(Number(draft.hot_electron_temperature_eV), bd.hot_electron_temperature_eV)) return false
+  }
+  const needsTg = input.pressure_Pa != null
+    || draft.line_policy === 'physical_voigt_v1'
+    || (input.boundary != null && (
+      input.boundary.escape_factor_mode === 'voigt_slab_self_consistent_v1'
+      || input.boundary.escape_factor_mode === 'mewe_self_consistent_v1'
+    ))
+    || draft.transfer_mode === 'uniform_slab_isolated_v1'
+    || draft.transfer_mode === 'uniform_slab_grid_v1'
+  if (needsTg && !sameNumber(Number(draft.gas_temperature_K), input.gas_temperature_K)) return false
   return sameNumber(Number(draft.total_ar_m3), request.total_ar_m3)
     && draft.forward_mode === (request.forward ? (request.forward.observe ? 'observe' : 'source') : 'legacy')
     && sameNumber(Number(draft.min_nm), request.min_nm)
@@ -486,6 +650,27 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
     && draft.include_lines === request.include_lines
 }
 
+function boundaryEquals(
+  left: CRResearchRequest['boundary'],
+  right: CRResearchRequest['boundary'],
+): boolean {
+  if (left == null && right == null) return true
+  if (left == null || right == null) return false
+  return (left.policy ?? 'dcms_open_boundary_v1') === (right.policy ?? 'dcms_open_boundary_v1')
+    && (left.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1') === (right.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1')
+    && sameNumber(left.ion_wall_loss_s, right.ion_wall_loss_s)
+    && sameNumber(left.effective_loss_length_m, right.effective_loss_length_m)
+    && sameNumber(left.sheath_edge_factor ?? 0.5, right.sheath_edge_factor ?? 0.5)
+    && sameNumber(left.metastable_wall_loss_s ?? 0, right.metastable_wall_loss_s ?? 0)
+    && (left.escape_factor_mode ?? 'none') === (right.escape_factor_mode ?? 'none')
+    && sameNumber(left.beta_1s4, right.beta_1s4)
+    && sameNumber(left.beta_1s2, right.beta_1s2)
+    && sameNumber(left.escape_length_m, right.escape_length_m)
+    && (left.trapping_scope ?? 'ar1_ground_and_4s') === (right.trapping_scope ?? 'ar1_ground_and_4s')
+    && sameNumber(left.hot_electron_fraction ?? 0, right.hot_electron_fraction ?? 0)
+    && sameNumber(left.hot_electron_temperature_eV, right.hot_electron_temperature_eV)
+}
+
 export function requestEquals(left: CRResearchRequest, right: CRResearchRequest): boolean {
   const a = normalizeRequest(left)
   const b = normalizeRequest(right)
@@ -496,6 +681,8 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
     && (a.forward?.include_van_der_waals ?? null) === (b.forward?.include_van_der_waals ?? null)
     && (a.forward?.include_stark ?? null) === (b.forward?.include_stark ?? null)
     && sameNumber(a.forward?.extra_lorentz_hwhm_nm, b.forward?.extra_lorentz_hwhm_nm)
+    && (a.forward?.transfer ?? 'optically_thin') === (b.forward?.transfer ?? 'optically_thin')
+    && boundaryEquals(a.boundary, b.boundary)
     && sameNumber(a.gas_temperature_K, b.gas_temperature_K)
     && sameNumber(a.pressure_Pa, b.pressure_Pa)
     && a.pressure_eos === b.pressure_eos
@@ -561,6 +748,7 @@ export function applicabilityTone(status: string): 'ok' | 'warn' | 'blocked' | '
   if (status === 'PRIMARY_APPLICABILITY_DOMAIN_CONVERGED') return 'ok'
   if (status === 'SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS') return 'warn'
   if (status === 'OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED') return 'warn'
+  if (status === 'OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE') return 'warn'
   return 'neutral'
 }
 

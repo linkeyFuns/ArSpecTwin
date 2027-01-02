@@ -384,3 +384,51 @@
 4. **科学影响**：不改变 R4.9.4 物理求解数值与截断结论（节点 1/12、离网格 0/6）。DCMS 预演表明： `Te = 1.0 eV` 下 R4.9.4 已消除冻结 McElroy45 中 396.25 nm 异常线霸榜问题，主谱线回到 811.75 / 912.55 / 763.72 nm；但在 `Te = 1.5–2.5 eV` 下闭合 0D CR 产生严重过电离（Ar II+Ar III 达 `44.9%–99.5%`），且因低估 4s 亚稳态密度，窄窗 `tau_0` 仍远小于真实 DCMS。
 5. **已知问题与未运行项**：57 条辐射差异、态分辨跨价态补缺、激发态 DR、闭合 0D 缺少输运/壁损失与共振辐射陷获/4s 自吸收仍待 R4.10；未重跑全量无过滤 pytest 与实验验证。
 6. **接续计划**：R4.9.4a 固定整改提交，起点 `c39082a`｜全新独立只读会话（Antigravity `research` 子智能体，备选 Codex `gpt-6.2-sol`，可用性由接手者核实）｜独立只读审查、高推理｜核对 `MCELROY_MODEL_IDS` 覆盖完整性、组装/验证脚本负例与数据集字节不变、E2E `run_id` 绑定及文档 GFM 格式｜`Critical=0 / Required=0` 且远端 CI 全绿后推送并更新 PR #92，待负责人按 PR #91 → PR #92 顺序合并后启动 R4.10。
+
+
+## R4.10 第一阶段：DCMS 开放边界输运、辐射陷获与自吸收正演（2027-01-01）
+
+1. **改动**：起点 `04f486e`（本地分支 `codex/r4-10-dcms-open-boundary`，未推送）。`src/arspectwin/kinetics/atomic_dataset_solver.py` 抽出 `_assemble_radiative_matrix` 并新增 `include_radiative`；新增纯 L1 `src/arspectwin/kinetics/dcms_boundary.py`；`src/arspectwin/spectra/self_absorption.py` 新增向量化 `voigt_slab_escape_factor`；`src/arspectwin/simulate/cr_research.py` 接入显式可选 `boundary` 与 `forward.transfer`（`uniform_slab_isolated_v1` / `uniform_slab_grid_v1`）并隔离身份与闭合 0D 适用域；`backend/cr_research_archive.py` 同步 `has_state_ext`；`src/arspectwin/cli_commands/core.py` 新增 CLI 参数；重新生成 `frontend/src/api/generated/api.generated.ts`；新增 `tests/test_r410_dcms_open_boundary.py` 与 `scripts/r410_dcms_source_study.py`；新增 [R4.10 第一阶段报告](../docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md) 并更新 `TASKS.md`、`tasks/plan.md`、`docs/project_status.zh.md`。未改动冻结模型、默认 `crv12_306state`、`configs/models/*`、`.gitattributes` 或 `EXP-AR-v1.0.0`。
+2. **能力**：支持在 CLI/Python/REST API 显式开启核守恒离子/亚稳态壁损失再循环、对数阻尼自洽共振/4s 辐射陷获（Voigt 均匀平板或 Mewe 逃逸因子）及均匀平板自吸收出射光谱；L1 经回调保持零依赖 L2/L6；默认请求零改动且不继承闭合 0D 截断域。
+3. **命令与结果**：`ruff check --no-cache .` 通过；`mypy src backend` 573 文件 0 错误；`audit_package_imports --check` 通过（V0.3 与 L0–L6）；定向 pytest（9 文件）**89 passed**（1 warning，34.57 s，含 5 项新测试、Check 11/13 与全部 19 项架构守卫）；`arspectwin.verify` 全栈通过（48 项后端、`oxlint` 0/0、`tsc -b && vite build`）；`npm --prefix frontend run test` **45 passed**；CLI 冒烟退出码 `0`（`outputs/r4-10/cli-smoke.json`，SHA-256 `6133d6d5...`）；`python -m scripts.r410_dcms_source_study` 退出码 `0`（`outputs/r4-10/dcms-study/summary.json`，SHA-256 `c1d248a4...`；CSV SHA-256 `86efc727...`）。
+4. **科学影响**：在 DCMS 近似工况（`p=0.55 Pa, T_g=400 K, ne=5e16 m^-3, L=0.05 m, L_eff=0.02 m, nu_meta=1000 s^-1`）下，`Te=2.0 eV` 时 `Ar II` 由闭合 0D `91.09%` 降至 `7.71e-6`，主线从 Ar II 恢复至 `Ar I 811.75/912.55/763.72 nm`；自洽陷获 14 步收敛，`n_4s_res` 提升 36.6×（`750.59 nm` +31.4%）；`811.75 nm` 线心光深 `0.1445`（`T=0.9510`），`2.5 eV` 时达 `0.6187`（`T=0.8141`）；窄窗 Voigt 网格交叉核验一致性为 `7.3 ppm`（`811.75 nm`）与 `0.0125%`（`750.59 nm`）。44 条高置信度 NIST 差异线中 25 条占 `200–1100 nm` 带内总辐射 `12.57%`（`434.92 nm` 占 `2.40%`、`1057.90 nm` 占 `2.32%`）。全部新物理输出标记 `simulation_assumption_only=True`，不替代实验标定。
+5. **已知问题与未运行项**：无磁场 Bohm 近似在 `ne=5e16 m^-3, Te<=2.5 eV` 时仍给出 `n_i/n_e < 1`（`3.0 eV, L_eff=0.05 m` 时 `0.6800`）；Web 工作台表单尚未暴露 `boundary`/`transfer` 字段；44/57 条辐射差异线、激发态 DR、`F019` 复合回流、双麦克斯韦 EEDF 及无过滤全量 pytest 均未运行或未闭合。本轮分支未推送。
+6. **接续计划**：任务与起始提交：R4.10 第一阶段固定本地提交（起点 `04f486e`）｜Antigravity `research` 子智能体（备选 Codex `gpt-6.2-sol`，可用性由接手者核实）｜独立只读审查、高推理｜核对 L1 纯净度、`boundary=None, transfer=None` 零漂移、OpenAPI 与归档身份同步、`voigt_slab_escape_factor` 数学与测试、Check 11/13/19、`outputs/r4-10/dcms-study/summary.json` 一致性及 Markdown GFM 格式｜`Critical=0 / Required=0` 后待负责人按 PR #91 → PR #92 顺序合并并决定 R4.10 推送及第二阶段范围（优先评估高权重辐射跃迁、`F019` 回流与双麦克斯韦/磁化约束系数）。
+
+
+## R4.10.1 独立审查整改与复验（2027-01-01）
+
+1. **改动**：起点 `7243b67`（分支 `codex/r4-10-dcms-open-boundary`，未 amend、未推送）。基于全新独立只读审查（`7d0d5ed2-15d8-4c86-bd94-092086182b21`，`REQUEST_CHANGES`，`Critical: 0 / Required: 5 / Suggestion: 6`）与计划复核整改：`src/arspectwin/simulate/cr_research.py` 在 `uniform_slab_isolated_v1` 下以衰减后 `radiance` 重算 `key_lines`、`main_lines`、`visible_line_radiance_W_m2_sr` 与 `full_line_radiance_W_m2_sr`，并在 `uniform_slab_grid_v1` 下修正 `out_of_window_line_radiance_W_m2_sr` 使用薄发射窗积分 `thin_window_sum`、显式写入 `discrete_line_fields_transfer="optically_thin"` 与告警说明；`src/arspectwin/kinetics/dcms_boundary.py` 拒绝非有限/负 `raw_beta`、非有限 `raw_tau0` 与非有限 `trapping_rtol`；`src/arspectwin/spectra/self_absorption.py` 对纯洛伦兹 `half_tau >= 1e8` 使用解析渐近展开消除 `ive` 的 `NaN`；`src/arspectwin/cli_commands/core.py` 将触发条件改为 `metastable_wall_loss_s != 0.0 or escape_length_m is not None` 以拦截负值与冗余参数；`docs/R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md` 将本机 `file:///` 链接替换为仓库相对路径、修正总密度误差上界为 `<= 9.9e-16` 并刷新两项产物哈希与测试计数；`tests/test_r410_dcms_open_boundary.py` 新增 3 组回归测试（共计 8 项）。
+2. **能力**：消除自吸收模式离散线汇总与谱线数组/窗外积分口径不一致、`NaN` 静默钳制掩蔽、超高光深纯洛伦兹 `NaN` 及 CLI 负值/孤立参数静默忽略问题。
+3. **命令与结果**：`ruff check --no-cache .` 通过；`mypy src backend` 573 文件 0 错误；`audit_package_imports --check` 通过；定向 pytest（9 文件）**92 passed**（1 warning，35.55 s），整改 `main_line_rows` 类型后复跑 `test_r410_dcms_open_boundary.py` **8 passed**（2.60 s）；`arspectwin.verify` 全栈通过（48 项后端、`oxlint` 0/0、`tsc -b && vite build`）；`verify_textbook.py` PASSED；`git diff --check` 退出码 0；刷新后 `outputs/r4-10/dcms-study/summary.json`（SHA-256 `c1d248a4...`）与 CSV（`86efc727...`）逐字节不变，`cli-smoke.json`（`ec3a3e1b...`）的 `full_line_radiance_W_m2_sr` = `sum(lines)` = `1.9702320965203315`、`key_lines[ArI_811p75]` = `main_lines[0]` = `0.055372803831942166`。
+4. **科学影响**：不改变 R4.10 DCMS 物理消融/扫参数值、默认 `crv12_306state` 或闭合 0D 行为；修复自吸收输出摘要一致性与极端光深数值鲁棒性。
+5. **已知问题与未运行项**：PR #91/#92 保持 CI 全绿未合并；本轮仍仅本地提交不推送；审查建议项中的纯高斯超高 `tau0` 求积尺度、CLI `--beta-1s4/--beta-1s2` 标量入口、动态 `margin_m` 及第二阶段物理项（44/57 条辐射差异、`F019` 回流、双麦克斯韦/磁化约束系数）待后续按需推进。本轮实际执行模型：Antigravity 宿主当前执行模型（未披露对外版本化模型 ID，以会话上下文为准）。
+6. **接续计划**：任务与起始提交：R4.10.1 本地固定整改提交（起点 `7243b67`）｜智能体或平台：Antigravity `research` 全新只读子智能体（备选 Codex Desktop）｜具体模型名或 ID：继承父会话模型（宿主未披露对外版本化 ID；备选 `gpt-6.2-sol`，可用性由接手者核实）｜工作模式与推理档：独立只读审查、高推理｜选择理由：整改集中于自吸收摘要口径、逃逸因子数值边界与 CLI 负例拦截，需独立核对无回归且无需修改文件｜交付与验收：确认 5 项 Required 与 2 项计划复核修复闭合、无新增 Critical/Required 后交负责人按 PR #91 → PR #92 合并并决定 R4.10 推送及第二阶段范围。
+
+
+## R4.10 闭合收尾：双麦克斯韦 EEDF、Web 工作台闭环与专项物理归因（2027-01-01）
+
+1. **改动**：起点 `c9375e4`（分支 `codex/r4-10-dcms-open-boundary`，未 amend、未推送）。后端：`src/arspectwin/kinetics/dcms_boundary.py` 收口 `bool`/`np.bool_` 防护并新增 opt-in `hot_electron_fraction`/`hot_electron_temperature_eV` 线性混合与调和平均 Bohm 有效温度；`src/arspectwin/simulate/cr_research.py` 校验 `hot_te > te`、硬温度界与双温告警；`backend/cr_research_archive.py` 同步 McElroy 节点/硬界校验并在 `compare_results` 比较路径新增 `_normalize_json_numbers`（统一规整为 IEEE-754 `float64`，修复 V8 `JSON.stringify` 大数整数往返 422 且不改摘要哈希）；`src/arspectwin/cli_commands/core.py` 新增 `--sheath-edge-factor`、`--hot-electron-fraction`、`--hot-electron-te`；重新生成 `frontend/src/api/generated/api.generated.ts`；扩展 `tests/test_r410_dcms_open_boundary.py`；新增 `scripts/r410_closure_physics_study.py`。前端：`frontend/src/types/crResearch.ts`、`utils/crResearch.ts`（含 `boundaryEquals` 与 `OPEN_BOUNDARY_DCMS_RESEARCH_CANDIDATE` 标签）、`utils/crWorkflow.ts`、`workspaces/cr-simulation/CRSimulationWorkspace.tsx`（DCMS 折叠面板与一键工况预设）、`CRResultPanels.tsx`（只读 `boundary_diagnostics`/`transfer_summary`）、`frontend/tests/crResearch.test.ts` 与 `frontend/e2e/r3_1_cr_workflow.spec.ts`。文档：新增 `docs/R4_10_CLOSURE_REPORT.zh.md`，更新 `TASKS.md`、`tasks/plan.md`、`docs/project_status.zh.md`。未改动冻结资产、默认 `crv12_306state`、`.gitattributes` 或 `EXP-AR-v1.0.0`。
+2. **能力**：完成 R4.10 全端（Python/CLI/REST/Web/归档复算/E2E）开放边界 DCMS 闭环、双麦克斯韦 EEDF 支持与三项专项物理研究闭合（`F019` 归因、44 异常敏感度、磁化约束与双温扫参 + 适用域矩阵）。
+3. **命令与结果**：最终全量门禁见提交前复验输出；已完成 `scripts.r410_closure_physics_study`（退出码 `0`，`outputs/r4-10/closure-study/summary.json` SHA-256 `66cfd344...`、CSV `661befd2...`、第二资产根跨进程复算 `0cae47547dae` 五项全 `true`、`archive-replay-r410.json` `360f1b9b...`）与 Playwright Chromium `r3_1_cr_workflow.spec.ts`（**3 passed / 1 skipped**，`default CR workspace` 51.6 s、`advanced workspace` 557 ms、`open-boundary DCMS` 55.9 s）。
+4. **科学影响**：确认 `F019` 高 `RR/CI`（`1,100.1`）属低温低密度辐射主导（`sum(A)/(ne*k_iz)=13,877.3`，`F019→T07` 仅 `1.60%`，DCMS 下 `0.0001`），无需单改速率；44 条高置信度 NIST 异常（25 条高评级子集）使 `415–455 nm` 蓝区下调 `56.25%`（`56.48%`），因能级/波长差达 `0.0294–0.2189 eV` / `0.44–573.11 nm`，正式替换需对齐后获批；磁化约束在 `2.0 eV` `1.533% Bohm` / `2.5 eV` `10.31% Bohm` 达到准中性，双麦克斯韦 `f_hot=10%` 抬升 `1.5 eV` `ni/ne` 约 250×（`TBR/wall <= 2.24e-8`）。全部新增功能标记 `simulation_assumption_only=True`。
+5. **已知问题与未运行项**：PR #91/#92 保持 CI 全绿未合并；本分支仅本地提交不推送；44 条辐射异常正式替换、激发态 DR 率表、3 份历史 LXCat 链接与 M1 冻结报告恢复、金属溅射种及 E4–E6 实验反演留待负责人审批与 R5；未重跑无过滤全量 pytest。本轮实际执行模型：Antigravity 宿主当前执行模型（未披露对外版本化模型 ID，以会话上下文为准）。
+6. **接续计划**：任务与起始提交：R4.10 闭合收尾本地固定提交（起点 `c9375e4`）｜智能体或平台：Antigravity `research` 全新只读子智能体（备选 Codex Desktop）｜具体模型名或 ID：继承父会话模型（宿主未披露对外版本化 ID；备选 `gpt-6.2-sol`，可用性由接手者核实）｜工作模式与推理档：独立只读审查、高推理｜选择理由：涉及前后端跨层契约、归档数字规整与三项专项物理结论汇总，需独立核对零回归、数值一致与冻结边界｜交付与验收：确认 `Critical=0 / Required=0` 后待负责人按 `PR #91 → PR #92` 顺序合并，再决定推送 R4.10 分支及启动 44 异常正式对齐或 R5 实验反演。
+
+## PR #93 审查整改与 R4.11 验收计划（2027-01-02）
+
+1. **改动**。从 `codex/r4-10-dcms-open-boundary@301bbc2` 接续。新增浏览器测试专用合成模型；修正自吸收输出与图表、CSV 标签；让逃逸因子诊断和 `F019` 通量分解使用实际求解矩阵；收窄归档保存对浏览器整数拼写的兼容。平台为 Codex Desktop，实际模型 ID 未暴露。
+2. **能力**。无本地原子资产可执行 DCMS 浏览器闭环。自吸收输出区分本征体发射系数、光学薄离散线和出射光谱，旧版记录仍可读取。真实候选专项由 `ARSPECTWIN_E2E_CR_MODEL` 启用。
+3. **命令与结果**。`npm run test:e2e` 空资产根 13 项通过、13 项跳过。真实 R4.9.4 模型的 DCMS 专项通过。定向 pytest 64 项、`npm test` 46 项通过。`python -m arspectwin.verify` 通过 48 项后端测试及 Ruff、mypy、前端 lint 和 build。L0–L6 导入、19 项架构检查、OpenAPI 同步与教材验证通过。
+4. **科学影响**。最终布居所用的逃逸因子用于 `F019` 开放工况复算，收支相对残差 `2.40444e-16`。原子能隙审计文件经哈希核对并复算 4,219 条阈值计数。`F019` 的复算结果保存在 `outputs/r4-10/review-301bbc2/f019.json`。冻结数据文件未参与写入。
+5. **已知问题与未运行项**。旧自吸收或陷获归档逐值复算时会报告这些字段的语义差异。准中性反求壁损失仍属条件约束。远端 CI、最终固定提交独立审查、实验验证、原子数据数值替换及预测模式尚待验收。
+6. **接续计划**。PR #93 整改固定提交｜Codex Desktop｜`gpt-6.2-sol`，实际 ID 由接手者核实｜high、全新独立只读｜本轮修改跨求解、归档与工作台｜核对浏览器测试夹具隔离、残差、历史归档读写和远端 CI。随后按 [R4.11 验收计划](plan.md#r411-dcms-零维全局模型与理论源谱) 从合并后的 `main` 开始，首先实现粒子与能量账本并评审物理假设。
+
+### 独立复审整改（起点 `d9befb4`）
+
+1. **改动**。独立只读审查提出两项 Required。修正两份科研 CSV 和工作台窗外辐亮度标签，为两份专项复算脚本分配独立输出目录，为网格窗口积分添加 OpenAPI 字段说明。
+2. **能力**。同一命令可反复复算到不同目录。跨资产根子进程在指定的新文件中记录结果，历史 CSV 和汇总保持可读。
+3. **验证**。使用临时目录调用两个脚本入口，均能生成两个不同的新目录且保留历史文件字节。Ruff、教材和前端构建通过。真实源谱输出与归档复算另留本地证据。
+4. **科学影响**。R4.11 在 585 态只读数据上统一跨价态基态零点，1,201 条表观负电离能隙全部转正。两组开放工况的原子内能账本闭合，电子吸收功率及壁、气体换能仍待纳入模型。
+5. **未验证项**。原始通道阈值、实验验证及 R4.11 预测模式尚未验收。独立复审通过后以 PR 最新提交的 CI 为准。
+6. **接续计划**。PR #93 最新固定提交｜Codex Desktop｜`gpt-6.2-sol`，实际 ID 待接手者核实｜high、全新独立只读｜复核两个 Required 的闭环和新旧证据区分｜给出审查结论，后续跟踪固定提交 CI 与合并授权。

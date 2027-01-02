@@ -126,7 +126,7 @@ def coupled_cr_research_run_save(request: CRResearchArchiveSaveRequest) -> CRRes
             raise HTTPException(status_code=422, detail=str(error)) from error
     finally:
         _cr_research_lock.release()
-    comparison = compare_results(submitted, authoritative)
+    comparison = compare_results(submitted, authoritative, browser_submission=True)
     if not comparison.verified or not comparison.provenance_matched:
         mismatches = [
             ("identity", comparison.identity_mismatches),

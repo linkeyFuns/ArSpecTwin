@@ -2,7 +2,13 @@
 
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-29（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2027-01-02（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+PR #91 与 #92 已合入 `main@6543fe6`。R4.10 的 [PR #93](https://github.com/linkeyFuns/ArSpecTwin/pull/93) 已完成本地整改与复测，见 [审查整改](R4_10_CLOSURE_REPORT.zh.md#pr-93-审查整改2027-01-02)。[R4.11 计划](../tasks/plan.md#r411-dcms-零维全局模型与理论源谱) 已登记粒子和能量账本、放电预测与原子数据精化的验收条件。
+
+## R4.10 DCMS 开放边界输运、辐射陷获与自吸收正演（闭合收尾历史记录）
+
+在分支 `codex/r4-10-dcms-open-boundary`（基线 `04f486e`，阶段一 `7243b67`/`c9375e4` 已获独立 `APPROVE`，未推送）完成 R4.10 闭合收尾：新增 opt-in 双麦克斯韦 EEDF（调和平均 Bohm 有效温度）与 CLI 标志、同步 OpenAPI 与 React Web 工作台（折叠面板/一键预设/只读诊断与传输摘要），修复前端 `boundaryEquals` 与后端 `compare_results` 的 V8 大数整数往返 422（不改动摘要哈希）；Playwright Chromium E2E `3 passed / 1 skipped`（含开放边界 DCMS 保存与重载），第二资产根新进程归档复算 `0cae47547dae` 五项全通过。物理研究闭合 `F019` 根因（低密度 `RR/CI = 1,100.1` 属正常辐射主导， `F019→T07` 仅 `1.60%` ，DCMS 下 `0.0001` ），量化 44 条高置信度 NIST 差异线使 `415–455 nm` 蓝区下调 `56.25%` （不改冻结资产），并给出磁化约束准中性交叉点（ `2.0 eV` `1.533% Bohm` 、 `2.5 eV` `10.31% Bohm` ）与双麦克斯韦扫参及氩 CR 适用域矩阵。默认模型与闭合 0D 输出零改动；所有新增选项均标记 `simulation_assumption_only=True` 。[R4.10 闭合报告](R4_10_CLOSURE_REPORT.zh.md) · [第一阶段报告](R4_10_DCMS_OPEN_BOUNDARY_SPECTRUM.zh.md)
 
 ## R4.9.4 / R4.9.4a 综合氩研究候选与交付收口
 

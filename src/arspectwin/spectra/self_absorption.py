@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.constants import c as speed_of_light
+from scipy.special import erfcx, ive, wofz
 from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.schemas import AtomicLevel, Transition, WavelengthMedium
@@ -29,6 +30,94 @@ from arspectwin.spectra.lines import voigt_profile
 from arspectwin.spectra.transfer import GridUniformSlabTransfer, propagate_uniform_slab_on_grid
 
 FloatArray = NDArray[np.float64]
+
+_GL96_NODES, _GL96_RAW_WEIGHTS = np.polynomial.legendre.leggauss(96)
+_GL96_THETA = 0.25 * math.pi * (_GL96_NODES + 1.0)
+_GL96_WEIGHTS = 0.25 * math.pi * _GL96_RAW_WEIGHTS
+_GL96_TAN = np.tan(_GL96_THETA)
+_GL96_SEC2 = 1.0 / np.square(np.cos(_GL96_THETA))
+
+
+def voigt_slab_escape_factor(
+    tau0: ArrayLike,
+    sigma_m: ArrayLike,
+    gamma_m: ArrayLike,
+) -> FloatArray:
+    """Return exact line-integrated uniform-slab escape factor Theta(tau0, a).
+
+    Evaluates integral phi_V(lambda) * (1 - exp(-tau0 * phi_V / phi_V0))
+    / (tau0 * phi_V / phi_V0) d(lambda) for vectorized Voigt profiles.
+    Negative or zero tau0 returns 1.0 (consistent with the non-gain slab contract).
+    """
+    tau_arr, sigma_arr, gamma_arr = np.broadcast_arrays(
+        np.asarray(tau0, dtype=np.float64),
+        np.asarray(sigma_m, dtype=np.float64),
+        np.asarray(gamma_m, dtype=np.float64),
+    )
+    if (
+        not np.all(np.isfinite(tau_arr))
+        or not np.all(np.isfinite(sigma_arr))
+        or not np.all(np.isfinite(gamma_arr))
+    ):
+        raise ValueError("tau0, sigma_m and gamma_m must be finite")
+    if np.any(sigma_arr < 0.0) or np.any(gamma_arr < 0.0) or np.any(sigma_arr + gamma_arr <= 0.0):
+        raise ValueError("sigma_m and gamma_m must be nonnegative with positive sum")
+
+    out = np.ones(tau_arr.shape, dtype=np.float64)
+    if tau_arr.size == 0:
+        return out
+
+    tau_flat = tau_arr.ravel()
+    sigma_flat = sigma_arr.ravel()
+    gamma_flat = gamma_arr.ravel()
+    out_flat = out.ravel()
+
+    pos = tau_flat > 0.0
+    lorentz = pos & (sigma_flat == 0.0)
+    if np.any(lorentz):
+        half_tau = 0.5 * tau_flat[lorentz]
+        asymp = half_tau >= 1.0e8
+        vals = np.empty_like(half_tau)
+        if np.any(~asymp):
+            ht_lo = half_tau[~asymp]
+            vals[~asymp] = ive(0, ht_lo) + ive(1, ht_lo)
+        if np.any(asymp):
+            ht_hi = half_tau[asymp]
+            vals[asymp] = np.sqrt(2.0 / (math.pi * ht_hi)) * (1.0 - 1.0 / (8.0 * ht_hi))
+        out_flat[lorentz] = np.clip(vals, 0.0, 1.0)
+
+    small = pos & (sigma_flat > 0.0) & (tau_flat < 1.0e-6)
+    if np.any(small):
+        s_val = sigma_flat[small]
+        g_val = gamma_flat[small]
+        phi0 = scipy_voigt_profile(0.0, s_val, g_val)
+        phi_conv0 = scipy_voigt_profile(0.0, math.sqrt(2.0) * s_val, 2.0 * g_val)
+        out_flat[small] = np.clip(1.0 - 0.5 * tau_flat[small] * phi_conv0 / phi0, 0.0, 1.0)
+
+    general = pos & (sigma_flat > 0.0) & (tau_flat >= 1.0e-6)
+    if np.any(general):
+        idx_gen = np.flatnonzero(general)
+        chunk_size = 2048
+        sqrt_pi = math.sqrt(math.pi)
+        for start in range(0, idx_gen.size, chunk_size):
+            sl = idx_gen[start : start + chunk_size]
+            t = tau_flat[sl]
+            a = gamma_flat[sl] / (math.sqrt(2.0) * sigma_flat[sl])
+            h0 = erfcx(a)
+            u_wing = np.sqrt(np.maximum(0.0, t * a / (sqrt_pi * h0)))
+            u_scale = np.maximum(np.maximum(1.0, a), u_wing)
+            u = u_scale[:, np.newaxis] * _GL96_TAN[np.newaxis, :]
+            h = wofz(u + 1j * a[:, np.newaxis]).real
+            integrand = (
+                -np.expm1(-t[:, np.newaxis] * (h / h0[:, np.newaxis]))
+                * u_scale[:, np.newaxis]
+                * _GL96_SEC2[np.newaxis, :]
+            )
+            integral = integrand @ _GL96_WEIGHTS
+            theta = (2.0 * h0 / (sqrt_pi * t)) * integral
+            out_flat[sl] = np.clip(theta, 0.0, 1.0)
+
+    return out
 
 
 def _is_ar_i_4s_level(level: AtomicLevel) -> bool:
