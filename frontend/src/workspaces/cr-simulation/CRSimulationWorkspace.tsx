@@ -29,6 +29,7 @@ import {
   downloadCRSourceCsv,
 } from '../../utils/crExport.ts'
 import { CRModelDetails } from './CRModelDetails.tsx'
+import { DCMSGlobalPanel } from './DCMSGlobalPanel.tsx'
 import {
   CRResultContext,
   CRResultDiagnostics,
@@ -134,6 +135,7 @@ export function CRSimulationWorkspace({
 
   return (
     <div className="space-y-3">
+      <DCMSGlobalPanel />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
           <InfoBadge tone="neutral">理论研究候选 · 显式核验资产</InfoBadge>
