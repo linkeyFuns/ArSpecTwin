@@ -134,3 +134,13 @@ $env:PYTHONPATH = ''
 2. `0.20 Pa` 小腔体越过 4.5 eV 上限、`0.55 Pa / 40 W / 0.03 T` Voigt 30 次 Picard 未收敛（`1.462e-5`）、`LOO 3.5 eV` 下 `continuous_upsilon_te_v1` 触发单节点 `1e-6` 残差门禁（`3.7e-6`）及 `dataset.json` 文本 CRLF 写出导致与逻辑 LF 哈希不同均已如实登记，后续按需优化。
 3. 雅可比条件数 `80,352.02` 显示纯 Ar I 线比反演病态；R4.12 精化候选与 `Ar++` 跨仓库原生契约扩展均待负责人审批。
 4. `PR #93`（R4.10）与 `PR #94`（R4.11）保持开放未合并，本分支仅本地提交未推送。
+
+## 9. 独立审查整改（针对 `ff63c53`）
+
+固定提交 `ff63c53` 的全新独立只读审查返回 `REQUEST_CHANGES`（`Critical: 0 / Required: 4 / Suggestion: 9`），已在后续新提交中闭环全部 4 项 `Required` 与 `S4/S6/S8`：
+
+- **[R1] 弹性碰撞能损核**：[dcms_physics_models.py](../src/arspectwin/kinetics/dcms_physics_models.py) 改为精确两项 Boltzmann / Fokker–Planck 核 $E (1 - T_{\mathrm{g}} / T_{\mathrm{e}})$ （双 Maxwell 各分量分别取值），满足 $T_{\mathrm{e}} = T_{\mathrm{g}}$ 严格零转移及常截面 $2 (T_{\mathrm{e}} - T_{\mathrm{g}}) \sigma_0 \bar{v}$ 解析极限。对既有 585 态主运行影响评估：弹性占比仅 `0.046%–0.118%` 且 `3.647 eV` 处差 `+0.38%` ，对总功率影响 `< 5e-6` ，故已归档 `outputs/r4-12/` 数值结论保持有效。
+- **[R2] 电子功率过程组闭合守卫**：[dcms_global.py](../src/arspectwin/simulate/dcms_global.py) 显式以 `_ELECTRON_POWER_CLOSED_GROUPS` 拦截未纳入电子功率项的 `"effective"` 复合组（R4.9.4 数据集不含 `effective` 过程）。
+- **[R3] 浮动鞘层壁面电子通量与钳位一致**：`floating_sheath_maxwellian_v1` 下按 Hobbs–Wesson 钳位后的 $\gamma_{\mathrm{eff}}$ 采用 $\Gamma_{\mathrm{e,w}} = \Gamma_{\mathrm{i,w}} / (1 - \gamma_{\mathrm{eff}})$ （注：将 $\gamma_{\mathrm{crit}}$ 代入非 SCL 表达式得到 $1.197\,T_{\mathrm{e}}$ ，为 SCL `~1.02 Te` 的上界近似；R4.12 全部 585 态主运行均为 $\gamma = 0$ ）。
+- **[R4] HTTP 路径边界**：[scene_lab_cr_research.py](../backend/routers/scene_lab_cr_research.py) 禁止客户端传入自定义 `puech_manifest_path` / `puech_raw_path`（返回 HTTP `422`）。
+- **[S4/S6/S8]**：[pvd_bridge.py](../src/arspectwin/simulate/pvd_bridge.py) 增加 `arrays_file` 目录越界校验与 `with np.load(...)` 上下文关闭；[r412_atomic_refinement.py](../scripts/r412_atomic_refinement.py) 校验激发/退激发温度轴一致并以 `newline="\n"` 写出 LF；[dcms_global.py](../src/arspectwin/simulate/dcms_global.py) 消除 `secondary_heating` 的 `-0.0` 并修复 `truncated` 跳出外层分支循环。

@@ -58,6 +58,18 @@ TEMPERATURE_NODES = tuple(1 + 0.25 * index for index in range(15))
 TEMPERATURE_DOMAIN_MIN_EV: Final = 1.0
 TEMPERATURE_DOMAIN_MAX_EV: Final = 4.5
 CHARGE_SIGN_FLOOR = 1e-8
+_ELECTRON_POWER_CLOSED_GROUPS: Final[frozenset[str]] = frozenset({
+    "excitation",
+    "deexcitation",
+    "collisional_mixing",
+    "ionization",
+    "three_body",
+    "radiative",
+    "dielectronic",
+    "bound_bound",
+    "dcms_wall_ion_recycling",
+    "dcms_wall_metastable_quenching",
+})
 Positive = Annotated[FiniteFloat, Field(gt=0, strict=True)]
 Nonnegative = Annotated[FiniteFloat, Field(ge=0, strict=True)]
 Reference = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\S")]
@@ -447,6 +459,7 @@ class _ResolvedPowerCoefficients:
     rr_capture_eV: float
     dr_capture_eV: float
     secondary_power_source: Literal["external_cathode_sheath", "included_in_absorbed_power"]
+    wall_flux_model: Literal["cathode_ion_yield", "floating_wall_self_consistent"]
     momentum_rate_m3_s: float | None
     summary: dict[str, Any] | None
 
@@ -502,6 +515,7 @@ def _resolve_power_coefficients(
             rr_capture_eV=p.rr_captured_energy_eV,
             dr_capture_eV=p.dr_captured_energy_eV,
             secondary_power_source="external_cathode_sheath",
+            wall_flux_model="cathode_ion_yield",
             momentum_rate_m3_s=None,
             summary=None,
         )
@@ -554,6 +568,10 @@ def _resolve_power_coefficients(
             hot_electron_temperature_eV=t_hot,
         )
         summary["free_free_coefficient_W_m3"] = ff_c
+    wall_flux_model: Literal["cathode_ion_yield", "floating_wall_self_consistent"] = (
+        "cathode_ion_yield"
+    )
+    effective_secondary_yield = float(pp.secondary_yield_per_lost_charge)
     if pp.wall_energy_model == "explicit":
         assert pp.explicit_electron_wall_energy_eV is not None
         wall_e = float(pp.explicit_electron_wall_energy_eV)
@@ -571,6 +589,8 @@ def _resolve_power_coefficients(
             kinetic_factor=pp.wall_kinetic_energy_factor,
         )
         wall_e = sh.total_wall_energy_eV
+        wall_flux_model = "floating_wall_self_consistent"
+        effective_secondary_yield = float(sh.secondary_yield_effective)
         summary["sheath_diagnostics"] = {
             "sheath_potential_eV": sh.sheath_potential_eV,
             "mean_kinetic_energy_eV": sh.mean_kinetic_energy_eV,
@@ -600,11 +620,12 @@ def _resolve_power_coefficients(
         elastic_loss_W_m3=elastic_c,
         free_free_loss_W_m3=ff_c,
         wall_energy_eV=wall_e,
-        secondary_yield=pp.secondary_yield_per_lost_charge,
+        secondary_yield=effective_secondary_yield,
         secondary_energy_eV=pp.secondary_energy_eV,
         rr_capture_eV=rr_cap,
         dr_capture_eV=dr_cap,
         secondary_power_source=pp.secondary_power_source,
+        wall_flux_model=wall_flux_model,
         momentum_rate_m3_s=momentum_rate,
         summary=summary,
     )
@@ -711,15 +732,31 @@ def _build_power_and_ledger(
     residual: float | None = None
     relative_power: float | None = None
     if resolved_power is not None:
-        secondary = resolved_power.secondary_yield * wall_charge
-        wall_electrons = wall_charge + secondary  # Closed whole-volume net wall current.
+        unsupported_groups = tuple(
+            sorted(set(ledger.process_groups_present) - _ELECTRON_POWER_CLOSED_GROUPS)
+        )
+        if unsupported_groups:
+            raise ValueError(
+                "DCMS electron power closure does not account for process groups: "
+                + ", ".join(unsupported_groups)
+            )
+        if resolved_power.wall_flux_model == "floating_wall_self_consistent":
+            wall_electrons = wall_charge / (1.0 - resolved_power.secondary_yield)
+            secondary = resolved_power.secondary_yield * wall_electrons
+        else:
+            secondary = resolved_power.secondary_yield * wall_charge
+            wall_electrons = wall_charge + secondary  # Closed whole-volume net wall current.
         particle_residual = fsum((gas_charge, secondary, -wall_electrons))
         particle_relative = abs(particle_residual) / (
             abs(gas_charge) + secondary + wall_electrons or 1.0
         )
         secondary_heating = (
             -secondary * resolved_power.secondary_energy_eV * float(elementary_charge)
-            if resolved_power.secondary_power_source == "external_cathode_sheath"
+            if (
+                resolved_power.secondary_power_source == "external_cathode_sheath"
+                and secondary > 0.0
+                and resolved_power.secondary_energy_eV > 0.0
+            )
             else 0.0
         )
         terms: dict[str, float] = {
@@ -1497,6 +1534,8 @@ def solve_dcms_joint_balance(
                         break
                 except _BranchDiscontinuityError as exc:
                     discontinuities.append(str(exc))
+            if truncated:
+                break
 
     if len(solutions) == 1:
         status: Literal[

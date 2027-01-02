@@ -169,13 +169,23 @@ def test_elastic_constant_cross_section_matches_analytic() -> None:
     expected_cel = (
         (2.0 * float(m_e) / ARGON_MASS_KG)
         * float(elementary_charge)
-        * (2.0 * te - 1.5 * tg_eV)
+        * 2.0
+        * (te - tg_eV)
         * expected_km
     )
     assert res.momentum_rate_m3_s == pytest.approx(expected_km, rel=1.0e-3)
     assert res.loss_coefficient_W_m3 == pytest.approx(expected_cel, rel=1.0e-3)
     assert res.tail_fraction_above_emax < 1.0e-10
     assert res.grid_refinement_rel_diff < 1.0e-3
+
+    # Exact thermal equilibrium (Te == Tg) must yield zero net elastic energy transfer
+    # for both constant and energy-dependent cross sections.
+    eq_const = compute_maxwellian_elastic_loss_coefficient(e_grid, s_grid, tg_eV, tg_k)
+    assert eq_const.loss_coefficient_W_m3 == 0.0
+    eq_dep = compute_maxwellian_elastic_loss_coefficient(
+        e_grid, sigma0 * (1.0 + e_grid), tg_eV, tg_k
+    )
+    assert eq_dep.loss_coefficient_W_m3 == 0.0
 
 
 def test_floating_sheath_bimaxwellian_and_cylinder_transport() -> None:
@@ -581,3 +591,123 @@ def test_atomic_refinement_helpers_preserve_detailed_balance_and_wavelengths() -
     assert stats["max_excitation_detailed_balance_residual"] < 1.0e-14
     assert stats["max_ionization_tbr_detailed_balance_residual"] < 1.0e-13
     assert refined.snapshot.transitions[0].einstein_a_s == 5.0e6
+
+
+def test_effective_recombination_rejected_in_electron_power_closure() -> None:
+    model = _two_state_model((1.0e-15, 2.0e-15, 5.0e-15), (2.0e-15, 2.0e-15, 1.0e-15))
+    ds = model.dataset
+    eff_procs = tuple(
+        p.model_copy(update={"recombination_mechanism": "effective"})
+        if p.kind == "recombination"
+        else p
+        for p in ds.processes
+    )
+    eff_model = LoadedCRResearchModel(
+        model.entry, ds.model_copy(update={"processes": eff_procs}), "synth-eff", 0.0
+    )
+    req = DCMSGlobalRequest.model_validate({
+        "schema_version": "dcms-global/2",
+        "pressure_Pa": float(Boltzmann) * 400.0 * 1.0e18,
+        "gas_temperature_K": 400.0,
+        "pressure_eos": "heavy_ideal_gas",
+        "los_m": 0.05,
+        "transport_reference": "effective reject test",
+        "boundary": {"ion_loss_mode": "explicit_frequency", "ion_wall_loss_s": 1600.0},
+        "electron_power": {
+            "volume_m3": 1.0e-3,
+            "absorbed_power_W": 1.0,
+            "power_tolerance_W": 0.01,
+            "elastic_loss_coefficient_W_m3": 0.0,
+            "free_free_loss_coefficient_W_m3": 0.0,
+            "electron_wall_energy_eV": 4.0,
+            "secondary_yield_per_lost_charge": 0.0,
+            "secondary_energy_eV": 0.0,
+            "rr_captured_energy_eV": 0.0,
+            "dr_captured_energy_eV": 0.0,
+            "reference": "effective reject",
+        },
+        "nodes": [{"te_eV": 2.0, "ne_m3": 1.0e17}],
+    })
+    pt = run_dcms_global(req, loaded=eff_model).points[0]
+    assert pt.status == "failed"
+    assert pt.reason is not None and "effective" in pt.reason
+
+
+@pytest.mark.parametrize("gamma_in", [0.1, 0.99])
+def test_floating_sheath_flux_uses_clamped_secondary_yield(gamma_in: float) -> None:
+    model = _two_state_model((1.0e-15, 2.0e-15, 5.0e-15), (2.0e-15, 2.0e-15, 1.0e-15))
+    sh = compute_floating_sheath_wall_energy(2.0, secondary_yield=gamma_in)
+    req = DCMSGlobalRequest.model_validate({
+        "schema_version": "dcms-global/2",
+        "pressure_Pa": float(Boltzmann) * 400.0 * 1.0e18,
+        "gas_temperature_K": 400.0,
+        "pressure_eos": "heavy_ideal_gas",
+        "los_m": 0.05,
+        "transport_reference": "floating wall flux test",
+        "boundary": {"ion_loss_mode": "explicit_frequency", "ion_wall_loss_s": 1600.0},
+        "physics_power": {
+            "volume_m3": 1.0e-3,
+            "absorbed_power_W": 1.0,
+            "power_tolerance_W": 0.01,
+            "elastic_model": "explicit",
+            "explicit_elastic_loss_coefficient_W_m3": 0.0,
+            "free_free_model": "kramers_gaunt_v1",
+            "wall_energy_model": "floating_sheath_maxwellian_v1",
+            "recombination_capture_model": "thermal_mean_v1",
+            "secondary_yield_per_lost_charge": gamma_in,
+            "secondary_energy_eV": 0.0,
+            "reference": "floating wall flux",
+        },
+        "nodes": [{"te_eV": 2.0, "ne_m3": 1.0e17}],
+    })
+    pt = run_dcms_global(req, loaded=model).points[0]
+    assert pt.status == "fixed_density"
+    assert pt.electron_particle_relative_residual is not None
+    assert pt.electron_particle_relative_residual < 1.0e-12
+    assert pt.ion_charge_flux_m3_s is not None
+    assert pt.electron_energy_W_m3 is not None
+    wall_charge = -pt.ion_charge_flux_m3_s["dcms_wall_ion_recycling"]
+    expected_wall = (
+        (wall_charge / (1.0 - sh.secondary_yield_effective))
+        * sh.total_wall_energy_eV
+        * float(elementary_charge)
+    )
+    assert pt.electron_energy_W_m3["electron_wall"] == pytest.approx(expected_wall, rel=1.0e-12)
+    assert pt.electron_energy_W_m3["secondary_heating"] == 0.0
+    assert not math.copysign(1.0, pt.electron_energy_W_m3["secondary_heating"]) < 0.0
+
+
+def test_http_dcms_global_forbids_custom_puech_paths() -> None:
+    payload = {
+        "schema_version": "dcms-global/2",
+        "pressure_Pa": 0.55,
+        "gas_temperature_K": 400.0,
+        "pressure_eos": "heavy_ideal_gas",
+        "los_m": 0.05,
+        "transport_reference": "path guard test",
+        "boundary": {"ion_loss_mode": "explicit_frequency", "ion_wall_loss_s": 1600.0},
+        "physics_power": {
+            "volume_m3": 1.0e-3,
+            "absorbed_power_W": 1.0,
+            "power_tolerance_W": 0.01,
+            "elastic_model": "lxcat_puech_local_v1",
+            "puech_raw_path": "C:/Windows/win.ini",
+            "reference": "path guard",
+        },
+        "nodes": [{"te_eV": 2.0, "ne_m3": 1.0e17}],
+    }
+    with TestClient(app) as client:
+        resp = client.post("/api/scene-lab/virtual/coupled-cr/dcms-global", json=payload)
+        assert resp.status_code == 422, resp.text
+        assert "puech_manifest_path" in resp.text
+
+        payload_m = {
+            **payload,
+            "physics_power": {
+                **payload["physics_power"],
+                "puech_raw_path": None,
+                "puech_manifest_path": "data/manifests/other.yaml",
+            },
+        }
+        resp_m = client.post("/api/scene-lab/virtual/coupled-cr/dcms-global", json=payload_m)
+        assert resp_m.status_code == 422, resp_m.text

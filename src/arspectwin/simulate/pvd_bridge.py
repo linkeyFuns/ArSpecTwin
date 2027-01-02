@@ -186,33 +186,44 @@ def parse_pvd_source_file(path: Path) -> PVDBridgeSourcePayload:
     if raw.get("kind") == "PlasmaState":
         if str(raw.get("schema_version")) != "0.1.0":
             raise ValueError(f"unsupported PlasmaState version: {raw.get('schema_version')}")
-        arrays_file = path.parent / str(raw["arrays_file"])
+        parent_resolved = path.parent.resolve()
+        arrays_file = (path.parent / str(raw["arrays_file"])).resolve()
+        if not arrays_file.is_relative_to(parent_resolved):
+            raise ValueError(
+                f"PlasmaState arrays_file escapes manifest directory: {raw['arrays_file']}"
+            )
         if not arrays_file.is_file():
             raise FileNotFoundError(f"PlasmaState arrays file missing: {arrays_file}")
-        npz = np.load(arrays_file)
-        time_arr = np.asarray(npz["time_s"], dtype=np.float64)
-        te_arr = np.asarray(npz["electron_temperature_eV"], dtype=np.float64)
-        ne_arr = np.asarray(npz["electron_density_m3"], dtype=np.float64)
-        p_arr = np.asarray(npz["gas_pressure_Pa"], dtype=np.float64)
-        tg_arr = np.asarray(npz["gas_temperature_K"], dtype=np.float64)
-        pabs_arr = (
-            np.asarray(npz["absorbed_power_W"], dtype=np.float64)
-            if "absorbed_power_W" in npz
-            else None
-        )
-        ar_g = np.asarray(npz["species/Ar"], dtype=np.float64) if "species/Ar" in npz else None
-        ar_i = np.asarray(npz["species/Ar+"], dtype=np.float64) if "species/Ar+" in npz else None
-        ar_s = np.asarray(npz["species/Ar*"], dtype=np.float64) if "species/Ar*" in npz else None
-        unc_te = (
-            np.asarray(npz["uncertainty/electron_temperature_eV"], dtype=np.float64)
-            if "uncertainty/electron_temperature_eV" in npz
-            else None
-        )
-        unc_ne = (
-            np.asarray(npz["uncertainty/electron_density_m3"], dtype=np.float64)
-            if "uncertainty/electron_density_m3" in npz
-            else None
-        )
+        with np.load(arrays_file) as npz:
+            time_arr = np.asarray(npz["time_s"], dtype=np.float64)
+            te_arr = np.asarray(npz["electron_temperature_eV"], dtype=np.float64)
+            ne_arr = np.asarray(npz["electron_density_m3"], dtype=np.float64)
+            p_arr = np.asarray(npz["gas_pressure_Pa"], dtype=np.float64)
+            tg_arr = np.asarray(npz["gas_temperature_K"], dtype=np.float64)
+            pabs_arr = (
+                np.asarray(npz["absorbed_power_W"], dtype=np.float64)
+                if "absorbed_power_W" in npz
+                else None
+            )
+            ar_g = (
+                np.asarray(npz["species/Ar"], dtype=np.float64) if "species/Ar" in npz else None
+            )
+            ar_i = (
+                np.asarray(npz["species/Ar+"], dtype=np.float64) if "species/Ar+" in npz else None
+            )
+            ar_s = (
+                np.asarray(npz["species/Ar*"], dtype=np.float64) if "species/Ar*" in npz else None
+            )
+            unc_te = (
+                np.asarray(npz["uncertainty/electron_temperature_eV"], dtype=np.float64)
+                if "uncertainty/electron_temperature_eV" in npz
+                else None
+            )
+            unc_ne = (
+                np.asarray(npz["uncertainty/electron_density_m3"], dtype=np.float64)
+                if "uncertainty/electron_density_m3" in npz
+                else None
+            )
         zones = raw.get("zones") or []
         records = []
         for t_idx in range(time_arr.size):

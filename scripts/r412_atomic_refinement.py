@@ -213,6 +213,10 @@ def apply_level_and_rate_refinements(
         if id_ is None:
             continue
         p_exc, p_de = procs[ie], procs[id_]
+        if p_exc.grid_eV != p_de.grid_eV:
+            raise ValueError(
+                f"excitation/deexcitation temperature grid mismatch: {lo_id}->{up_id}"
+            )
         gap_new = float(levels_new[up_id].energy_eV) - float(levels_new[lo_id].energy_eV)
         if gap_new <= 0.0:
             raise ValueError(f"refinement creates nonpositive excitation gap: {lo_id}->{up_id}")
@@ -572,7 +576,7 @@ def main() -> None:
     )
     dataset_path = out / "dataset.json"
     dataset_json = refined_ds.model_dump_json() + "\n"
-    dataset_path.write_text(dataset_json, encoding="utf-8")
+    dataset_path.write_text(dataset_json, encoding="utf-8", newline="\n")
     import hashlib
 
     refined_sha = hashlib.sha256(dataset_json.encode("utf-8")).hexdigest()

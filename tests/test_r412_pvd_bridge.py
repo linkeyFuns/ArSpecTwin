@@ -252,3 +252,20 @@ def test_pvd_bridge_plasma_state_manifest_and_cli(
     assert parsed.records[0].solved_te_eV is not None
     assert parsed.records[0].pvd_v01_projection is not None
     assert parsed.records[0].pvd_v01_projection.ar_iii_present is True
+
+
+def test_pvd_bridge_rejects_arrays_file_traversal(tmp_path: Path) -> None:
+    manifest = tmp_path / "escape.json"
+    manifest.write_text(
+        json.dumps({
+            "kind": "PlasmaState",
+            "schema_version": "0.1.0",
+            "state_id": "ps-escape",
+            "mode": "A",
+            "arrays_file": "../escape.npz",
+            "zones": [{"id": "bulk", "volume_m3": 1.0e-3}],
+        }),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="escapes manifest directory"):
+        parse_pvd_source_file(manifest)

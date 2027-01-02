@@ -218,7 +218,8 @@ def _integrate_single_maxwellian_elastic(
     c_exact = float(
         mass_ratio
         * float(elementary_charge)
-        * np.trapezoid((grid - 1.5 * tg_eV) * speed * sigma * f_eedf, grid)
+        * (1.0 - tg_eV / te_eV)
+        * np.trapezoid(grid * speed * sigma * f_eedf, grid)
     )
     c_lieb = float(mass_ratio * 1.5 * float(elementary_charge) * (te_eV - tg_eV) * k_m)
     return k_m, c_exact, c_lieb
@@ -236,8 +237,10 @@ def compute_maxwellian_elastic_loss_coefficient(
 ) -> ElasticLossResult:
     """Compute exact Maxwellian / bi-Maxwellian elastic momentum-transfer energy loss.
 
-    C_el(Te, Tg) = (2 m_e / M) * e * integral (E - 3/2 Tg_eV) v(E) sigma_m(E) f_M(E; Te) dE
-    in units of W m^3 (power density is n_e * n_g * C_el). No extrapolation beyond E_max.
+    Uses the two-term Boltzmann / Fokker-Planck kernel for each Maxwellian component:
+    C_el(Te, Tg) = (2 m_e / M) * e * (1 - Tg_eV / Te) * integral E v(E) sigma_m(E) f_M(E; Te) dE
+    in units of W m^3 (power density is n_e * n_g * C_el). Zero identically at Te == Tg.
+    No extrapolation beyond E_max.
     """
     tb, fh, th = _validate_bi_maxwellian(te_eV, hot_electron_fraction, hot_electron_temperature_eV)
     tg_k = _check_positive_finite("gas_temperature_K", gas_temperature_K)
@@ -300,7 +303,9 @@ def compute_floating_sheath_wall_energy(
     """Compute floating-sheath potential and escaping electron wall energy (eV).
 
     Follows Lieberman & Lichtenberg Eq. (6.2.17) and Hobbs & Wesson (1967)
-    space-charge limitation: gamma_crit = 1 - 8.3 sqrt(m_e / M).
+    space-charge limitation: gamma_crit = 1 - 8.3 sqrt(m_e / M). Note that plugging
+    gamma_crit into the non-SCL formula yields V_s / Te ≈ 1.197 (upper-bound
+    approximation to the Hobbs & Wesson SCL limit ~1.02 Te).
     """
     tb, fh, th = _validate_bi_maxwellian(te_eV, hot_electron_fraction, hot_electron_temperature_eV)
     mass = _check_positive_finite("ion_mass_kg", ion_mass_kg)
