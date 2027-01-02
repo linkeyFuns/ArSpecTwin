@@ -17,6 +17,7 @@ from arspectwin.simulate.cr_research import (
     CRResearchResult,
     list_cr_research_models,
 )
+from arspectwin.simulate.dcms_global import DCMSGlobalRequest, DCMSGlobalResult, run_dcms_global
 from backend.cr_research_archive import (
     CRResearchArchiveDeleteResponse,
     CRResearchArchiveDetail,
@@ -72,6 +73,19 @@ def _load_research_model_or_http(model_id: str) -> Any:
 def coupled_cr_models() -> CRResearchModelCatalog:
     """Return the registry-driven model catalog and current local asset availability."""
     return list_cr_research_models()
+
+
+@router.post("/virtual/coupled-cr/dcms-global", response_model=DCMSGlobalResult)
+def coupled_cr_dcms_global(request: DCMSGlobalRequest) -> DCMSGlobalResult:
+    """Run the research global model using the server-configured CR asset root."""
+    if not _cr_research_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another CR research calculation is running")
+    try:
+        return run_dcms_global(request, loaded=_load_research_model_or_http(request.model_id))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    finally:
+        _cr_research_lock.release()
 
 
 @router.post("/virtual/coupled-cr/research", response_model=CRResearchResult)

@@ -20,6 +20,27 @@ def info() -> None:
     typer.echo("research prototype; no bundled atomic database or diagnostic claim")
 
 
+@app.command("dcms-global")
+def dcms_global(
+    request_json: Annotated[Path, typer.Argument(help="Versioned dcms-global/1 request JSON.")],
+    out: Annotated[Path, typer.Option(help="New JSON result file.")],
+    asset_root: Path | None = None,
+) -> None:
+    """Evaluate DCMS particle and power balances on frozen CR nodes."""
+    from arspectwin.simulate.dcms_global import DCMSGlobalRequest, run_dcms_global
+
+    try:
+        if out.exists():
+            raise FileExistsError(f"result file already exists: {out}")
+        request = DCMSGlobalRequest.model_validate_json(request_json.read_bytes())
+        result = run_dcms_global(request, asset_root=asset_root)
+        with out.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(result.model_dump_json(indent=2) + "\n")
+    except (OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+
+
 @app.command("cr-research")
 def cr_research(
     out: Annotated[Path, typer.Option(help="New JSON result file.")],
