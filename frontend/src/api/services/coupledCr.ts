@@ -8,6 +8,11 @@ export const coupledCrApi = {
   listModels: (options?: RequestOptions) =>
     requestJson('GET /api/scene-lab/virtual/coupled-cr/models', options),
 
+  dcmsGlobal: (
+    body: ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/dcms-global'>,
+    options?: RequestOptions,
+  ) => requestJson('POST /api/scene-lab/virtual/coupled-cr/dcms-global', { ...options, body }),
+
   research: (
     body: ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/research'>,
     options?: RequestOptions,

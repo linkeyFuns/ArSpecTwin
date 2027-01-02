@@ -428,6 +428,7 @@ def solve_atomic_kinetic_dataset_open_boundary(
     packaged["temperature_evaluation_diagnostics"] = eval_diagnostics
     packaged["rate_evaluations"] = evaluations
     packaged["radiative_escape_factors"] = beta_map
+    packaged["wall_processes"] = wall_procs
     boundary_diag: dict[str, Any] = {
         "policy": boundary.policy,
         "ion_loss_mode": boundary.ion_loss_mode,
