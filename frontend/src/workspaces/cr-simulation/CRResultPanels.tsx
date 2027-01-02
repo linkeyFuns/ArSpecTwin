@@ -26,7 +26,13 @@ export function CRResultContext({
         <span>{CR_MODE_LABELS[input.mode ?? 'fixed_ne']}</span>
         <span>Te={numberToInput(input.te_eV ?? 2)} eV</span>
         <span>ne={result.ne_m3.toExponential(6)} m⁻³（求解返回）</span>
-        <span>{densityLabel}={numberToInput(input.total_ar_m3 ?? 1e18)} m⁻³</span>
+        <span>
+          {densityLabel}={numberToInput(
+            input.mode === 'specified_state'
+              ? (result.state_constraint?.total_argon_density_m3 ?? input.total_ar_m3 ?? 1e18)
+              : (input.total_ar_m3 ?? 1e18),
+          )} m⁻³
+        </span>
         {input.mode === 'specified_state' && input.species_densities_m3 && (
           <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-900">
             外部固定价态：{Object.entries(input.species_densities_m3).map(([sp, val]) => `${sp}=${Number(val).toExponential(2)}`).join(' · ')}

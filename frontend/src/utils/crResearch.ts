@@ -206,12 +206,12 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     te_eV: numberToInput(input.te_eV ?? CR_REQUEST_DEFAULTS.te_eV),
     ne_m3: numberToInput(input.ne_m3 ?? 1e18),
     total_ar_m3: numberToInput(input.total_ar_m3 ?? CR_REQUEST_DEFAULTS.total_ar_m3),
-    species_ar1_m3: input.species_densities_m3?.ArI != null
-      ? numberToInput(input.species_densities_m3.ArI) : '9.95e19',
-    species_ar2_m3: input.species_densities_m3?.ArII != null
-      ? numberToInput(input.species_densities_m3.ArII) : '5e16',
-    species_ar3_m3: input.species_densities_m3?.ArIII != null
-      ? numberToInput(input.species_densities_m3.ArIII) : '0',
+    species_ar1_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArI ?? 0) : '9.95e19',
+    species_ar2_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArII ?? 0) : '5e16',
+    species_ar3_m3: input.mode === 'specified_state' || input.species_densities_m3 != null
+      ? numberToInput(input.species_densities_m3?.ArIII ?? 0) : '0',
     density_input_mode: input.pressure_Pa != null ? 'pressure' : 'density',
     gas_temperature_K: numberToInput(input.gas_temperature_K ?? 600),
     pressure_Pa: numberToInput(input.pressure_Pa ?? 10),
@@ -648,9 +648,11 @@ export function draftMatchesRequest(draft: CRDraft, input: CRResearchRequest): b
   if ((request.mode === 'fixed_ne' || request.mode === 'specified_state') && !sameNumber(Number(draft.ne_m3), request.ne_m3)) return false
   if (request.mode === 'specified_state') {
     const sp = request.species_densities_m3
-    if (!sameNumber(Number(draft.species_ar1_m3), sp?.ArI ?? 0)) return false
-    if (!sameNumber(Number(draft.species_ar2_m3), sp?.ArII ?? 0)) return false
+    const ar1Draft = draft.species_ar1_m3.trim() === '' ? 0 : Number(draft.species_ar1_m3)
+    const ar2Draft = draft.species_ar2_m3.trim() === '' ? 0 : Number(draft.species_ar2_m3)
     const ar3Draft = draft.species_ar3_m3.trim() === '' ? 0 : Number(draft.species_ar3_m3)
+    if (!sameNumber(ar1Draft, sp?.ArI ?? 0)) return false
+    if (!sameNumber(ar2Draft, sp?.ArII ?? 0)) return false
     if (!sameNumber(ar3Draft, sp?.ArIII ?? 0)) return false
   }
   if (draft.continuum_diagnostic !== (input.optical_diagnostics?.continuum ?? false)
@@ -770,7 +772,7 @@ export function requestEquals(left: CRResearchRequest, right: CRResearchRequest)
       : (sameNumber(a.species_densities_m3?.ArI ?? null, b.species_densities_m3?.ArI ?? null)
         && sameNumber(a.species_densities_m3?.ArII ?? null, b.species_densities_m3?.ArII ?? null)
         && sameNumber(a.species_densities_m3?.ArIII ?? null, b.species_densities_m3?.ArIII ?? null)))
-    && sameNumber(a.total_ar_m3, b.total_ar_m3)
+    && (a.mode === 'specified_state' || sameNumber(a.total_ar_m3, b.total_ar_m3))
     && sameNumber(a.los_m, b.los_m)
     && sameNumber(a.min_nm, b.min_nm)
     && sameNumber(a.max_nm, b.max_nm)

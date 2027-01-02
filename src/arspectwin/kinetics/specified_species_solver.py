@@ -144,6 +144,7 @@ def solve_atomic_kinetic_dataset_specified_species(
     ne_val = _check_positive_finite("ne_m3", ne_m3)
     if (
         isinstance(max_trapping_iterations, (bool, np.bool_))
+        or not isinstance(max_trapping_iterations, (int, np.integer))
         or max_trapping_iterations < 1
         or isinstance(trapping_rtol, (bool, np.bool_))
         or not math.isfinite(trapping_rtol)

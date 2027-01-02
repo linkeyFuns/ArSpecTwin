@@ -467,3 +467,11 @@
 4. **科学影响**：在 585 态真实候选上首次验证 `specified_state` 显式解耦 3,438 条跨价态过程且逐块残差 `<= 1.56e-22`、守恒误差 `<= 6.58e-16`；三层物理量线性叠加误差 `<= 1.59e-15`；光程 $L=0.02\text{ vs }0.05\ \mathrm{m}$ 本征体发射系数不变性 `2.67e-16`；`coupled_open_dcms_2p0eV` 准确标出非准中性（ $n_{\mathrm{i}}/n_{\mathrm{e}}=0.01535$ ）并通过归档复算 `b9eeaf7908d6`；`dcms-global/2` `classical_collisional_v1` 单状态移交 `max_species_density_rel_diff = 0.0`。本轮不改变冻结物理常数、速率公式或既有适用域判据。
 5. **已知问题与未运行项**：R4.13 定位为纯氩正演核心收敛（Milestone M1 第 1 轮），不代表原子数据定量收敛、DCMS 工况参数域验证（留待 R4.14）或完整产品化改版/实验标定（留待 R4.15 及后续）。暂未运行无过滤全量 pytest，亦未推送或发起 PR。
 6. **接续计划**：R4.13 本地固定提交（分支 `codex/r4-13-forward-core-convergence`）｜Antigravity `research` 子智能体（推荐；备选 Codex Desktop `gpt-6.2-sol`，可用性与实际 ID 由接手者核实；本轮执行为 Antigravity 规划/执行会话）｜全新独立只读、high｜独立核对分块内部 CR 解耦、电荷平衡诊断、三层线性叠加、单状态移交与预 R4.13 归档兼容｜给出固定差异审查结论（Critical/Required/Suggestion），达 `Critical=0 / Required=0` 后由负责人决定是否推送/合并并启动 R4.14。
+
+### 独立审查整改（针对 `2d04140`）
+
+- 针对 `2d04140` 独立只读复审（`REQUEST_CHANGES`, `Critical: 0 / Required: 2 / Suggestion: 5`），以新提交修复全部 2 项 Required 与 S1–S4：
+  - **R1**：`frontend/src/utils/crResearch.ts` 中 `draftFromRequest` 对稀疏 `specified_state` 请求将被省略价态回填为 `'0'`（不再静默注入 `'9.95e19'`/`'5e16'`），补充 `{ ArII: 1e16 }` 与 `{ ArI: 9.95e19 }` 往返断言；
+  - **R2**：`backend/cr_research_archive.py` 中 `is_pre_r413_result` 排除 `mode == "specified_state"` 并将 `_R413_FORWARD_FIELDS` 兼容剥离置于 `is_pre_r413_result` 门控下，补充 2 项防篡改负例测试；
+  - **S1–S4**：`CRResultPanels.tsx` 上下文显示实际 `total_argon_density_m3`、`CRSimulationWorkspace.tsx` 增加 `effectiveSpeciesView` 回退、同步 `requestEquals`/`draftMatchesRequest`、`specified_species_solver.py` 校验 `max_trapping_iterations` 为整数。
+- 复验：`ruff` 0、`mypy`（578 文件）0、定向 pytest（`test_r413_forward_core.py` + `test_r3_1_1_cr_archive.py`）**30 passed**、前端 `oxlint` 0/0、`npm test` **47 passed**、`tsc -b && vite build` 通过。

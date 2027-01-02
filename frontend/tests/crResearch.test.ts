@@ -1186,5 +1186,32 @@ describe('R3.1.1 CR workflow reliability and scientific contracts', () => {
     assert.equal(rejectedIonLoss.valid, false)
     const rejectedInternal = validateCRDraft(specDraft, internalModel)
     assert.equal(rejectedInternal.valid, false)
+
+    // Sparse specified_state requests hydrate omitted species to '0', not non-zero defaults.
+    const pureAr2Req: CRResearchRequest = {
+      ...ok.request!,
+      species_densities_m3: { ArII: 1e16 },
+    }
+    const pureAr2Draft = draftFromRequest(pureAr2Req)
+    assert.equal(pureAr2Draft.species_ar1_m3, '0')
+    assert.equal(pureAr2Draft.species_ar2_m3, '10000000000000000')
+    assert.equal(pureAr2Draft.species_ar3_m3, '0')
+    assert.equal(draftMatchesRequest(pureAr2Draft, pureAr2Req), true)
+
+    const pureAr1Req: CRResearchRequest = {
+      ...ok.request!,
+      species_densities_m3: { ArI: 9.95e19 },
+    }
+    const pureAr1Draft = draftFromRequest(pureAr1Req)
+    assert.equal(pureAr1Draft.species_ar1_m3, '99500000000000000000')
+    assert.equal(pureAr1Draft.species_ar2_m3, '0')
+    assert.equal(pureAr1Draft.species_ar3_m3, '0')
+    assert.equal(draftMatchesRequest(pureAr1Draft, pureAr1Req), true)
+
+    // Unused total_ar_m3 does not cause requestEquals mismatch for specified_state.
+    assert.equal(
+      requestEquals(ok.request!, { ...ok.request!, total_ar_m3: 1e18 }),
+      true,
+    )
   })
 })

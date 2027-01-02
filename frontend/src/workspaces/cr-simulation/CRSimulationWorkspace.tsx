@@ -95,6 +95,10 @@ export function CRSimulationWorkspace({
   const lineDepth = result?.optical_diagnostics?.line_depth
   if (continuum) chartModes.push('continuum')
   const activeChart = chartModes.includes(chartMode) ? chartMode : 'source'
+  const speciesKeys = Object.keys(result?.forward?.species_radiance_W_m2_sr_nm ?? {})
+  const effectiveSpeciesView = (
+    speciesView === 'all' || speciesView === 'mixed' || speciesKeys.includes(speciesView)
+  ) ? speciesView : 'all'
   const sticks = useMemo(() => {
     if (activeChart !== 'sticks' || !result?.lines) return []
     return result.lines.flatMap((line) => line.vacuum_center_nm == null ? [] : [{
@@ -760,7 +764,7 @@ export function CRSimulationWorkspace({
                           <button
                             key={opt}
                             type="button"
-                            aria-pressed={speciesView === opt}
+                            aria-pressed={effectiveSpeciesView === opt}
                             className="workbench-task px-2 py-0.5 text-[11px]"
                             onClick={() => setSpeciesView(opt)}
                           >
@@ -770,10 +774,10 @@ export function CRSimulationWorkspace({
                     </div>
                     <SpectrumChart x={result.theory_wavelength_nm} physicalXAxis height={390}
                       series={[
-                        ...(speciesView === 'mixed'
+                        ...(effectiveSpeciesView === 'mixed'
                           ? [{ name: '混合总谱', data: result.theory_radiance_W_m2_sr_nm, color: '#184b54' }]
                           : Object.entries(result.forward?.species_radiance_W_m2_sr_nm ?? {})
-                              .filter(([name]) => speciesView === 'all' || speciesView === name)
+                              .filter(([name]) => effectiveSpeciesView === 'all' || effectiveSpeciesView === name)
                               .map(([name, data], index) => ({
                                 name, data, color: ['#184b54', '#a14511', '#5639a8'][index % 3],
                               }))),

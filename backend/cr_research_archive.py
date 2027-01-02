@@ -476,7 +476,11 @@ def compare_results(
     mismatches: dict[str, list[str]] = {
         "identity": [], "numerical": [], "quality": [], "provenance": [],
     }
-    is_pre_r413_result = replay_archive and _R413_RESULT_FIELDS.isdisjoint(archived.model_fields_set)
+    is_pre_r413_result = (
+        replay_archive
+        and archived.input.mode != "specified_state"
+        and _R413_RESULT_FIELDS.isdisjoint(archived.model_fields_set)
+    )
     for key in keys:
         if is_pre_r413_result and key in _R413_RESULT_FIELDS:
             continue
@@ -505,7 +509,10 @@ def compare_results(
                 # R4.1 stored neither derivative. An explicit null or a partially
                 # written pair in a newer archive must still fail exact replication.
                 drop_forward_fields.update(_R42_EMISSIVITY_FIELDS)
-            if _R413_FORWARD_FIELDS.isdisjoint(archived.forward.model_fields_set):
+            if (
+                is_pre_r413_result
+                and _R413_FORWARD_FIELDS.isdisjoint(archived.forward.model_fields_set)
+            ):
                 drop_forward_fields.update(_R413_FORWARD_FIELDS)
             if drop_forward_fields:
                 right_value = {name: value for name, value in right_value.items() if name not in drop_forward_fields}

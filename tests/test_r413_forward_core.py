@@ -628,3 +628,21 @@ def test_cli_api_archive_parity_and_pre_r413_replay_compat(
     # Without replay_archive, strict comparison still flags the missing fields.
     cmp_strict = compare_results(archived_old, recomputed, replay_archive=False)
     assert cmp_strict.verified is False
+
+    # Tampering negative 1: R4.13+ fixed_ne archive (has charge_balance/state_constraint)
+    # with all three R4.13 forward fields stripped must FAIL even under replay_archive=True.
+    tampered_fwd_dict = recomputed.model_dump(mode="json")
+    tampered_fwd_dict["forward"] = legacy_forward
+    tampered_fwd = CRResearchResult.model_validate(tampered_fwd_dict)
+    assert compare_results(tampered_fwd, recomputed, replay_archive=True).verified is False
+
+    # Tampering negative 2: specified_state archive with R4.13 result fields stripped
+    # must NEVER be treated as pre-R4.13 and must FAIL under replay_archive=True.
+    recomputed_spec = run_cr_research_spectrum(
+        CRResearchRequest.model_validate(api_req), loaded=loaded,
+    )
+    tampered_spec_dict = recomputed_spec.model_dump(mode="json")
+    for k in ("charge_balance", "state_constraint"):
+        tampered_spec_dict.pop(k, None)
+    tampered_spec = CRResearchResult.model_validate(tampered_spec_dict)
+    assert compare_results(tampered_spec, recomputed_spec, replay_archive=True).verified is False
