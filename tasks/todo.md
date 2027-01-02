@@ -445,3 +445,16 @@
 独立初审 `d04e8df` 提出两项 Required。整改后，两温总压只接受单电子组分，重粒子总压继续支持双组分。正密度括根保留严格零残差端点，同号近零端点按无括根呈报，解析回归覆盖只在零密度极限逼近准中性的网络。补齐原子异常按光学薄功率加权排序的复算入口。
 
 独立复审核对到 `1–10 m⁻³` 端点的浮点舍入仍会制造零或假变号。追加符号分辨门槛，`1e-8` 内的端点标记为符号待定，三个正密度下限回归均应拒绝只在零密度极限出现的假根。
+
+## R4.12 自洽 DCMS 放电求解、物理能损模型、原子数据精化与跨项目联动（2027-01-02）
+
+1. **改动**：从 `08b5735` 创建本地分支 `codex/r4-12-dcms-self-consistent`（不推送、不合并 PR #93/#94）。新增 `src/arspectwin/kinetics/dcms_physics_models.py`、`src/arspectwin/simulate/pvd_bridge.py`、`scripts/r412_atomic_refinement.py`、`scripts/r412_pvd_linkage_verify.py`、`scripts/r412_multifactor_study.py`、`tests/test_r412_dcms_self_consistent.py`、`tests/test_r412_pvd_bridge.py`、`frontend/e2e/r412_dcms_joint.spec.ts`、`docs/R4_12_DCMS_SELF_CONSISTENT.zh.md`；扩展 `dcms_ledger.py`、`dcms_boundary.py`、`dcms_global.py`、`cli_commands/core.py`、`api.generated.ts`、`DCMSGlobalPanel.tsx`、`crResearch.ts`、`dcms_fixture.py`、`r411_dcms_global.spec.ts` 及状态台账。冻结模型、默认 `crv12_306state`、`configs/models/*`、`data/manifests/*`、`.gitattributes`、`EXP-AR-v1.0.0` 与 `PVDPlasmaTwin` 均未改动。
+2. **能力**：交付 `dcms-global/2` 联合 $(T_{\mathrm{e}}, \ln n_{\mathrm{e}})$ 求解（保留 `dcms-global/1` 兼容、零光谱插值、多解/折点/假根守卫与零近似局部锚点分支跟踪）、L1 物理能损与磁化圆柱输运模型、P2 账本完整性守卫（含 `collisional_mixing`）、`pvd-bridge` 纯文件跨项目联动（含 `Ar++` 无损侧车）、工作台 `joint_solve` 展示与干净 CI 合成 E2E。
+3. **命令与结果**：三套真实 585 态研究运行全部完成并保存于 `outputs/r4-12/`（`atomic-candidate/run-svsk5dxm`、`pvd-bridge/run-gw8xuzwr`、`multifactor-study/run-3l76g2fw`，已清理所有中止目录），产物 SHA-256 详见 [R4.12 报告](../docs/R4_12_DCMS_SELF_CONSISTENT.zh.md#7-复算命令与本地产物清单未入库)。最终工程门禁（Ruff、mypy、L0–L6、19 项架构检查、定向 pytest、`arspectwin.verify`、前端单测、干净 CI Playwright、教材与 GFM 数学检查）及本地提交复审记录见下续。
+4. **科学影响**：首次在 585 态候选上不调壁损失率实现三组 Voigt 自洽闭合（`cyl_B003_20W_voigt`: `3.647 eV / 7.332e16 m⁻³`、`unmag_bohm_50W_voigt`: `3.123 eV / 1.497e17 m⁻³`、`r411_842_1W_voigt`: `1.992 eV / 5.667e16 m⁻³`）；多因素扫描 `288` 组闭合 **`141` 组**（`47/96` 放电）；雅可比条件数 **`80,352.02`**；NIST 精化候选（3 个 `5p` 态、10 条 `Aki`、1,252 条波长、4 态交叉拒绝）使 `415–455 nm` 蓝区 `-20.59%`、`ne` `+0.064%`；68 条 `FAC82→T01` 确认 `+1.09263 eV` 偏移；`PVDPlasmaTwin`（`1.0 Pa, 20 W`）正演一致、无损保留 `Ar++` 并 Voigt 自洽闭合于 `3.133 eV / 8.455e16 m⁻³`。
+5. **已知问题与未运行项**：`0.20 Pa` 小腔体超 4.5 eV 上限、`0.55 Pa / 40 W / 0.03 T` Voigt 30 次 Picard 未收敛（`1.462e-5`）、`LOO 3.5 eV` 下 `continuous_upsilon_te_v1` 触发单节点 `1e-6` 残差门禁（`3.7e-6`）、`0.55 Pa / 50 W` `PVDPlasmaTwin` 源态 `4.5475 eV` 越界、`dataset.json` 磁盘 CRLF 哈希与逻辑 LF 哈希差异已如实登记；未运行无过滤全量 pytest 与实验标定；精化候选未注册，PR #93/#94 保持开放未合并。
+6. **接续计划**：R4.12 本地固定提交｜Antigravity `research` 子智能体（推荐 `Gemini Neon (High)`，备选 Codex Desktop `gpt-6.2-sol` high；本轮实际执行为 Antigravity 当前规划/执行会话，具体外部模型 ID 由接手者核实）｜全新独立只读审查｜核对 `dcms_global.py`、`dcms_physics_models.py`、`dcms_ledger.py`、`pvd_bridge.py`、交叉过滤脚本、门禁输出与本地产物 SHA-256｜`Critical=0 / Required=0` 后再由负责人决策 PR #93 → #94 → R4.12 推送合并、精化候选注册审批及下一阶段实验/反演规划。
+
+### 独立审查整改（针对 `ff63c53`）
+
+- 针对 `ff63c53` 独立只读审查（`REQUEST_CHANGES`, `Critical: 0 / Required: 4 / Suggestion: 9`），以独立新提交修复全部 4 项 `Required`（R1 精确 Fokker–Planck 弹性能损核、R2 电子功率拒绝 `"effective"`、R3 浮动鞘层与 Hobbs–Wesson 钳位 $\gamma_{\mathrm{eff}}$ 通量一致、R4 HTTP 禁止自定义 Puech 路径）及 `S4/S6/S8`（`arrays_file` 越界校验与 `with np.load`、激发/退激发轴校验与 `newline="\n"`、消除 `-0.0` 与外层 `truncated` 跳出），补齐 5 项回归测试；既有 `outputs/r4-12/` 主运行数值因低弹性占比（总功率差 `< 5e-6` ）、无 `effective` 过程、主运行 $\gamma = 0$ 而保持有效。详见 [R4.12 报告第 9 节](../docs/R4_12_DCMS_SELF_CONSISTENT.zh.md#9-独立审查整改针对-ff63c53)。

@@ -22,11 +22,11 @@ def info() -> None:
 
 @app.command("dcms-global")
 def dcms_global(
-    request_json: Annotated[Path, typer.Argument(help="Versioned dcms-global/1 request JSON.")],
+    request_json: Annotated[Path, typer.Argument(help="Versioned dcms-global/1 or /2 JSON.")],
     out: Annotated[Path, typer.Option(help="New JSON result file.")],
     asset_root: Path | None = None,
 ) -> None:
-    """Evaluate DCMS particle and power balances on frozen CR nodes."""
+    """Evaluate DCMS particle/power balances or coupled (Te, ne) solutions."""
     from arspectwin.simulate.dcms_global import DCMSGlobalRequest, run_dcms_global
 
     try:
@@ -34,6 +34,37 @@ def dcms_global(
             raise FileExistsError(f"result file already exists: {out}")
         request = DCMSGlobalRequest.model_validate_json(request_json.read_bytes())
         result = run_dcms_global(request, asset_root=asset_root)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(result.model_dump_json(indent=2) + "\n")
+    except (OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+
+
+@app.command("pvd-bridge")
+def pvd_bridge(
+    source_json: Annotated[
+        Path, typer.Argument(help="PVDPlasmaTwin PlasmaState or arspec_cr_request 0.1.0 JSON.")
+    ],
+    config_json: Annotated[Path, typer.Argument(help="pvd-arspec-bridge/1 config JSON.")],
+    out: Annotated[Path, typer.Option(help="New JSON bridge result file.")],
+    asset_root: Path | None = None,
+) -> None:
+    """Run ArSpecTwin CR forward or self-consistent solves for PVDPlasmaTwin state records."""
+    from arspectwin.simulate.pvd_bridge import (
+        PVDBridgeConfig,
+        parse_pvd_source_file,
+        run_pvd_bridge,
+    )
+
+    try:
+        if out.exists():
+            raise FileExistsError(f"result file already exists: {out}")
+        source = parse_pvd_source_file(source_json)
+        config = PVDBridgeConfig.model_validate_json(config_json.read_bytes())
+        result = run_pvd_bridge(source, config, asset_root=asset_root)
+        out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(result.model_dump_json(indent=2) + "\n")
     except (OSError, ValueError) as error:

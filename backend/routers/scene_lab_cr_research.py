@@ -78,6 +78,17 @@ def coupled_cr_models() -> CRResearchModelCatalog:
 @router.post("/virtual/coupled-cr/dcms-global", response_model=DCMSGlobalResult)
 def coupled_cr_dcms_global(request: DCMSGlobalRequest) -> DCMSGlobalResult:
     """Run the research global model using the server-configured CR asset root."""
+    if request.physics_power is not None and (
+        request.physics_power.puech_manifest_path is not None
+        or request.physics_power.puech_raw_path is not None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "HTTP dcms-global endpoint forbids custom puech_manifest_path or "
+                "puech_raw_path; use server defaults"
+            ),
+        )
     if not _cr_research_lock.acquire(blocking=False):
         raise HTTPException(status_code=409, detail="another CR research calculation is running")
     try:

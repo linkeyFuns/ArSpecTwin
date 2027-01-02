@@ -221,7 +221,13 @@ export function draftFromRequest(input: CRResearchRequest): CRDraft {
     ),
     include_lines: input.include_lines ?? CR_REQUEST_DEFAULTS.include_lines,
     open_boundary_enabled: input.boundary != null,
-    ion_loss_mode: input.boundary?.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1',
+    ion_loss_mode: (() => {
+      const mode = input.boundary?.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1'
+      if (mode === 'cylinder_bohm_magnetized_v1') {
+        throw new Error('cylinder_bohm_magnetized_v1 仅支持在 DCMS 全局账本 JSON 面板中加载')
+      }
+      return mode
+    })(),
     effective_loss_length_m: input.boundary?.effective_loss_length_m != null
       ? numberToInput(input.boundary.effective_loss_length_m) : '0.02',
     sheath_edge_factor: numberToInput(input.boundary?.sheath_edge_factor ?? 0.5),
@@ -660,6 +666,12 @@ function boundaryEquals(
     && (left.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1') === (right.ion_loss_mode ?? 'bohm_unmagnetized_ref_v1')
     && sameNumber(left.ion_wall_loss_s, right.ion_wall_loss_s)
     && sameNumber(left.effective_loss_length_m, right.effective_loss_length_m)
+    && sameNumber(left.chamber_radius_m, right.chamber_radius_m)
+    && sameNumber(left.chamber_length_m, right.chamber_length_m)
+    && sameNumber(left.magnetic_field_T, right.magnetic_field_T)
+    && (left.cross_field_transport_model ?? null) === (right.cross_field_transport_model ?? null)
+    && sameNumber(left.ion_neutral_cross_section_m2, right.ion_neutral_cross_section_m2)
+    && sameNumber(left.axial_confinement_factor, right.axial_confinement_factor)
     && sameNumber(left.sheath_edge_factor ?? 0.5, right.sheath_edge_factor ?? 0.5)
     && sameNumber(left.metastable_wall_loss_s ?? 0, right.metastable_wall_loss_s ?? 0)
     && (left.escape_factor_mode ?? 'none') === (right.escape_factor_mode ?? 'none')
